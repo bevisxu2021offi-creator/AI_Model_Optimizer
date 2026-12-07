@@ -4,6 +4,17 @@ const {randomUUID} = require("node:crypto");
 function activate(context) {
   context.subscriptions.push(vscode.commands.registerCommand("aiOptimizer.open", () =>
     vscode.env.openExternal(vscode.Uri.parse("http://127.0.0.1:8512"))));
+  context.subscriptions.push(vscode.commands.registerCommand("aiOptimizer.recommend", async () => {
+    const editor = vscode.window.activeTextEditor;
+    const selected = editor?.document.getText(editor.selection);
+    if (selected) {
+      const choice = await vscode.window.showQuickPick(["Open Recommend", "Copy selection and open Recommend"],
+        {placeHolder:"Copy only the text you want to use as a prompt"});
+      if (!choice) return;
+      if (choice.startsWith("Copy")) await vscode.env.clipboard.writeText(selected);
+    }
+    await vscode.commands.executeCommand("aiOptimizer.open");
+  }));
   context.subscriptions.push(vscode.commands.registerCommand("aiOptimizer.exportUsage", async () => {
     const model = await vscode.window.showInputBox({prompt:"Exact model ID, if visible", placeHolder:"Leave blank if unknown"});
     if (model === undefined) return;

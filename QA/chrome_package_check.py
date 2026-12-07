@@ -31,12 +31,13 @@ with TemporaryDirectory() as directory, sync_playwright() as playwright:
     extension_id = worker.url.split("/")[2]
     db = target / "synthetic.sqlite"
     token = "temporary-chromium-fixture-token"
-    with HTTPServer(("127.0.0.1", 0), handler_for(db, extension_id, token)) as server:
+    with HTTPServer(("127.0.0.1", 0), handler_for(db, extension_id, token, product=True)) as server:
         with ThreadPoolExecutor(1) as thread:
             thread.submit(server.serve_forever)
             try:
                 popup = context.new_page()
                 popup.goto(f"chrome-extension://{extension_id}/popup.html")
+                popup.get_by_role("button", name="Settings", exact=True).click()
                 popup.locator("#token").fill(token)
                 popup.locator("#port").fill(str(server.server_port))
                 popup.get_by_role("button", name="Save pairing").click()
@@ -64,6 +65,17 @@ with TemporaryDirectory() as directory, sync_playwright() as playwright:
                 with database(db) as connection:
                     row = connection.execute("SELECT * FROM usage_events").fetchone()
                     assert row["source"] == "Browser ChatGPT" and row["model_id"] is None
+                popup.get_by_role("button", name="Recommend", exact=True).first.click()
+                popup.get_by_label("What do you want to accomplish?").fill("Help me solve a probability problem.")
+                popup.locator("#ask").click()
+                expect(popup.locator("#answer")).to_contain_text("Historical RouterBench predictions", timeout=10000)
+                shot = ROOT / "QA/screenshots/v3_1/after"
+                shot.mkdir(parents=True, exist_ok=True)
+                popup.set_viewport_size({"width":360,"height":620})
+                popup.screenshot(path=shot / "chrome-recommend.png")
+                popup.get_by_role("button", name="Usage", exact=True).click()
+                expect(popup.locator("#usage-values")).to_contain_text("Recorded activities")
+                popup.get_by_role("button", name="Settings", exact=True).click()
                 popup.get_by_role("checkbox", name="ChatGPT").uncheck()
                 for attempt in range(30):
                     if not popup.evaluate("chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'])"):

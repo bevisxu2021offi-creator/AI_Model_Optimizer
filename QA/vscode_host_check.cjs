@@ -9,8 +9,9 @@ async function run() {
   await extension.activate();
   const commands = await vscode.commands.getCommands(true);
   assert.ok(commands.includes("aiOptimizer.open"));
+  assert.ok(commands.includes("aiOptimizer.recommend"));
   assert.ok(commands.includes("aiOptimizer.exportUsage"));
-  fs.writeFileSync(path.join(__dirname, "qa-result.txt"), "Activated and verified both commands.\n");
+  fs.writeFileSync(path.join(__dirname, "qa-result.txt"), "Activated and verified all three commands.\n");
 }
 
 module.exports = {run};

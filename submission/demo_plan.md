@@ -10,3 +10,7 @@ Install once using `./install_mac.sh`. On presentation day double-click `Launch_
 6. **Reset Demo** restores the two synthetic rows and clears demo feedback, while the main app uses a separate database.
 
 If the app cannot open, use the screenshots in QA/screenshots/v3 and the rendered slides. If port 8514 is occupied, launch with `ROUTER_PORT=8516 ./Launch_Demo.command`. To stop the process, run `./stop_mac.command --demo`.
+
+## V3.1 presenter update
+
+Start with the **Guided demo** sidebar. Under **Recommend**, load the example and run the actual optimizer. Point out the preview label and cost, then open **View alternatives**. The original batch and held-out research views remain available. Display the offline demo label when discussing usage and feedback.

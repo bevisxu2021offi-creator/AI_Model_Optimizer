@@ -1,4 +1,14 @@
-# AI Optimizer V3
+# AI Optimizer V3.1
+
+AI Optimizer recommends an AI model for your task using evidence and a budget you control.
+
+- **Install on Mac:** double-click `Install_AI_Optimizer.command` (macOS 14+, Python 3.14).
+- **Start:** double-click `Launch_AI_Optimizer.command`. In Recommend, describe your task and click Recommend.
+- **Connect:** Settings → Connect Browser pairs the Chrome extension. Enable log or website sources only as needed.
+- **Try offline:** double-click `Launch_Demo.command` after installation.
+
+[快速开始](docs/QUICK_START.md) · [Chrome 配对](docs/CHROME_EXTENSION_GUIDE.md) · [课堂演示](docs/DEMO_GUIDE.md)
+
 
 Local Streamlit application and reproducible IEOR 240 experiment. Learn cost and quality from historical tasks, then assign models under a budget, quality floor and capacity limits.
 

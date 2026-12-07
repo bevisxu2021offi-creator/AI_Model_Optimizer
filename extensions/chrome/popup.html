@@ -1,24 +1,51 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width">
-<title>AI Optimizer Usage</title>
-<style>
-body { font: 14px system-ui; width: 310px; padding: 14px; color: #18222e; }
-label { display:block; margin: 8px 0; } input[type=password] { width: 100%; }
-button { margin:6px 4px 0 0; } code { overflow-wrap:anywhere; }
-</style>
-<h2>AI Optimizer Usage</h2>
-<p>Enabled sites send estimated counters and a task category to the paired local bridge. Full chat text stays on the page.</p>
-<p>Extension ID <code id="extension-id"></code></p>
-<label>Pairing code <input id="token" type="password" autocomplete="off"></label>
-<label>Local port <input id="port" type="number" min="1024" max="65535" value="8515"></label>
-<button id="pair">Save pairing</button>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Optimizer</title>
+<link rel="stylesheet" href="popup.css">
+<header><h1>AI Optimizer</h1><p id="status" role="status">Checking connection…</p></header>
+<nav aria-label="Extension sections">
+<button data-panel="recommend" aria-pressed="true">Recommend</button>
+<button data-panel="usage" aria-pressed="false">Usage</button>
+<button data-panel="settings" aria-pressed="false">Settings</button>
+</nav>
+<main>
+<section id="recommend">
+<label for="task">What do you want to accomplish?</label>
+<textarea id="task" maxlength="6000" rows="4" placeholder="Describe your task"></textarea>
+<label for="priority">Priority</label>
+<select id="priority"><option>Balanced</option><option>Best Quality</option><option>Lowest Cost</option></select>
+<button class="primary" id="ask">Recommend</button>
+<div id="answer" role="status"></div>
+<button id="copy" hidden>Copy prompt</button><a id="provider" target="_blank" rel="noopener noreferrer" hidden>Open provider</a>
+<details id="feedback" hidden><summary>Record result</summary>
+<label><input id="used-model" type="checkbox"> I used this exact model</label>
+<label for="rating">How did it go?</label>
+<select id="rating"><option>Good</option><option>Okay</option><option>Poor</option></select>
+<button id="save-feedback">Save result</button>
+</details>
+</section>
+<section id="usage" hidden>
+<h2>Today’s usage</h2>
+<dl id="usage-values"></dl>
+<button id="refresh-usage">Refresh</button>
+</section>
+<section id="settings" hidden>
+<h2>Pair this browser</h2>
+<p>Open AI Optimizer → Settings → Connect Browser. Copy this ID once and paste the pairing code below.</p>
+<code id="extension-id"></code>
+<label for="token">Pairing code</label><input id="token" type="password" autocomplete="off">
+<label for="port">Local port</label><input id="port" type="number" min="1024" max="65535" value="8515">
+<button class="primary" id="pair">Save pairing</button>
+<h2>Capture activity</h2>
+<p>Choose each site. The extension sends estimates and derived metadata to the paired local app. Reload an open chat page after granting permission.</p>
 <label><input type="checkbox" data-host="chatgpt.com"> ChatGPT</label>
 <label><input type="checkbox" data-host="claude.ai"> Claude</label>
 <label><input type="checkbox" data-host="gemini.google.com"> Gemini</label>
-<button id="sync">Sync queue</button>
-<button id="clear">Delete queued data</button>
-<p id="status" role="status"></p>
+<button id="sync">Retry sync</button> <button id="clear">Clear pending queue</button>
+</section>
+</main>
+<footer><a href="http://127.0.0.1:8512/" target="_blank" rel="noopener noreferrer">Open AI Optimizer</a></footer>
 <script src="popup.js"></script>
 </html>

@@ -38,3 +38,10 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 - **公开证据**：Settings 可录入已核查的公开二元通过率证据。填写来源链接、准确版本、环境、类别、通过数和样本数。系统采用 Wilson 下界，历史型号分数不会自动传给当前型号。
 - **模型更新**：当前自动检查覆盖 OpenAI、Google、Anthropic 和 DeepSeek 的五个已登记条目。其他条目继续人工核验。
 - **日期删除与恢复**：Settings 可按来源和 UTC 日期范围删除用量。要从备份恢复到单独文件，可运行 `.venv/bin/python -m src.privacy path/to/backup.sqlite path/to/new.sqlite`。验证后再用 `ROUTER_HISTORY_PATH` 显式选择恢复出的文件。
+
+## V3.1 日常入口
+
+- [快速开始](QUICK_START.md)和[浏览器连接指南](CHROME_EXTENSION_GUIDE.md)说明一键启动及图形配对。应用打开后，已保存的配对会启动本地桥接。
+- Recommend 展示建议的依据、估算费用和可行备选。复杂的上下文、隐私、容量与推理限制仍在 More → Advanced routing 和 Batch Optimization。
+- My Usage 按日历时间分组，区分真实计数、估算计数、实付金额与估算费用。可以下载 HTML 或 CSV。
+- [离线演示](DEMO_GUIDE.md)继续使用隔离的演示库。

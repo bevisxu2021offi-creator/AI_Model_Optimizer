@@ -17,4 +17,4 @@ from src.collectors.base import database
 with database(os.environ.get("ROUTER_HISTORY_PATH", "data/personal_history.sqlite")):
     pass
 PYTHON
-./start_mac.command
+./Launch_AI_Optimizer.command

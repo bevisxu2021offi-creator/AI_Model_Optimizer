@@ -5,6 +5,8 @@ import json
 import os
 import re
 import secrets
+from datetime import datetime, timezone
+from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
@@ -19,7 +21,7 @@ ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input
            "output_tokens", "total_tokens", "duration", "retry_count", "displayed_model"}
 
 
-def handler_for(db_path, extension, token):
+def handler_for(db_path, extension, token, product=False):
     origin = f"chrome-extension://{extension}"
 
     class Handler(BaseHTTPRequestHandler):
@@ -39,7 +41,8 @@ def handler_for(db_path, extension, token):
 
         def valid_origin(self):
             return (self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
-                    and self.headers.get("Origin") == origin and self.path == "/events")
+                    and self.headers.get("Origin") == origin
+                    and (self.path == "/events" or product and self.path in {"/status", "/recommend", "/usage", "/feedback"}))
 
         def do_OPTIONS(self):
             self.respond(204 if self.valid_origin() else 403)
@@ -56,6 +59,42 @@ def handler_for(db_path, extension, token):
                     return
                 self.connection.settimeout(3)
                 payload = json.loads(self.rfile.read(size))
+                if product and self.path != "/events":
+                    if self.path == "/status":
+                        self.respond(200, {"connected": True})
+                    elif self.path == "/recommend":
+                        from src.quick_recommend import recommendation
+
+                        if not isinstance(payload, dict):
+                            raise ValueError
+                        self.respond(200, recommendation(db_path, payload.get("task"), payload.get("priority", "Balanced")))
+                    elif self.path == "/feedback":
+                        if not isinstance(payload, dict):
+                            raise ValueError
+                        import pandas as pd
+
+                        catalog = pd.read_csv(ROOT / "data/model_registry.csv")
+                        model, category, rating = (payload.get(key) for key in ("model", "category", "rating"))
+                        scores = {"Good": 1., "Okay": .5, "Poor": 0.}
+                        if (not isinstance(model, str) or model not in set(catalog.model_id)
+                                or category not in CATEGORIES or rating not in scores):
+                            raise ValueError
+                        with database(db_path) as db:
+                            db.execute("""CREATE TABLE IF NOT EXISTS browser_feedback(
+                                id TEXT PRIMARY KEY,timestamp TEXT,task_category TEXT,model_used TEXT,quality_score REAL
+                            )""")
+                            db.execute("INSERT INTO browser_feedback VALUES(?,?,?,?,?)",
+                                       (str(uuid4()),datetime.now(timezone.utc).isoformat(),category,model,scores[rating]))
+                        self.respond(200, {"saved": True})
+                    else:
+                        import pandas as pd
+                        from src.usage_report import display, metrics, window
+
+                        with database(db_path) as db:
+                            data = pd.read_sql_query("SELECT * FROM usage_events", db)
+                        self.respond(200, {label: display(label, value)
+                                           for label, value in metrics(window(data, "Today")).items()})
+                    return
                 if not isinstance(payload, dict):
                     raise ValueError
                 provider = payload.pop("provider", "")

@@ -9,6 +9,8 @@ from uuid import uuid4
 from src.collectors.__main__ import PARSERS, sync
 from src.decision_constraints import eligible_history, latency_estimate, quotas, similar_tasks
 from src.privacy import delete_usage
+from src.product_ui import cached_bridge, connect_browser, launch_demo, onboarding, onboarding_done, recommend_page, usage_page
+from src.browser_pairing import clear_pairing, pairing
 from src.public_evidence import current_rows, save as save_public_evidence
 from src.decisions import link_execution, migrate_decisions, save_recommendation
 from src.demo import DEMO_PATH, demo_enabled, reset_demo, sample_usage
@@ -60,9 +62,8 @@ def frozen_predictor():
     return PromptPredictor() if SNAPSHOT.exists() else None
 
 
-st.set_page_config(page_title="Adaptive AI Model Router", layout="wide")
-st.title("Adaptive AI Model Router")
-st.caption("Local model assignment with budget, quality, and capacity constraints.")
+st.set_page_config(page_title="AI Optimizer", layout="wide")
+st.title("AI Optimizer")
 DB_PATH.parent.mkdir(parents=True, exist_ok=True)
 if DEMO:
     if DEMO_PATH.is_symlink():
@@ -93,20 +94,75 @@ with database(DB_PATH) as db:
         registry = apply_verified(db, registry)
     usage = pd.read_sql_query("SELECT * FROM usage_events ORDER BY timestamp DESC", db)
     public_rows = {} if DEMO else current_rows(db, registry)
+    browser_feedback = (pd.read_sql_query("SELECT * FROM browser_feedback", db)
+                        if db.execute("SELECT 1 FROM sqlite_master WHERE name='browser_feedback'").fetchone()
+                        else pd.DataFrame(columns=["timestamp","task_category","model_used","quality_score"]))
 outcomes = usage[usage["quality_measurement"].isin(["observed", "user_rating"])].copy()
 outcomes["model_used"] = outcomes["model_id"]
 known_version = outcomes["model_id"].map(registry["version"])
 mismatch = outcomes["model_version"].notna() & outcomes["model_version"].ne(known_version)
 outcomes.loc[mismatch, "model_used"] = (outcomes.loc[mismatch, "model_id"]
                                         + " @ " + outcomes.loc[mismatch, "model_version"])
-feedback = pd.concat([history, outcomes[["timestamp", "task_category", "model_used", "quality_score"]]],
+feedback = pd.concat([history, browser_feedback, outcomes[["timestamp", "task_category", "model_used", "quality_score"]]],
                      ignore_index=True)
-page = st.sidebar.radio("Navigation",
-    ["New Task", "Overview", "AI Usage", "Models", "History", "Insights",
-     "Batch Optimization", "Research", "Settings"], index=2 if DEMO else 0)
-st.header(page, anchor=False)
-half_life = st.sidebar.number_input("Feedback half-life (days)", min_value=1, value=30)
-prior = st.sidebar.number_input("Benchmark prior weight", min_value=1, value=10)
+if not DEMO:
+    config = pairing(DB_PATH)
+    if config:
+        try:
+            cached_bridge(DB_PATH).start(config)
+        except OSError:
+            st.sidebar.warning("Browser bridge port is busy. Close the standalone bridge, then reload.")
+    section = st.sidebar.radio("Navigation", ["Recommend", "My Usage", "Models", "Settings", "More"])
+    if section == "More":
+        page = st.sidebar.radio("More tools", ["Advanced routing", "Batch Optimization", "History", "Insights", "Research"])
+        if st.sidebar.button("Launch offline Demo"):
+            launch_demo()
+            st.sidebar.link_button("Open Demo", "http://127.0.0.1:8514/")
+        if page == "Advanced routing":
+            page = "New Task"
+    else:
+        page = section
+else:
+    guided_steps = [
+        ("View synthetic usage and run sample collectors.", "AI Usage"),
+        ("Load the coding preset and request a recommendation.", "Recommend"),
+        ("Review the model, evidence and estimated cost.", "Recommend"),
+        ("Load the batch preset and compare the result under a smaller budget.", "Batch Optimization"),
+        ("Open Record result and save a simulated model rating.", "Recommend"),
+        ("Review the held-out research results.", "Research"),
+    ]
+
+    def set_demo_step(index):
+        st.session_state.guided_step = index
+        st.session_state.demo_page = guided_steps[index][1]
+
+    page = st.sidebar.radio(
+        "Navigation", ["AI Usage", "Recommend", "New Task", "Batch Optimization", "History", "Research"],
+        key="demo_page",
+    )
+    with st.sidebar.expander("Guided demo", expanded=True):
+        step = st.session_state.get("guided_step")
+        if step is None:
+            st.button("Start Guided Demo", on_click=set_demo_step, args=(0,))
+        else:
+            st.caption(f"Step {step + 1} of {len(guided_steps)}")
+            st.write(guided_steps[step][0])
+            previous, next_step = st.columns(2)
+            previous.button("Previous", on_click=set_demo_step, args=(step - 1,), disabled=step == 0)
+            next_step.button("Next", on_click=set_demo_step, args=(step + 1,),
+                             disabled=step == len(guided_steps) - 1)
+            st.button("Restart guide", on_click=set_demo_step, args=(0,))
+st.header(page if page != "New Task" or DEMO else "Advanced routing", anchor=False)
+with st.sidebar.expander("Learning preferences"):
+    half_life = st.number_input("Feedback half-life (days)", min_value=1, value=30)
+    prior = st.number_input("Benchmark prior weight", min_value=1, value=10)
+if page == "Recommend":
+    if not DEMO and not onboarding_done(DB_PATH):
+        onboarding(DB_PATH)
+    else:
+        recommend_page(DB_PATH, DEMO)
+if page == "My Usage":
+    usage_page(usage)
 evidence = rating_evidence(feedback, half_life)
 ratings = evidence.reindex(stats.index).fillna(0)
 personalized = stats.assign(
@@ -544,6 +600,9 @@ if page == "Settings" and DEMO:
     st.info("Live log sources are disabled in Demo Mode.")
 
 if page == "Settings" and not DEMO:
+    st.subheader("Connected AI tools")
+    with st.expander("Connect Browser", expanded=True):
+        connect_browser(DB_PATH)
     st.subheader("Model catalog updates")
     st.caption("Checks five entries on official OpenAI, Google, Anthropic and DeepSeek pages. Other entries are maintained manually.")
     with database(DB_PATH) as db:
@@ -591,7 +650,7 @@ if page == "Settings" and not DEMO:
         learning = dict(db.execute("SELECT source, task_learning FROM source_options"))
     for name, parser in PARSERS.items():
         current = sources.get(name, {})
-        with st.expander(name, expanded=True):
+        with st.expander(name, expanded=False):
             location = st.text_input("Authorized log path", current.get("path", ""), key=f"{name}-path")
             enabled = st.checkbox("Enable source", bool(current.get("enabled")), key=f"{name}-enabled")
             feature_opt_in = st.checkbox("Analyze task text locally and retain derived features",
@@ -652,7 +711,11 @@ if page == "Settings" and not DEMO:
                         st.rerun()
     if st.checkbox("Confirm deletion and pause of all usage sources"):
         if st.button("Delete usage metadata"):
+            cached_bridge(DB_PATH).stop()
+            clear_pairing(DB_PATH)
             with database(DB_PATH) as db:
                 db.execute("UPDATE data_sources SET enabled=0, last_sync=NULL, status=NULL")
                 db.execute("DELETE FROM usage_events")
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name='browser_feedback'").fetchone():
+                    db.execute("DELETE FROM browser_feedback")
                 st.rerun()

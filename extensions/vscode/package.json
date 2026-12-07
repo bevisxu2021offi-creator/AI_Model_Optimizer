@@ -1,7 +1,7 @@
 {
   "name": "ai-optimizer-local",
   "displayName": "AI Optimizer Local",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "publisher": "ai-optimizer-local",
   "engines": {"vscode": "^1.90.0"},
   "main": "./extension.js",
@@ -9,7 +9,8 @@
   "contributes": {
     "commands": [
       {"command":"aiOptimizer.open","title":"AI Optimizer: Open Local App"},
-      {"command":"aiOptimizer.exportUsage","title":"AI Optimizer: Export Usage Entry"}
+      {"command":"aiOptimizer.exportUsage","title":"AI Optimizer: Record Usage Entry"},
+      {"command":"aiOptimizer.recommend","title":"AI Optimizer: Recommend a Model"}
     ]
   }
 }

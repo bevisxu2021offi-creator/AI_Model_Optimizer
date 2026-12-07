@@ -14,11 +14,16 @@ if ! mkdir "$runtime/start.lock" 2>/dev/null; then
   exit 1
 fi
 trap 'rmdir "$runtime/start.lock"' EXIT
-if [[ -f "$runtime/server.pid" ]] && kill -0 "$(cat "$runtime/server.pid")" 2>/dev/null; then
-  echo "The recorded server process is already running."
-  exit 1
-fi
-if /usr/sbin/lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
+listening_pid="$(/usr/sbin/lsof -nP -iTCP:"$port" -sTCP:LISTEN -t 2>/dev/null | head -n 1 || true)"
+if [[ -n "$listening_pid" ]]; then
+  command_line="$(ps -p "$listening_pid" -o command= || true)"
+  if [[ "$command_line" == *"streamlit run $PWD/app.py"* ]] &&
+     curl --silent --fail "http://127.0.0.1:$port/_stcore/health" >/dev/null; then
+    echo "$listening_pid" > "$runtime/server.pid"
+    [[ "${ROUTER_NO_OPEN:-0}" == 1 ]] || open "http://127.0.0.1:$port"
+    echo "AI Optimizer is already running at http://127.0.0.1:$port"
+    exit 0
+  fi
   echo "Port $port is in use. Set ROUTER_PORT to a free port."
   exit 1
 fi
@@ -31,6 +36,13 @@ for ((attempt=0; attempt<50; attempt++)); do
   if curl --silent --fail "http://127.0.0.1:$port/_stcore/health" >/dev/null; then
     [[ "${ROUTER_NO_OPEN:-0}" == 1 ]] || open "http://127.0.0.1:$port"
     echo "AI Optimizer is running at http://127.0.0.1:$port"
+    if [[ "${ROUTER_FOREGROUND:-0}" == 1 ]]; then
+      rmdir "$runtime/start.lock"
+      trap 'kill "$pid" 2>/dev/null || true' INT TERM HUP
+      trap - EXIT
+      echo "Keep this window open. Press Ctrl-C to stop."
+      wait "$pid" || true
+    fi
     exit 0
   fi
   kill -0 "$pid" 2>/dev/null || break
