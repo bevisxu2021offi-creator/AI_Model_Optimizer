@@ -10,11 +10,12 @@ python_bin="${ROUTER_PYTHON:-python3}"
 "$python_bin" -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python - <<'PYTHON'
-import os
-
 from src.collectors.base import database
+from src.paths import history_path
 
-with database(os.environ.get("ROUTER_HISTORY_PATH", "data/personal_history.sqlite")):
+path = history_path()
+with database(path):
     pass
+print(f"History database: {path}")
 PYTHON
-./Launch_AI_Optimizer.command
+[[ "${ROUTER_NO_LAUNCH:-0}" == 1 ]] || ./Launch_AI_Optimizer.command

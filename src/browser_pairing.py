@@ -5,6 +5,7 @@ from http.server import ThreadingHTTPServer
 from threading import Thread
 
 from src.collectors.base import database
+from src.config import BRIDGE_PORT
 from src.collectors.browser_bridge import handler_for
 
 
@@ -27,7 +28,7 @@ class BrowserBridge:
         self.server = None
         self.identity = None
 
-    def start(self, config, port=8515):
+    def start(self, config, port=BRIDGE_PORT):
         if self.identity == (config, port):
             return
         self.stop()

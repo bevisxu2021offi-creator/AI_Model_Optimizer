@@ -11,6 +11,7 @@ import streamlit as st
 
 from src.browser_pairing import BrowserBridge, clear_pairing, pairing
 from src.collectors.base import database
+from src.config import DEMO_PORT
 from src.decisions import save_recommendation
 from src.quick_recommend import PRIORITIES, recommendation
 from src.usage_report import PERIODS, display, html_report, metrics, window
@@ -71,7 +72,7 @@ def onboarding(path):
             st.rerun()
         if st.button("Try Demo"):
             launch_demo()
-            st.link_button("Open Demo", "http://127.0.0.1:8514/")
+            st.link_button("Open Demo", f"http://127.0.0.1:{DEMO_PORT}/")
         if st.button("Skip setup"):
             onboarding_done(path, finish=True)
             st.rerun()

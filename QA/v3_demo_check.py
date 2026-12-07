@@ -1,10 +1,14 @@
 """Run with ROUTER_DEMO=1 server and a synthetic database."""
 import os
+import sys
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
-URL = os.environ.get("ROUTER_TEST_URL", "http://127.0.0.1:8514")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.config import APP_PORT, DEMO_PORT  # noqa: E402
+
+URL = os.environ.get("ROUTER_TEST_URL", f"http://127.0.0.1:{DEMO_PORT}")
 SHOTS = Path("QA/screenshots/v3")
 SHOTS.mkdir(exist_ok=True)
 

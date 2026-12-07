@@ -9,10 +9,11 @@ case "${1:-}" in
     [[ -x .venv/bin/python ]] || { echo "Install first."; exit 1; }
     mkdir -p "$HOME/Library/LaunchAgents"
     .venv/bin/python - "$plist" "$PWD" <<'PY'
-import os
 import plistlib
 import sys
 from pathlib import Path
+
+from src.paths import history_path
 
 dest, root = map(Path, sys.argv[1:])
 with dest.open("wb") as file:
@@ -22,8 +23,7 @@ with dest.open("wb") as file:
         "WorkingDirectory": str(root),
         "StartInterval": 300,
         "RunAtLoad": True,
-        "EnvironmentVariables": {"ROUTER_HISTORY_PATH": str(Path(os.environ.get(
-            "ROUTER_HISTORY_PATH", root / "data/personal_history.sqlite")).resolve())},
+        "EnvironmentVariables": {"ROUTER_HISTORY_PATH": str(history_path().resolve())},
     }, file)
 PY
     launchctl bootout "gui/$id/$key" 2>/dev/null || true

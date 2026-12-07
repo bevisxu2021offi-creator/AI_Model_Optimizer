@@ -31,7 +31,7 @@ python -m pip install -r requirements.txt
 streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-Open http://127.0.0.1:8501. Use **New Task** for one request and **Batch Optimization** for one request per line under a shared budget. RouterBench replay uses training evidence for 11 historical configurations. The separate API catalog uses documented text rates and eligible personal ratings for the selected category. Current configurations with incomplete evidence are visible as candidates.
+Open http://127.0.0.1:8512. Use **New Task** for one request and **Batch Optimization** for one request per line under a shared budget. RouterBench replay uses training evidence for 11 historical configurations. The separate API catalog uses documented text rates and eligible personal ratings for the selected category. Current configurations with incomplete evidence are visible as candidates.
 
 Use **History** to record feedback or import ratings as CSV with `task_category,model_used,quality_score`. Supported categories are `math,code,knowledge,reasoning,general`. Importing the same file twice leaves the original records in place. View the exact model IDs in **Models**. By default the local SQLite database is `data/personal_history.sqlite`.
 

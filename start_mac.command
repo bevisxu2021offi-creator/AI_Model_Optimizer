@@ -1,6 +1,13 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ -z "${ROUTER_RUNTIME_PYTHON:-}" ]] &&
+   ! .venv/bin/python -c "import streamlit" >/dev/null 2>&1; then
+  # A moved or copied project folder leaves .venv pointing at its old location.
+  echo "The Python environment in $PWD/.venv is missing or broken. Rebuilding it..."
+  rm -rf .venv
+  ROUTER_NO_LAUNCH=1 ./install_mac.sh
+fi
 python_runtime="${ROUTER_RUNTIME_PYTHON:-$PWD/.venv/bin/python}"
 [[ -x "$python_runtime" ]] || { echo "Run install_mac.sh first."; exit 1; }
 port="${ROUTER_PORT:-8512}"

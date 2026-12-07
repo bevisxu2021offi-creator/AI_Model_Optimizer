@@ -12,6 +12,8 @@ from pathlib import Path
 
 from src.collectors.base import database, store
 from src.collectors.history_import import records
+from src.config import BRIDGE_PORT
+from src.paths import history_path
 
 ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 8192
@@ -129,11 +131,11 @@ def handler_for(db_path, extension, token, product=False):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("extension_id")
-    parser.add_argument("--port", type=int, default=8515)
+    parser.add_argument("--port", type=int, default=BRIDGE_PORT)
     args = parser.parse_args()
     if not re.fullmatch(r"[a-p]{32}", args.extension_id):
         parser.error("Enter the 32-letter ID displayed by Chrome after loading the extension.")
-    path = Path(os.environ.get("ROUTER_HISTORY_PATH", ROOT / "data/personal_history.sqlite"))
+    path = history_path()
     token = secrets.token_urlsafe(32)
     with HTTPServer(("127.0.0.1", args.port), handler_for(path, args.extension_id, token)) as server:
         print(f"Listening at http://127.0.0.1:{args.port}. Paste this pairing code in the extension: {token}", flush=True)

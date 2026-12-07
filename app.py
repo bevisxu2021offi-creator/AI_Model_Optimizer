@@ -13,6 +13,8 @@ from src.product_ui import cached_bridge, connect_browser, launch_demo, onboardi
 from src.browser_pairing import clear_pairing, pairing
 from src.public_evidence import current_rows, save as save_public_evidence
 from src.decisions import link_execution, migrate_decisions, save_recommendation
+from src.config import DEMO_PORT
+from src.paths import history_path, pop_migration_notice
 from src.demo import DEMO_PATH, demo_enabled, reset_demo, sample_usage
 from src.ml.prediction import SNAPSHOT, PromptPredictor
 from src.model_updates.catalog import apply_verified, check_all as check_catalog, schedule
@@ -31,7 +33,7 @@ from src.task_analyzer import CATEGORIES, analyze, difficulty
 
 ROOT = Path(__file__).resolve().parent
 DEMO = demo_enabled()
-DB_PATH = DEMO_PATH if DEMO else Path(os.environ.get("ROUTER_HISTORY_PATH", ROOT / "data/personal_history.sqlite"))
+DB_PATH = DEMO_PATH if DEMO else history_path()
 FIELDS = ["task_category", "model_used", "quality_score"]
 
 
@@ -106,6 +108,9 @@ outcomes.loc[mismatch, "model_used"] = (outcomes.loc[mismatch, "model_id"]
 feedback = pd.concat([history, browser_feedback, outcomes[["timestamp", "task_category", "model_used", "quality_score"]]],
                      ignore_index=True)
 if not DEMO:
+    legacy = pop_migration_notice(DB_PATH)
+    if legacy:
+        st.sidebar.info(f"Your history was copied from {legacy} to {DB_PATH}. The old file was kept.")
     config = pairing(DB_PATH)
     if config:
         try:
@@ -117,7 +122,7 @@ if not DEMO:
         page = st.sidebar.radio("More tools", ["Advanced routing", "Batch Optimization", "History", "Insights", "Research"])
         if st.sidebar.button("Launch offline Demo"):
             launch_demo()
-            st.sidebar.link_button("Open Demo", "http://127.0.0.1:8514/")
+            st.sidebar.link_button("Open Demo", f"http://127.0.0.1:{DEMO_PORT}/")
         if page == "Advanced routing":
             page = "New Task"
     else:

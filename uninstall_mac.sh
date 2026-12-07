@@ -11,7 +11,9 @@ esac
 ./sync_mac.command disable
 rm -rf .venv .runtime
 if [[ "$choice" == "--delete-data" ]]; then
-  db="${ROUTER_HISTORY_PATH:-data/personal_history.sqlite}"
+  # Same default as src/paths.py on macOS.
+  data_dir="${ROUTER_DATA_DIR:-$HOME/Library/Application Support/AI Optimizer}"
+  db="${ROUTER_HISTORY_PATH:-$data_dir/personal_history.sqlite}"
   rm -f -- "$db" "$db-wal" "$db-shm" "$db-journal"
 fi
 echo "Local runtime removed."
