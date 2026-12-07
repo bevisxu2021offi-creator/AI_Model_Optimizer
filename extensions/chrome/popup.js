@@ -21,8 +21,10 @@ async function request(endpoint, body={}) {
 }
 
 async function refresh() {
-  const state = await chrome.storage.local.get(["enabled","queue","lastStatus","port","token"]);
+  const state = await chrome.storage.local.get(["enabled","queue","lastStatus","port","appPort","token"]);
   if (document.activeElement !== get("port")) get("port").value = state.port || 8515;
+  if (document.activeElement !== get("app-port")) get("app-port").value = state.appPort || 8512;
+  get("open-app").href = "http://127.0.0.1:" + (state.appPort || 8512) + "/";
   get("token").placeholder = state.token ? "Pairing saved" : "";
   for (const checkbox of document.querySelectorAll("[data-host]"))
     checkbox.checked = Boolean(state.enabled?.[checkbox.dataset.host]);
@@ -63,11 +65,13 @@ for (const checkbox of document.querySelectorAll("[data-host]")) {
 get("pair").onclick = async () => {
   const token = get("token").value.trim();
   const port = Number(get("port").value);
-  if (!token || !Number.isInteger(port) || port < 1024 || port > 65535) {
-    status.textContent = "Enter a pairing code and a valid local port.";
+  const appPort = Number(get("app-port").value);
+  const valid = value => Number.isInteger(value) && value >= 1024 && value <= 65535;
+  if (!token || !valid(port) || !valid(appPort)) {
+    status.textContent = "Enter a pairing code and valid local ports.";
     return;
   }
-  await chrome.storage.local.set({token,port});
+  await chrome.storage.local.set({token,port,appPort});
   get("token").value = "";
   await chrome.runtime.sendMessage({type:"sync"});
   await refresh();

@@ -1,0 +1,16 @@
+.git
+.github
+.venv
+.runtime
+.pytest_cache
+**/__pycache__
+*.pyc
+.env
+archive
+QA
+submission/*.zip
+submission/*.pdf
+submission/*.pptx
+data/raw
+data/*.sqlite*
+data/processed/task_model_performance.csv

@@ -8,7 +8,7 @@
 4. Copy the pairing code that the app shows, paste it into the extension's **Settings** and click **Save pairing**.
 5. Optionally allow individual sites (chatgpt.com, claude.ai, gemini.google.com) in the extension, then reload any open chat tabs.
 
-The app runs the local bridge on port 8515 itself, so you do not need a second terminal. The pairing is kept when the app restarts. To unpair, click **Disconnect Chrome** in the app. When the app is closed the extension shows *App not running* and keeps a queue. Click **Retry sync** after you start the app again. Keep the pairing code private.
+The app runs the local bridge on port 8515 itself, so you do not need a second terminal. If you started the app on another port (`ROUTER_PORT`), set **App port** in the extension's Settings so the *Open AI Optimizer* link points to it. If the app shows *Browser bridge port 8515 is already in use*, another copy of the app or a hand-started bridge is holding the port. Close it and reload the app. The pairing is kept when the app restarts. To unpair, click **Disconnect Chrome** in the app. When the app is closed the extension shows *App not running* and keeps a queue. Click **Retry sync** after you start the app again. Keep the pairing code private.
 
 ## Privacy
 

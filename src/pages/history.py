@@ -118,6 +118,8 @@ def render(ctx):
             save_ratings(db_path, frame.itertuples(index=False, name=None),
                          [f"ratings:{signature}:{i}" for i in range(len(frame))])
             st.rerun()
+    if ctx.hosted:
+        return
     confirm = st.checkbox("Confirm deletion of all local ratings")
     if st.button("Delete all personal history", disabled=not confirm):
         with database(db_path) as db:

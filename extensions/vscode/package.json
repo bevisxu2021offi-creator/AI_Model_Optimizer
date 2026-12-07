@@ -7,6 +7,13 @@
   "main": "./extension.js",
   "capabilities": {"untrustedWorkspaces": {"supported": true}},
   "contributes": {
+    "configuration": {
+      "title": "AI Optimizer",
+      "properties": {
+        "aiOptimizer.port": {"type": "integer", "default": 8512, "minimum": 1024, "maximum": 65535,
+          "description": "Port of the local AI Optimizer app (ROUTER_PORT). The default matches .streamlit/config.toml."}
+      }
+    },
     "commands": [
       {"command":"aiOptimizer.open","title":"AI Optimizer: Open Local App"},
       {"command":"aiOptimizer.exportUsage","title":"AI Optimizer: Record Usage Entry"},

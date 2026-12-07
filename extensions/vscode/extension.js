@@ -2,8 +2,10 @@ const vscode = require("vscode");
 const {randomUUID} = require("node:crypto");
 
 function activate(context) {
-  context.subscriptions.push(vscode.commands.registerCommand("aiOptimizer.open", () =>
-    vscode.env.openExternal(vscode.Uri.parse("http://127.0.0.1:8512"))));
+  context.subscriptions.push(vscode.commands.registerCommand("aiOptimizer.open", () => {
+    const port = vscode.workspace.getConfiguration("aiOptimizer").get("port", 8512);
+    return vscode.env.openExternal(vscode.Uri.parse(`http://127.0.0.1:${port}`));
+  }));
   context.subscriptions.push(vscode.commands.registerCommand("aiOptimizer.recommend", async () => {
     const editor = vscode.window.activeTextEditor;
     const selected = editor?.document.getText(editor.selection);

@@ -1,0 +1,76 @@
+# 运行限制：原问题 → 改法 → 怎么验证
+
+V3.2 修复的"只能在作者电脑上、只能在固定文件夹里运行"一类问题。最后一节列出仍未解决的事项。
+
+## C1 文件夹移动后无法运行
+
+- **原问题**：`.venv` 里的脚本（如 `.venv/bin/streamlit`）把创建时的绝对路径写进了 shebang。项目移动或复制后，启动脚本直接报错。
+- **改法**：`run.py start`/`demo` 先用 `.venv` 的 Python 执行 `import streamlit`。失败就删除 `.venv`、按 `install` 流程重建，再继续启动。所有启动方式都改用 `python -m streamlit`，不再调用 venv 里的 streamlit 脚本。
+- **验证**：`tests/test_run.py::test_broken_venv_is_detected`。手工验证：把项目复制到另一个目录，把 `.venv/bin/python` 换成悬空链接，运行 `python3 run.py start`，环境自动重建并在 8512 打开（见最终验收记录）。
+
+## C2 用户数据存在项目文件夹里
+
+- **原问题**：`data/personal_history.sqlite` 和 `.runtime/demo.sqlite` 都在项目目录里，删除或移动项目就会丢数据。
+- **改法**：新增 `src/paths.py`。`data_dir()` 优先读 `ROUTER_DATA_DIR`，否则按系统选择：macOS 为 `~/Library/Application Support/AI Optimizer`，Windows 为 `%APPDATA%\AI Optimizer`，Linux 为 `$XDG_DATA_HOME/ai-optimizer`（默认 `~/.local/share/ai-optimizer`）。`ROUTER_HISTORY_PATH` 仍然优先。首次启动时，如果新位置还没有数据库而旧的 `data/personal_history.sqlite` 存在，就用 SQLite backup API 复制过去（包括 WAL 中已提交的数据），旧文件保留，侧边栏提示一次。复制先写临时文件，再用 `os.link` 原子落位，多个会话同时启动也只复制一次。Demo 数据库改为 `data_dir()/demo.sqlite`；它是合成数据，不需要迁移。
+- **验证**：`tests/test_paths.py`（平台默认目录、环境变量优先级、只复制一次、旧文件保留、提示只出现一次、并发迁移）。手工：在复制出的项目里启动，侧边栏出现提示，新位置的 `history` 行数与旧库一致。
+
+## C3 只支持 macOS 14+ 和 Python 3.14
+
+- **原问题**：`install_mac.sh` 用 `uname`、`sw_vers` 拒绝非 macOS 系统，并要求 Python 版本恰好是 3.14。启动脚本依赖 `lsof`、`open`、`ps` 等 macOS 命令。
+- **改法**：`run.py` 只用标准库，可以在任何 Python 3.9+ 下运行。它会挑选 3.12 及以上的解释器建环境（`ROUTER_PYTHON`、当前解释器、PATH 上的 `python3.14/3.13/3.12`）。端口检测改用 `socket`，打开浏览器改用 `webbrowser.open`，健康检查改用 `urllib`。进程识别在 Windows 用 PowerShell `Get-CimInstance`，其他系统用 `ps`；结束进程在 Windows 用 `taskkill`。
+- **验证**：`tests/test_run.py`（端口探测、只依赖标准库）。全部测试在 Python 3.12 和 3.14 下通过。CI 在 Ubuntu 和 macOS 上运行（C12）。
+
+## C4 端口混乱
+
+- **原问题**：README 写 8501，脚本用 8512，Demo 用 8514，桥接用 8515。Chrome 插件和 VS Code 插件把 8512 写死。
+- **改法**：端口统一定义在 `src/config.py`（`APP_PORT=8512`、`DEMO_PORT=8514`、`BRIDGE_PORT=8515`），`.streamlit/config.toml` 设 `port = 8512`。Chrome 插件 Settings 新增 **App port**，"Open AI Optimizer"链接按它生成。VS Code 插件新增 `aiOptimizer.port` 设置。
+- **验证**：`tests/test_paths.py::test_ports_are_centralised`；`git grep -E "85(01|12|14|15)" -- '*.py'` 除 `src/config.py` 和断言端口值的测试外没有结果。
+
+## C5 Try Demo 依赖 .command 文件
+
+- **原问题**：按钮直接执行 `Launch_Demo.command`，在 Windows、Linux 和云端点了没有反应。
+- **改法**：改为 `sys.executable run.py demo`，三种系统都能用。托管模式下隐藏按钮，并在侧边栏说明原因（`src/hosting.py` `demo_launch_supported()`）。
+- **验证**：`tests/test_hosted.py::test_hosted_hides_local_machine_features`。
+
+## C6 后台同步只能在 Mac 上用，而且写死项目路径
+
+- **原问题**：LaunchAgent 里的 Python 和项目路径是固定的，项目移动后静默失效。其他系统没有任何说明。
+- **改法**：`run.py sync enable` 写入当前 `.venv` 的 Python、当前项目目录和 `history_path()`（即 `data_dir()` 下的数据库）。`run.py start` 检查 plist 里的路径；路径不存在或指向别的项目目录时，提示重新运行 `python run.py sync enable`。非 macOS 系统在 Settings 显示"暂不支持后台同步，可以手动点同步"；`run.py sync enable` 也给出同样的说明。
+- **验证**：`tests/test_run.py::test_sync_job_uses_current_paths`、`test_stale_sync_job_is_reported`。
+
+## C7 不能安全地给别人在线用
+
+- **原问题**：所有访客共用一个数据库，能看到配对码、删除全部数据，还能让服务器读取任意路径。
+- **改法**：设置 `ROUTER_HOSTED=1`，或在 `st.secrets` 中设 `hosted = true`，即进入托管模式（`src/hosting.py`）。每个浏览器会话用自己的 `data_dir()/sessions/<随机id>.sqlite`，id 只存在 `st.session_state` 里，超过 24 小时未使用的会话库会被清理。托管模式下：
+  - 不启动 Chrome 桥接（不占用 8515）；
+  - 隐藏 Chrome 配对、模型目录联网检查与计划、本地日志路径与同步、"删除全部用量"、"删除全部历史"、Demo 启动按钮；
+  - 不迁移项目里的旧数据库；
+  - 页面顶部提示"试用版，数据只保存在本次会话"。
+- **验证**：`tests/test_hosted.py`。其中包括对照实验（本地模式会启动桥接，托管模式不会），以及两个会话的数据互不可见。
+
+## C8 别人很难装上
+
+- **原问题**：只有 macOS 双击安装一种方式。
+- **改法**：新增 `Dockerfile`（`python:3.12-slim`，非 root 用户，暴露 8512，`/data` 挂载为 volume，`ROUTER_DATA_DIR=/data`，带健康检查）和 `.dockerignore`（不打包 `.venv`、个人数据库和原始数据）。README 提供三种安装方式：Mac 双击 / 命令行 / Docker。
+- **验证**：本机没有 Docker，因此 CI 增加 `docker` 任务：构建镜像、启动容器、请求 `/_stcore/health`（C12）。
+
+## C9 Chrome 配对文档过时，端口冲突时没有明确提示
+
+- **原问题**：插件 README 还写着"手动运行 browser_bridge"，而这样做会和应用抢 8515 端口。冲突时界面只显示一句含糊的警告。
+- **改法**：`extensions/chrome/README.md` 只介绍在 Settings → Connect Browser 配对的流程。手动方式放进"高级"小节，并写明不要和应用同时运行。端口被占用时，侧边栏和配对表单都显示同一条明确提示：8515 端口被占用、可能的原因、怎么处理（`src/product_ui.py` `BRIDGE_BUSY`）。
+- **验证**：test_pages；人工阅读 README。
+
+## 其他"只能在作者电脑上运行"的问题
+
+| 位置 | 问题 | 处理 |
+|---|---|---|
+| `run.py`（原 `start_mac.command`） | `.runtime/server.pid` 只记录 PID。同一目录同时运行两个实例时，会把别的端口上的服务当成自己的 | pid 文件改为 `PID PORT`，只认同一端口（`tests/test_run.py::test_pid_file_is_tied_to_its_port`） |
+| `run.py` | 上次启动崩溃后，`start.lock` 永远残留，再也无法启动 | 超过 5 分钟的锁视为残留并清除 |
+| `src/paths.py` 迁移 | 两个浏览器标签同时首次打开时，迁移会互相覆盖临时文件（实测出现 `attempt to write a readonly database`） | 临时文件唯一命名，用 `os.link` 原子落位（`test_concurrent_migrations_leave_one_complete_copy`） |
+| `research/course_mapping*.md` | 引用了作者桌面上的课程 PDF 路径 | 只是文档说明，不影响运行，保留 |
+
+## 仍未解决
+
+- Windows 与 Linux 没有在真机上手工测试过。CI 只在 Ubuntu 和 macOS 上运行 pytest，`.bat` 文件没有自动化测试。
+- Windows 上暂不支持后台同步（Task Scheduler），需要在 Settings 手动同步。
+- Docker 容器里，Chrome 桥接只监听容器内的 127.0.0.1，宿主机上的 Chrome 连不上。需要插件时请用本地安装方式。

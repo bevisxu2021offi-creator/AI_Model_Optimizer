@@ -36,7 +36,8 @@
 <p>Open AI Optimizer → Settings → Connect Browser. Copy this ID once and paste the pairing code below.</p>
 <code id="extension-id"></code>
 <label for="token">Pairing code</label><input id="token" type="password" autocomplete="off">
-<label for="port">Local port</label><input id="port" type="number" min="1024" max="65535" value="8515">
+<label for="port">Bridge port</label><input id="port" type="number" min="1024" max="65535" value="8515">
+<label for="app-port">App port</label><input id="app-port" type="number" min="1024" max="65535" value="8512">
 <button class="primary" id="pair">Save pairing</button>
 <h2>Capture activity</h2>
 <p>Choose each site. The extension sends estimates and derived metadata to the paired local app. Reload an open chat page after granting permission.</p>
@@ -46,6 +47,6 @@
 <button id="sync">Retry sync</button> <button id="clear">Clear pending queue</button>
 </section>
 </main>
-<footer><a href="http://127.0.0.1:8512/" target="_blank" rel="noopener noreferrer">Open AI Optimizer</a></footer>
+<footer><a id="open-app" href="http://127.0.0.1:8512/" target="_blank" rel="noopener noreferrer">Open AI Optimizer</a></footer>
 <script src="popup.js"></script>
 </html>

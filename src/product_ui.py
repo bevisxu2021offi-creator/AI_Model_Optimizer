@@ -12,13 +12,16 @@ import streamlit as st
 
 from src.browser_pairing import BrowserBridge, clear_pairing, pairing
 from src.collectors.base import database
-from src.config import DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_PORT, DEMO_TASKS_PATH, RATING_SCORES
+from src.config import BRIDGE_PORT, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_PORT, DEMO_TASKS_PATH, RATING_SCORES
 from src.decisions import save_recommendation
+from src.hosting import demo_launch_supported
 from src.quick_recommend import PRIORITIES, recommendation
 from src.state import load_registry
 from src.usage_report import PERIODS, display, html_report, metrics, window
 
 TOOLS = ["ChatGPT", "Claude", "Gemini", "Claude Code", "Codex", "Gemini CLI"]
+BRIDGE_BUSY = (f"Browser bridge port {BRIDGE_PORT} is already in use, so Chrome cannot connect. "
+               "Close any `python -m src.collectors.browser_bridge` window or other copy of AI Optimizer, then reload.")
 
 
 @st.cache_resource
@@ -44,7 +47,9 @@ def connect_browser(path):
             if st.form_submit_button("Create pairing code"):
                 try:
                     bridge.start(pairing(path, extension))
-                except (ValueError, OSError) as error:
+                except OSError:
+                    st.error(BRIDGE_BUSY)
+                except ValueError as error:
                     st.error(str(error))
                 else:
                     st.rerun()
@@ -64,7 +69,7 @@ def launch_demo():
                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
-def onboarding(path):
+def onboarding(path, hosted=False):
     st.markdown("## Start here")
     stage = st.session_state.get("onboarding", 0)
     if stage == 0:
@@ -72,7 +77,7 @@ def onboarding(path):
         if st.button("Start using", type="primary"):
             st.session_state.onboarding = 1
             st.rerun()
-        if st.button("Try Demo"):
+        if demo_launch_supported(hosted)[0] and st.button("Try Demo"):
             launch_demo()
             st.link_button("Open Demo", f"http://127.0.0.1:{DEMO_PORT}/")
         if st.button("Skip setup"):

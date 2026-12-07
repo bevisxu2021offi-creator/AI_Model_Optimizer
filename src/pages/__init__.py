@@ -14,3 +14,4 @@ class Context:
     prefs: Personalization
     half_life: int
     prior: int
+    hosted: bool = False
