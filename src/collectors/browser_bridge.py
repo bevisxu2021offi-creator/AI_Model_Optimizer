@@ -7,17 +7,15 @@ import secrets
 from datetime import datetime, timezone
 from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from pathlib import Path
 
 from src.collectors.base import database, store
 from src.collectors.history_import import records
-from src.config import BRIDGE_PORT
+from src.config import BRIDGE_PORT, CATEGORIES, RATING_SCORES
 from src.paths import history_path
 
-ROOT = Path(__file__).resolve().parents[2]
 LIMIT = 8192
 PROVIDERS = {"ChatGPT", "Claude", "Gemini"}
-CATEGORIES = {"code", "math", "knowledge", "reasoning", "general"}
+
 ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input_tokens",
            "output_tokens", "total_tokens", "duration", "retry_count", "displayed_model"}
 
@@ -72,20 +70,16 @@ def handler_for(db_path, extension, token, product=False):
                     elif self.path == "/feedback":
                         if not isinstance(payload, dict):
                             raise ValueError
-                        import pandas as pd
+                        from src.state import load_registry
 
-                        catalog = pd.read_csv(ROOT / "data/model_registry.csv")
                         model, category, rating = (payload.get(key) for key in ("model", "category", "rating"))
-                        scores = {"Good": 1., "Okay": .5, "Poor": 0.}
-                        if (not isinstance(model, str) or model not in set(catalog.model_id)
-                                or category not in CATEGORIES or rating not in scores):
+                        if (not isinstance(model, str) or model not in load_registry().index
+                                or category not in CATEGORIES or rating not in RATING_SCORES):
                             raise ValueError
                         with database(db_path) as db:
-                            db.execute("""CREATE TABLE IF NOT EXISTS browser_feedback(
-                                id TEXT PRIMARY KEY,timestamp TEXT,task_category TEXT,model_used TEXT,quality_score REAL
-                            )""")
                             db.execute("INSERT INTO browser_feedback VALUES(?,?,?,?,?)",
-                                       (str(uuid4()),datetime.now(timezone.utc).isoformat(),category,model,scores[rating]))
+                                       (str(uuid4()), datetime.now(timezone.utc).isoformat(), category, model,
+                                        RATING_SCORES[rating]))
                         self.respond(200, {"saved": True})
                     else:
                         import pandas as pd

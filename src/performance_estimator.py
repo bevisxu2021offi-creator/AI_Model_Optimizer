@@ -21,7 +21,3 @@ def matrices(categories: pd.Series, stats: pd.DataFrame):
         result.append(values)
     return tuple(result)
 
-
-def task_model_matrices(test_tasks, training):
-    categories = test_tasks.groupby("task_id")["task_category"].first()
-    return matrices(categories, category_statistics(training))

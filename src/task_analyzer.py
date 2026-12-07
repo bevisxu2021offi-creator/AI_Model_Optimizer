@@ -1,6 +1,6 @@
 import re
 
-CATEGORIES = ("math", "code", "knowledge", "reasoning", "general")
+from src.config import CATEGORIES  # noqa: F401  (re-exported for existing imports)
 
 
 def analyze(task):

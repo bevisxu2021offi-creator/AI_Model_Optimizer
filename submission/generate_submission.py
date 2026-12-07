@@ -144,7 +144,7 @@ def make_pdf():
             story.append(Paragraph(escape(line).replace("Σ_(i)", "Σ<sub>i</sub>").replace("Σ_(j)", "Σ<sub>j</sub>").replace("\n", "<br/>"), styles["BodyText"]))
         story.append(Spacer(1, 5))
 
-    shot = ROOT / "QA/screenshots/v3/demo-recommendation.png"
+    shot = ROOT / "submission/assets/demo-recommendation.png"
     if shot.exists():
         story.append(PageBreak())
         story.append(Paragraph("Appendix C · Offline recommendation", styles["Heading1"]))

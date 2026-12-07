@@ -9,7 +9,7 @@ Release notes for versions before V3.1. The current instructions are in the [REA
 - Offline classroom demo (`Launch_Demo.command`, port 8514, `.runtime/demo.sqlite`).
 - Pages: **New Task** for one request, **Batch Optimization** for one request per line under a shared budget. RouterBench replay uses training evidence for 11 historical configurations. A separate API catalog uses documented text rates and eligible personal ratings for the selected category. Current configurations with incomplete evidence are shown as candidates.
 - Current-model catalog checks cover five registered OpenAI, Google, Anthropic and DeepSeek entries. They run only when enabled in Settings and the optional macOS background sync job is active.
-- See [course mapping](../research/course_mapping_v3.md) and the [final report](../QA/V3_FINAL_REPORT.md).
+- See [course mapping](../research/course_mapping_v3.md) and the [final report](../archive/QA/V3_FINAL_REPORT.md).
 
 ## V2 — local app on macOS
 
@@ -19,4 +19,4 @@ Release notes for versions before V3.1. The current instructions are in the [REA
 - `./sync_mac.command enable` installs a user LaunchAgent that syncs enabled sources every five minutes and at login. `./sync_mac.command disable` removes it.
 - **History** imports ratings as CSV (`task_category,model_used,quality_score`, categories `math,code,knowledge,reasoning,general`) and usage as CSV/JSON with an ISO 8601 timestamp including a timezone. Optional fields: `model_id`, `model_version`, `session_id`, `total_tokens`, `token_measurement`, `actual_cost`, `estimated_cost`, `task_category`, `quality_score`. Imported quality needs `quality_measurement=observed` or `user_rating`. Use a stable `source_event_id` when available. Imports are idempotent. Auto-import never infers quality from token counts, retries or session completion.
 - The Chrome extension originally paired through a manually started bridge (`python -m src.collectors.browser_bridge EXTENSION_ID`). The VS Code extension provides manual metadata export.
-- See the [V2 final report](../QA/V2_FINAL_REPORT.md).
+- See the [V2 final report](../archive/QA/V2_FINAL_REPORT.md).

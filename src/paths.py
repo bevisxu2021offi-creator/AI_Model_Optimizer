@@ -12,12 +12,22 @@ NOTICE = ".legacy-migration-notice"
 
 
 def data_dir():
+    """ROUTER_DATA_DIR, else the platform's per-user application data folder."""
     override = os.environ.get("ROUTER_DATA_DIR")
     if override:
         return Path(override).expanduser()
     if sys.platform == "darwin":
         return Path.home() / "Library/Application Support/AI Optimizer"
-    return Path.home() / ".ai-optimizer"
+    if sys.platform == "win32":
+        appdata = os.environ.get("APPDATA")
+        return (Path(appdata) if appdata else Path.home() / "AppData/Roaming") / "AI Optimizer"
+    xdg = os.environ.get("XDG_DATA_HOME")
+    return (Path(xdg) if xdg else Path.home() / ".local/share") / "ai-optimizer"
+
+
+def demo_path():
+    """The classroom demo's own database, kept apart from personal history."""
+    return data_dir() / "demo.sqlite"
 
 
 def migrate_legacy_history(target, legacy=LEGACY_HISTORY):

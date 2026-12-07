@@ -40,6 +40,14 @@ def database(path):
                         backup.unlink(missing_ok=True)
                         raise
         db.executescript("""
+            CREATE TABLE IF NOT EXISTS history (
+                task_id TEXT PRIMARY KEY, timestamp TEXT, task_category TEXT, task_difficulty TEXT,
+                model_recommended TEXT, model_used TEXT, success INTEGER, quality_score REAL,
+                user_satisfaction REAL, revisions INTEGER, actual_cost REAL, completion_time REAL, feedback TEXT
+            );
+            CREATE TABLE IF NOT EXISTS browser_feedback (
+                id TEXT PRIMARY KEY, timestamp TEXT, task_category TEXT, model_used TEXT, quality_score REAL
+            );
             CREATE TABLE IF NOT EXISTS data_sources (
                 source TEXT PRIMARY KEY, path TEXT NOT NULL, enabled INTEGER NOT NULL,
                 last_sync TEXT, status TEXT

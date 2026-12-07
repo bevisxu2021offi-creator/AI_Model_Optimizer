@@ -1,6 +1,5 @@
 """Shared local recommendation flow for the app and paired browser."""
 from functools import lru_cache
-from pathlib import Path
 
 import pandas as pd
 
@@ -10,9 +9,10 @@ from src.model_updates.catalog import apply_verified
 from src.optimizer import solve_assignment
 from src.personalization import rating_evidence
 from src.public_evidence import current_rows
+from src.config import DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
+from src.state import browser_feedback, load_registry
 from src.task_analyzer import analyze, difficulty
 
-ROOT = Path(__file__).resolve().parents[1]
 PRIORITIES = ("Balanced", "Best Quality", "Lowest Cost")
 _DESTINATIONS = {"OpenAI": "https://chatgpt.com/", "Anthropic": "https://claude.ai/",
                  "Google": "https://gemini.google.com/", "DeepSeek": "https://chat.deepseek.com/",
@@ -25,7 +25,8 @@ def predictor():
     return PromptPredictor()
 
 
-def recommendation(db_path, task, priority="Balanced", budget=.01, floor=.55, source="Automatic", demo=False):
+def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, floor=DEFAULT_QUALITY_FLOOR,
+                   source="Automatic", demo=False):
     if not isinstance(task, str) or not 0 < len(task.strip()) <= 6000:
         raise ValueError("Enter one task, up to 6,000 characters.")
     if priority not in PRIORITIES or source not in {"Automatic", "Current models", "Benchmark preview"}:
@@ -33,7 +34,7 @@ def recommendation(db_path, task, priority="Balanced", budget=.01, floor=.55, so
     categories, scores, costs = predictor().predict([task])
     category = str(categories[0])
     tools = analyze(task)[1]
-    registry = pd.read_csv(ROOT / "data/model_registry.csv").set_index("model_id")
+    registry = load_registry()
     with database(db_path) as db:
         if not demo:
             registry = apply_verified(db, registry)
@@ -41,12 +42,8 @@ def recommendation(db_path, task, priority="Balanced", budget=.01, floor=.55, so
         outcomes = pd.read_sql_query(
             """SELECT timestamp, task_category, model_id AS model_used, model_version, quality_score
                FROM usage_events WHERE quality_measurement IN ('observed','user_rating')""", db)
-        history_exists = db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='history'").fetchone()
-        personal = pd.read_sql_query(
-            "SELECT timestamp, task_category, model_used, quality_score FROM history", db) if history_exists else outcomes.iloc[:0]
-        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='browser_feedback'").fetchone():
-            browser = pd.read_sql_query("SELECT timestamp,task_category,model_used,quality_score FROM browser_feedback", db)
-            personal = pd.concat([personal,browser],ignore_index=True)
+        personal = pd.concat([pd.read_sql_query("SELECT timestamp, task_category, model_used, quality_score FROM history", db),
+                              browser_feedback(db)], ignore_index=True)
     versions = outcomes.model_used.map(registry.version)
     outcomes = outcomes[outcomes.model_version.isna() | outcomes.model_version.eq(versions)]
     evidence = rating_evidence(pd.concat([personal, outcomes], ignore_index=True), 30)

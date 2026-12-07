@@ -1,6 +1,6 @@
 # 课堂离线演示
 
-完成一次安装后，双击 `Launch_Demo.command`。左栏点击 **Start Guided Demo**，用 Previous、Next 或 Restart guide 控制顺序。
+完成一次安装后，双击 `Demo.command`。左栏点击 **Start Guided Demo**，用 Previous、Next 或 Restart guide 控制顺序。
 
 1. 在 **AI Usage** 查看合成记录；点 **Run Sample Collectors** 重复执行真实解析流程。
 2. 在 **Recommend** 点 **Load example task** 加载编程预设，然后点 **Recommend**，说明当前是历史基准预测和本地求解。

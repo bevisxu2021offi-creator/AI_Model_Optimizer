@@ -21,7 +21,7 @@ COLUMNS = ["task_id", "task_category", "split", "model_id", "quality_score", "co
 FLOORS = (0.50, 0.55)
 MULTIPLIERS = (0.8, 1.0, 1.2, 1.5, 2.0, 3.0)
 MARGINS = (0, 0.5, 1, 1.96, 3)
-OUTPUT = ROOT / "experiments"
+OUTPUT = ROOT / "experiments/v2"
 
 
 class Batch:

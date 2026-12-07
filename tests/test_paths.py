@@ -19,7 +19,13 @@ def test_data_dir_platform_defaults(monkeypatch, tmp_path):
     monkeypatch.setattr(paths.sys, "platform", "darwin")
     assert paths.data_dir() == tmp_path / "Library/Application Support/AI Optimizer"
     monkeypatch.setattr(paths.sys, "platform", "linux")
-    assert paths.data_dir() == tmp_path / ".ai-optimizer"
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    assert paths.data_dir() == tmp_path / ".local/share/ai-optimizer"
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    assert paths.data_dir() == tmp_path / "xdg/ai-optimizer"
+    monkeypatch.setattr(paths.sys, "platform", "win32")
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    assert paths.data_dir() == tmp_path / "Roaming/AI Optimizer"
 
 
 def test_history_path_override_wins(monkeypatch, tmp_path):
@@ -53,7 +59,7 @@ def test_ports_are_centralised():
     assert (config.APP_PORT, config.DEMO_PORT, config.BRIDGE_PORT) == (8512, 8514, 8515)
     toml = tomllib.loads((ROOT / ".streamlit/config.toml").read_text())
     assert toml["server"]["port"] == config.APP_PORT
-    for script in ["start_mac.command", "Launch_Demo.command", "install_mac.sh"]:
+    for script in ["run.py", "Install.command", "Start.command", "Demo.command", "Install.bat", "Start.bat", "Demo.bat"]:
         assert ".venv/bin/streamlit" not in (ROOT / script).read_text()
 
 

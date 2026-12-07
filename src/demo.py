@@ -4,9 +4,10 @@ from pathlib import Path
 
 from src.collectors import claude_code, codex
 from src.collectors.base import database, store
+from src.paths import demo_path
 
 ROOT = Path(__file__).resolve().parents[1]
-DEMO_PATH = ROOT / ".runtime/demo.sqlite"
+DEMO_PATH = demo_path()
 
 
 def demo_enabled():

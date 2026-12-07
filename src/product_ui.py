@@ -2,6 +2,7 @@
 import json
 import sqlite3
 import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
@@ -11,9 +12,10 @@ import streamlit as st
 
 from src.browser_pairing import BrowserBridge, clear_pairing, pairing
 from src.collectors.base import database
-from src.config import DEMO_PORT
+from src.config import DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_PORT, DEMO_TASKS_PATH, RATING_SCORES
 from src.decisions import save_recommendation
 from src.quick_recommend import PRIORITIES, recommendation
+from src.state import load_registry
 from src.usage_report import PERIODS, display, html_report, metrics, window
 
 TOOLS = ["ChatGPT", "Claude", "Gemini", "Claude Code", "Codex", "Gemini CLI"]
@@ -58,8 +60,8 @@ def onboarding_done(path, finish=False):
 
 def launch_demo():
     root = Path(__file__).resolve().parents[1]
-    subprocess.Popen([str(root / "Launch_Demo.command")], cwd=root, start_new_session=True,
-                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    subprocess.Popen([sys.executable, str(root / "run.py"), "demo"], cwd=root, start_new_session=True,
+                     stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def onboarding(path):
@@ -95,16 +97,15 @@ def onboarding(path):
 
 def recommend_page(path, demo=False):
     if demo and st.button("Load example task"):
-        presets = Path(__file__).resolve().parents[1] / "demo/tasks.json"
-        st.session_state.quick_task = json.loads(presets.read_text())["Coding"]
+        st.session_state.quick_task = json.loads(DEMO_TASKS_PATH.read_text())["Coding"]
     st.caption("Find the right AI for your next task.")
     with st.form("quick-recommend"):
         task = st.text_area("What do you want to accomplish?", key="quick_task",
                             placeholder="Help me check this project plan for risks…", max_chars=6000)
         priority = st.radio("Priority", PRIORITIES, horizontal=True)
         with st.expander("Advanced Options"):
-            budget = st.number_input("Maximum budget (USD)", min_value=0., value=.01, format="%.6f")
-            floor = st.slider("Minimum estimated quality", 0., 1., .55, .01)
+            budget = st.number_input("Maximum budget (USD)", min_value=0., value=DEFAULT_BUDGET, format="%.6f")
+            floor = st.slider("Minimum estimated quality", 0., 1., DEFAULT_QUALITY_FLOOR, .01)
             source = st.selectbox("Evidence", ["Automatic", "Current models", "Benchmark preview"],
                                   disabled=demo, index=2 if demo else 0)
             st.caption("For capacity, reasoning, privacy, tools or batch constraints, use Advanced routing in More.")
@@ -160,17 +161,17 @@ def recommend_page(path, demo=False):
         st.caption("Recommendation saved to History.")
     with st.expander("Record result"):
         st.caption("Rate the model you actually used. Historical previews may not be available today.")
-        registry = pd.read_csv(Path(__file__).resolve().parents[1] / "data/model_registry.csv")
-        model_labels = dict(zip(registry.model_id,registry.display_name))
+        registry = load_registry()
+        model_labels = registry.display_name.to_dict()
         models = list(model_labels) + ([model["model"]] if demo else [])
         with st.form("record-quick"):
             actual = st.selectbox("Model used", models, index=None, format_func=lambda item: model_labels.get(item,item))
-            rating = st.radio("How did it go?", ["Good","Okay","Poor"], horizontal=True)
+            rating = st.radio("How did it go?", list(RATING_SCORES), horizontal=True)
             if st.form_submit_button("Save result"):
                 if not actual:
                     st.error("Choose the model you used.")
                 else:
-                    score = {"Good":1., "Okay":.5, "Poor":0.}[rating]
+                    score = RATING_SCORES[rating]
                     with database(path) as db:
                         db.execute("""INSERT INTO history(task_id,timestamp,task_category,task_difficulty,
                                    model_recommended,model_used,quality_score) VALUES(?,?,?,?,?,?,?)""",

@@ -16,4 +16,4 @@ My Usage 按日期、模型和任务类别提供用量分布、可观测与估�
 
 Chrome 扩展按开发者模式交付，尚未提交 Chrome Web Store。真实登录的 ChatGPT、Claude、Gemini 及个人 CLI 日志未经验证。没有招募新用户，也没有做完整的无障碍验收。常驻后台采集仍沿用已有同步工具和手动配置。macOS 的全新机器下载、Finder 双击和系统权限对话框需在目标机器实测。VS Code 在真实扩展宿主中验证激活和命令注册，选区与系统剪贴板的完整手动操作仍须验收。
 
-[快速开始](../docs/QUICK_START.md) · [Chrome 指南](../docs/CHROME_EXTENSION_GUIDE.md) · [课堂演示指南](../docs/DEMO_GUIDE.md) · [操作对比](V3_1_USABILITY_COMPARISON.md) · [实测结果](V3_1_TEST_RESULTS.md) · [截图](screenshots/v3_1/)
+[快速开始](../docs/QUICK_START.md) · [Chrome 指南](../docs/CHROME_EXTENSION_GUIDE.md) · [课堂演示指南](../docs/DEMO_GUIDE.md) · [操作对比](../archive/QA/V3_1_USABILITY_COMPARISON.md) · [实测结果](../archive/QA/V3_1_TEST_RESULTS.md) · [截图](screenshots/v3_1/after/)

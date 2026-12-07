@@ -2,16 +2,16 @@
 
 ## 安装和启动
 
-macOS 14 或更新版本需要 Python 3.12 或更高版本。首次在项目目录运行 `./install_mac.sh`。以后双击 `Launch_AI_Optimizer.command` 即可打开正式应用，默认地址是 http://127.0.0.1:8512。用 `stop_mac.command` 停止。升级时在同一目录重新运行安装命令，SQLite 数据仍保存在原处。
+macOS 14 或更新版本需要 Python 3.12 或更高版本。首次在项目目录运行 `Install.command`（或 `python3 run.py install`）。以后双击 `Start.command` 即可打开正式应用，默认地址是 http://127.0.0.1:8512。用 `python3 run.py stop` 停止。升级时在同一目录重新运行安装命令，SQLite 数据仍保存在原处。
 
-课堂演示双击 `Launch_Demo.command`，默认地址是 http://127.0.0.1:8514。首次安装好依赖后，演示可离线运行。它用独立的 `.runtime/demo.sqlite` 和合成用量记录。左侧 **Reset Demo** 恢复初始示例。停止演示运行 `./stop_mac.command --demo`。
+课堂演示双击 `Demo.command`，默认地址是 http://127.0.0.1:8514。首次安装好依赖后，演示可离线运行。它用独立的 数据目录下的 `demo.sqlite`（与个人数据库分开） 和合成用量记录。左侧 **Reset Demo** 恢复初始示例。停止演示运行 `python3 run.py stop --demo`。
 
 ## 数据和授权
 
 - 在 **Settings** 里填写你愿意授权的日志文件或目录。Claude Code 常见位置是 `~/.claude/projects`，Codex 常见位置是 `~/.codex/sessions`。保存后先预览，再手动同步。
 - 采集默认只保留元数据。勾选本地任务分析后，可提取类别、难度、长度和工具需求。数据库只保留派生特征。
 - 在 **AI Usage** 查看真实日志计数和估算 Token。网页 Token 使用可见文字的字节数估算。缺失字段保持未知。订阅费、账单金额和 API 估算费用是不同的数据。
-- 需要定期同步时运行 `./sync_mac.command enable`。用 `./sync_mac.command disable` 停止后台同步。每个来源也可以在 Settings 单独暂停。
+- 需要定期同步时运行 `python3 run.py sync enable`。用 `python3 run.py sync disable` 停止后台同步。每个来源也可以在 Settings 单独暂停。
 
 ## Chrome 和 VS Code
 
@@ -29,7 +29,7 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 
 ## 导出、删除和卸载
 
-正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，其他系统为 `~/.ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `./uninstall_mac.sh --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。
+正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，其他系统为 `~/.ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `python3 run.py uninstall --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。
 
 ## V3 补全版
 

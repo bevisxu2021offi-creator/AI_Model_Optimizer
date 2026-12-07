@@ -10,9 +10,9 @@ AI Optimizer recommends which AI model to use for a task. It works from local ev
 
 Requirements: macOS 14 or later and Python 3.12 or later from [python.org](https://www.python.org/downloads/).
 
-1. Double-click `Install_AI_Optimizer.command`. It creates `.venv`, installs the dependencies and opens the app.
-2. After that, double-click `Launch_AI_Optimizer.command` to start the app. It opens http://127.0.0.1:8512.
-3. To stop the app, run `./stop_mac.command`.
+1. Double-click `Install.command`. It creates `.venv`, installs the dependencies and opens the app.
+2. After that, double-click `Start.command` to start the app. It opens http://127.0.0.1:8512.
+3. To stop the app, run `python3 run.py stop`.
 
 If macOS blocks a `.command` file the first time, right-click it and choose **Open**.
 
@@ -57,7 +57,7 @@ Set `ROUTER_DATA_DIR` to use another folder, or `ROUTER_HISTORY_PATH` to point a
 
 The demo uses synthetic data and a bundled model snapshot, so it needs no network after installation. It never touches your own history.
 
-- Mac: double-click `Launch_Demo.command`. It opens http://127.0.0.1:8514. Stop it with `./stop_mac.command --demo`.
+- Mac: double-click `Demo.command`. It opens http://127.0.0.1:8514. Stop it with `python3 run.py stop --demo`.
 - Any system: set `ROUTER_DEMO=1`, then run Streamlit on port 8514:
 
   ```bash
@@ -82,11 +82,11 @@ The app runs the local bridge itself. Full details are in [extensions/chrome/REA
 ## FAQ
 
 **I moved or copied the project folder and it no longer starts.**
-`.venv` stores the absolute path of the folder it was created in. On a Mac, `Launch_AI_Optimizer.command` detects this, rebuilds `.venv` and starts the app. With a manual install, delete `.venv` and repeat the manual install steps. Your history is stored outside the project folder, so it is kept either way.
+`.venv` stores the absolute path of the folder it was created in. On a Mac, `Start.command` detects this, rebuilds `.venv` and starts the app. With a manual install, delete `.venv` and repeat the manual install steps. Your history is stored outside the project folder, so it is kept either way.
 
 **"Port 8512 is in use".**
-Another copy of the app, or another program, is using the port. Stop the other copy (`./stop_mac.command`) or pick a free port:
-`ROUTER_PORT=8520 ./Launch_AI_Optimizer.command` on a Mac, or `python -m streamlit run app.py --server.port 8520` anywhere.
+Another copy of the app, or another program, is using the port. Stop the other copy (`python3 run.py stop`) or pick a free port:
+`ROUTER_PORT=8520 python3 run.py start` on a Mac, or `python -m streamlit run app.py --server.port 8520` anywhere.
 "Browser bridge port is busy" means port 8515 is taken, usually by a hand-started `browser_bridge`. Close it and reload the page.
 
 **Which Python version do I need?**
