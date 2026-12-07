@@ -1,105 +1,101 @@
-# Adaptive AI Model Routing
+# AI Model Routing with Learning and Optimization
 
-IEOR 240 · University of California, Berkeley · Fall 2026
+UC Berkeley · Master of Analytics · IEOR 240 · Fall 2026
 
-Team members: [Submission blocker: enter the confirmed team roster]
+Team: [Submission blocker: add the confirmed team roster]
 
-Video: [Submission blocker: add the team’s Box or Google Drive share link]
+Video: [Submission blocker: add the Box or Google Drive share link]
 
-## 1. Motivation and related work
+## 1. Motivation and data
 
-Different AI models can answer the same task at different costs and with different success rates. A team with a shared budget needs to decide which tasks get which models. It may also limit how many requests go to one model. We ask how much observed quality changes as the estimated budget increases under these constraints.
+Model choice affects quality and cost. A team with many requests also has to fit a shared budget and model capacity. We learn estimates from completed benchmark tasks and test whether those estimates improve assignments on new tasks.
 
-RouterBench (Hu et al., 2024) records outcomes from several models on the same prompts. This lets us replay routes without paying for new calls. LLMRouterBench (Hao et al., 2026) is a newer benchmark with larger model pools and a wider range of tasks. This study uses the original RouterBench snapshot throughout so each method faces the same batch.
+RouterBench (Hu et al., 2024) records quality and historical costs for the same prompts across several models. The verified zero-shot release contains 36,497 tasks, 401,467 model-task records and 11 historical models. All records for a task stay together. We remove exact normalized prompt overlaps from training before fitting. Validation selects settings. Test outcomes are held back for scoring.
 
-## 2. Data and evaluation
+Related work includes RouteLLM, which trains routers from preference data, and LLMRouterBench, which publishes a broader routing benchmark. We use RouterBench as the main source and inspect a separate LLMRouterBench sample for token fields. The benchmarks use different models and evaluation scales.
 
-We use the zero-shot RouterBench release. It contains 36,497 tasks and 401,467 model-task records across 11 historical models. We assign tasks to five broad categories. A stable hash of the task ID keeps all outcomes for the same prompt in one split.
+## 2. Prediction before routing
 
-The split contains 25,496 training, 5,419 validation and 5,582 test tasks. We estimate category-model means and standard errors from training only. We use seeded samples of 3,000 tasks from each of validation and test. Routing receives category labels and training estimates. The test scores and recorded historical costs are used only to evaluate the chosen assignments.
+The classifier uses character TF-IDF and logistic regression. Character features capture parts of words and code. The five labels come from benchmark category rules, so classification measures how well the classifier recovers these labels on this benchmark.
 
-A feasible plan meets the estimated budget, quality floor and capacity. Observed quality comes from benchmark outcomes. Observed cost is RouterBench’s recorded historical estimate for the assigned response. It is separate from the planning estimate and is not an invoice.
+For each historical model, Ridge regression predicts quality from prompt features. Quality predictions are clipped to [0, 1] so partial-credit outcomes remain meaningful. A second Ridge regression predicts log(1 + 10,000 × cost). We undo the transform and clip at zero. A prompt-shape boosting model is a nonlinear quality comparison. We also compare global and category means.
 
-[[PAGE]]
-
-## 3. Integer assignment model
-
-Let x(i,j) be 1 when task i is assigned to model j and 0 otherwise. The training estimates for that pair are c(i,j) for cost and q(i,j) for quality. B is the shared budget, Q is the per-task quality floor, and K(j) is the capacity of model j. We solve either of these objectives.
-
-Minimize Σ_(i) Σ_(j) c(i,j) x(i,j)
-Maximize Σ_(i) Σ_(j) q(i,j) x(i,j)
-
-For every task i: Σ_(j) x(i,j) = 1
-For every model j: Σ_(i) x(i,j) ≤ K(j)
-For the whole batch: Σ_(i) Σ_(j) c(i,j) x(i,j) ≤ B
-For every task i: Σ_(j) q(i,j) x(i,j) ≥ Q
-
-The binary assignment and capacity structure follows the matching and integer programming material in the course. Identical task rows are grouped into integer counts. Each count can be expanded into that many identical tasks, so grouping preserves the feasible assignments and objective values.
-
-## 4. Extension for uncertain quality
-
-We use a box uncertainty set for the category-model mean. Each estimate can vary independently within its interval. With multiplier k, the worst-case quality for a chosen pair is max(0, estimated mean − k × standard error). We substitute that lower endpoint in the floor constraint and keep the mean in the objective. We propose this as the outside-class variation and will confirm its coverage with course staff.
-
-The standard error measures uncertainty in the estimated category mean. An individual score can vary widely within that category, even with a very precise mean. A lower bound on the mean therefore gives no per-task success guarantee. The intervals also lack simultaneous coverage across pairs.
-
-## 5. Experiment design
-
-For each quality floor we first minimize estimated cost with no budget cap. We evaluate budgets at 0.8, 1, 1.2, 1.5, 2 and 3 times that minimum. Each model can take at most half the tasks. Greedy uses the same eligibility rules and capacity. It assigns tasks with few eligible models first and spends any remaining budget on quality improvements. This heuristic can miss a feasible plan.
-
-We compare k in {0, 0.5, 1, 1.96, 3} on validation at 1.5 times its nominal minimum. We require feasibility at both floors, then rank by observed violation rate, observed cost and smaller k. We freeze the selected parameter for test and also report the original k = 1.96 as a fixed reference.
+[[PREDICTION]]
 
 [[PAGE]]
 
-## 6. Results
+## 3. Integer assignment
+
+Let x(i,j) equal 1 when task i uses model j. The inputs q(i,j) and c(i,j) are predicted quality and cost. K(j) is task capacity, B is the batch budget and Q is the planning quality floor.
+
+Maximize Σ_(i) Σ_(j) q(i,j) x(i,j), or minimize Σ_(i) Σ_(j) c(i,j) x(i,j).
+For each task i: Σ_(j) x(i,j) = 1.
+For each model j: Σ_(i) x(i,j) ≤ K(j).
+For the batch: Σ_(i) Σ_(j) c(i,j) x(i,j) ≤ B.
+For each task i: Σ_(j) q(i,j) x(i,j) ≥ Q.
+
+We use matching, binary decisions, capacity and sensitivity analysis from IEOR 240. The solver groups identical eligible rows into integer counts. A count can be expanded into that many whole assignments. HiGHS uses mixed-integer search. Runs that stop at the time cap report an incumbent only when the solver finds and verifies a complete feasible assignment.
+
+## 4. Cost uncertainty extension
+
+Let d(j) be the positive part of a quantile of actual minus predicted cost for model j on a calibration split. We allow each selected cost to vary within [max(0, c(i,j) − d(j)), c(i,j) + d(j)]. The worst total cost occurs when every selected cost is at its upper end. The robust budget therefore uses c(i,j) + d(j) in place of c(i,j). The nominal quality objective remains the same.
+
+We split validation into a residual calibration set and a policy selection set. The selection rule minimizes observed budget violations at floor 0.10 and 1.5 times the nominal minimum, subject to retaining at least 75% of the feasible batch count. The residual quantile describes individual historical errors. It supplies no guarantee of joint batch coverage. We propose this procedure as the outside-class extension, subject to course staff confirmation.
+
+A separate sensitivity run also subtracts a quality residual margin from the floor score. The V2 mean-error method selected zero and stays in the archive. V3 asks whether reserves for actual cost errors control a different failure.
+
+[[PAGE]]
+
+## 5. Held-out assignments
+
+We keep the same seeded 3,000 test tasks as V2 and split them into 20 batches. Each model can take at most half a batch. We sweep budgets from 0.8 to 3 times each batch's nominal minimum. If the ML floor itself is infeasible, a separately labeled category minimum sets the comparison budgets. The initial 0.50 and 0.55 sweep showed widespread ML infeasibility. We added floors 0.10 and 0.25 for an exploratory comparison. The same test tasks remain in all reported settings.
+
+Greedy and nominal ML IP use the same estimates and constraints. Category IP changes the predictors while keeping the same budget, floor value and capacity. The fixed, category-best, random and oracle policies are descriptive. The oracle sees held-out outcomes. Every complete plan is checked for planned and observed budget, quality and capacity violations.
 
 [[SUMMARY]]
 
 [[RESULTS]]
 
-The budget and quality floor apply to planning estimates. A plan can meet both constraints and still overspend or fall short on held-out outcomes. The best fixed model, cheapest fixed model, random assignment and category best are descriptive references. The oracle sees the held-out scores and is an ideal reference. All five are checked against the planning constraints in the results CSV.
+The observed cost uses the benchmark's historical cost column. Comparisons among feasible runs can reflect different sets of batches. We report a matched subset for the cost margin comparison. An estimated floor is a selection rule and does not guarantee an individual task score.
 
-## 7. Personalization replay
+[[PAGE]]
+
+## 6. Learning and product demo
 
 [[PERSONAL]]
 
-We simulate a user with a model preference that reverses halfway through a seeded replay. All methods score each next task before receiving any feedback from it. After each task all model outcomes are revealed, which gives more feedback than a deployed system would usually have. Equal-history and recency-weighted estimates use the same ten-observation public prior. The latter discounts past feedback with a half-life of 150 replay steps. These are illustrative settings and the scores measure simulated outcomes.
+The simulated user has a model preference which reverses halfway through replay. Each policy observes only its own chosen model's outcome after each round. It uses that history to predict the next round. This structure is closer to deployment than V2's full-feedback replay, although real users have unobserved preferences and feedback is sparse.
+
+The offline product runs the same prompt predictors and integer solver. It displays synthetic usage from actual parsing code and stores demo feedback separately. In the local product, users can link a usage event to a recommendation. Feedback then attaches to the exact model used. Current API models use separately documented prices and personal outcome evidence.
+
+## 7. Limits and conclusion
+
+The benchmark contains older models and narrow label definitions. Prompt markup can reveal the benchmark family. We lack evidence of generalization to new task distributions, languages and current model versions. A smaller prediction error does not necessarily improve ranking or downstream decisions. Cost reserves can trade spending protection for fewer eligible plans.
+
+Browser usage estimates are separate from logged provider counts. A brief token-field audit confirms that some LLMRouterBench records have prompt and completion counts. We do not use those source test rows to fit a token predictor. User outcomes and prices need separate verification.
+
+[[CHART]]
 
 [[PAGE]]
 
-## 8. Product demonstration
+## Appendix A · Reproduction and implementation
 
-The Streamlit app runs locally. A user can route one task or a batch, set a shared budget and inspect estimated costs and evidence counts. The research mode uses historical RouterBench scores. The API catalog shows exact model IDs. The app offers catalog entries with missing evidence for manual evaluation while keeping them out of assignments that require a quality floor.
+Install the pinned dependencies. Download the exact RouterBench snapshot listed in README.md. The processor checks its SHA-256 before deserialization. Run experiments/run_v3.py and submission/generate_submission.py. The NPZ artifact contains numeric coefficients and vocabulary-free hashing parameters. It loads with object deserialization disabled.
 
-The product can import metadata from user-approved Claude Code and Codex logs or a CSV/JSON file. Token counts describe usage. The recommendation score uses explicit feedback or labeled outcome evidence. The demo uses a separate database and sample logs.
-
-## 9. Limitations and conclusion
-
-RouterBench represents older models and benchmark categories. Our costs do not capture current prices, subscription quotas or human rework. The test uses one seeded batch and aggregate categories, so the curves describe that experiment. Greedy provides a practical same-constraint reference and can miss assignments that require reallocating scarce capacity.
-
-The minimum-budget sweep identifies where feasible assignments first appear. Additional estimated budget can improve observed quality, but estimated constraints and observed outcomes diverge. The robust sweep shows where larger margins remove options without improving measured performance. The simulated preference reversal illustrates why recency is worth testing on real chronological feedback.
-
-[[PARETO]]
-
-[[PAGE]]
-
-## Appendix A · Formulation and implementation
-
-Eligibility removes any pair with missing evidence, unavailable configuration or a planning score below the floor. A group g contains tasks with the same list of eligible model, cost and score triples. The solver uses integer count y(g,j) ≥ 0 and enforces Σ_(j) y(g,j) = group size. A single-task group uses binary variables. The same budget and capacity sums apply to the counts.
-
-Key optimization code in src/optimizer.py
+Dataset counts, predictions, category error breakouts, confusion matrices, validation choices, complete routing rows and the simulated replay are under experiments/v3/. The full V1 and V2 outputs remain in their archived directories. No benchmark prompt or model response is included in the numerical results.
 
 [[CODE]]
 
-## Appendix B · Reproduction and outputs
-
-Install requirements in an isolated Python environment. Follow the pinned download in README.md, then run the processor and experiments/run_experiments.py. The processor rejects files with a different SHA-256 before deserialization. The experiment outputs include solver status, observed and estimated cost, quality and capacity violations, runtime and model counts. Missing outcomes mean the method returned no complete plan.
-
-The files experiments/results.csv, baseline_results.csv, minimum_budgets.csv, robustness_validation.csv and personalization.csv contain the complete results. The experiments/v1 directory preserves the original results and figures.
+The token audit downloaded a range of the LLMRouterBench archive and inspected complete records without running any models. Task-level input and completion counts exist in the inspected files. Aggregate time is available in artifact headers. A test-only coding sample cannot establish the personal or cross-category validity of a token model.
 
 ## References
 
 Hu et al. (2024). RouterBench: A Benchmark for Multi-LLM Routing System. https://arxiv.org/abs/2403.12031
 
-Hao et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing. https://aclanthology.org/2026.findings-acl.1881/
+Ong et al. (2024). RouteLLM: Learning to Route LLMs with Preference Data. https://arxiv.org/abs/2406.18665
 
-IEOR 240 Fall 2026. Project Description and Guidelines, Typed Notes (November 22 update), and Lecture 8 pre-notes on ILP modeling.
+Hao et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing. https://arxiv.org/abs/2601.07206
+
+Bertsimas and Sim (2004). The Price of Robustness. Operations Research 52(1), 35–53.
+
+IEOR 240 Fall 2026. Project Description and Guidelines, Typed Notes (November 22), and Lecture 8 pre-notes.

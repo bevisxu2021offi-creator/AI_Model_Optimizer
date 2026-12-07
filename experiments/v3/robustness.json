@@ -1,0 +1,17 @@
+{
+  "selected_quantile": 0.9,
+  "cost_margin": {
+    "WizardLM/WizardLM-13B-V1.2": 8.547460375931125e-06,
+    "claude-instant-v1": 4.098003570437437e-05,
+    "claude-v1": 0.00027524578933119874,
+    "claude-v2": 0.0003292053679525854,
+    "gpt-3.5-turbo-1106": 2.938967200107876e-05,
+    "gpt-4-1106-preview": 0.0005851666458547128,
+    "meta/code-llama-instruct-34b-chat": 1.7728664038524034e-05,
+    "meta/llama-2-70b-chat": 2.0368387207165344e-05,
+    "mistralai/mistral-7b-chat": 5.7410504550673064e-06,
+    "mistralai/mixtral-8x7b-chat": 1.3493587443344287e-05,
+    "zero-one-ai/Yi-34B-Chat": 2.7028194105997744e-05
+  },
+  "quality_sensitivity_quantile": 0.65
+}

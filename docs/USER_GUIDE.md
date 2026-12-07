@@ -1,0 +1,32 @@
+# AI Optimizer V3 使用手册
+
+## 安装和启动
+
+macOS 14 或更新版本需要 Python 3.14。首次在项目目录运行 `./install_mac.sh`。以后双击 `Launch_AI_Optimizer.command` 即可打开正式应用，默认地址是 http://127.0.0.1:8512。用 `stop_mac.command` 停止。升级时在同一目录重新运行安装命令，SQLite 数据仍保存在原处。
+
+课堂演示双击 `Launch_Demo.command`，默认地址是 http://127.0.0.1:8514。首次安装好依赖后，演示可离线运行。它用独立的 `.runtime/demo.sqlite` 和合成用量记录。左侧 **Reset Demo** 恢复初始示例。停止演示运行 `./stop_mac.command --demo`。
+
+## 数据和授权
+
+- 在 **Settings** 里填写你愿意授权的日志文件或目录。Claude Code 常见位置是 `~/.claude/projects`，Codex 常见位置是 `~/.codex/sessions`。保存后先预览，再手动同步。
+- 采集默认只保留元数据。勾选本地任务分析后，可提取类别、难度、长度和工具需求。数据库只保留派生特征。
+- 在 **AI Usage** 查看真实日志计数和估算 Token。网页 Token 使用可见文字的字节数估算。缺失字段保持未知。订阅费、账单金额和 API 估算费用是不同的数据。
+- 需要定期同步时运行 `./sync_mac.command enable`。用 `./sync_mac.command disable` 停止后台同步。每个来源也可以在 Settings 单独暂停。
+
+## Chrome 和 VS Code
+
+在 Chrome 打开 `chrome://extensions`，打开开发者模式并加载 `extensions/chrome`。从插件弹窗复制 ID，在项目目录运行 `.venv/bin/python -m src.collectors.browser_bridge 插件ID`。将终端显示的配对码粘贴到插件，再分别授权 ChatGPT、Claude 或 Gemini 并重载页面。结束时关闭已授权站点或在桥接终端按 Ctrl-C。网站布局可能变化，先用一条可公开的任务确认数据。更多说明在插件 README。
+
+VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 在开发宿主中打开 `extensions/vscode`。在命令面板用 **AI Optimizer: Export Usage Entry** 导出，再从 **History** 导入。这个版本需要手工输入型号或类别。
+
+## 推荐和反馈
+
+1. 打开 **New Task**，填入任务并核对类别、能力、预算和质量门槛。批量任务使用 **Batch Optimization**。
+2. **RouterBench text ML** 适合复现历史研究；**API catalog + personal ratings** 使用当前价格和个人证据。缺乏精确型号表现的候选只供参考。
+3. 完成任务后在 **History** 将真实用量关联至任务，并给该执行评分。应用按实际使用的型号更新后续估计，也支持直接提交分类评分。Token 数量不作为质量反馈。
+4. **Settings** 可以手动查 OpenAI 价格，或将后台检查设为每日／每周。要让计划生效，需要启用可选后台任务。其他厂商条目由人工核验。
+5. **Insights** 显示个人证据量、类别、实际成本和重做记录。样本少的类别还不能下结论。
+
+## 导出、删除和卸载
+
+正式数据库默认在 `data/personal_history.sqlite`，可用 `ROUTER_HISTORY_PATH` 切换。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `./uninstall_mac.sh --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。

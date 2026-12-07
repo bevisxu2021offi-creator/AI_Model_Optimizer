@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>AI Optimizer Usage</title>
+<style>
+body { font: 14px system-ui; width: 310px; padding: 14px; color: #18222e; }
+label { display:block; margin: 8px 0; } input[type=password] { width: 100%; }
+button { margin:6px 4px 0 0; } code { overflow-wrap:anywhere; }
+</style>
+<h2>AI Optimizer Usage</h2>
+<p>Enabled sites send estimated counters and a task category to the paired local bridge. Full chat text stays on the page.</p>
+<p>Extension ID <code id="extension-id"></code></p>
+<label>Pairing code <input id="token" type="password" autocomplete="off"></label>
+<label>Local port <input id="port" type="number" min="1024" max="65535" value="8515"></label>
+<button id="pair">Save pairing</button>
+<label><input type="checkbox" data-host="chatgpt.com"> ChatGPT</label>
+<label><input type="checkbox" data-host="claude.ai"> Claude</label>
+<label><input type="checkbox" data-host="gemini.google.com"> Gemini</label>
+<button id="sync">Sync queue</button>
+<button id="clear">Delete queued data</button>
+<p id="status" role="status"></p>
+<script src="popup.js"></script>
+</html>

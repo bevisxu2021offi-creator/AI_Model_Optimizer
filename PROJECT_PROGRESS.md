@@ -1,11 +1,7 @@
-# Project status · December 7, 2026
+# Project progress
 
-**Course work:** Report, mathematical formulation, public dataset audit, experiment code, results, appendix, slides and video materials are ready for team review. Thirty held-out solves and five baselines are included. PDF has three main pages plus one appendix page.
-
-**Product:** Local Streamlit MVP is runnable. Eleven historical configurations support benchmark replay. Two documented API catalog entries support text cost planning after category-specific personal ratings are entered. Routing handles one or many tasks and returns explicit infeasibility. Local feedback changes the corresponding estimate. Real personal accuracy remains unmeasured.
-
-**Submission gates:** Confirm roster and team size, check official Project Guidelines and course coverage, and record/share the team video. Add the roster and URL to the report source and regenerate the PDF before the Gradescope upload.
-
-**Remaining product scope:** Wider provider and environment coverage, verified tools and account availability, task-level quality and latency estimates, and evaluation on genuine usage. No paid API execution is required by the local MVP.
-
-See [the release guide](README.md), [submission checklist](submission/submission_checklist.md), and [QA report](QA/QA_Report.md).
+- V1 and V2 research results are preserved in experiments/v1 and experiments/v2.
+- V3 extends V2 on the local v3-final-release branch. It adds prompt-level prediction, constrained held-out routing and validation-calibrated cost reserves, plus the isolated classroom mode.
+- User-facing operation is described in docs/USER_GUIDE.md. Research methods are in research/methodology_v3.md. Limitations and tests are in QA/V3_FINAL_REPORT.md.
+- Course status is **Ready for Team Completion**. The PDF still requires the confirmed team roster and real accessible video link. Ask course staff to confirm the outside-class extension.
+- Release plan: review the local diff against 9a37558, verify that raw data, SQLite and runtime files are excluded, then publish a branch and review a PR into main only after the owner authorizes it.

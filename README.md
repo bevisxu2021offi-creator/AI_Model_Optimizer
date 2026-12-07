@@ -1,6 +1,14 @@
-# Adaptive AI Model Router
+# AI Optimizer V3
 
-Local Streamlit application and reproducible IEOR 240 experiment. The router recommends model assignments from estimated cost, a per-task quality floor, model capacity, and evidence from RouterBench or personal ratings. It requires no API key.
+Local Streamlit application and reproducible IEOR 240 experiment. Learn cost and quality from historical tasks, then assign models under a budget, quality floor and capacity limits.
+
+![Offline coding recommendation](QA/screenshots/v3/demo-recommendation.png)
+
+- **Install on Mac:** run `./install_mac.sh` with Python 3.14.
+- **Start:** double-click `Launch_AI_Optimizer.command`.
+- **Offline classroom demo:** double-click `Launch_Demo.command` after installing dependencies.
+
+See [the Chinese user guide](docs/USER_GUIDE.md), [team review notes](docs/TEAM_REVIEW_NOTES.md), and [the final verification report](QA/V3_FINAL_REPORT.md).
 
 ## Start the product
 
@@ -25,7 +33,7 @@ The experiment needs task-level data. If absent, download the exact snapshot fro
 mkdir -p data/raw
 curl --fail --location 'https://huggingface.co/datasets/withmartian/routerbench/resolve/7840214/routerbench_0shot.pkl' -o data/raw/routerbench_0shot.pkl
 python src/data_processor.py --raw data/raw/routerbench_0shot.pkl --output data/processed/task_model_performance.csv
-python experiments/run_experiments.py
+python experiments/run_v3.py
 python -m pytest -q
 python submission/generate_submission.py
 ```
@@ -47,6 +55,10 @@ In **Settings**, enter the specific Claude Code or Codex JSONL path or dedicated
 
 Use **History** to import usage CSV/JSON files with an ISO 8601 timestamp including a timezone. Optional fields include `model_id`, `model_version`, `session_id`, `total_tokens`, `token_measurement`, `actual_cost`, `estimated_cost`, `task_category` and `quality_score`. Imported quality needs `quality_measurement=observed` or `user_rating`. Use a stable `source_event_id` when available. Claude Code and Codex auto-import never infer quality from token counts, retries or session completion. Use **New Task** or **Batch Optimization** to recommend from evidence. Current models with missing scores appear as candidates.
 
-## V2 research files
+## Research releases
 
-Run `python experiments/run_experiments.py` and then `python submission/generate_submission.py`. V1 outputs are archived under `experiments/v1/`. V2 includes a minimum-budget sweep, constraint-checked descriptive references, a constrained greedy comparator, a validation sweep and a simulated personalization replay. See `research/course_mapping.md` for the official requirements and `submission/submission_checklist.md` for the release blockers.
+Run `python experiments/run_v3.py` and then `python submission/generate_submission.py`. V1 and V2 outputs are archived. V3 results include prompt classification, quality and cost prediction, constraint-checked routing, cost margins, partial-feedback replay and a token schema audit. See [the course mapping](research/course_mapping_v3.md) and [submission checklist](submission/submission_checklist.md).
+
+## Browser and editor extensions
+
+See [Chrome setup](extensions/chrome/README.md) and [VS Code setup](extensions/vscode/README.md). Chrome uses a paired loopback receiver and estimated counters on individually authorized sites. VS Code provides manual metadata export. Current-model catalog background checks cover one documented OpenAI snapshot and run only when enabled in Settings and the optional macOS background sync job is active.

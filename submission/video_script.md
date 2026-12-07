@@ -1,29 +1,37 @@
-# Video script · approximately 7 minutes
+# Presenter script · target 7–8 minutes with demo
 
-## 0:00–0:50 · The routing problem
+## 0:00–0:50 · The problem
 
-Suppose a team has hundreds of AI tasks and a limited budget. Using one model for everything is easy, but some tasks cost more than they need to and some need a stronger model. We study how to assign one model to each task while keeping the estimated cost under a shared budget. We also set a quality floor and limit how many tasks each model receives.
+Imagine that our team uses several models. Some are cheap and fast. Others give better answers on harder tasks. If we use one model for everything, we may spend too much or miss a quality target. We treat the choice as an assignment problem. The system predicts a cost and quality for each possible route, then makes the choices together.
 
-## 0:50–1:45 · RouterBench
+## 0:50–1:40 · Data
 
-RouterBench gives us recorded outcomes for several models on the same prompts. We use the zero-shot release, with 36,497 tasks and 11 historical models. This lets us compare policies on the same prompts without making new API calls. We split by task ID, estimate costs and quality from training, choose the robustness setting on validation, and evaluate on a held-out batch of 3,000 tasks. The optimizer sees the task category and training averages. Actual benchmark outcomes are revealed only for evaluation.
+RouterBench has recorded answers from eleven historical models on the same prompts. It provides a quality score and a historical cost for each pair. We split by prompt ID and remove exact normalized duplicates across the training boundary. We fit models on training, choose the reserve on validation, and evaluate on held-out prompts. No paid calls are needed.
 
-## 1:45–2:45 · Course method
+## 1:40–2:40 · Learning
 
-For every task and model pair, we define a binary variable. A value of one means we assign the task to that model. Each task needs one assignment. The cost across the batch must fit the budget. Each model has a capacity and each assigned pair has to meet the planning quality floor. We can minimize cost or maximize total expected quality. This is an integer assignment problem like the matching and ILP examples in the course. We combine tasks with identical estimates into integer counts to shorten the solve.
+We turn characters and short character sequences into TF-IDF features. Logistic regression predicts a benchmark category. Ridge regression predicts each model's quality and cost. A nonlinear prompt-shape model checks whether text is necessary for every gain. These predictors receive only features available before choosing a model. Then we compare them with category averages.
 
-## 2:45–3:40 · Robust extension
+Test macro F1 was 0.286 for the rules and 0.979 for logistic regression. Quality MAE fell from 0.368 to 0.322. Yet top-choice observed quality fell from 0.778 to 0.760. Cost MAE fell from USD 0.000306 to USD 0.000107 per call.
 
-Our proposed outside-class variation treats the category mean as uncertain. We subtract a multiple of the standard error from that mean and test the floor against this lower value. This changes which model choices are allowed. It protects against a lower estimate of the average. A single task can still go badly even if the average is well measured. On validation the smaller positive margins tied zero on observed violations, and the larger margins made the higher floor infeasible. The selection rule picked zero. We retained the original 1.96 setting as a separate reference.
+## 2:40–3:35 · Optimization
 
-## 3:40–4:55 · Results
+Define a binary decision for every task-model pair. One means we assign that task to that model. Each task has one assignment. The plan must fit a budget and respect model capacity. A minimum estimated quality removes assignments that fail the quality requirement. The objective is to maximize estimated quality. Cost minimization is a separate mode.
 
-We first find the cheapest feasible assignment for each floor, then set budgets around that point. The budget below the minimum gives no feasible assignment. At the 0.55 floor and about 1.64 dollars of estimated budget, quality IP reached about 0.680 observed mean quality. Greedy reached about 0.667 under the same planning constraints. Both exceeded the budget on the benchmark’s recorded costs. The planning estimates are category means, so costs on a different batch can be higher. Greedy is fast but it can get stuck when an early choice uses capacity another task needs. Fixed-model policies are useful references. The oracle can see the answer scores, so it gives an ideal reference.
+## 3:35–4:20 · Outside-class extension
 
-## 4:55–6:20 · Live demo
+An estimated cost can be lower than what we observe. We estimate an error reserve per model using validation outcomes. We pick the reserve using separate validation batches. The optimizer includes the reserves in the budget. This is a box model. It protects against costs inside the specified intervals, and real errors can still be outside those intervals.
 
-Open New Task and route the example math question. Point out the assigned model, estimated cost and evidence counts. Open Batch Optimization, enter the two prompts in the demo plan and solve. Lower the budget to zero and show the infeasible result. Open History, import the synthetic usage CSV, then open AI Usage and choose All time. The dashboard shows recorded tokens and leaves missing costs unknown. Open Models and explain that a current model needs exact-model quality evidence before it can satisfy a formal quality floor.
+## 4:20–5:10 · What happened
 
-## 6:20–7:05 · Personalization and limits
+Validation selected the 90% cost error quantile. At 1.5× minimum budget and floor 0.10, nominal ML IP was feasible in 17 of 20 batches. Cost-robust IP was feasible in 17. Across the 17 batches both could route, nominal and robust plans exceeded observed budgets in 11 and 0 batches, respectively.
 
-In a separate simulation, we made the preferred model change halfway through a replay. Each method predicted before seeing feedback from the next task. The recency-weighted policy reached about 0.813 mean simulated quality. The public baseline reached about 0.781. The simulation reveals every model outcome after each turn and we have yet to test this on real personal feedback. Our core result is that the minimum-budget sweep exposes the trade-off between cost and quality, while held-out outcomes show where planning estimates miss.
+We also ran a preference simulation. Each policy sees only feedback for the model it selected. Mean simulated quality was 0.722 with public estimates, 0.756 with equal-weight history and 0.759 with recency weighting. Treat these as simulation results. They do not estimate the effect of deploying the model for this team.
+
+## 5:10–7:15 · Live demo
+
+Launch Demo and open AI Usage. The usage events are synthetic, but the local collectors really parse and store them. Click Run Sample Collectors and point out that importing the same source IDs again creates zero new records. Open New Task, select Coding, load the preset and run optimization. Read out the exact historical model, category, evidence count and estimated cost. Show the other feasible choices. In Batch Optimization load the three-task example. Set the budget to zero and show the infeasibility message. Restore the original budget. Open History to add a simulated rating and show how the evidence count changes after recommending again. End at Research, showing the measured curves.
+
+## 7:15–7:45 · Limits
+
+The benchmark models predate current versions. Browser tokens are estimates. Logged token counts measure usage, not quality. Category recovery on this benchmark is easier than generalizing to a new workload. A better prediction error alone cannot tell us whether the resulting decisions improve. The study shows how to test both stages on the same held-out tasks.

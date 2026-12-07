@@ -7,6 +7,7 @@ case "$choice" in
   *) echo "Choose --keep-data or --delete-data explicitly."; exit 2 ;;
 esac
 ./stop_mac.command
+./stop_mac.command --demo
 ./sync_mac.command disable
 rm -rf .venv .runtime
 if [[ "$choice" == "--delete-data" ]]; then

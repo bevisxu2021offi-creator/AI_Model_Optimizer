@@ -1,0 +1,3 @@
+{"type":"session_meta","payload":{"id":"synthetic-codex"}}
+{"type":"turn_context","payload":{"model":"gpt-5.4-mini-2026-03-17","effort":"medium"}}
+{"type":"event_msg","timestamp":"2026-12-07T12:02:00Z","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":400,"cached_input_tokens":100,"output_tokens":132,"reasoning_output_tokens":50,"total_tokens":532},"total_token_usage":{"total_tokens":532}}}}

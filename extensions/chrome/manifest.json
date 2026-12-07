@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "AI Optimizer Usage",
+  "version": "0.3.0",
+  "description": "Capture derived AI usage metadata for the paired local optimizer.",
+  "permissions": ["storage", "scripting", "alarms"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "optional_host_permissions": [
+    "https://chatgpt.com/*", "https://claude.ai/*", "https://gemini.google.com/*"
+  ],
+  "background": {"service_worker": "background.js"},
+  "action": {"default_popup": "popup.html"}
+}

@@ -1,21 +1,12 @@
-# Demo runbook
+# Offline presentation runbook
 
-1. Start the app with a dedicated SQLite path, for example `ROUTER_HISTORY_PATH=/tmp/ieor240-demo.sqlite ./start_mac.command`. Leave background sync disabled for the recording.
-2. Open **New Task**, keep RouterBench replay, and optimize the default math task. Show the estimate and evidence count.
-3. Open **Batch Optimization**. Enter the following two lines, set the estimated budget to $0.05 and click **Optimize assignments**.
+Install once using `./install_mac.sh`. On presentation day double-click `Launch_Demo.command`. The demo uses port 8514 and .runtime/demo.sqlite. The model snapshot and numerical results are bundled.
 
-   ```text
-   Help me solve a probability problem.
-   Debug a complex Python script.
-   ```
+1. **AI Usage.** Expect two synthetic events and 1,274 measured-in-fixture tokens. Click **Run Sample Collectors**. The second import should report zero new records. Explain that the same parsers handle authorized local logs.
+2. **New Task.** Select **Coding**, click **Load task preset**, and keep **RouterBench text ML**. Click **Optimize assignments**. Read the predicted quality, cost and selected historical model ID from the running app. The budget and prediction can change the result.
+3. **Batch Optimization.** Click **Load batch preset** and optimize the three tasks. Lower the budget to zero and show the infeasibility message. Restore the budget before continuing.
+4. **History.** Choose the category and exact historical model shown in the recommendation. Change the rating and press **Save rating**. Repeat the recommendation and point to the additional feedback count or explain why the model did not change.
+5. **Research.** Show class prediction metrics and the budget plots. Explain the comparison at floor 0.10 and the matched-batch count.
+6. **Reset Demo** restores the two synthetic rows and clears demo feedback, while the main app uses a separate database.
 
-4. Set the budget to zero and click again. Show the infeasibility message.
-5. Save the following as `demo-usage.csv`. Import it in **History**, open **AI Usage**, and select **All time**. This row is synthetic.
-
-   ```csv
-   timestamp,source_event_id,model_id,task_category,total_tokens,token_measurement
-   2026-12-07T12:00:00Z,demo-1,demo-model,code,321,measured
-   ```
-
-6. Open **Settings** to show source authorization and pause controls. Keep personal log directories disconnected during recording.
-7. Open **Research** and point to the feasible budget frontier. Explain that the API models on **Models** are separate from historical benchmark models.
+If the app cannot open, use the screenshots in QA/screenshots/v3 and the rendered slides. If port 8514 is occupied, launch with `ROUTER_PORT=8516 ./Launch_Demo.command`. To stop the process, run `./stop_mac.command --demo`.

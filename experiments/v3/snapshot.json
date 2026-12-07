@@ -1,0 +1,8 @@
+{
+  "source_sha256": "ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d",
+  "train_tasks": 25486,
+  "validation_tasks": 5419,
+  "test_tasks": 5582,
+  "model_count": 11,
+  "features": "hashed character TF-IDF + prompt shape"
+}
