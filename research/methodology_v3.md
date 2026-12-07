@@ -24,3 +24,9 @@ Source: https://huggingface.co/datasets/NPULH/LLMRouterBench. An HTTP range requ
 - https://arxiv.org/abs/2406.18665
 - https://arxiv.org/abs/2601.07206
 - https://doi.org/10.1287/opre.1030.0065
+
+## Supplementary V3 closure analyses
+
+The budget ablation compares five policies on the archived 20 batches at floor 0.10 and reference multiplier 1.5. Each strategy updates from only its own assigned simulated actions. A seeded preference changes sign halfway through the replay. The output preserves infeasible batches and shows quality conditional on feasibility.
+
+The measured token experiment evaluates the product's fixed bytes/4 and characters/4 input heuristics against recorded prompt tokens, and the fixed 500 output assumption against recorded completions. The sampled test split remains untouched by fitting. The local product can separately train a chronology-gated output regression using an individual's consented, linked measured events.

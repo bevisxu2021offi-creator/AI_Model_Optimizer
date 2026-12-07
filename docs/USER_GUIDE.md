@@ -30,3 +30,11 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 ## 导出、删除和卸载
 
 正式数据库默认在 `data/personal_history.sqlite`，可用 `ROUTER_HISTORY_PATH` 切换。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `./uninstall_mac.sh --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。
+
+## V3 补全版
+
+- **Gemini CLI**：在 Settings 添加明确授权的项目 `chats` 文件夹，通常位于 `~/.gemini/tmp/<项目标识>/chats/`。当前版本处理 `session-*.jsonl` 会话日志。Token 计数直接来自日志。
+- **推荐约束**：API 目录模式可填本批次剩余请求额度、选择具体推理模式并检查历史 p90 调用时间。时限筛选至少需要五条匹配的实测耗时。额度由你填写。
+- **公开证据**：Settings 可录入已核查的公开二元通过率证据。填写来源链接、准确版本、环境、类别、通过数和样本数。系统采用 Wilson 下界，历史型号分数不会自动传给当前型号。
+- **模型更新**：当前自动检查覆盖 OpenAI、Google、Anthropic 和 DeepSeek 的五个已登记条目。其他条目继续人工核验。
+- **日期删除与恢复**：Settings 可按来源和 UTC 日期范围删除用量。要从备份恢复到单独文件，可运行 `.venv/bin/python -m src.privacy path/to/backup.sqlite path/to/new.sqlite`。验证后再用 `ROUTER_HISTORY_PATH` 显式选择恢复出的文件。

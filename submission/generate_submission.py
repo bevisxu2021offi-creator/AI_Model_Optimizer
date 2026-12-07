@@ -98,6 +98,27 @@ def make_pdf():
         elif line == "[[CHART]]":
             story.append(Image(str(release / "quality.png"),
                                width=6.2 * inch, height=3.28 * inch))
+        elif line == "[[CLOSURE_RESULTS]]":
+            routes = pd.read_csv(release / "closure_ablation.csv")
+            groups = routes.groupby("method").agg(feasible=("feasible", "sum"),
+                                                   quality=("simulated_quality", "mean"))
+            values = [["Configuration", "Feasible", "Simulated quality"]]
+            values.extend([method, f"{row.feasible:.0f}/20", f"{row.quality:.3f}"]
+                          for method, row in groups.iterrows())
+            story.append(Table(values, colWidths=[252, 90, 115], hAlign="LEFT", style=[
+                ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#182C43")),
+                ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+                ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.HexColor("#EFF3F6"), colors.white]),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ]))
+            token_results = pd.read_csv(release / "closure_token_metrics.csv")
+            errors = token_results.groupby("method").mae.mean()
+            story.append(Spacer(1, 10))
+            story.append(Paragraph(
+                f"Across the inspected files, input bytes / 4 had mean absolute error of "
+                f"{errors['Input: bytes/4']:.0f} tokens. The fixed 500-token output assumption "
+                f"had an error of {errors['Output: fixed planning assumption']:,.0f} tokens.",
+                styles["BodyText"]))
         elif line in {"[[SUMMARY]]", "[[PERSONAL]]", "[[PREDICTION]]"}:
             text = {"[[SUMMARY]]": summary, "[[PERSONAL]]": personal_summary, "[[PREDICTION]]": prediction_summary}[line]
             story.append(Paragraph(text, styles["BodyText"]))
@@ -126,13 +147,13 @@ def make_pdf():
     shot = ROOT / "QA/screenshots/v3/demo-recommendation.png"
     if shot.exists():
         story.append(PageBreak())
-        story.append(Paragraph("Appendix B · Offline recommendation", styles["Heading1"]))
+        story.append(Paragraph("Appendix C · Offline recommendation", styles["Heading1"]))
         story.append(Paragraph("Screenshot from the browser test using synthetic usage metadata.", styles["BodyText"]))
         story.append(Image(str(shot), width=6.7 * inch, height=4.72 * inch))
     figdir = release
     if figdir.exists():
         story.append(PageBreak())
-        story.append(Paragraph("Appendix C · Experimental figures", styles["Heading1"]))
+        story.append(Paragraph("Appendix D · Experimental figures", styles["Heading1"]))
         figures = sorted(path for path in figdir.glob("*.png") if path.stem != "quality")
         for index, fig in enumerate(figures):
             if index and index % 2 == 0:

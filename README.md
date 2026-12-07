@@ -61,4 +61,4 @@ Run `python experiments/run_v3.py` and then `python submission/generate_submissi
 
 ## Browser and editor extensions
 
-See [Chrome setup](extensions/chrome/README.md) and [VS Code setup](extensions/vscode/README.md). Chrome uses a paired loopback receiver and estimated counters on individually authorized sites. VS Code provides manual metadata export. Current-model catalog background checks cover one documented OpenAI snapshot and run only when enabled in Settings and the optional macOS background sync job is active.
+See [Chrome setup](extensions/chrome/README.md) and [VS Code setup](extensions/vscode/README.md). Chrome uses a paired loopback receiver and estimated counters on individually authorized sites. VS Code provides manual metadata export. Current-model catalog background checks cover five registered OpenAI, Google, Anthropic and DeepSeek entries and run only when enabled in Settings and the optional macOS background sync job is active.

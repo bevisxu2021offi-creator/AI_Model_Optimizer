@@ -4,6 +4,8 @@ import re
 from datetime import datetime, timezone
 import requests
 
+from src.model_updates import providers
+
 MODEL_ID = "gpt-5.4-mini-2026-03-17"
 SOURCE = "https://developers.openai.com/api/docs/models/gpt-5.4-mini.md"
 RATES = {"Input": "input_usd_per_million", "Cached input": "cached_input_usd_per_million",
@@ -41,37 +43,55 @@ def parse_official(markdown):
     return rates
 
 
-def check(db, fetch=None):
+def fetch_public(url):
+    with requests.get(url, headers={"Accept": "text/markdown"}, timeout=10,
+                      allow_redirects=False, stream=True) as response:
+        response.raise_for_status()
+        if response.status_code != 200:
+            raise ValueError("The source redirected. Manual review required.")
+        return response.raw.read(256_000, decode_content=True).decode()
+
+
+def check(db, fetch=None, *, model=MODEL_ID, url=SOURCE, parse=parse_official):
     schema(db)
     status, result = "verified", None
     try:
-        if fetch is None:
-            with requests.get(SOURCE, headers={"Accept": "text/markdown"}, timeout=10,
-                              allow_redirects=False, stream=True) as response:
-                response.raise_for_status()
-                if response.status_code != 200:
-                    raise ValueError("The source redirected. Manual review required.")
-                markdown = response.raw.read(256_000, decode_content=True).decode()
-        else:
-            markdown = fetch()
-        result = parse_official(markdown)
-    except (OSError, ValueError, requests.RequestException) as error:
+        result = parse(fetch() if fetch is not None else fetch_public(url))
+        if any(not 0 < value < 100_000_000 for value in result.values()):
+            raise ValueError("Invalid public catalog value.")
+    except (OSError, ValueError, KeyError, IndexError, requests.RequestException) as error:
         status = f"stale: {error}"
+        result = None
     db.execute("INSERT INTO catalog_checks(checked_at,model_id,source,status,values_json) VALUES(?,?,?,?,?)",
-               (datetime.now(timezone.utc).isoformat(), MODEL_ID, SOURCE, status,
+               (datetime.now(timezone.utc).isoformat(), model, url, status,
                 json.dumps(result, sort_keys=True) if result else None))
     return status
 
 
+def check_all(db):
+    feeds = {
+        MODEL_ID: (SOURCE, parse_official),
+        "gemini-3.1-flash-lite": ("https://aistudio.google.com/docs/models/gemini-3.1-flash-lite.md", providers.gemini),
+        "claude-haiku-4-5-20251001": ("https://platform.claude.com/docs/en/models/haiku-4-5/overview.md",
+                                    lambda doc: providers.claude(doc, "claude-haiku-4-5-20251001")),
+        "claude-sonnet-5-5": ("https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
+                             lambda doc: providers.claude(doc, "claude-sonnet-5-5")),
+        "deepseek-flash": ("https://api-docs.deepseek.com/quick_start/pricing.md", providers.deepseek),
+    }
+    return {model: check(db, model=model, url=url, parse=parse) for model, (url, parse) in feeds.items()}
+
+
 def apply_verified(db, frame):
     schema(db)
-    record = db.execute(
-        "SELECT checked_at, values_json FROM catalog_checks WHERE model_id=? AND status='verified' "
-        "ORDER BY id DESC LIMIT 1", (MODEL_ID,)).fetchone()
-    if record and MODEL_ID in frame.index:
-        for field, value in json.loads(record["values_json"]).items():
-            frame.loc[MODEL_ID, field] = value
-        frame.loc[MODEL_ID, "checked_on"] = record["checked_at"][:10]
+    for record in db.execute(
+        "SELECT c.* FROM catalog_checks c JOIN (SELECT MAX(id) AS id FROM catalog_checks "
+        "WHERE status='verified' GROUP BY model_id) latest USING(id)"
+    ):
+        model = record["model_id"]
+        if model in frame.index:
+            for field, value in json.loads(record["values_json"]).items():
+                frame.loc[model, field] = value
+            frame.loc[model, "checked_on"] = record["checked_at"][:10]
     return frame
 
 
@@ -97,4 +117,4 @@ def check_due(db, now=None):
     limit = 86400 if cadence == "Daily" else 7 * 86400
     if latest and (now - datetime.fromisoformat(latest[0])).total_seconds() < limit:
         return None
-    return check(db)
+    return check_all(db)

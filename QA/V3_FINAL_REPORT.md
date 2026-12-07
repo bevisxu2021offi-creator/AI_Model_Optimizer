@@ -47,3 +47,7 @@ The course methods are integer programming, matching, capacity and sensitivity a
 - The source check for OpenAI fetched the public documentation over TLS. Token, price and capability data remain separate from measured user outcomes.
 - The PDF and PPTX were exported and rendered in PyMuPDF and LibreOffice respectively. See QA/screenshots/v3 for page/slide previews, offline demo and product views.
 - Native UI packaging is outside this release. Browser marketplace publishing and live account data collection were not attempted.
+
+## Follow-up
+
+See [V3 closure verification](V3_CLOSURE_REPORT.md) for the updated status of Gemini CLI, catalog refresh, personal routing constraints, privacy management, and supplementary experiments.

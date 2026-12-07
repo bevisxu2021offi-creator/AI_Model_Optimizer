@@ -1,11 +1,11 @@
 import os
 from pathlib import Path
 
-from src.collectors import claude_code, codex
+from src.collectors import claude_code, codex, gemini_cli
 from src.collectors.base import database, sync_source
 from src.model_updates.catalog import check_due
 
-PARSERS = {"Claude Code": claude_code.records, "Codex": codex.records}
+PARSERS = {"Claude Code": claude_code.records, "Codex": codex.records, "Gemini CLI": gemini_cli.records}
 
 
 def sync(path):

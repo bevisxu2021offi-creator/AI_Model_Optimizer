@@ -2,18 +2,22 @@ import json
 import os
 import sqlite3
 from contextlib import closing
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
 from src.collectors.__main__ import PARSERS, sync
+from src.decision_constraints import eligible_history, latency_estimate, quotas, similar_tasks
+from src.privacy import delete_usage
+from src.public_evidence import current_rows, save as save_public_evidence
 from src.decisions import link_execution, migrate_decisions, save_recommendation
 from src.demo import DEMO_PATH, demo_enabled, reset_demo, sample_usage
 from src.ml.prediction import SNAPSHOT, PromptPredictor
-from src.model_updates.catalog import apply_verified, check as check_catalog, schedule
+from src.model_updates.catalog import apply_verified, check_all as check_catalog, schedule
 from src.collectors.base import database, files_for, store
 from src.collectors.history_import import records
 from src.personalization import rating_evidence
+from src.token_learning import learn_output
 from src.usage_cost import estimated_text_cost
 
 import pandas as pd
@@ -88,6 +92,7 @@ with database(DB_PATH) as db:
     if not DEMO:
         registry = apply_verified(db, registry)
     usage = pd.read_sql_query("SELECT * FROM usage_events ORDER BY timestamp DESC", db)
+    public_rows = {} if DEMO else current_rows(db, registry)
 outcomes = usage[usage["quality_measurement"].isin(["observed", "user_rating"])].copy()
 outcomes["model_used"] = outcomes["model_id"]
 known_version = outcomes["model_id"].map(registry["version"])
@@ -112,6 +117,11 @@ api_index = pd.MultiIndex.from_product([CATEGORIES, registry.index], names=stats
 api_evidence = evidence.reindex(api_index)
 api_ratings = api_evidence.assign(quality=api_evidence["total"] / api_evidence["weight"],
                                   personal_ratings=api_evidence["count"], samples=0, lower=float("nan"))
+for key, public in public_rows.items():
+    if pd.isna(api_ratings.at[key, "quality"]):
+        api_ratings.at[key, "quality"] = public["lower_score"]
+        api_ratings.at[key, "samples"] = public["samples"]
+        api_ratings.at[key, "personal_ratings"] = 0
 all_models = models + list(registry.index)
 if page in {"New Task", "Batch Optimization"}:
     predictor = frozen_predictor()
@@ -137,11 +147,18 @@ if page in {"New Task", "Batch Optimization"}:
     if replay:
         st.info("RouterBench replay uses 11 historical model configurations and historical task costs.")
     else:
-        st.info("Enter ratings for exact API model IDs. A category rating is required for a formal assignment.")
+        st.info("Formal assignments use exact-model personal ratings or reviewed public binary outcome evidence.")
         local_only = st.checkbox("Only recommend configurations that execute locally")
         environments = st.multiselect("Allowed API environments", registry["environment"].unique(),
                                       default=list(registry["environment"].unique()))
         reasoning_required = st.checkbox("Require a documented reasoning mode")
+        exact_effort = st.selectbox("Required exact reasoning mode",
+                                    ["Any", "none", "low", "medium", "high", "xhigh", "thinking", "non-thinking"])
+        deadline = st.number_input("Maximum p90 call duration (seconds, 0 = no limit)", min_value=0.0)
+        with st.expander("Model request quotas for this batch"):
+            quota_models = st.multiselect("Set remaining requests for these exact configurations", registry.index)
+            quota_limits = {model: st.number_input(f"Remaining requests · {model}", min_value=0,
+                                                  value=1, key=f"quota-{model}") for model in quota_models}
         if local_only:
             st.caption("All configurations in the API catalog execute on provider infrastructure.")
         estimated_in = max(1, (len(task_text.encode()) + 3) // 4)
@@ -150,7 +167,31 @@ if page in {"New Task", "Batch Optimization"}:
                                  & usage["output_tokens"].notna()]
         recent = observed_outputs["output_tokens"]
         model_outputs = observed_outputs.groupby("model_id")["output_tokens"].agg(["count", "median"])
-        per_model = model_outputs.loc[model_outputs["count"] >= 5, "median"].round().clip(lower=1)
+        per_model = model_outputs.loc[model_outputs["count"] >= 5, "median"].round().clip(lower=1).copy()
+        train_local = not DEMO and not batch and st.checkbox("Use validated output-token regression from linked local records")
+        if train_local:
+            with database(DB_PATH) as db:
+                lengths = pd.read_sql_query("SELECT task_id,prompt_length FROM tasks", db)
+            joined = observed_outputs.merge(lengths, on="task_id")
+            improvements = []
+            for model, model_rows in joined.groupby("model_id"):
+                if model not in registry.index:
+                    continue
+                match = model_rows[model_rows.environment.eq(registry.at[model, "environment"])]
+                version = registry.at[model, "version"]
+                match = match[match.model_version.isna() | match.model_version.eq(version)]
+                if exact_effort != "Any":
+                    match = match[match.reasoning_mode.eq(exact_effort)]
+                trained = learn_output(match, len(task_text))
+                if trained:
+                    point, n_train, n_val, mae, baseline = trained
+                    per_model.loc[model] = point
+                    improvements.append(f"{model}: {point} tokens, validation MAE {mae:.0f} vs median {baseline:.0f} "
+                                        f"({n_train} training / {n_val} validation tasks)")
+            if improvements:
+                st.caption(" · ".join(improvements))
+            else:
+                st.caption("No output regression has enough measured history and a lower validation error than its median.")
         use_model_history = st.checkbox("Use model-specific output estimates when supported by five measured calls",
                                         value=True)
         estimated_out = max(1, int(recent.median())) if not recent.empty else 500
@@ -212,6 +253,16 @@ if page in {"New Task", "Batch Optimization"}:
         enabled = [model for model in choices if model not in unavailable]
         robust = replay and not use_ml and st.checkbox("Use conservative benchmark bounds (public data only)")
         robust_cost = use_ml and (ROOT / "experiments/v3/robustness.json").exists() and st.checkbox("Reserve for historical cost uncertainty")
+        if not DEMO and not batch:
+            with database(DB_PATH) as db:
+                archive = pd.read_sql_query(
+                    "SELECT t.task_id,t.category,t.prompt_length,t.created_at,u.model_id AS actual_model,"
+                    "u.quality_score,u.duration FROM tasks t JOIN usage_events u USING(task_id)", db)
+            matches = similar_tasks(len(tasks[0]), categories[1], archive)
+            if not matches.empty:
+                with st.expander("Similar completed tasks"):
+                    st.caption("Same category, then closest prompt length. Recorded outcomes belong to the actual model.")
+                    st.dataframe(matches.drop(columns=["length_distance"]), hide_index=True)
         if st.button("Optimize assignments", type="primary"):
             capability = {} if replay else registry["tools"].fillna("").map(lambda x: set(x.split("|"))).to_dict()
             unsupported = [task for task, tools in needs_tools.items()
@@ -227,7 +278,7 @@ if page in {"New Task", "Batch Optimization"}:
                     estimates = stats.assign(personal_ratings=0)
                 quality, lower, costs = (frame[enabled].copy() for frame in matrices(pd.Series(categories), estimates))
                 if use_ml:
-                    quality = pd.DataFrame(ml_quality, index=categories, columns=predictor.models)[enabled]
+                    quality = pd.DataFrame(ml_quality, index=categories, columns=predictor.models, dtype=float)[enabled]
                     costs = pd.DataFrame(ml_cost, index=categories, columns=predictor.models)[enabled]
                     for task, category in categories.items():
                         history_here = ratings.loc[category].reindex(enabled).fillna(0)
@@ -238,10 +289,29 @@ if page in {"New Task", "Batch Optimization"}:
                         costs = costs.add(pd.Series(margin).reindex(enabled), axis=1)
                 for task, tools in needs_tools.items():
                     for model in enabled:
-                        if not tools <= capability.get(model, set()):
+                        blocked = not tools <= capability.get(model, set())
+                        if not replay:
+                            version = registry.at[model, "version"]
+                            if exact_effort != "Any":
+                                supported = str(registry.at[model, "reasoning"]).split("/")
+                                blocked |= exact_effort not in supported
+                                specific = eligible_history(usage, categories[task],
+                                                            registry.at[model, "environment"], exact_effort)
+                                labels = specific[specific.model_id.eq(model)
+                                                  & (specific.model_version.isna() | specific.model_version.eq(version))
+                                                  & specific.quality_measurement.isin(["user_rating", "observed"])]
+                                quality.at[task, model] = labels.quality_score.mean()
+                            if deadline:
+                                observed = eligible_history(usage, categories[task], registry.at[model, "environment"],
+                                                            None if exact_effort == "Any" else exact_effort)
+                                model_history = observed[observed.model_id.eq(model)
+                                    & (observed.model_version.isna() | observed.model_version.eq(version))]
+                                latency = latency_estimate(model_history)
+                                blocked |= latency is None or latency > deadline
+                        if blocked:
                             costs.at[task, model] = float("nan")
                 result = solve_assignment(categories, quality, costs, budget, threshold,
-                                          dict.fromkeys(enabled, capacity),
+                                          quotas(dict.fromkeys(enabled, capacity), {} if replay else quota_limits),
                                           "cost" if objective == "Minimize cost" else "quality",
                                           lower if robust else None)
                 if not result.assignments:
@@ -257,10 +327,13 @@ if page in {"New Task", "Batch Optimization"}:
                         record = estimates.loc[(categories[task], model)]
                         rows.append({"Task": task, "Model ID": model,
                                      "Environment": "Benchmark replay" if replay else registry.at[model, "environment"],
-                                     "Reasoning options": None if replay else registry.at[model, "reasoning"],
+                                     "Reasoning options": None if replay else (registry.at[model, "reasoning"]
+                                                          if exact_effort == "Any" else exact_effort),
                                      "Quality": quality.at[task, model],
                                      "Cost (USD)": costs.at[task, model], "Public samples": int(record["samples"]),
-                                     "Personal ratings": int(record["personal_ratings"])})
+                                     "Personal ratings": int(record["personal_ratings"]),
+                                     "Public source": (None if replay or int(record["personal_ratings"])
+                                                       else public_rows.get((categories[task], model), {}).get("source_url"))})
                     with database(DB_PATH) as db:
                         for row in rows:
                             task = row["Task"]
@@ -268,7 +341,7 @@ if page in {"New Task", "Batch Optimization"}:
                             row["Task ID"] = save_recommendation(
                                 db, categories[task], difficulty(tasks[task-1]), len(tasks[task-1]),
                                 model, row["Cost (USD)"], row["Quality"], row["Environment"],
-                                None if replay else str(registry.at[model, "reasoning"]))
+                                None if replay or exact_effort == "Any" else exact_effort)
                     st.dataframe(pd.DataFrame(rows), hide_index=True)
                     if len(tasks) == 1:
                         scores = lower if robust else quality
@@ -406,6 +479,13 @@ if page == "Research":
             observed_budget_violation=("budget_violation","mean")), hide_index=True)
         for chart in sorted(release.glob("*.png")):
             st.image(str(chart))
+    closure = release / "closure_ablation.csv"
+    if closure.exists():
+        st.subheader("Supplementary partial-feedback ablation")
+        extra = pd.read_csv(closure)
+        st.dataframe(extra.groupby("method", as_index=False).agg(
+            feasible_batches=("feasible", "sum"), simulated_quality=("simulated_quality", "mean")),
+            hide_index=True)
     st.subheader("V2 comparison")
     st.dataframe(pd.read_csv(ROOT / "experiments/baseline_results.csv"), hide_index=True)
     st.dataframe(pd.read_csv(ROOT / "experiments/results.csv"), hide_index=True)
@@ -465,7 +545,7 @@ if page == "Settings" and DEMO:
 
 if page == "Settings" and not DEMO:
     st.subheader("Model catalog updates")
-    st.caption("Checks the official OpenAI markdown for the exact documented snapshot. Other registry rows are maintained manually.")
+    st.caption("Checks five entries on official OpenAI, Google, Anthropic and DeepSeek pages. Other entries are maintained manually.")
     with database(DB_PATH) as db:
         cadence = schedule(db)
     options = ["Off", "Daily", "Weekly"]
@@ -474,9 +554,32 @@ if page == "Settings" and not DEMO:
         with database(DB_PATH) as db:
             schedule(db, planned)
         st.success("Saved. Scheduled checks run when the optional macOS background sync is enabled.")
-    if st.button("Check OpenAI catalog now"):
+    if st.button("Check public catalog now"):
         with database(DB_PATH) as db:
             st.write(check_catalog(db))
+    with st.expander("Add reviewed public quality evidence"):
+        st.caption("Enter comparable binary pass/fail results for an exact configuration. The app uses a conservative Wilson score when personal evidence is unavailable.")
+        model = st.selectbox("Evidence model", registry.index)
+        version = st.text_input("Version reported in the evaluation", str(registry.at[model, "version"]),
+                                key=f"public-version-{model}")
+        environment = st.text_input("Environment reported in the evaluation", str(registry.at[model, "environment"]),
+                                    key=f"public-environment-{model}")
+        category = st.selectbox("Evaluated category", CATEGORIES, key="public-evidence-category")
+        url = st.text_input("Public benchmark results URL")
+        samples = st.number_input("Binary outcomes", min_value=10, max_value=1_000_000, value=10)
+        successes = st.number_input("Successful outcomes", min_value=0, max_value=samples)
+        reviewed = st.checkbox("I checked the source, exact configuration and outcome definition")
+        if st.button("Save reviewed evidence", disabled=not reviewed):
+            try:
+                with database(DB_PATH) as db:
+                    save_public_evidence(db, registry, model=model, version=version, environment=environment,
+                                         category=category, url=url, successes=successes, samples=samples)
+            except ValueError as error:
+                st.error(str(error))
+            else:
+                st.rerun()
+        if public_rows:
+            st.dataframe(pd.DataFrame(public_rows.values()), hide_index=True)
     with database(DB_PATH) as db:
         st.dataframe(pd.read_sql_query("SELECT checked_at, model_id, status FROM catalog_checks "
                                       "ORDER BY id DESC LIMIT 10", db), hide_index=True)
@@ -531,16 +634,22 @@ if page == "Settings" and not DEMO:
         with st.form("delete-usage-slice"):
             selected_source = st.selectbox("Usage source to delete", ["All", *sorted(usage.source.unique())])
             event_id = st.selectbox("Delete only this event (optional)", [None, *usage.event_id])
+            use_dates = st.checkbox("Restrict to a UTC date range")
+            date_range = st.date_input("UTC date range (both endpoints included)", value=(date.today(), date.today()))
             confirm_slice = st.checkbox("Confirm deletion of the selected usage")
             if st.form_submit_button("Delete selected usage") and confirm_slice:
-                with database(DB_PATH) as db:
-                    if event_id is not None:
-                        db.execute("DELETE FROM usage_events WHERE event_id=?", (int(event_id),))
-                    elif selected_source == "All":
-                        db.execute("DELETE FROM usage_events")
+                if use_dates and len(date_range) != 2:
+                    st.error("Select both date endpoints.")
+                else:
+                    try:
+                        with database(DB_PATH) as db:
+                            delete_usage(db, None if selected_source == "All" else selected_source,
+                                         None if event_id is None else int(event_id),
+                                         *(date_range if use_dates else (None, None)))
+                    except ValueError as error:
+                        st.error(str(error))
                     else:
-                        db.execute("DELETE FROM usage_events WHERE source=?", (selected_source,))
-                st.rerun()
+                        st.rerun()
     if st.checkbox("Confirm deletion and pause of all usage sources"):
         if st.button("Delete usage metadata"):
             with database(DB_PATH) as db:

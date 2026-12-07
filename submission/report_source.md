@@ -99,3 +99,13 @@ Hao et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for
 Bertsimas and Sim (2004). The Price of Robustness. Operations Research 52(1), 35–53.
 
 IEOR 240 Fall 2026. Project Description and Guidelines, Typed Notes (November 22), and Lecture 8 pre-notes.
+
+[[PAGE]]
+
+## Appendix B · Additional validation
+
+[[CLOSURE_RESULTS]]
+
+The five configurations receive the same batch budgets. Only outcomes of selected assignments update each policy, and the reserve uses the previously selected validation quantile. Feasibility varies, so the reported conditional means should not be treated as a matched causal comparison.
+
+The token analysis uses recorded prompt and completion counts from the sampled upstream test partition. It evaluates fixed inference rules without fitting on those rows. An optional local output-token regression is fitted only to earlier measured tasks and activates only if it beats the training median on later tasks. This product mechanism was tested with fixtures and has not been validated on the team's personal data.
