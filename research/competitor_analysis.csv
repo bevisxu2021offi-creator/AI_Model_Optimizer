@@ -1,0 +1,4 @@
+product,documented_scope,routing_design,implication,source
+OpenRouter,Hosted multi-model gateway,Auto Router plus provider and model routing,Gateway can execute selections across providers,https://openrouter.ai/docs/guides/routing/routers/auto-router
+LiteLLM,SDK and gateway,Deployment selection and load balancing with budget routing and fallbacks,Production routing includes operational limits,https://docs.litellm.ai/docs/routing
+Portkey,AI gateway,Conditional routing and configurable fallback and retry behavior,Explicit rules are inspectable and can be configured for production,https://portkey.ai/docs/product/ai-gateway/conditional-routing
