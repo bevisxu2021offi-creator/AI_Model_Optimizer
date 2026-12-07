@@ -4,7 +4,7 @@ Local Streamlit application and reproducible IEOR 240 experiment. The router rec
 
 ## Start the product
 
-Use Python 3.14, the version used for validation. The release ZIP has aggregated training statistics for immediate use.
+Use Python 3.14, the version used for validation. Aggregated training statistics are included for immediate use.
 
 ```bash
 python3.14 -m venv .venv
@@ -13,18 +13,17 @@ python -m pip install -r requirements.txt
 streamlit run app.py --server.address 127.0.0.1 --browser.gatherUsageStats false
 ```
 
-Open http://127.0.0.1:8501. Enter one task per line, review the suggested categories, set the shared budget, and select **Optimize assignments**. RouterBench replay models archived outcomes for 11 historical configurations. The separate API catalog mode uses documented token prices for two API IDs and requires your own category ratings. Enter estimated input and billed output tokens. The model still runs locally.
+Open http://127.0.0.1:8501. Use **New Task** for one request and **Batch Optimization** for one request per line under a shared budget. RouterBench replay uses training evidence for 11 historical configurations. The separate API catalog uses documented text rates and eligible personal ratings for the selected category. Current configurations with incomplete evidence are visible as candidates.
 
-In **Personal History**, choose the category and exact model used and rate quality from 0 to 1. To import multiple independent ratings, upload a CSV with columns `task_category,model_used,quality_score`. Categories are `math,code,knowledge,reasoning,general`. Preview IDs in **Model Comparison**. The app appends each imported row as an observation, so import each set once. Records persist in `data/personal_history.sqlite`. To use a separate database, set `ROUTER_HISTORY_PATH` before starting Streamlit. To clear all records, use the confirmation checkbox and delete button.
+Use **History** to record feedback or import ratings as CSV with `task_category,model_used,quality_score`. Supported categories are `math,code,knowledge,reasoning,general`. Importing the same file twice leaves the original records in place. View the exact model IDs in **Models**. By default the local SQLite database is `data/personal_history.sqlite`.
 
 ## Reproduce from the public snapshot
 
-The experiment needs task-level data. If absent, download the exact snapshot from the upstream host. Pickle can execute code when loaded. Verify the file hash before processing and use only this trusted file.
+The experiment needs task-level data. If absent, download the exact snapshot from the upstream host. The data processor verifies the pinned hash before unpacking the local pickle.
 
 ```bash
 mkdir -p data/raw
 curl --fail --location 'https://huggingface.co/datasets/withmartian/routerbench/resolve/7840214/routerbench_0shot.pkl' -o data/raw/routerbench_0shot.pkl
-python -c 'import hashlib; from pathlib import Path; p=Path("data/raw/routerbench_0shot.pkl"); assert hashlib.sha256(p.read_bytes()).hexdigest() == "ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d"'
 python src/data_processor.py --raw data/raw/routerbench_0shot.pkl --output data/processed/task_model_performance.csv
 python experiments/run_experiments.py
 python -m pytest -q
@@ -39,3 +38,15 @@ The experiment writes results, baselines, and figures under `experiments/`. Runt
 - `QA/` contains the review, test evidence, and browser/PDF previews.
 - `research/` contains data, literature, market, and course mapping notes.
 - `app.py`, `src/`, and `data/` contain the runnable product, solver, and data artifacts.
+
+## V2 local app on macOS
+
+On macOS 14 or later with Python 3.14, run `./install_mac.sh`. The installer creates a project-local environment and opens the local app on 127.0.0.1. Use `start_mac.command` and `stop_mac.command` for subsequent sessions. `ROUTER_HISTORY_PATH` can point to a separate SQLite file for a demo or test. `./uninstall_mac.sh --keep-data` removes the runtime and preserves history. `--delete-data` explicitly selects database removal.
+
+In **Settings**, enter the specific Claude Code or Codex JSONL path or dedicated log directory you approve, enable the source, save, preview it, and sync. Common roots are `~/.claude/projects` and `~/.codex/sessions`. Log schemas can change between tool versions. The sync reads only user-selected paths, imports supported usage fields, and ignores chat text. No source is enabled by default. The optional `./sync_mac.command enable` installs a user LaunchAgent to sync enabled sources every five minutes and at login. Use `./sync_mac.command disable` to remove it. Closing the local server leaves that explicitly enabled agent active until disabled.
+
+Use **History** to import usage CSV/JSON files with an ISO 8601 timestamp including a timezone. Optional fields include `model_id`, `model_version`, `session_id`, `total_tokens`, `token_measurement`, `actual_cost`, `estimated_cost`, `task_category` and `quality_score`. Imported quality needs `quality_measurement=observed` or `user_rating`. Use a stable `source_event_id` when available. Claude Code and Codex auto-import never infer quality from token counts, retries or session completion. Use **New Task** or **Batch Optimization** to recommend from evidence. Current models with missing scores appear as candidates.
+
+## V2 research files
+
+Run `python experiments/run_experiments.py` and then `python submission/generate_submission.py`. V1 outputs are archived under `experiments/v1/`. V2 includes a minimum-budget sweep, constraint-checked descriptive references, a constrained greedy comparator, a validation sweep and a simulated personalization replay. See `research/course_mapping.md` for the official requirements and `submission/submission_checklist.md` for the release blockers.

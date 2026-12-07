@@ -1,12 +1,12 @@
 # IEOR 240 course mapping
 
-| Local course source | PDF page(s) | Concept | Project use |
-|---|---:|---|---|
-| IEOR 240 Typed Notes - Nov 22 Updated.pdf | 2 | Worked matching example | One binary variable per task-model pair and assignment constraints |
-| Same typed notes | 23 | §8.3 binary decisions | Binary variables for the IP |
-| Same typed notes | 32 | §11.1 matching | Interpretation of assignment and capacity |
-| Same typed notes | 48, 50–52 | Sensitivity and branch-and-bound | Context for the resource sweep and integer solver |
-| Slides, Lecture 25, -- Stochastic Gradient Descent, SPSA.pdf | 1, 5–13 | SGD and stochastic approximation | Source reviewed. No SGD or SPSA in the router |
-| final class!.pdf | 1 | SPSA wrap-up and course conclusion | Source reviewed. No corresponding algorithm used |
+The official **Project Description and Guidelines**, Fall 2026, was found at `~/Desktop/IEOR 240 Project Guidelines .pdf`. All three pages were reviewed. The project is due Wednesday, December 16, 2026, on Gradescope. Teams contain 3–6 students. The guidance suggests around 3–4 main pages for smaller teams and 5–6 for larger teams, with a separate appendix and an accessible 5–10 minute Box or Google Drive video link at the top of the PDF. Slides are optional. The project requires a clear optimization problem, a course method, a method or variation outside the course, and a computational or data component. Reuse of a project for another class requires instructor approval.
 
-The box-robust quality constraint extends the documented deterministic assignment structure. Treat it as the proposed outside-class contribution until the full course syllabus and original Project Guidelines can confirm coverage. Neither authoritative file was found in the project or parent course folder. Page numbers are PDF viewer page numbers.
+| Source reviewed | Scope | Project connection |
+|---|---|---|
+| IEOR 240 Typed Notes, November 22 update | 69 PDF pages | Binary decisions (§8.3), matching (§11.1), sensitivity and branch-and-bound |
+| Lecture 8 pre-notes, September 22 | 11 PDF pages | ILP modeling and knapsack. A shared budget couples task decisions |
+| Lecture 25, Stochastic Gradient Descent and SPSA | 44 PDF pages | Course context. Neither method is used |
+| Final class slides | 32 PDF pages | Course wrap-up and SPSA context |
+
+The available files did not document the specific box uncertainty set on learned category-model means with validation-based margin selection. The complete lecture sequence, official IEOR 240 syllabus, homework and classroom code were not located in the inspected course folder or identifiable surrounding files. Confirm the specific variation with the instructor before submission.

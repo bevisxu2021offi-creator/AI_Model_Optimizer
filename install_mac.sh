@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")"
+[[ "$(uname -s)" == Darwin ]] || { echo "This installer requires macOS."; exit 1; }
+major="$(sw_vers -productVersion | cut -d. -f1)"
+[[ "$major" -ge 14 ]] || { echo "macOS 14 or later is required."; exit 1; }
+python_bin="${ROUTER_PYTHON:-python3}"
+"$python_bin" -c 'import sys; sys.exit(0 if sys.version_info[:2] == (3, 14) else 1)' ||
+  { echo "Install Python 3.14 from python.org, or set ROUTER_PYTHON to its executable."; exit 1; }
+"$python_bin" -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python - <<'PYTHON'
+import os
+
+from src.collectors.base import database
+
+with database(os.environ.get("ROUTER_HISTORY_PATH", "data/personal_history.sqlite")):
+    pass
+PYTHON
+./start_mac.command

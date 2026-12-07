@@ -1,10 +1,12 @@
 import argparse
+import hashlib
 import pickle
 from pathlib import Path
 
 import pandas as pd
-import hashlib
 
+
+ROUTERBENCH_SHA256 = "ba4f77f19517610a707c374e99322d7750c30fc4ae7ff5527888595a1e65d36d"
 
 CATEGORY_RULES = (
     ("math", ("math", "gsm", "arithmetic", "theorem")),
@@ -24,7 +26,10 @@ def map_category(eval_name: str) -> str:
 
 def process(raw_path: Path, output_path: Path) -> pd.DataFrame:
     with raw_path.open("rb") as handle:
-        frame = pickle.load(handle)
+        snapshot = handle.read()
+    if hashlib.sha256(snapshot).hexdigest() != ROUTERBENCH_SHA256:
+        raise ValueError("RouterBench SHA-256 mismatch. The pickle was not opened.")
+    frame = pickle.loads(snapshot)
 
     model_names = [
         column for column in frame.columns

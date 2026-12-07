@@ -1,0 +1,3 @@
+threshold,nominal_status,nominal_minimum,selected_margin,robust_status,robust_minimum,fixed_robust_status,fixed_robust_minimum
+0.5,Optimal,1.002747958065833,0.0,Optimal,1.002747958065833,Optimal,1.0071747959207225
+0.55,Optimal,1.0952038512946356,0.0,Optimal,1.0952038512946356,Infeasible,

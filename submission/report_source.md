@@ -1,75 +1,105 @@
-# Adaptive AI Model Routing Under Cost and Quality Constraints
+# Adaptive AI Model Routing
 
-University of California, Berkeley · IEOR 240 · Fall 2026
-Team members: [Enter official team roster]
-Video share link: [Insert the team's 5–10 minute video URL]
+IEOR 240 · University of California, Berkeley · Fall 2026
 
-## 1. Motivation and research question
+Team members: [Submission blocker: enter the confirmed team roster]
 
-A single AI model can be expensive for routine tasks and unreliable on tasks outside its strengths. We ask how much an integer-programming router can reduce observed cost, and what quality it gives up, when it must meet estimated quality floors and model capacity limits. We also test how uncertainty in historical quality estimates changes feasibility.
+Video: [Submission blocker: add the team’s Box or Google Drive share link]
 
-RouterBench provides matched model outcomes for the same prompts [1]. RouteLLM studies routing from preference data [2]. Our formulation instead uses an explicit batch budget and model capacities. LLMRouterBench provides a larger benchmark and motivates comparison against simple baselines [3].
+## 1. Motivation and related work
+
+Different AI models can answer the same task at different costs and with different success rates. A team with a shared budget needs to decide which tasks get which models. It may also limit how many requests go to one model. We ask how much observed quality changes as the estimated budget increases under these constraints.
+
+RouterBench (Hu et al., 2024) records outcomes from several models on the same prompts. This lets us replay routes without paying for new calls. LLMRouterBench (Hao et al., 2026) is a newer benchmark with larger model pools and a wider range of tasks. This study uses the original RouterBench snapshot throughout so each method faces the same batch.
 
 ## 2. Data and evaluation
 
-The RouterBench 0-shot snapshot has 36,497 tasks and 401,467 observations across 11 historical models. Every task has a score and reported inference cost for each model. Scores lie between 0 and 1 and include partial credit. Each source benchmark maps to one of five broad categories: code, math, knowledge, reasoning, or general.
+We use the zero-shot RouterBench release. It contains 36,497 tasks and 401,467 model-task records across 11 historical models. We assign tasks to five broad categories. A stable hash of the task ID keeps all outcomes for the same prompt in one split.
 
-A deterministic SHA-256 hash of the task identifier assigns 25,496 tasks to training, 5,419 to validation, and 5,582 to test. Validation is reserved. We evaluate 3,000 test tasks sampled with seed 42. Before routing, the policy uses test task IDs and categories, training category-model means, and training-derived budgets. Held-out quality and cost are joined after the assignments are fixed. The five budgets are quantiles of model-wide training mean costs multiplied by batch size. The two floors, 0.50 and 0.55, define a sensitivity grid.
+The split contains 25,496 training, 5,419 validation and 5,582 test tasks. We estimate category-model means and standard errors from training only. We use seeded samples of 3,000 tasks from each of validation and test. Routing receives category labels and training estimates. The test scores and recorded historical costs are used only to evaluate the chosen assignments.
 
-## 3. Binary assignment model
-
-For task i and model j, x<sub>ij</sub> equals 1 if i is assigned to j. Let c<sub>ij</sub> be the mean training cost and q<sub>ij</sub> the mean training score for the task's category and model. Let B be the estimated batch budget, Q the quality floor, and K<sub>j</sub> the capacity of model j.
-
-Minimize ∑<sub>i,j</sub> c<sub>ij</sub>x<sub>ij</sub>, or maximize ∑<sub>i,j</sub> q<sub>ij</sub>x<sub>ij</sub>.
-
-Each task receives one model: ∑<sub>j</sub> x<sub>ij</sub> = 1 for every i.
-Each task meets the estimated floor: ∑<sub>j</sub> q<sub>ij</sub>x<sub>ij</sub> ≥ Q for every i.
-The batch respects its budget: ∑<sub>i,j</sub> c<sub>ij</sub>x<sub>ij</sub> ≤ B.
-Model capacity is limited: ∑<sub>i</sub> x<sub>ij</sub> ≤ K<sub>j</sub> for every j.
-All x<sub>ij</sub> are binary.
-
-The experimental capacity is 1,500 tasks per model. This formulation uses the course's binary integer programming and assignment structure. We solve it with PuLP and HiGHS and check a small instance by enumerating its assignments.
+A feasible plan meets the estimated budget, quality floor and capacity. Observed quality comes from benchmark outcomes. Observed cost is RouterBench’s recorded historical estimate for the assigned response. It is separate from the planning estimate and is not an invoice.
 
 [[PAGE]]
 
-## 4. Robust quality floor
+## 3. Integer assignment model
 
-Our advanced extension uses a box uncertainty set for the category-model mean. Its lower endpoint is L = max(0, q − 1.96 × s / √n), where s and n are the training standard deviation and count in that category-model cell. Since x is nonnegative, the worst-case quality constraint replaces each q with L. The objective and the cost and capacity constraints stay linear.
+Let x(i,j) be 1 when task i is assigned to model j and 0 otherwise. The training estimates for that pair are c(i,j) for cost and q(i,j) for quality. B is the shared budget, Q is the per-task quality floor, and K(j) is the capacity of model j. We solve either of these objectives.
 
-This margin addresses uncertainty in an estimated mean. Task-level scores can still fall below the floor. The normal approximation, correlated benchmark tasks, and estimation across multiple cells also limit statistical interpretation. We treat the margin as a sensitivity parameter.
+Minimize Σ_(i) Σ_(j) c(i,j) x(i,j)
+Maximize Σ_(i) Σ_(j) q(i,j) x(i,j)
 
-## 5. Results
+For every task i: Σ_(j) x(i,j) = 1
+For every model j: Σ_(i) x(i,j) ≤ K(j)
+For the whole batch: Σ_(i) Σ_(j) c(i,j) x(i,j) ≤ B
+For every task i: Σ_(j) q(i,j) x(i,j) ≥ Q
 
-The experiment includes 30 solves across three methods, five budgets, and two quality floors. Five solves are optimal and 25 are infeasible. All four lower budgets, from $0.31 to $0.73, are infeasible for all tested methods. At $6.84, the results depend on the objective and the floor.
+The binary assignment and capacity structure follows the matching and integer programming material in the course. Identical task rows are grouped into integer counts. Each count can be expanded into that many identical tasks, so grouping preserves the feasible assignments and objective values.
+
+## 4. Extension for uncertain quality
+
+We use a box uncertainty set for the category-model mean. Each estimate can vary independently within its interval. With multiplier k, the worst-case quality for a chosen pair is max(0, estimated mean − k × standard error). We substitute that lower endpoint in the floor constraint and keep the mean in the objective. We propose this as the outside-class variation and will confirm its coverage with course staff.
+
+The standard error measures uncertainty in the estimated category mean. An individual score can vary widely within that category, even with a very precise mean. A lower bound on the mean therefore gives no per-task success guarantee. The intervals also lack simultaneous coverage across pairs.
+
+## 5. Experiment design
+
+For each quality floor we first minimize estimated cost with no budget cap. We evaluate budgets at 0.8, 1, 1.2, 1.5, 2 and 3 times that minimum. Each model can take at most half the tasks. Greedy uses the same eligibility rules and capacity. It assigns tasks with few eligible models first and spends any remaining budget on quality improvements. This heuristic can miss a feasible plan.
+
+We compare k in {0, 0.5, 1, 1.96, 3} on validation at 1.5 times its nominal minimum. We require feasibility at both floors, then rank by observed violation rate, observed cost and smaller k. We freeze the selected parameter for test and also report the original k = 1.96 as a fixed reference.
+
+[[PAGE]]
+
+## 6. Results
+
+[[SUMMARY]]
 
 [[RESULTS]]
 
-At floor 0.55, Binary IP uses $1.13 instead of $9.84 for the best fixed model, an 88.5% cost reduction with a 0.179 drop in observed mean quality. Under the same estimated budget, Quality IP earns 0.743 at $6.74. The best fixed model exceeds the estimated comparison budget in observed cost and sends all tasks to one model. The baselines are descriptive reference points and do not enforce the IP constraints.
+The budget and quality floor apply to planning estimates. A plan can meet both constraints and still overspend or fall short on held-out outcomes. The best fixed model, cheapest fixed model, random assignment and category best are descriptive references. The oracle sees the held-out scores and is an ideal reference. All five are checked against the planning constraints in the results CSV.
 
-At floor 0.50, the conservative model is feasible at $6.84. Its observed mean quality is 0.590 and cost is $1.04, close to nominal cost minimization. At floor 0.55, the conservative assignment is infeasible at all five budgets. The observed floor failure rates remain substantial, which motivates better task-level predictions.
+## 7. Personalization replay
+
+[[PERSONAL]]
+
+We simulate a user with a model preference that reverses halfway through a seeded replay. All methods score each next task before receiving any feedback from it. After each task all model outcomes are revealed, which gives more feedback than a deployed system would usually have. Equal-history and recency-weighted estimates use the same ten-observation public prior. The latter discounts past feedback with a half-life of 150 replay steps. These are illustrative settings and the scores measure simulated outcomes.
 
 [[PAGE]]
 
-## 6. Working prototype and limitations
+## 8. Product demonstration
 
-The local Streamlit router classifies short descriptions with keyword rules and lets the user correct the category. It can route one or several tasks under a shared estimated budget, filter eligible models, and show cost, estimated quality and the evidence count behind each assignment. The prototype flags tool-dependent tasks when no eligible configuration has verified access.
+The Streamlit app runs locally. A user can route one task or a batch, set a shared budget and inspect estimated costs and evidence counts. The research mode uses historical RouterBench scores. The API catalog shows exact model IDs. The app offers catalog entries with missing evidence for manual evaluation while keeping them out of assignments that require a quality floor.
 
-In benchmark mode, a local rating adjusts the public mean using a prior weight of 100 training-equivalent ratings. For a category-model cell with n local ratings of mean r, the displayed estimate is (100q + nr) / (100 + n). Conservative benchmark mode uses public bounds only. An API catalog mode estimates token cost from published rates and uses ratings for exact model IDs. Catalog entries without matching ratings stay ineligible. The demo uses synthetic ratings to exercise the software. We have no study of personal accuracy gains.
+The product can import metadata from user-approved Claude Code and Codex logs or a CSV/JSON file. Token counts describe usage. The recommendation score uses explicit feedback or labeled outcome evidence. The demo uses a separate database and sample logs.
 
-The data describe historical model versions and benchmark tasks. Live prices, latency, tool execution, and individual satisfaction need separate evidence. Coarse categories can conceal differences in difficulty, and the split protects task IDs while allowing recurring benchmark templates across splits. Reported achieved cost can differ from planned cost. Several optimal solutions can have equal estimated objectives and differ in realized outcomes.
+## 9. Limitations and conclusion
 
-## 7. Conclusion
+RouterBench represents older models and benchmark categories. Our costs do not capture current prices, subscription quotas or human rework. The test uses one seeded batch and aggregate categories, so the curves describe that experiment. Greedy provides a practical same-constraint reference and can miss assignments that require reallocating scarce capacity.
 
-The model makes the cost-quality trade-off explicit. The cost objective saves money relative to the strongest fixed baseline, while the quality objective spends more of the shared budget to recover much of the quality. Conservative bounds can change the feasible set. Better task features and a prospective evaluation with genuine feedback are the next research steps.
+The minimum-budget sweep identifies where feasible assignments first appear. Additional estimated budget can improve observed quality, but estimated constraints and observed outcomes diverge. The robust sweep shows where larger margins remove options without improving measured performance. The simulated preference reversal illustrates why recency is worth testing on real chronological feedback.
+
+[[PARETO]]
+
+[[PAGE]]
+
+## Appendix A · Formulation and implementation
+
+Eligibility removes any pair with missing evidence, unavailable configuration or a planning score below the floor. A group g contains tasks with the same list of eligible model, cost and score triples. The solver uses integer count y(g,j) ≥ 0 and enforces Σ_(j) y(g,j) = group size. A single-task group uses binary variables. The same budget and capacity sums apply to the counts.
+
+Key optimization code in src/optimizer.py
+
+[[CODE]]
+
+## Appendix B · Reproduction and outputs
+
+Install requirements in an isolated Python environment. Follow the pinned download in README.md, then run the processor and experiments/run_experiments.py. The processor rejects files with a different SHA-256 before deserialization. The experiment outputs include solver status, observed and estimated cost, quality and capacity violations, runtime and model counts. Missing outcomes mean the method returned no complete plan.
+
+The files experiments/results.csv, baseline_results.csv, minimum_budgets.csv, robustness_validation.csv and personalization.csv contain the complete results. The experiments/v1 directory preserves the original results and figures.
 
 ## References
 
-[1] Hu et al. (2024). RouterBench: A Benchmark for Multi-LLM Routing System. https://arxiv.org/abs/2403.12031
+Hu et al. (2024). RouterBench: A Benchmark for Multi-LLM Routing System. https://arxiv.org/abs/2403.12031
 
-[2] Ong et al. (2025). RouteLLM: Learning to Route LLMs with Preference Data. https://arxiv.org/abs/2406.18665
+Hao et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing. https://aclanthology.org/2026.findings-acl.1881/
 
-[3] Li et al. (2026). LLMRouterBench: A Massive Benchmark and Unified Framework for LLM Routing. https://arxiv.org/abs/2601.07206
-
-## Reproduction
-
-Run experiments/run_experiments.py after processing the RouterBench snapshot. The runner writes the full grid, fixed/random/category baselines, and a perfect-information oracle. The oracle maximizes per-task observed quality and breaks ties by the lowest observed cost. The README records environment and launch commands. Appendix A visualizes the feasible settings. The complete CSV records the infeasible settings as well.
+IEOR 240 Fall 2026. Project Description and Guidelines, Typed Notes (November 22 update), and Lecture 8 pre-notes on ILP modeling.
