@@ -8,7 +8,7 @@ from urllib.request import Request, urlopen
 import pytest
 
 from src.collectors import claude_code, codex
-from src.collectors.base import database, store, sync_source
+from src.collectors.base import database, sync_source
 from src.collectors.browser_bridge import handler_for
 from src.decisions import link_execution, migrate_decisions, save_recommendation
 from src.demo import sample_usage

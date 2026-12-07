@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.config import APP_PORT, DEMO_PORT  # noqa: E402
+from src.config import DEMO_PORT  # noqa: E402
 
 URL = os.environ.get("ROUTER_TEST_URL", f"http://127.0.0.1:{DEMO_PORT}")
 SHOTS = Path("QA/screenshots/v3")

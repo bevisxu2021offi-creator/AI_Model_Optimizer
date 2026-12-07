@@ -1,7 +1,6 @@
 import json
 import sqlite3
 from datetime import date
-from pathlib import Path
 
 import pandas as pd
 import pytest

@@ -6,6 +6,6 @@ highspy==1.16.1
 streamlit==1.68.0
 reportlab==5.1.3
 python-pptx==1.0.2
-pytest==9.2.0
-
+requests==2.34.2
+scipy==1.18.1
 scikit-learn==1.9.1
