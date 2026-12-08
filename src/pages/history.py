@@ -9,7 +9,7 @@ from src.decisions import link_execution
 from src.state import save_ratings
 from src.task_analyzer import CATEGORIES
 from src.usage_cost import estimated_text_cost
-from src.i18n import error as translate, t
+from src.i18n import error as translate, label, t
 from src.navigation import next_steps
 
 FIELDS = ["task_category", "model_used", "quality_score"]
@@ -21,7 +21,7 @@ def render(ctx):
     history = ctx.state.history
     registry = ctx.state.registry
     all_models = ctx.state.all_models
-    st.subheader("Personal History")
+    st.subheader(t("hist.title"))
     with database(db_path) as db:
         recommendation_log = pd.read_sql_query(
             "SELECT r.task_id,r.recommended_model,r.estimated_quality,t.category "
@@ -31,9 +31,9 @@ def render(ctx):
     pending = usage[usage["task_id"].isna()]
     if not recommendation_log.empty and not pending.empty:
         with st.form("link-usage"):
-            task_id = st.selectbox("Task to link", recommendation_log.task_id)
-            event_id = st.selectbox("Usage event to link", pending.event_id)
-            if st.form_submit_button("Link observed usage"):
+            task_id = st.selectbox(t("hist.link.task"), recommendation_log.task_id)
+            event_id = st.selectbox(t("hist.link.event"), pending.event_id)
+            if st.form_submit_button(t("hist.link.submit")):
                 with database(db_path) as db:
                     link_execution(db, int(event_id), task_id)
                 st.rerun()
@@ -41,10 +41,10 @@ def render(ctx):
                    & usage["task_id"].isin(recommendation_log.task_id)]
     if not linked.empty:
         with st.form("observed-result"):
-            event = st.selectbox("Score a linked execution", linked.event_id,
+            event = st.selectbox(t("hist.score.select"), linked.event_id,
                                  format_func=lambda event: f"{event} · {linked.set_index('event_id').at[event, 'model_id']}")
-            observed_score = st.slider("Execution quality rating", 0.0, 1.0, 0.5, 0.05)
-            if st.form_submit_button("Save execution feedback"):
+            observed_score = st.slider(t("hist.score.slider"), 0.0, 1.0, 0.5, 0.05)
+            if st.form_submit_button(t("hist.score.submit")):
                 actual = linked.set_index("event_id").loc[event]
                 category = recommendation_log.set_index("task_id").at[actual.task_id, "category"]
                 with database(db_path) as db:
@@ -58,12 +58,12 @@ def render(ctx):
         if not ctx.hosted:
             steps.append((t("usage.empty.connect"), "Settings"))
         next_steps(*steps)
-    query = st.text_input("Search ratings by category or model")
+    query = st.text_input(t("hist.search"))
     selected_history = history[history["task_category"].fillna("").str.contains(query, case=False, regex=False)
                                | history["model_used"].fillna("").str.contains(query, case=False, regex=False)]
     st.dataframe(selected_history, hide_index=True)
-    st.subheader("Import usage metadata")
-    event_file = st.file_uploader("Usage CSV or JSON", type=["csv", "json"], key="usage-file")
+    st.subheader(t("hist.import"))
+    event_file = st.file_uploader(t("hist.import.file"), type=["csv", "json"], key="usage-file")
     if event_file:
         try:
             preview = list(records(event_file.getvalue(), event_file.name.rsplit(".", 1)[-1].lower()))
@@ -76,22 +76,22 @@ def render(ctx):
                     if estimate is not None:
                         item.update(estimated_cost=estimate, cost_measurement="estimated_current_api_rate")
             st.dataframe(pd.DataFrame(preview[:10]), hide_index=True)
-            if st.button("Import usage"):
+            if st.button(t("hist.import.button")):
                 with database(db_path) as db:
-                    st.success(f"Imported {store(db, 'Metadata import', preview)} events.")
+                    st.success(t("hist.imported", n=store(db, "Metadata import", preview)))
         except (ValueError, TypeError, UnicodeError, OverflowError) as error:
             st.error(translate(error))
     selected_history = selected_history.dropna(subset=["model_used", "quality_score"])
     if not selected_history.empty:
-        rating_id = st.selectbox("Select a rating to edit or delete", selected_history["task_id"],
+        rating_id = st.selectbox(t("hist.edit.select"), selected_history["task_id"],
                                  index=None, format_func=lambda key: (
                                      selected_history.set_index("task_id").at[key, "model_used"] + " · " + key[:8]))
         if rating_id:
             with st.form("edit-rating"):
                 old = float(selected_history.set_index("task_id").at[rating_id, "quality_score"])
-                revised = st.slider("Revised quality rating", 0.0, 1.0, old, 0.05)
-                save = st.form_submit_button("Update selected rating")
-                remove = st.form_submit_button("Delete selected rating")
+                revised = st.slider(t("hist.edit.slider"), 0.0, 1.0, old, 0.05)
+                save = st.form_submit_button(t("hist.edit.update"))
+                remove = st.form_submit_button(t("hist.edit.delete"))
                 if save or remove:
                     with database(db_path) as db:
                         if save:
@@ -100,15 +100,15 @@ def render(ctx):
                             db.execute("DELETE FROM history WHERE task_id=?", (rating_id,))
                     st.rerun()
     with st.form("feedback", clear_on_submit=True):
-        category = st.selectbox("Feedback category", CATEGORIES)
-        model = st.selectbox("Exact model used", all_models)
-        score = st.slider("Personal quality rating", 0.0, 1.0, 0.5, 0.05)
-        if st.form_submit_button("Save rating"):
+        category = st.selectbox(t("hist.fb.category"), CATEGORIES, format_func=lambda c: label("cat", c))
+        model = st.selectbox(t("hist.fb.model"), all_models)
+        score = st.slider(t("hist.fb.score"), 0.0, 1.0, 0.5, 0.05)
+        if st.form_submit_button(t("hist.fb.save")):
             save_ratings(db_path, [(category, model, score)])
             st.rerun()
-    st.caption("CSV columns: task_category, model_used, quality_score.")
-    upload = st.file_uploader("Import personal ratings", type="csv")
-    if st.button("Import CSV", disabled=upload is None):
+    st.caption(t("hist.csv.help"))
+    upload = st.file_uploader(t("hist.csv.file"), type="csv")
+    if st.button(t("hist.csv.button"), disabled=upload is None):
         try:
             frame = pd.read_csv(upload, usecols=FIELDS)[FIELDS]
             frame["quality_score"] = pd.to_numeric(frame["quality_score"], errors="coerce")
@@ -127,8 +127,8 @@ def render(ctx):
     if ctx.hosted:
         return
     st.markdown(f"#### {t('set.danger')}")
-    confirm = st.checkbox("Confirm deletion of all local ratings")
-    if st.button("Delete all personal history", disabled=not confirm):
+    confirm = st.checkbox(t("hist.delete.confirm"))
+    if st.button(t("hist.delete.button"), disabled=not confirm):
         with database(db_path) as db:
             db.execute("DELETE FROM history")
         st.rerun()

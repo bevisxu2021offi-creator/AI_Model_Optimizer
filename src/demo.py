@@ -1,13 +1,21 @@
 """Synthetic sample events exercised through the production parser and storage."""
+import json
 import os
 from pathlib import Path
 
 from src.collectors import claude_code, codex
 from src.collectors.base import database, store
+from src.config import DEMO_TASKS_PATH
 from src.paths import demo_path
 
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_PATH = demo_path()
+
+
+def demo_tasks(language="en"):
+    """Demo task presets in the interface language; demo/tasks.json (English) is the fallback."""
+    localized = DEMO_TASKS_PATH.with_name(f"tasks.{language}.json")
+    return json.loads((localized if localized.exists() else DEMO_TASKS_PATH).read_text(encoding="utf-8"))
 
 
 def demo_enabled():

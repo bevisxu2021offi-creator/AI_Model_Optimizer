@@ -50,8 +50,8 @@ if DEMO:
         st.stop()
     if not DEMO_PATH.exists():
         sample_usage(DEMO_PATH)
-    st.info("Classroom demo · Synthetic usage and feedback. Public benchmark predictions run locally.")
-    if st.sidebar.button("Reset Demo"):
+    st.info(t("demo.banner"))
+    if st.sidebar.button(t("demo.reset")):
         reset_demo()
         for key in list(st.session_state):
             del st.session_state[key]
@@ -81,13 +81,14 @@ if not DEMO:
         elif not can_launch:
             st.caption(t("demo.unsupported_hosted") if HOSTED else t("demo.unsupported_missing"))
 else:
+    # (instruction key, page). The instruction text lives in src/i18n.py as demo.step.0 … demo.step.5.
     guided_steps = [
-        ("View synthetic usage and run sample collectors.", "AI Usage"),
-        ("Load the coding preset and request a recommendation.", "Recommend"),
-        ("Review the model, evidence and estimated cost.", "Recommend"),
-        ("Load the batch preset and compare the result under a smaller budget.", "Batch Optimization"),
-        ("Open Record result and save a simulated model rating.", "Recommend"),
-        ("Review the held-out research results.", "Research"),
+        ("demo.step.0", "AI Usage"),
+        ("demo.step.1", "Recommend"),
+        ("demo.step.2", "Recommend"),
+        ("demo.step.3", "Batch Optimization"),
+        ("demo.step.4", "Recommend"),
+        ("demo.step.5", "Research"),
     ]
 
     def set_demo_step(index):
@@ -95,18 +96,18 @@ else:
         st.session_state.demo_page = guided_steps[index][1]
 
     st.sidebar.radio(t("nav.label"), navigation.DEMO, key="demo_page", format_func=lambda p: label("page", p))
-    with st.sidebar.expander("Guided demo", expanded=True):
+    with st.sidebar.expander(t("demo.guide"), expanded=True):
         step = st.session_state.get("guided_step")
         if step is None:
-            st.button("Start Guided Demo", on_click=set_demo_step, args=(0,))
+            st.button(t("demo.start"), on_click=set_demo_step, args=(0,))
         else:
-            st.caption(f"Step {step + 1} of {len(guided_steps)}")
-            st.write(guided_steps[step][0])
+            st.caption(t("demo.step", n=step + 1, total=len(guided_steps)))
+            st.write(t(guided_steps[step][0]))
             previous, next_step = st.columns(2)
-            previous.button("Previous", on_click=set_demo_step, args=(step - 1,), disabled=step == 0)
-            next_step.button("Next", on_click=set_demo_step, args=(step + 1,),
+            previous.button(t("demo.previous"), on_click=set_demo_step, args=(step - 1,), disabled=step == 0)
+            next_step.button(t("demo.next"), on_click=set_demo_step, args=(step + 1,),
                              disabled=step == len(guided_steps) - 1)
-            st.button("Restart guide", on_click=set_demo_step, args=(0,))
+            st.button(t("demo.restart"), on_click=set_demo_step, args=(0,))
     # The demo has no Settings page, so its learning preferences stay in the sidebar.
     with st.sidebar.expander(t("prefs.title")):
         learning_preferences()

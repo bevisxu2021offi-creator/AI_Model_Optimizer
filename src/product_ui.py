@@ -1,5 +1,4 @@
 """Streamlit user-facing flows: onboarding tip, quick recommendation, My Usage and Chrome pairing."""
-import json
 import sqlite3
 import subprocess
 import sys
@@ -12,11 +11,12 @@ import streamlit as st
 
 from src.browser_pairing import BrowserBridge, clear_pairing, pairing
 from src.collectors.base import database
-from src.config import (BRIDGE_PORT, CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_PORT, DEMO_TASKS_PATH,
+from src.config import (BRIDGE_PORT, CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_PORT,
                         RATING_SCORES, RETRY_BUDGET, RETRY_QUALITY_FLOOR)
 from src.decisions import save_recommendation
 from src.hosting import demo_launch_supported
-from src.i18n import error, label, t
+from src.demo import demo_tasks
+from src.i18n import error, label, lang, t
 from src.navigation import go, next_steps
 from src.quick_recommend import PRIORITIES, recommendation
 from src.state import load_registry
@@ -147,7 +147,7 @@ def recommend_page(path, demo=False, hosted=False, show_onboarding=False):
     if show_onboarding:
         onboarding(path, hosted)
     if demo and st.button(t("rec.demo_example")):
-        st.session_state.quick_task = json.loads(DEMO_TASKS_PATH.read_text())["Coding"]
+        st.session_state.quick_task = demo_tasks(lang())["Coding"]
     examples = st.columns([1.2, 1, 1, 1])
     examples[0].caption(t("rec.examples"))
     for column, name in zip(examples[1:], EXAMPLES):

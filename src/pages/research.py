@@ -3,10 +3,11 @@ import pandas as pd
 import streamlit as st
 
 from src.config import RESEARCH_V2_DIR, RESEARCH_V3_DIR
+from src.i18n import t
 
 
 def render(ctx):
-    st.subheader("Held-out research results")
+    st.subheader(t("research.heldout"))
     release = RESEARCH_V3_DIR
     if (release / "routing.csv").exists() and (release / "robustness.json").exists():
         st.dataframe(pd.read_csv(release / "classification.csv"), hide_index=True)
@@ -20,12 +21,12 @@ def render(ctx):
             st.image(str(chart))
     closure = release / "closure_ablation.csv"
     if closure.exists():
-        st.subheader("Supplementary partial-feedback ablation")
+        st.subheader(t("research.ablation"))
         extra = pd.read_csv(closure)
         st.dataframe(extra.groupby("method", as_index=False).agg(
             feasible_batches=("feasible", "sum"), simulated_quality=("simulated_quality", "mean")),
             hide_index=True)
-    st.subheader("V2 comparison")
+    st.subheader(t("research.v2"))
     st.dataframe(pd.read_csv(RESEARCH_V2_DIR / "baseline_results.csv"), hide_index=True)
     st.dataframe(pd.read_csv(RESEARCH_V2_DIR / "results.csv"), hide_index=True)
     for chart in sorted((RESEARCH_V2_DIR / "figures").glob("*.png")):

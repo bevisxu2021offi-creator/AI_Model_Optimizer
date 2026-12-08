@@ -10,16 +10,16 @@ def render(ctx):
     usage = ctx.state.usage
     feedback = ctx.state.feedback
     evidence = ctx.prefs.evidence
-    st.subheader("Personal outcome evidence")
+    st.subheader(t("insights.outcomes"))
     if evidence.empty:
         st.info(t("insights.empty"))
         next_steps((t("usage.empty.recommend"), "Recommend"), (t("goto.history"), "History"))
     else:
         insights = evidence.assign(weighted_quality=evidence["total"] / evidence["weight"])
         range_dates = pd.to_datetime(feedback["timestamp"], utc=True, errors="coerce", format="mixed")
-        st.caption(f"Feedback date range {range_dates.min():%Y-%m-%d} to {range_dates.max():%Y-%m-%d}. "
-                   "Scores use dated feedback for the exact model and category. Informal ratings and sparse samples limit comparisons.")
-        insights["evidence"] = insights["count"].map(lambda n: "Sparse" if n < 5 else "Descriptive")
+        st.caption(t("insights.range", start=f"{range_dates.min():%Y-%m-%d}", end=f"{range_dates.max():%Y-%m-%d}"))
+        insights["evidence"] = insights["count"].map(
+            lambda n: t("insights.sparse") if n < 5 else t("insights.descriptive"))
         st.dataframe(insights.drop(columns="total").reset_index(), hide_index=True)
     comparisons = usage.dropna(subset=["model_id", "task_category"])
     if not comparisons.empty:
@@ -29,6 +29,6 @@ def render(ctx):
             billed_events=("actual_cost", "count"), mean_actual_cost=("actual_cost", "mean"),
             timed_events=("duration", "count"), mean_duration_seconds=("duration", "mean"),
         )
-        st.subheader("Cost and rework evidence")
-        st.caption("Counts show coverage for each metric. Reported retries measure rework activity separately from quality.")
+        st.subheader(t("insights.cost"))
+        st.caption(t("insights.cost.help"))
         st.dataframe(profile.reset_index(), hide_index=True)
