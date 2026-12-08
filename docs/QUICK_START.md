@@ -1,9 +1,10 @@
-# AI Optimizer V3.1 快速开始
+# AI Optimizer 快速开始
 
-1. **安装**。在 macOS 14 或更新版本上确认 Python 3.12 或更高版本可用，双击 `Install.command`。首次安装下载依赖。
-2. **打开**。双击 `Start.command`。Chrome 或默认浏览器打开本地应用。保持启动窗口打开，结束时按 Ctrl-C 或运行 `python3 run.py stop`。
-3. **推荐**。点 Start using 完成三步引导，或点 Skip setup。输入任务，按需要选择质量或成本优先，点击 Recommend。
-4. **连接与学习**。在 Settings 连接你授权的工具。用 Record result 记录实际采用的模型和结果。在 My Usage 查看和导出报告。
-5. **离线体验**。完成首次安装后可双击 `Demo.command`，从 Guided demo 的步骤开始。
+1. **安装**。需要 Python 3.12 或更高版本。Mac 双击 `Install.command`，Windows 双击 `Install.bat`，其他系统运行 `python3 run.py install`。首次安装会下载依赖。
+2. **打开**。Mac 双击 `Start.command`，Windows 双击 `Start.bat`，或运行 `python3 run.py start`。浏览器会打开 http://127.0.0.1:8512。结束时在启动窗口按 Ctrl-C，或运行 `python3 run.py stop`。
+3. **推荐**。首页直接输入任务，或点「写代码」「写邮件」「解数学题」示例，再点「推荐」。页面顶部的引导提示条可以随时点「跳过，不再提示」。
+4. **反馈**。在结果卡片上点「好 / 一般 / 差」，一次点击就会保存。用了别的模型时，展开「记录实际结果」。识别出的任务类型不对时，用下拉框改，推荐会自动更新。
+5. **连接与查看**。在「设置 → 连接工具」配对 Chrome 插件、添加本地日志；在「我的用量」查看和导出报告。界面语言可在侧边栏切换中文 / English。
+6. **离线体验**。安装后双击 `Demo.command`（或运行 `python3 run.py demo`），从侧边栏的 Guided demo 开始。
 
-没找到当前模型证据时，普通文本任务可以得到明确标注的历史基准预览。要求联网或编辑文件时，系统保留工具限制。
+没有当前模型的证据时，普通文本任务会得到明确标注为"历史基准，非当前可用模型"的结果，并附上当前目录里的替代模型。任务需要联网或编辑文件时，工具限制不会被放宽。

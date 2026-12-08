@@ -76,6 +76,12 @@ V3.2 修复的"只能在作者电脑上、只能在固定文件夹里运行"一�
 - **改法**：卡片顶部标注"历史基准，非当前可用模型"。卡片里列出"当前目录中的替代模型"：当前目录里满足工具和上下文要求、但缺少该类型证据的模型，按与历史模型同一提供商优先（gpt → OpenAI，claude → Anthropic，mistralai → Mistral）、再按费用排序。表里只给名称、提供商和按价格算出的预估费用，**不给质量分**，并说明"补充评测证据后才能参与推荐"。按钮"去设置里补充评测证据"会直接打开 设置 → 模型目录。
 - **验证**：`tests/test_recommend_ui.py::test_historical_card_lists_current_models_without_scores`（替代列表非空，且没有 quality 字段）、`test_add_evidence_button_opens_the_catalog_settings`。
 
+## C12 没有 LICENSE 和 CI
+
+- **原问题**：GitHub 默认分支 main 落后 4 个提交，没有 LICENSE，也没有 CI。
+- **改法**：新增 MIT `LICENSE`。`.github/workflows/test.yml` 在 Ubuntu 和 macOS 上用 Python 3.12 和 3.14 运行：安装 `requirements-dev.txt`、ruff F401 检查、`python -I run.py --help`（确认启动器只依赖标准库）、pytest；另有 `docker` 任务构建镜像、启动容器并请求 `/_stcore/health`。**合并到 main 留给维护者决定，本次没有合并。**
+- **验证**：推送分支后看 Actions 的结果。本地已用 Python 3.12（全新虚拟环境，只装 requirements-dev.txt）和 3.14 跑过全部测试。
+
 ## 其他"只能在作者电脑上运行"的问题
 
 | 位置 | 问题 | 处理 |
