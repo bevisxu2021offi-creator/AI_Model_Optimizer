@@ -17,7 +17,7 @@ async function configure(host, enabled) {
     if (!await chrome.permissions.contains({origins: [origin]})) return false;
     await chrome.scripting.unregisterContentScripts({ids:[id]}).catch(() => {});
     await chrome.scripting.registerContentScripts([{
-      id, matches:[origin], js:["adapters.js", "content.js"], runAt:"document_idle"
+      id, matches:[origin], js:["shared_data.js", "classify.js", "adapters.js", "content.js"], runAt:"document_idle"
     }]);
   } else {
     await chrome.scripting.unregisterContentScripts({ids:[id]}).catch(() => {});
@@ -56,6 +56,14 @@ async function flush() {
   }
 }
 
+// Registered content scripts survive extension updates with their old file list. Re-register every enabled site
+// so an update that adds files (e.g. shared_data.js, classify.js) takes effect without re-granting permission.
+// Runs on install/update and on "Retry sync".
+async function refreshRegistrations() {
+  const {enabled} = await chrome.storage.local.get("enabled");
+  for (const host of hosts) if (enabled?.[host]) await configure(host, true);
+}
+chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations));
 chrome.alarms.create("optimizer-sync", {periodInMinutes: 1});
 chrome.alarms.onAlarm.addListener(() => sequential(flush));
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
@@ -68,6 +76,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
       return true;
     }
     if (localPopup && message.type === "sync") {
+      await refreshRegistrations();
       await flush();
       return true;
     }

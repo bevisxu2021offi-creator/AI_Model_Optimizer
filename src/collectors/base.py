@@ -11,7 +11,7 @@ TOKEN_FIELDS = ("input_tokens", "output_tokens", "cached_input_tokens",
                 "cache_creation_tokens", "reasoning_tokens", "total_tokens")
 FIELDS = ("source_event_id", "session_id", "task_id", "timestamp", "model_id", "model_version",
           "environment", "reasoning_mode", "task_category", *TOKEN_FIELDS, "token_measurement",
-          "actual_cost", "estimated_cost", "cost_measurement", "duration", "retry_count",
+          "token_estimate_method", "actual_cost", "estimated_cost", "cost_measurement", "duration", "retry_count",
           "success_status", "quality_score", "quality_measurement", "data_confidence")
 
 
@@ -59,7 +59,7 @@ def database(path):
                 reasoning_mode TEXT, task_category TEXT,
                 input_tokens INTEGER, output_tokens INTEGER, cached_input_tokens INTEGER,
                 cache_creation_tokens INTEGER, reasoning_tokens INTEGER, total_tokens INTEGER,
-                token_measurement TEXT, actual_cost REAL, estimated_cost REAL, cost_measurement TEXT,
+                token_measurement TEXT, token_estimate_method TEXT, actual_cost REAL, estimated_cost REAL, cost_measurement TEXT,
                 duration REAL, retry_count INTEGER, success_status INTEGER, quality_score REAL,
                 quality_measurement TEXT, data_confidence TEXT,
                 UNIQUE(source, source_event_id)
@@ -88,6 +88,10 @@ def database(path):
                 DELETE FROM usage_features WHERE source=OLD.source AND source_event_id=OLD.source_event_id;
             END;
         """)
+        # Columns added after a release: older databases get them here (SQLite appends the column).
+        columns = {row[1] for row in db.execute("PRAGMA table_info(usage_events)")}
+        if "token_estimate_method" not in columns:
+            db.execute("ALTER TABLE usage_events ADD COLUMN token_estimate_method TEXT")
         yield db
 
 

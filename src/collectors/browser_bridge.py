@@ -17,7 +17,8 @@ LIMIT = 8192
 PROVIDERS = {"ChatGPT", "Claude", "Gemini"}
 
 ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input_tokens",
-           "output_tokens", "total_tokens", "duration", "retry_count", "displayed_model"}
+           "output_tokens", "total_tokens", "duration", "retry_count", "displayed_model",
+           "token_estimate_method"}
 
 
 def handler_for(db_path, extension, token, product=False):
@@ -100,6 +101,9 @@ def handler_for(db_path, extension, token, product=False):
                 if not re.fullmatch(r"[a-f0-9]{64}", payload.get("session_id", "")):
                     raise ValueError
                 if payload.get("task_category") not in CATEGORIES:
+                    raise ValueError
+                method = payload.get("token_estimate_method")
+                if method is not None and not (isinstance(method, str) and re.fullmatch(r"[a-z0-9-]{1,40}", method)):
                     raise ValueError
                 # Visible UI labels are not exact model IDs and cannot train quality profiles.
                 shown = payload.pop("displayed_model", None)

@@ -3,3 +3,4 @@
 pytest==9.2.0
 playwright==1.65.3
 ruff==0.17.6
+tiktoken==0.14.0  # reference tokenizer for experiments/v3_3/token_reference.py only

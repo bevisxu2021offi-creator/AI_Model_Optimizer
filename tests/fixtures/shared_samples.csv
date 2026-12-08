@@ -1,0 +1,21 @@
+text,o200k_base,cl100k_base
+帮我写一封邮件给导师，说明我下周三要去开会，组会需要请假一次。,26,33
+用 Python 写一个函数，读取 CSV 文件并按月份汇总销售额，最后画一张折线图。,25,33
+一个袋子里有 3 个红球和 5 个蓝球，不放回地抽两次，两次都是红球的概率是多少？,32,47
+伯克利大学是哪一年建校的？,10,17
+甲说乙在说谎，乙说丙在说谎，丙说甲和乙都在说谎。请问谁说的是真话？,37,44
+把下面这段话翻译成英文：我们的产品下个月上线，欢迎大家试用并提出意见。,24,39
+Dockerfile 构建的时候 pip install 一直超时，怎么换成国内镜像源？,21,30
+请总结一下这篇文章的三个主要观点，每个观点不超过二十个字。,20,31
+Write a polite email to my landlord asking to fix the heating before the weekend.,16,16
+Why does my React component re-render every time the parent state changes?,14,14
+"Solve for x: 3x^2 - 12x + 9 = 0, and explain each step.",25,26
+"Who wrote One Hundred Years of Solitude, and when was it published?",15,15
+"If all bloops are razzies and some razzies are lazzies, must some bloops be lazzies?",27,27
+Summarize the main trade-offs between SQL and NoSQL databases for a startup in five bullet points.,21,21
+"Plan a three-day itinerary for Kyoto with temples, food markets and one day trip.",17,17
+"Compute the monthly payment on a $350,000 mortgage at 6.5% interest over 30 years.",23,23
+帮我 debug 这段 JavaScript：fetch 返回的 JSON 里 user_id 总是 undefined。,21,22
+用 SQL 查询每个部门工资最高的员工，并说明 window function 的用法。,18,22
+解释一下 transformer 里的 attention 机制，用通俗的中文讲。,15,23
+这段 regex 为什么匹配不到 email 地址里的加号？pattern 是 ^[a-z0-9.]+@[a-z]+\.com$,31,40

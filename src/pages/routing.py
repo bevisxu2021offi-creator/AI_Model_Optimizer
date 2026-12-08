@@ -15,6 +15,7 @@ from src.token_learning import learn_output
 from src.demo import demo_tasks
 from src.i18n import error, label, lang, routing_mode, t
 from src.classifier import classify
+from src.tokens import estimate_tokens
 from src.ml.prediction import SNAPSHOT, PromptPredictor
 
 
@@ -75,7 +76,7 @@ def render(ctx):
                                                   value=1, key=f"quota-{model}") for model in quota_models}
         if local_only:
             st.caption(t("route.local_note"))
-        estimated_in = max(1, (len(task_text.encode()) + 3) // 4)
+        estimated_in = estimate_tokens(task_text) or 1
         observed_outputs = usage[(usage["task_category"] == classify(task_text)[0])
                                  & (usage["token_measurement"] == "measured")
                                  & usage["output_tokens"].notna()]

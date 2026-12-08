@@ -11,6 +11,7 @@ from src.personalization import rating_evidence
 from src.public_evidence import current_rows
 from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, TRAINING_STATS_PATH
 from src.classifier import classify
+from src.tokens import estimate_tokens
 from src.state import browser_feedback, load_registry
 from src.task_analyzer import analyze, difficulty
 
@@ -92,7 +93,7 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
             history = evidence.loc[(category, model)] if (category, model) in evidence.index else None
             public = published.get((category, model))
             required = set(str(entry.tools).split("|"))
-            input_estimate = max(1, (len(task.encode()) + 3) // 4)
+            input_estimate = estimate_tokens(task) or 1
             if (not set(tools) <= required or pd.isna(entry.max_output_tokens)
                     or entry.max_output_tokens < 500 or input_estimate + 500 > entry.context_tokens
                     or (pd.notna(entry.price_max_input_tokens) and input_estimate > entry.price_max_input_tokens)):

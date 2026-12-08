@@ -102,3 +102,100 @@ def _pair_in_popup(context, loaded_id, db, handler_for):
         finally:
             bridge.shutdown()
     assert errors == []
+
+
+def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
+    """A ChatGPT-like fixture page in real Chromium: the stored record matches the app's own classifier."""
+    from src.classifier import classify_rules
+    from src.collectors.base import database
+    from src.collectors.browser_bridge import handler_for
+    from src.tokens import METHOD, estimate_tokens
+
+    question = "帮我用 Python 写一个函数，按月份汇总销售额"
+    answer = "好的，下面是一个使用 pandas 的示例函数。"
+    fixture = f"<html><body><p data-message-author-role=user>{question}</p></body></html>"
+    folder = tmp_path / "chrome"
+    shutil.copytree(EXTENSION, folder)
+    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest["host_permissions"].append("https://chatgpt.com/*")  # pre-grant the fixture host in this copy only
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    db, token = tmp_path / "capture.sqlite", "capture-test-code"
+    with sync_api.sync_playwright() as playwright:
+        context = _chromium(playwright, folder, tmp_path / "profile")
+        try:
+            loaded = _loaded_id(context)
+            with HTTPServer(("127.0.0.1", 0), handler_for(db, loaded, token, product=True)) as bridge, \
+                    ThreadPoolExecutor(1) as thread:
+                thread.submit(bridge.serve_forever)
+                try:
+                    popup = context.new_page()
+                    popup.goto(f"chrome-extension://{loaded}/popup.html")
+                    popup.get_by_role("button", name="Settings", exact=True).click()
+                    popup.locator("#token").fill(token)
+                    popup.locator("#port").fill(str(bridge.server_port))
+                    popup.get_by_role("button", name="Save pairing").click()
+                    popup.get_by_role("checkbox", name="ChatGPT").check()
+                    sync_api.expect(popup.get_by_role("checkbox", name="ChatGPT")).to_be_checked()
+                    popup.wait_for_function(
+                        "chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'] === true)")
+                    chat = context.new_page()
+                    errors = []
+                    chat.on("pageerror", lambda error: errors.append(str(error)))
+                    chat.route("https://chatgpt.com/**",
+                               lambda route: route.fulfill(body=fixture, content_type="text/html; charset=utf-8"))
+                    chat.goto("https://chatgpt.com/c/fixture")
+                    chat.wait_for_timeout(500)
+                    chat.evaluate("(text) => document.body.insertAdjacentHTML('beforeend', "
+                                  "`<p data-message-author-role=assistant>${text}</p>`)", answer)
+                    for _ in range(40):
+                        with database(db) as connection:
+                            row = connection.execute("SELECT * FROM usage_events").fetchone()
+                        if row:
+                            break
+                        chat.wait_for_timeout(250)
+                    assert row is not None, "the captured chat never reached the bridge"
+                    assert errors == []
+                finally:
+                    bridge.shutdown()
+        finally:
+            context.close()
+    assert row["task_category"] == classify_rules(question)[0] == "code"
+    assert row["input_tokens"] == estimate_tokens(question)
+    assert row["output_tokens"] == estimate_tokens(answer)
+    assert row["token_estimate_method"] == METHOD
+    assert row["token_measurement"] == "estimated"
+
+
+def test_stale_capture_scripts_are_refreshed(tmp_path):
+    """Registered content scripts keep their file list across updates. background.js re-registers them on
+    onInstalled and on Retry sync; Playwright cannot reload a --load-extension extension, so the test clicks
+    Retry sync, which runs the same function."""
+    background = (EXTENSION / "background.js").read_text()
+    assert "chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations))" in background
+    folder = tmp_path / "chrome"
+    shutil.copytree(EXTENSION, folder)
+    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest["host_permissions"].append("https://chatgpt.com/*")
+    (folder / "manifest.json").write_text(json.dumps(manifest))
+    registered = "chrome.scripting.getRegisteredContentScripts({ids: ['chatgpt']}).then(list => list[0]?.js)"
+    with sync_api.sync_playwright() as playwright:
+        context = _chromium(playwright, folder, tmp_path / "profile")
+        try:
+            loaded = _loaded_id(context)
+            popup = context.new_page()
+            popup.goto(f"chrome-extension://{loaded}/popup.html")
+            popup.get_by_role("button", name="Settings", exact=True).click()
+            popup.get_by_role("checkbox", name="ChatGPT").check()
+            popup.wait_for_function("chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'])")
+            popup.evaluate("""async () => {   // what an older version left behind
+                await chrome.scripting.unregisterContentScripts({ids: ["chatgpt"]});
+                await chrome.scripting.registerContentScripts([{id: "chatgpt", matches: ["https://chatgpt.com/*"],
+                    js: ["adapters.js", "content.js"], runAt: "document_idle"}]);
+            }""")
+            assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == ["adapters.js", "content.js"]
+            popup.get_by_role("button", name="Retry sync").click()
+            popup.wait_for_function(registered + ".then(files => files?.length === 4)")
+            assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == [
+                "shared_data.js", "classify.js", "adapters.js", "content.js"]
+        finally:
+            context.close()
