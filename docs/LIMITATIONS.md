@@ -70,6 +70,12 @@ V3.2 修复的"只能在作者电脑上、只能在固定文件夹里运行"一�
   - 中文等主要不是 ASCII 的任务，ML 的逐条质量估计没有意义。历史基准回退改用该类别在训练数据中的实测平均质量和成本，也就是 V3 研究中的 "Category mean" 基线，标注为"历史基准中同类任务的平均表现"。没有编造任何分数。
 - **验证**：`tests/fixtures/category_cases.csv`（70 条，中英各 35 条，五类各 14 条）。`tests/test_classification.py`：整体准确率 ≥ 85%（实测 98.6%，69/70），中文 ≥ 80%（实测 97.1%），四条报告过的误判全部修正，"帮我写一封给教授的邮件"、"帮我解一道概率题"等都能拿到推荐。`tests/test_recommend_ui.py::test_chinese_examples_get_recommendations` 在中文界面下点示例 → 推荐，三类都出结果。唯一的误判是"三个盒子标签全错"这道题：它没有推理关键词，被判为 general 并提示用户确认。
 
+## C11 冷启动时只能推荐历史模型
+
+- **原问题**：没有个人评分或公开评测证据时，只能从 2023–2024 年的 RouterBench 模型（gpt-3.5-turbo、claude-instant-v1 等）里推荐。卡片上只有一行小字，用户不知道该用什么当前模型。
+- **改法**：卡片顶部标注"历史基准，非当前可用模型"。卡片里列出"当前目录中的替代模型"：当前目录里满足工具和上下文要求、但缺少该类型证据的模型，按与历史模型同一提供商优先（gpt → OpenAI，claude → Anthropic，mistralai → Mistral）、再按费用排序。表里只给名称、提供商和按价格算出的预估费用，**不给质量分**，并说明"补充评测证据后才能参与推荐"。按钮"去设置里补充评测证据"会直接打开 设置 → 模型目录。
+- **验证**：`tests/test_recommend_ui.py::test_historical_card_lists_current_models_without_scores`（替代列表非空，且没有 quality 字段）、`test_add_evidence_button_opens_the_catalog_settings`。
+
 ## 其他"只能在作者电脑上运行"的问题
 
 | 位置 | 问题 | 处理 |

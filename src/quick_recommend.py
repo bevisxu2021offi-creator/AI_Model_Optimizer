@@ -26,6 +26,12 @@ def predictor():
     return PromptPredictor()
 
 
+def historical_provider(model_id):
+    """Map a 2023–24 RouterBench model to the provider whose current models replace it, when there is one."""
+    prefixes = {"gpt-": "OpenAI", "claude-": "Anthropic", "mistralai/": "Mistral"}
+    return next((provider for prefix, provider in prefixes.items() if model_id.startswith(prefix)), None)
+
+
 def in_distribution(task):
     """True when most characters are ASCII, like the English RouterBench prompts the model learned from."""
     letters = [c for c in task if not c.isspace()]
@@ -80,8 +86,8 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     versions = outcomes.model_used.map(registry.version)
     outcomes = outcomes[outcomes.model_version.isna() | outcomes.model_version.eq(versions)]
     evidence = rating_evidence(pd.concat([personal, outcomes], ignore_index=True), 30)
-    rows = []
-    if source != "Benchmark preview" and not demo:
+    rows, catalog = [], []
+    if not demo:
         for model, entry in registry.iterrows():
             history = evidence.loc[(category, model)] if (category, model) in evidence.index else None
             public = published.get((category, model))
@@ -91,14 +97,19 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
                     or entry.max_output_tokens < 500 or input_estimate + 500 > entry.context_tokens
                     or (pd.notna(entry.price_max_input_tokens) and input_estimate > entry.price_max_input_tokens)):
                 continue
+            price = (input_estimate * entry.input_usd_per_million + 500 * entry.output_usd_per_million) / 1e6
             if history is not None and history["weight"] > 0:
                 quality = float(history["total"] / history["weight"])
                 basis, samples = "Your rated outcomes", int(history["count"])
             elif public:
                 quality, basis, samples = public["lower_score"], "Reviewed public benchmark", public["samples"]
             else:
+                # A current model without outcome evidence for this task type: listed, never scored.
+                catalog.append(dict(model=model, label=entry.display_name, provider=entry.provider, cost=float(price),
+                                    destination=_DESTINATIONS.get(entry.provider)))
                 continue
-            price = (input_estimate * entry.input_usd_per_million + 500 * entry.output_usd_per_million) / 1e6
+            if source == "Benchmark preview":
+                continue
             rows.append(dict(model=model, label=entry.display_name, quality=quality, cost=float(price),
                              evidence=basis, samples=samples, environment=entry.environment,
                              destination=_DESTINATIONS.get(entry.provider), historical=False))
@@ -139,7 +150,11 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     choice = next(r for r in available if r["model"] == outcome.assignments.get(0)) if outcome.assignments else None
     ranks = sorted(available, key=lambda r: (r["cost"], -r["quality"]) if priority=="Lowest Cost"
                    else (-utility[r["model"]], r["cost"]))
+    if choice and choice["historical"]:
+        family = historical_provider(choice["model"])
+        catalog.sort(key=lambda row: (row["provider"] != family, row["cost"]))
     return {"recommendation":choice, "alternatives":[r for r in ranks if r != choice][:3],
+            "current_alternatives": catalog if choice and choice["historical"] else [],
             "category":category, "category_uncertain": uncertain, "difficulty":difficulty(task), "length":len(task),
             "tools":tools,
             "reason_code": None if choice else "solver",

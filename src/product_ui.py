@@ -241,8 +241,25 @@ def result_card(path, result, model, priority):
             st.success(t("rec.feedback.saved"))
 
 
+def _add_evidence():
+    st.session_state.open_catalog = True
+    go("Settings")
+
+
 def historical_note(result):
+    """A 2023–24 benchmark model: say so, list current catalog models instead, and point to where evidence goes."""
     st.info(t("rec.hist_note"))
+    alternatives = result.get("current_alternatives", [])
+    st.markdown(f"**{t('rec.current_alts')}**")
+    if alternatives:
+        frame = pd.DataFrame(alternatives)[["label", "provider", "cost"]]
+        st.dataframe(frame, hide_index=True, column_config={
+            "label": t("col.model"), "provider": t("col.provider"),
+            "cost": st.column_config.NumberColumn(t("col.cost"), format="$%.6f")})
+        st.caption(t("rec.current_alts.note"))
+    else:
+        st.caption(t("rec.current_alts.none"))
+    st.button(t("rec.add_evidence"), on_click=_add_evidence)
 
 
 def record_result(path, result, model, demo):

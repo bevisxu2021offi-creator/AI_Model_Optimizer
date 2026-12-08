@@ -28,7 +28,7 @@ def render(ctx, learning_preferences):
             local_logs(db_path)
     with st.expander(t("set.data")):
         data_management(db_path, usage)
-    with st.expander(t("set.catalog")):
+    with st.expander(t("set.catalog"), expanded=st.session_state.pop("open_catalog", False)):
         model_catalog(ctx)
     with st.expander(t("set.personal")):
         st.caption(t("set.personal.caption"))

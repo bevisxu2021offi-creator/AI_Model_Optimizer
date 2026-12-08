@@ -139,6 +139,7 @@ STRINGS = {
     "col.quality": {"zh": "质量", "en": "Quality"},
     "col.cost": {"zh": "预估成本", "en": "Est. cost"},
     "col.evidence": {"zh": "依据", "en": "Evidence"},
+    "col.provider": {"zh": "提供商", "en": "Provider"},
     "rec.copy": {"zh": "复制 prompt", "en": "Copy prompt"},
     "rec.save": {"zh": "保存推荐", "en": "Save recommendation"},
     "rec.saved": {"zh": "推荐已保存到历史记录。", "en": "Recommendation saved to History."},

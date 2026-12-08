@@ -97,3 +97,24 @@ def test_chinese_examples_get_recommendations(tmp_path, monkeypatch):
         assert card_title(at), [w.value for w in at.warning]
         assert at.selectbox(key="quick_category").value == category
         assert "No verified recommendation" not in " ".join(w.value for w in at.warning)
+
+
+def test_historical_card_lists_current_models_without_scores(tmp_path):
+    from src.quick_recommend import recommendation
+    result = recommendation(tmp_path / "cold.sqlite", "Write an email to my professor")
+    choice = result["recommendation"]
+    assert choice["historical"]
+    alternatives = result["current_alternatives"]
+    assert alternatives, "cold start still names current catalog models"
+    assert all("quality" not in row for row in alternatives), "no invented scores"
+    if choice["model"].startswith("gpt-"):
+        assert alternatives[0]["provider"] == "OpenAI"
+
+
+def test_add_evidence_button_opens_the_catalog_settings(home):
+    click(home, "Write an email")
+    click(home, "Recommend")
+    assert any("HISTORICAL BENCHMARK" in c.value for c in home.caption)
+    click(home, "Add evaluation evidence in Settings")
+    assert home.sidebar.radio[0].value == "Settings"
+    assert any(b.label == "Save reviewed evidence" for b in home.button)
