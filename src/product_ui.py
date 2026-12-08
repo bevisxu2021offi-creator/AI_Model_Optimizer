@@ -210,6 +210,10 @@ def recommend_page(path, demo=False, hosted=False, show_onboarding=False):
 def _show_result(path, demo, budget, floor, source):
     prompt, chosen_priority, result = st.session_state.quick_result
     model = result["recommendation"]
+    status = result.get("evidence_status")
+    if status == "out_of_distribution" or (status == "embeddings_off" and model is not None
+                                           and model["evidence"] == "Historical benchmark category averages"):
+        st.warning(t(f"rec.evidence.{status}", similarity=result.get("nearest_similarity") or 0))
     if model is not None:
         result_card(path, result, model, chosen_priority)
     st.selectbox(t("rec.category"), CATEGORIES, key="quick_category", on_change=_category_changed,

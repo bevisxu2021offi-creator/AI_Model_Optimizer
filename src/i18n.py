@@ -155,6 +155,16 @@ STRINGS = {
     "basis.Reviewed public benchmark": {"zh": "已审核的公开评测", "en": "Reviewed public benchmark"},
     "basis.Historical RouterBench predictions": {"zh": "历史基准预测", "en": "Historical benchmark predictions"},
     "basis.Historical benchmark category averages": {"zh": "历史基准中同类任务的平均表现", "en": "Historical benchmark averages for this task type"},
+    "basis.Similar benchmark prompts (multilingual kNN)": {"zh": "历史基准中最相似的题目（多语言近邻）",
+                                                          "en": "Most similar benchmark prompts (multilingual nearest neighbours)"},
+    "rec.evidence.out_of_distribution": {
+        "zh": "证据不足：这条提问和历史基准里的题目都不相似（最高相似度 {similarity:.2f}），下面只按同类任务的平均表现估计，仅供参考。",
+        "en": "Insufficient evidence: this task is not similar to any benchmark prompt (best similarity {similarity:.2f}). "
+              "The estimate below uses averages for this task type only."},
+    "rec.evidence.embeddings_off": {
+        "zh": "本机多语言匹配未开启（托管模式或尚未安装），非英文提问只能按同类任务的平均表现估计，证据有限。",
+        "en": "Local multilingual matching is off (hosted mode or not installed), so non-English tasks use averages "
+              "for their task type only."},
 
     # ---------------------------------------------------------------- no result
     "none.budget": {"zh": "预算不够：有模型达到质量要求，但预估费用都超过了你的预算。",
@@ -444,7 +454,23 @@ STRINGS = {
     "route.capacity": {"zh": "每个模型最多分配的任务数", "en": "Maximum tasks per model"},
     "route.exclude": {"zh": "排除不可用的配置", "en": "Exclude unavailable configurations"},
     "route.robust": {"zh": "使用保守的基准下界（仅公开数据）", "en": "Use conservative benchmark bounds (public data only)"},
-    "route.robust_cost": {"zh": "为历史成本的不确定性预留余量", "en": "Reserve for historical cost uncertainty"},
+    "route.reserve": {"zh": "成本预留", "en": "Cost reserve"},
+    "route.reserve.None": {"zh": "不预留", "en": "None"},
+    "route.reserve.Conformal": {"zh": "Conformal 上界（覆盖率 1 − α）", "en": "Conformal bound (coverage 1 − α)"},
+    "route.reserve.V3.2": {"zh": "V3.2 经验分位数（0.90）", "en": "V3.2 empirical quantile (0.90)"},
+    "route.reserve.help": {"zh": "给每个模型的预测成本加一笔余量。Conformal 上界用留出的校准数据算出，在数据可交换时，"
+                                 "每个（任务，模型）的实际成本以至少 1 − α 的概率不超过它。V3.2 经验分位数是旧做法，保留作对照。",
+                           "en": "Adds a margin to each model's predicted cost. The conformal bound comes from held-out "
+                                 "calibration data: if tasks are exchangeable, each (task, model) cost stays under it with "
+                                 "probability at least 1 − α. The V3.2 empirical quantile is the older method, kept for comparison."},
+    "route.conformal_quality": {"zh": "用 conformal 质量下界检查质量门槛", "en": "Use the conformal quality lower bound for the floor"},
+    "route.conformal_quality.help": {"zh": "质量门槛改为检查预测质量减去校准余量。历史基准的质量多为 0 或 1，下界通常很保守，可能没有可行方案。",
+                                     "en": "The floor checks predicted quality minus a calibrated margin. Benchmark quality is "
+                                           "mostly 0 or 1, so the bound is usually conservative and may leave no feasible plan."},
+    "route.alpha": {"zh": "允许的未覆盖率 α", "en": "Miss rate α"},
+    "route.alpha.help": {"zh": "α = 0.10 表示目标覆盖率 90%。α 越小，余量越大。", "en": "α = 0.10 targets 90% coverage. A smaller α means a larger margin."},
+    "route.conformal_used": {"zh": "已使用 conformal 校准（α = {alpha:.2f}，目标覆盖率 {pct:.0%}）。",
+                             "en": "Conformal calibration applied (α = {alpha:.2f}, target coverage {pct:.0%})."},
     "route.similar": {"zh": "相似的已完成任务", "en": "Similar completed tasks"},
     "route.similar.help": {"zh": "先按同类别，再按提示长度最接近排序。记录的结果属于实际使用的模型。",
                            "en": "Same category, then closest prompt length. Recorded outcomes belong to the actual model."},

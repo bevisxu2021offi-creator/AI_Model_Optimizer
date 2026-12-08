@@ -8,5 +8,7 @@ def pytest_configure(config):
     os.environ.pop("ROUTER_HISTORY_PATH", None)
     os.environ.pop("ROUTER_DEMO", None)
     os.environ.pop("ROUTER_HOSTED", None)
+    # No 240 MB model download inside tests; tests that need embeddings install a fake encoder.
+    os.environ["ROUTER_EMBEDDINGS"] = "0"
     # Tests look widgets up by their English labels; test_pages checks the Chinese default separately.
     os.environ["ROUTER_LANG"] = "en"

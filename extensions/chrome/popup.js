@@ -112,6 +112,13 @@ get("ask").onclick = async () => {
     answer.replaceChildren(title,
       document.createTextNode(model.evidence + " · estimated $" + model.cost.toFixed(6)));
     if (model.historical) answer.append(" · historical configuration");
+    if (response.evidence_status === "out_of_distribution") {
+      const warning = document.createElement("p");
+      warning.className = "evidence-warning";
+      warning.textContent = "Insufficient evidence: no benchmark prompt is similar to this task, so this uses "
+        + "averages for its task type only.";
+      answer.append(warning);
+    }
     latestPrompt = task;
     get("copy").hidden = false;
     if (!model.historical) {

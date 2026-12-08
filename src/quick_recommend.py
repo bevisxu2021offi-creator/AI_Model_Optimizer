@@ -4,12 +4,14 @@ from functools import lru_cache
 import pandas as pd
 
 from src.collectors.base import database
+from src.ml import embedding
+from src.ml.knn import SNAPSHOT as KNN_SNAPSHOT, KnnPredictor
 from src.ml.prediction import PromptPredictor
 from src.model_updates.catalog import apply_verified
 from src.optimizer import solve_assignment
 from src.personalization import rating_evidence
 from src.public_evidence import current_rows
-from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, TRAINING_STATS_PATH
+from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_PREDICTOR, DEFAULT_QUALITY_FLOOR, TRAINING_STATS_PATH
 from src.classifier import classify
 from src.tokens import estimate_tokens
 from src.state import browser_feedback, load_registry
@@ -33,10 +35,53 @@ def historical_provider(model_id):
     return next((provider for prefix, provider in prefixes.items() if model_id.startswith(prefix)), None)
 
 
-def in_distribution(task):
-    """True when most characters are ASCII, like the English RouterBench prompts the model learned from."""
+@lru_cache(maxsize=1)
+def knn_predictor():
+    return KnnPredictor() if KNN_SNAPSHOT.exists() else None
+
+
+RIDGE_BASIS = "Historical RouterBench predictions"
+KNN_BASIS = "Similar benchmark prompts (multilingual kNN)"
+AVERAGE_BASIS = "Historical benchmark category averages"
+
+
+def mostly_ascii(task):
+    """True when most characters are ASCII. The Ridge model's character features were learned from English
+    RouterBench prompts, so it is only used for such text; this no longer decides whether a prompt is in
+    distribution (the embedding distance does)."""
     letters = [c for c in task if not c.isspace()]
     return bool(letters) and sum(ord(c) < 128 for c in letters) / len(letters) >= 0.8
+
+
+def prompt_estimates(task, category):
+    """Benchmark quality and cost estimates for predictor().models, and how far to trust them.
+
+    Returns (status, basis, quality, cost, nearest similarity). status is
+      matched              the prompt's multilingual embedding is close to benchmark prompts
+      out_of_distribution  nothing in the benchmark is similar: evidence is insufficient
+      embeddings_off       the local embedding model is off or unavailable (hosted mode, not installed)
+    Insufficient or unknown evidence falls back to the task type's averages, and the caller shows why.
+    """
+    models = predictor().models
+    vector = embedding.encode([task])
+    neighbours = knn_predictor() if vector is not None else None
+    similarity = None
+    if neighbours is None:
+        status, trusted = "embeddings_off", mostly_ascii(task)
+    else:
+        q, c, nearest = neighbours.predict_embeddings(vector)
+        similarity = float(nearest[0])
+        status = "matched" if similarity >= neighbours.ood_threshold else "out_of_distribution"
+        trusted = status == "matched"
+        if trusted and (DEFAULT_PREDICTOR == "Embedding kNN" or not mostly_ascii(task)):
+            order = [neighbours.models.index(model) for model in models]
+            return status, KNN_BASIS, q[0][order], c[0][order], similarity
+    if trusted:
+        _, scores, costs = predictor().predict([task])
+        return status, RIDGE_BASIS, scores[0], costs[0], similarity
+    averages = category_averages()
+    return (status, AVERAGE_BASIS, [averages.get((category, m), (float("nan"), 0))[0] for m in models],
+            [averages.get((category, m), (0, float("nan")))[1] for m in models], similarity)
 
 
 @lru_cache(maxsize=1)
@@ -67,7 +112,6 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     if priority not in PRIORITIES or source not in {"Automatic", "Current models", "Benchmark preview"}:
         raise ValueError("Choose an available recommendation option.")
     # The ML model only estimates quality and cost; classify() decides the task type.
-    _, scores, costs = predictor().predict([task])
     if category is not None and category not in CATEGORIES:
         raise ValueError("Choose an available recommendation option.")
     detected, confidence, method = classify(task)
@@ -88,6 +132,7 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     outcomes = outcomes[outcomes.model_version.isna() | outcomes.model_version.eq(versions)]
     evidence = rating_evidence(pd.concat([personal, outcomes], ignore_index=True), 30)
     rows, catalog = [], []
+    evidence_status = similarity = None
     if not demo:
         for model, entry in registry.iterrows():
             history = evidence.loc[(category, model)] if (category, model) in evidence.index else None
@@ -115,14 +160,10 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
                              evidence=basis, samples=samples, environment=entry.environment,
                              destination=_DESTINATIONS.get(entry.provider), historical=False))
     if not rows and not tools and source != "Current models":
-        # The text model was trained on English benchmark prompts. For other text its per-prompt estimates
-        # are not meaningful, so use the measured averages for this task type instead (V3's "category mean").
-        if not in_distribution(task):
-            averages = category_averages()
-            scores = [[averages.get((category, m), (float("nan"), 0))[0] for m in predictor().models]]
-            costs = [[averages.get((category, m), (0, float("nan")))[1] for m in predictor().models]]
-        basis = "Historical RouterBench predictions" if in_distribution(task) else "Historical benchmark category averages"
-        for model, quality, price in zip(predictor().models, scores[0], costs[0]):
+        # Per-prompt estimates only when the prompt resembles benchmark prompts; otherwise the task type's
+        # averages, with evidence_status telling the page to say the evidence is insufficient.
+        evidence_status, basis, scores, costs, similarity = prompt_estimates(task, category)
+        for model, quality, price in zip(predictor().models, scores, costs):
             if pd.isna(quality) or pd.isna(price):
                 continue
             key = (category, model)
@@ -137,6 +178,7 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     available = [row for row in rows if row["quality"] >= floor and row["cost"] <= budget]
     if not available:
         return {"recommendation": None, "category": category, "tools": tools, "category_uncertain": uncertain,
+                "evidence_status": evidence_status, "nearest_similarity": similarity,
                 "reason_code": no_result_reason(rows, tools, budget, floor),
                 "reason": ("No verified recommendation can meet the tool, cost, and quality limits."
                            if rows else "No model has the required evidence or tools. Review Advanced Options or Models.")}
@@ -157,6 +199,6 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     return {"recommendation":choice, "alternatives":[r for r in ranks if r != choice][:3],
             "current_alternatives": catalog if choice and choice["historical"] else [],
             "category":category, "category_uncertain": uncertain, "difficulty":difficulty(task), "length":len(task),
-            "tools":tools,
+            "tools":tools, "evidence_status": evidence_status, "nearest_similarity": similarity,
             "reason_code": None if choice else "solver",
             "reason":"The optimizer could not return a feasible model." if not choice else None}

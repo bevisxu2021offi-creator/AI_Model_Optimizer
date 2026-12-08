@@ -16,6 +16,7 @@ from src.demo import demo_tasks
 from src.i18n import error, label, lang, routing_mode, t
 from src.classifier import classify
 from src.tokens import estimate_tokens
+from src.ml.conformal import app_margins
 from src.ml.prediction import SNAPSHOT, PromptPredictor
 
 
@@ -166,7 +167,16 @@ def render(ctx):
         unavailable = st.multiselect(t("route.exclude"), choices, key=f"excluded-{mode}")
         enabled = [model for model in choices if model not in unavailable]
         robust = replay and not use_ml and st.checkbox(t("route.robust"))
-        robust_cost = use_ml and (RESEARCH_V3_DIR / "robustness.json").exists() and st.checkbox(t("route.robust_cost"))
+        reserve, alpha, quality_bound = "None", 0.10, False
+        if use_ml:
+            # One calibration function (src/ml/conformal.py) gives the cost reserve and the quality lower bound.
+            # V3.2's empirical 0.90 quantile stays available as the older option.
+            reserves = ["None", "Conformal"] + (["V3.2"] if (RESEARCH_V3_DIR / "robustness.json").exists() else [])
+            reserve = st.selectbox(t("route.reserve"), reserves, format_func=lambda v: t(f"route.reserve.{v}"),
+                                   help=t("route.reserve.help"))
+            quality_bound = st.checkbox(t("route.conformal_quality"), help=t("route.conformal_quality.help"))
+            if reserve == "Conformal" or quality_bound:
+                alpha = st.slider(t("route.alpha"), 0.05, 0.50, 0.10, 0.05, help=t("route.alpha.help"))
         if not demo and not batch:
             with database(db_path) as db:
                 archive = pd.read_sql_query(
@@ -197,9 +207,14 @@ def render(ctx):
                         history_here = ratings.loc[category].reindex(enabled).fillna(0)
                         quality.loc[task] = ((prior * quality.loc[task] + history_here["total"])
                                              / (prior + history_here["weight"]))
-                    if robust_cost:
+                    cost_margin, quality_margin = app_margins("Text ridge", alpha)
+                    if reserve == "V3.2":
                         margin = json.loads((RESEARCH_V3_DIR / "robustness.json").read_text())["cost_margin"]
                         costs = costs.add(pd.Series(margin).reindex(enabled), axis=1)
+                    elif reserve == "Conformal":
+                        costs = costs.add(cost_margin.reindex(enabled), axis=1)
+                    if quality_bound:
+                        lower = quality.sub(quality_margin.reindex(enabled), axis=1).clip(0, 1)
                 for task, tools in needs_tools.items():
                     for model in enabled:
                         blocked = not tools <= capability.get(model, set())
@@ -226,12 +241,14 @@ def render(ctx):
                 result = solve_assignment(categories, quality, costs, budget, threshold,
                                           quotas(dict.fromkeys(enabled, capacity), {} if replay else quota_limits),
                                           "cost" if objective == "Minimize cost" else "quality",
-                                          lower if robust else None)
+                                          lower if robust or quality_bound else None)
                 if not result.assignments:
                     st.error(t("route.solver", status=result.status))
                 else:
                     st.success(t("route.success", cost=result.cost, quality=result.expected_quality))
                     st.caption(t("route.success.help"))
+                    if reserve == "Conformal" or quality_bound:
+                        st.caption(t("route.conformal_used", alpha=alpha, pct=1 - alpha))
                     rows = []
                     for task, model in result.assignments.items():
                         record = estimates.loc[(categories[task], model)]
