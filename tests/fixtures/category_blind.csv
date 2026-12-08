@@ -1,0 +1,51 @@
+text,category,lang
+这个月电费比上个月多了20%，上个月是150元，这个月多少钱,math,zh
+一辆车每小时开80公里，走完240公里要多久,math,zh
+年化收益4%的理财，存5万一年能赚多少,math,zh
+求解这个不等式 2x+3>7,math,zh
+帮我估算一下装修预算，客厅20平米每平米800元,math,zh
+Split a $87 dinner bill among 3 people with an 18% tip,math,en
+What is the area of a triangle with base 6 and height 4?,math,en
+Is 221 a prime number?,math,en
+Calculate the standard deviation of 2 4 4 4 5 5 7 9,math,en
+How many ways can 5 people be seated around a round table?,math,en
+npm install 一直报错 permission denied,code,zh
+帮我写个爬虫抓取网页上的商品价格,code,zh
+Excel 里怎么用 VLOOKUP 匹配两张表,code,zh
+小程序页面白屏是什么原因,code,zh
+把这个 for 循环改成列表推导式,code,zh
+My Flask app returns 404 on every route,code,en
+How do I center a div horizontally?,code,en
+Write a unit test for this login handler,code,en
+Explain what this TypeScript generic does,code,en
+My Jupyter notebook kernel keeps dying,code,en
+长城有多长,knowledge,zh
+黑洞是怎么形成的,knowledge,zh
+唐朝的首都是哪里,knowledge,zh
+维生素C主要存在于哪些食物中,knowledge,zh
+诺贝尔文学奖2016年颁给了谁,knowledge,zh
+What is the boiling point of water at high altitude?,knowledge,en
+Who was the first woman to win a Nobel Prize?,knowledge,en
+What does GDP measure?,knowledge,en
+Where is the Great Barrier Reef?,knowledge,en
+What are the symptoms of vitamin D deficiency?,knowledge,en
+甲乙丙三人中只有一个人是小偷，甲说不是我，乙说是丙，丙说乙在撒谎，小偷是谁,reasoning,zh
+一个人说“我现在说的是假话”，这句话是真的还是假的,reasoning,zh
+有100个囚犯和100个盒子的问题怎么解,reasoning,zh
+每个会说法语的人都会说英语，小李不会说英语，那他会说法语吗,reasoning,zh
+两根不均匀的绳子各烧一小时，怎么量出45分钟,reasoning,zh
+If no doctors are lazy and some students are doctors can we say some students are not lazy?,reasoning,en
+A farmer has 17 sheep and all but 9 run away. How many are left?,reasoning,en
+Two guards: one always lies and one always tells the truth. What one question finds the right door?,reasoning,en
+Is the argument 'most experts agree so it is true' sound?,reasoning,en
+Monday comes two days after the day before yesterday. What day is today?,reasoning,en
+帮我写一段婚礼致辞,general,zh
+给我的小红书笔记想个标题,general,zh
+帮我把这封邮件写得更委婉一些,general,zh
+周末带孩子去哪里玩比较好,general,zh
+帮我列一个搬家需要准备的清单,general,zh
+Write a LinkedIn post announcing my new job,general,en
+Give me five ideas for a team-building activity,general,en
+Help me write a toast for my sister's wedding,general,en
+Create a weekly meal plan for a vegetarian,general,en
+Draft a polite reminder to a client about an unpaid invoice,general,en

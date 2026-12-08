@@ -1,0 +1,71 @@
+text,category,lang
+帮我算一下贷款月供，本金30万利率5%,math,zh
+线性规划对偶问题怎么写,math,zh
+一件衣服打八折后是160元，原价多少,math,zh
+求函数 f(x)=x³-3x 的极值,math,zh
+从52张牌里连抽两张都是A的可能性有多大,math,zh
+把0.375化成分数,math,zh
+一个圆的半径是3厘米，面积是多少,math,zh
+What's 15% of 240?,math,en
+Find the derivative of sin(x)·e^x,math,en
+How long does it take to double money at 6% annual interest?,math,en
+Convert 72 degrees Fahrenheit to Celsius,math,en
+What is the expected value of rolling a fair die?,math,en
+Simplify (x^2 - 9)/(x - 3),math,en
+"Compute the monthly payment on a $200,000 mortgage at 4% over 30 years",math,en
+Dockerfile 构建失败了,code,zh
+优化一下这个正则表达式,code,zh
+这条 SQL 查询太慢，怎么加索引,code,zh
+git 合并冲突怎么解决,code,zh
+网页上的按钮点了没反应，控制台也没输出,code,zh
+怎么用 Python 批量重命名文件夹里的图片,code,zh
+把这个 JSON 转成 CSV 的脚本怎么写,code,zh
+My Dockerfile build fails at the pip install step,code,en
+Why does my useEffect run twice?,code,en
+Write a bash one-liner to find the largest files in a directory,code,en
+Optimize this regular expression for matching emails,code,en
+How do I paginate results from a REST API?,code,en
+Fix the off-by-one in my binary search,code,en
+Convert this callback-based code to async/await,code,en
+美国有多少个州,knowledge,zh
+伯克利大学在哪个城市,knowledge,zh
+光合作用需要哪些条件,knowledge,zh
+第一次世界大战是哪一年开始的,knowledge,zh
+珠穆朗玛峰有多高,knowledge,zh
+莎士比亚写过哪些悲剧,knowledge,zh
+人体有多少块骨头,knowledge,zh
+How many states are in the USA?,knowledge,en
+Which city is UC Berkeley in?,knowledge,en
+Who painted the Mona Lisa?,knowledge,en
+What causes the northern lights?,knowledge,en
+How tall is Mount Everest?,knowledge,en
+When did the Berlin Wall fall?,knowledge,en
+What language is spoken in Brazil?,knowledge,en
+三个人住店付了30元，老板退5元的问题错在哪,reasoning,zh
+甲说乙在说谎，乙说丙在说谎，丙说甲乙都在说谎，谁说了真话,reasoning,zh
+有12个球其中一个重量不同，用天平称三次怎么找出来,reasoning,zh
+三个开关控制另一个房间的三盏灯，只能进去一次，怎么判断哪个开关对应哪盏灯,reasoning,zh
+所有猫都会爬树，汤姆会爬树，所以汤姆是猫，这样想对吗,reasoning,zh
+明天下雨的话比赛就取消，结果比赛没取消，能得出什么,reasoning,zh
+农夫带着狼、羊和白菜过河，船一次只能带一样，怎么安排,reasoning,zh
+A bat and ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?,reasoning,en
+"If all bloops are razzies and all razzies are lazzies, are all bloops lazzies?",reasoning,en
+Three boxes are all mislabeled and you may pick one fruit from one box. How do you fix the labels?,reasoning,en
+"Find the flaw: every time I wash my car it rains, so washing my car causes rain",reasoning,en
+Five people sit in a row; Ann is left of Bob and Carl is at an end. Who could sit in the middle?,reasoning,en
+How can you measure exactly 4 liters with a 3-liter jug and a 5-liter jug?,reasoning,en
+"Brothers and sisters I have none, but that man's father is my father's son. Who is in the portrait?",reasoning,en
+帮我写一条生日祝福,general,zh
+给新开的咖啡店起几个名字,general,zh
+帮我规划一下三天的东京旅行行程,general,zh
+写一首关于秋天的短诗,general,zh
+帮我回复客户的投诉，语气要礼貌,general,zh
+推荐几本适合周末读的小说,general,zh
+把这段话改得更口语化一点,general,zh
+Write a birthday message for my mom,general,en
+Suggest names for a new coffee shop,general,en
+Plan a 3-day itinerary for Tokyo,general,en
+Write a short poem about autumn,general,en
+Reply politely to a customer complaint about a late delivery,general,en
+Recommend some novels for a weekend read,general,en
+Make this paragraph sound more casual,general,en

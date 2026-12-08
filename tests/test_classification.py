@@ -1,4 +1,13 @@
-"""Everyday task classification. Thresholds come from the V3.2 requirements: ≥85% overall, ≥80% Chinese."""
+"""Everyday task classification.
+
+Three fixtures, each balanced across languages and the five categories:
+- category_cases.csv:   written together with the first rules (V3.2). Optimistic; ≥85% overall, ≥80% Chinese.
+- category_holdout.csv: written before the rules were generalised; only generic word classes were added after
+                        reading its misses, never sentence-specific rules. Must stay ≥80%.
+- category_blind.csv:   written after the rules were final and never used to change them. It is the honest
+                        estimate of accuracy on new text (68% when written); the floor only guards regressions.
+Do not add rules to make a specific fixture sentence pass.
+"""
 import csv
 from pathlib import Path
 
@@ -7,24 +16,59 @@ import pytest
 from src.classifier import classify
 from src.config import CATEGORIES
 
-CASES = list(csv.DictReader((Path(__file__).parent / "fixtures/category_cases.csv").open(encoding="utf-8")))
+FIXTURES = Path(__file__).parent / "fixtures"
+
+
+def load(name):
+    return list(csv.DictReader((FIXTURES / f"{name}.csv").open(encoding="utf-8")))
+
+
+CASES, HOLDOUT, BLIND = load("category_cases"), load("category_holdout"), load("category_blind")
+
+
+def misses(rows):
+    return [(row["text"], row["category"], classify(row["text"])) for row in rows
+            if classify(row["text"])[0] != row["category"]]
 
 
 def accuracy(rows):
     return sum(classify(row["text"])[0] == row["category"] for row in rows) / len(rows)
 
 
-def test_fixture_is_balanced():
-    assert len(CASES) >= 60
-    languages = [row["lang"] for row in CASES]
+@pytest.mark.parametrize("rows,minimum", [(CASES, 60), (HOLDOUT, 60), (BLIND, 50)])
+def test_fixture_is_balanced(rows, minimum):
+    assert len(rows) >= minimum
+    languages = [row["lang"] for row in rows]
     assert languages.count("zh") == languages.count("en")
-    assert {row["category"] for row in CASES} == set(CATEGORIES)
+    counts = {category: sum(row["category"] == category for row in rows) for category in CATEGORIES}
+    assert len(set(counts.values())) == 1, counts
+
+
+def test_holdout_accuracy():
+    assert accuracy(HOLDOUT) >= 0.80, misses(HOLDOUT)
+
+
+def test_blind_set_does_not_regress():
+    assert accuracy(BLIND) >= 0.65, misses(BLIND)
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("帮我算一下贷款月供，本金30万利率5%", "math"),
+    ("Dockerfile 构建失败了", "code"),
+    ("优化一下这个正则表达式", "code"),
+    ("线性规划对偶问题怎么写", "math"),
+    ("美国有多少个州", "knowledge"),
+    ("伯克利大学在哪个城市", "knowledge"),
+    ("三个人住店付了30元，老板退5元的问题错在哪", "reasoning"),
+    ("A bat and ball cost $1.10 in total. The bat costs $1.00 more than the ball. How much does the ball cost?",
+     "reasoning"),
+])
+def test_required_holdout_sentences_are_present(text, expected):
+    assert {"text": text, "category": expected} in [{"text": r["text"], "category": r["category"]} for r in HOLDOUT]
 
 
 def test_overall_accuracy():
-    misses = [(row["text"], row["category"], classify(row["text"])) for row in CASES
-              if classify(row["text"])[0] != row["category"]]
-    assert accuracy(CASES) >= 0.85, misses
+    assert accuracy(CASES) >= 0.85, misses(CASES)
 
 
 def test_chinese_accuracy():
