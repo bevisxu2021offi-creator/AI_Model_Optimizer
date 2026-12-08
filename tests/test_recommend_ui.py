@@ -116,7 +116,7 @@ def test_add_evidence_button_opens_the_catalog_settings(home):
     click(home, "Recommend")
     assert any("HISTORICAL BENCHMARK" in c.value for c in home.caption)
     click(home, "Add evaluation evidence in Settings")
-    assert home.sidebar.radio[0].value == "Settings"
+    assert home.session_state["current_page"] == "Settings"
     assert any(b.label == "Save reviewed evidence" for b in home.button)
 
 

@@ -101,7 +101,8 @@ def settings(tmp_path, monkeypatch):
     monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "history.sqlite"))
     at = AppTest.from_file(APP, default_timeout=120)
     at.run()
-    at.sidebar.radio[0].set_value("Settings")
+    from src.frame import FILES
+    at.switch_page(FILES["Settings"])
     at.run()
     assert not at.exception
     return at

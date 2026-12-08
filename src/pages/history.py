@@ -10,7 +10,7 @@ from src.state import save_ratings
 from src.task_analyzer import CATEGORIES
 from src.usage_cost import estimated_text_cost
 from src.i18n import error as translate, label, t
-from src.navigation import next_steps
+from src.frame import next_steps
 
 FIELDS = ["task_category", "model_used", "quality_score"]
 

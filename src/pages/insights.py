@@ -3,7 +3,7 @@ import pandas as pd
 import streamlit as st
 
 from src.i18n import t
-from src.navigation import next_steps
+from src.frame import next_steps
 
 
 def render(ctx):

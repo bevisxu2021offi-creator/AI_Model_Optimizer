@@ -18,8 +18,8 @@ def run(at):
 
 
 def open_page(at, page):
-    radio = at.sidebar.radio[0] if page in at.sidebar.radio[0].options else at.sidebar.radio[1]
-    radio.set_value(page)
+    from src.frame import FILES
+    at.switch_page(FILES[page])
     return run(at)
 
 
@@ -72,7 +72,7 @@ def test_hosted_hides_local_machine_features(tmp_path, monkeypatch):
         assert hidden not in text
     open_page(at, "History")
     assert "Delete all personal history" not in [b.label for b in at.button]
-    assert "Launch offline Demo" not in [b.label for b in at.sidebar.button]
+    assert "Launch offline Demo" not in [b.label for b in at.button]
 
 
 def history_rows(session_id):

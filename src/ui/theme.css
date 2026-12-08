@@ -1,0 +1,116 @@
+/* Only what .streamlit/config.toml cannot express. Colours, spacing and radii come from src/ui/tokens.py. */
+
+/* Content column: 880px, left aligned under the top navigation. */
+[data-testid="stMainBlockContainer"] {
+  max-width: 880px;
+  /* The top navigation bar is 3.75rem tall and sticky: clear it, then leave the usual gap. */
+  padding-top: calc(3.75rem + var(--space-32));
+}
+
+/* Numbers line up in metrics and tables, without a monospace font. */
+[data-testid="stMetricValue"], [data-testid="stDataFrame"], .aio-num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Primary actions are 44px tall; every control shows a visible focus ring. */
+[data-testid="stBaseButton-primary"], [data-testid="stBaseLinkButton-primary"] {
+  min-height: 44px;
+  font-weight: 600;
+}
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Body copy keeps a readable line length. */
+[data-testid="stMarkdownContainer"] p {
+  max-width: 40em;
+}
+
+/* The result card: the one bold place in the app. */
+.aio-result {
+  background: var(--brand-soft);
+  border-radius: var(--radius-card);
+  padding: var(--space-24);
+  animation: aio-fade 150ms ease-out;
+}
+.aio-eyebrow {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+.aio-model {
+  font-size: 40px;
+  line-height: 1.25;
+  font-weight: 600;
+  margin: var(--space-4) 0 var(--space-8);
+  color: var(--ink);
+}
+.aio-reason {
+  font-size: 16px;
+  margin: 0 0 var(--space-16);
+}
+.aio-facts {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-8) var(--space-16);
+  margin: 0;
+  font-size: 14px;
+  align-items: center;
+}
+.aio-facts dt {
+  color: var(--ink-muted);
+}
+.aio-facts dd {
+  margin: 0;
+}
+.aio-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 var(--space-12);
+  border-radius: var(--radius-pill);
+  font-weight: 500;
+  margin-right: var(--space-8);
+}
+.aio-chip svg {
+  width: 16px;
+  height: 16px;
+}
+.aio-chip-high {
+  background: var(--surface);
+  color: var(--brand);
+}
+.aio-chip-mid {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--control-border);
+}
+.aio-chip-low {
+  background: var(--caution-bg);
+  color: var(--caution);
+}
+
+/* Footer links: spaced, no separators. */
+.aio-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-24);
+  align-items: center;
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+
+@keyframes aio-fade {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

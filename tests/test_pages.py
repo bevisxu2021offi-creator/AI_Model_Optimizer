@@ -14,6 +14,12 @@ def run(at):
     return at
 
 
+def open_page(at, page):
+    from src.frame import FILES
+    at.switch_page(FILES[page])
+    return run(at)
+
+
 def button(at, label):
     return next(b for b in [*at.sidebar.button, *at.button] if b.label == label)
 
@@ -25,35 +31,27 @@ def app(tmp_path, monkeypatch):
     return AppTest.from_file(APP, default_timeout=120)
 
 
-MAIN = ["Recommend", "My Usage", "Models", "Settings"]
-MORE = ["New Task", "Batch Optimization", "History", "Insights", "Research"]
+MAIN = ["Recommend", "My Usage", "Settings"]
+MORE = ["Lab", "New Task", "Batch Optimization", "History", "Insights", "Research", "Privacy"]
 
 
 def test_every_page_opens(app):
     run(app)
-    for page in MAIN:
-        app.sidebar.radio[0].set_value(page)
-        run(app)
-        assert app.sidebar.radio[1].value is None
-    for page in MORE:
-        app.sidebar.radio[1].set_value(page)
-        run(app)
-        assert app.sidebar.radio[0].value is None
-        assert app.subheader
+    for page in MAIN + MORE:
+        open_page(app, page)
+        assert app.session_state["current_page"] == page
+        assert page == "Recommend" or app.subheader
 
 
 def test_chinese_is_the_default_language(tmp_path, monkeypatch):
     monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "history.sqlite"))
     monkeypatch.delenv("ROUTER_LANG")
     at = run(AppTest.from_file(APP, default_timeout=120))
-    assert at.sidebar.selectbox[0].value == "zh"
+    from src.i18n import STATE_KEY
+    assert at.session_state[STATE_KEY] == "zh"
     assert "描述你要做的事" in " ".join(c.value for c in at.caption)
-    for page in MAIN:
-        at.sidebar.radio[0].set_value(page)
-        run(at)
-    for page in MORE:
-        at.sidebar.radio[1].set_value(page)
-        run(at)
+    for page in MAIN + MORE:
+        open_page(at, page)
 
 
 def test_demo_guide_walks_all_six_steps(tmp_path, monkeypatch):
@@ -62,11 +60,11 @@ def test_demo_guide_walks_all_six_steps(tmp_path, monkeypatch):
     run(at)
     button(at, "Start Guided Demo").click()
     run(at)
-    seen = [at.sidebar.radio[0].value]
+    seen = [at.session_state["current_page"]]
     for _ in range(5):
         button(at, "Next").click()
         run(at)
-        seen.append(at.sidebar.radio[0].value)
+        seen.append(at.session_state["current_page"])
     assert seen == ["AI Usage", "Recommend", "Recommend", "Batch Optimization", "Recommend", "Research"]
     assert "Step 6 of 6" in [c.value for c in at.sidebar.caption]
 
@@ -102,10 +100,9 @@ def chinese(tmp_path, monkeypatch):
 def test_chinese_pages_have_no_english_sentences(chinese):
     at = run(chinese)
     found = {}
-    for group, pages in ((0, MAIN), (1, MORE)):
+    for pages in (MAIN, MORE):
         for page in pages:
-            at.sidebar.radio[group].set_value(page)
-            run(at)
+            open_page(at, page)
             found[page] = english_runs(at.main)
             if page == "New Task":  # the API catalog mode shows a second set of controls
                 at.main.radio[0].set_value("API catalog + personal ratings")
@@ -136,7 +133,6 @@ def test_chinese_demo_has_no_english_sentences(monkeypatch):
 def test_settings_prefills_the_fixed_extension_id(app):
     from src.extension_id import EXTENSION_ID
     run(app)
-    app.sidebar.radio[0].set_value("Settings")
-    run(app)
+    open_page(app, "Settings")
     field = next(box for box in app.text_input if box.label == "Extension ID")
     assert field.value == EXTENSION_ID

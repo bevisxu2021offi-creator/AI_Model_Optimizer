@@ -18,7 +18,7 @@ from src.hosting import demo_launch_supported
 from src.demo import demo_tasks
 from src.extension_id import EXTENSION_ID
 from src.i18n import error, label, lang, t
-from src.navigation import go, next_steps
+from src.frame import go, next_steps
 from src.quick_recommend import PRIORITIES, recommendation
 from src.state import load_registry
 from src.usage_report import PERIODS, display, html_report, metrics, window
@@ -324,7 +324,7 @@ def no_result(result, budget, floor, source):
         for column, (text, change) in zip(st.columns(len(retries)), retries):
             column.button(text, on_click=_retry, kwargs=change, key=f"retry-{text}")
     if result.get("tools"):
-        st.button(t("retry.models"), on_click=go, args=("Models",))
+        st.button(t("retry.models"), on_click=go, args=("Settings",))
 
 
 # ---------------------------------------------------------------------------- my usage

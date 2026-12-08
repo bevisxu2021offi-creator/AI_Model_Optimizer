@@ -1,16 +1,33 @@
+# Every key below was checked against the installed Streamlit 1.68.0 (`streamlit config show`); the test
+# tests/test_v33_frame.py fails if one stops existing. Colours are the tokens in src/ui/tokens.py.
 [theme]
 base = "light"
-primaryColor = "#106758"
-backgroundColor = "#F9FBFA"
-secondaryBackgroundColor = "#EDF4F1"
-textColor = "#182B28"
-font = "sans serif"
+primaryColor = "#0F6B5C"              # brand
+backgroundColor = "#F6F8F7"           # canvas
+secondaryBackgroundColor = "#FFFFFF"  # surface: inputs and cards
+textColor = "#16211F"                 # ink
+borderColor = "#7A8884"               # control-border (3.7:1 on white)
+linkColor = "#0F6B5C"                 # brand
+showWidgetBorder = true
+baseRadius = "8px"
+baseFontSize = 16
+font = "IBM Plex Sans, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif"
+headingFontSizes = ["28px", "20px", "16px"]
+headingFontWeights = [600, 600, 600]
+
+[[theme.fontFaces]]
+family = "IBM Plex Sans"
+url = "app/static/fonts/IBMPlexSans-latin.woff2"
+weight = "400 600"
+style = "normal"
 
 [browser]
 gatherUsageStats = false
 
 [server]
 port = 8512
+# Serves static/ (the self-hosted font) at app/static/.
+enableStaticServing = true
 
 [client]
 # Hide the Deploy button and developer menu items; users only need the app itself.

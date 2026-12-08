@@ -16,15 +16,37 @@ STRINGS = {
     "nav.label": {"zh": "导航", "en": "Navigation"},
     "nav.more": {"zh": "更多工具", "en": "More tools"},
     "page.Recommend": {"zh": "推荐", "en": "Recommend"},
-    "page.My Usage": {"zh": "我的用量", "en": "My Usage"},
+    "page.My Usage": {"zh": "用量", "en": "Usage"},
     "page.Models": {"zh": "模型", "en": "Models"},
     "page.Settings": {"zh": "设置", "en": "Settings"},
     "page.New Task": {"zh": "高级路由", "en": "Advanced routing"},
-    "page.Batch Optimization": {"zh": "批量优化", "en": "Batch Optimization"},
+    "page.Batch Optimization": {"zh": "批量优化", "en": "Batch optimization"},
     "page.History": {"zh": "历史记录", "en": "History"},
     "page.Insights": {"zh": "洞察", "en": "Insights"},
     "page.Research": {"zh": "研究结果", "en": "Research"},
-    "page.AI Usage": {"zh": "AI 用量", "en": "AI Usage"},
+    "page.AI Usage": {"zh": "AI 用量", "en": "AI usage"},
+    "page.Lab": {"zh": "实验室", "en": "Lab"},
+    "page.Privacy": {"zh": "隐私说明", "en": "Privacy"},
+    "nav.lab": {"zh": "实验室", "en": "Lab"},
+    "footer.version": {"zh": "版本 {version}", "en": "Version {version}"},
+    "lab.intro": {"zh": "高级工具都在这里，日常推荐用不到它们。", "en": "The advanced tools live here. Everyday recommendations don't need them."},
+    "lab.New Task": {"zh": "手动设定运行环境、推理强度、截止时间和额度，看单个任务怎么分配。",
+                     "en": "Set environments, reasoning effort, deadlines and quotas by hand for one task."},
+    "lab.Batch Optimization": {"zh": "一次放入最多 100 个任务，用整数规划在预算内整体分配模型。",
+                               "en": "Assign models to up to 100 tasks at once with integer programming, within a budget."},
+    "lab.History": {"zh": "每次推荐和实际结果，可以补记或改评价。", "en": "Every recommendation and outcome; add or change ratings."},
+    "lab.Insights": {"zh": "按任务类型看哪个模型对你最好用。", "en": "Which model works best for you, by task type."},
+    "lab.Research": {"zh": "课程报告里的实验：预测误差、路由对比、稳健性。",
+                     "en": "The course report's experiments: prediction error, routing comparisons, robustness."},
+    "set.models": {"zh": "模型与价格", "en": "Models and prices"},
+    "privacy.stored": {"zh": "**保存了什么**：每次使用的时间、模型、任务类型、token 数、花费和你的评价。",
+                       "en": "**What is stored**: time, model, task type, tokens, cost and your rating for each use."},
+    "privacy.not_stored": {"zh": "**不保存什么**：提问原文和回答原文。推荐时提问只在本机内存里处理，不写入数据库，也不上传。",
+                           "en": "**What is not stored**: the text of prompts and answers. Prompts are processed in memory on this computer, never written to the database or uploaded."},
+    "privacy.where": {"zh": "**存在哪里**：本机文件 `{path}`。", "en": "**Where**: the local file `{path}`."},
+    "privacy.extension": {"zh": "**浏览器插件**：只发送派生的元数据（模型、时间、估算的 token 数），而且只发给这台电脑上的应用。",
+                          "en": "**Browser extension**: sends only derived metadata (model, time, estimated tokens), and only to the app on this computer."},
+    "privacy.delete": {"zh": "**删除**：在「设置」最底部可以删除全部数据。", "en": "**Delete**: Settings has a delete-everything option at the bottom."},
     "hosted.banner": {"zh": "这是试用版，数据只保存在本次会话里，请勿输入敏感信息。",
                       "en": "Trial version: your data is kept only for this browser session. Do not enter sensitive information."},
     "migrated": {"zh": "你的历史数据已从 {legacy} 复制到 {target}，旧文件仍保留。",
@@ -536,9 +558,23 @@ def _session():
         return {}
 
 
-def default_language():
-    value = os.environ.get("ROUTER_LANG", "zh").lower()
-    return value if value in LANGUAGES else "zh"
+def default_language(locale=None):
+    """ROUTER_LANG if set; otherwise the browser's language (zh-* → Chinese, anything else → English);
+    Chinese when the browser does not say."""
+    value = os.environ.get("ROUTER_LANG", "").lower()
+    if value in LANGUAGES:
+        return value
+    if locale:
+        return "zh" if str(locale).lower().startswith("zh") else "en"
+    return "zh"
+
+
+def browser_locale():
+    try:
+        import streamlit as st
+        return st.context.locale
+    except Exception:
+        return None
 
 
 def lang():
