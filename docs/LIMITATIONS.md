@@ -82,6 +82,12 @@ V3.2 修复的"只能在作者电脑上、只能在固定文件夹里运行"一�
 - **改法**：新增 MIT `LICENSE`。`.github/workflows/test.yml` 在 Ubuntu 和 macOS 上用 Python 3.12 和 3.14 运行：安装 `requirements-dev.txt`、ruff F401 检查、`python -I run.py --help`（确认启动器只依赖标准库）、pytest；另有 `docker` 任务构建镜像、启动容器并请求 `/_stcore/health`。**合并到 main 留给维护者决定，本次没有合并。**
 - **验证**：推送分支后看 Actions 的结果。本地已用 Python 3.12（全新虚拟环境，只装 requirements-dev.txt）和 3.14 跑过全部测试。
 
+## C13 README 只适合作者本人
+
+- **原问题**：README 混合了版本历史、研究说明和安装步骤，端口写的是 8501，只讲 macOS 双击启动，没有说明数据存在哪里，也没有部署说明。
+- **改法**：README 重写为：安装（Mac 双击 / Windows 双击 / 命令行 `run.py` / Docker）、三步使用、常见问题（移动文件夹、端口被占用、Python 版本、各系统数据位置）、在线部署（Streamlit Community Cloud，Secrets 写 `ROUTER_HOSTED = "1"`）、研究复现、开发、许可证。旧的版本说明移到 `docs/CHANGELOG.md`。`docs/USER_GUIDE.md` 同步更新了数据位置和 V3.2 界面。部署说明里的 `ROUTER_HOSTED` 写在 Secrets 里，`hosting.hosted()` 也认这个键。
+- **验证**：README 中出现的端口、命令和路径都已逐项与 `src/config.py`、`run.py`、`src/paths.py` 核对；`tests/test_hosted.py` 覆盖 Secrets 中的 `ROUTER_HOSTED`。
+
 ## 其他"只能在作者电脑上运行"的问题
 
 | 位置 | 问题 | 处理 |

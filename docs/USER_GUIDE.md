@@ -1,17 +1,17 @@
-# AI Optimizer V3 使用手册
+# AI Optimizer 使用手册（V3.2）
 
 ## 安装和启动
 
-macOS 14 或更新版本需要 Python 3.12 或更高版本。首次在项目目录运行 `Install.command`（或 `python3 run.py install`）。以后双击 `Start.command` 即可打开正式应用，默认地址是 http://127.0.0.1:8512。用 `python3 run.py stop` 停止。升级时在同一目录重新运行安装命令，SQLite 数据仍保存在原处。
+需要 Python 3.12 或更高版本，macOS、Windows、Linux 均可。首次在项目目录运行 `Install.command`（Windows 为 `Install.bat`，或命令行 `python3 run.py install`）。以后双击 `Start.command`（Windows 为 `Start.bat`）即可打开正式应用，默认地址是 http://127.0.0.1:8512。用 `python3 run.py stop` 停止。升级时在同一目录重新运行安装命令，SQLite 数据仍保存在原处。
 
-课堂演示双击 `Demo.command`，默认地址是 http://127.0.0.1:8514。首次安装好依赖后，演示可离线运行。它用独立的 数据目录下的 `demo.sqlite`（与个人数据库分开） 和合成用量记录。左侧 **Reset Demo** 恢复初始示例。停止演示运行 `python3 run.py stop --demo`。
+课堂演示双击 `Demo.command`（Windows 为 `Demo.bat`），默认地址是 http://127.0.0.1:8514。首次安装好依赖后，演示可离线运行。它使用数据目录下独立的 `demo.sqlite`（与个人数据库分开）和合成用量记录。左侧 **Reset Demo** 恢复初始示例。停止演示运行 `python3 run.py stop --demo`。
 
 ## 数据和授权
 
 - 在 **Settings** 里填写你愿意授权的日志文件或目录。Claude Code 常见位置是 `~/.claude/projects`，Codex 常见位置是 `~/.codex/sessions`。保存后先预览，再手动同步。
 - 采集默认只保留元数据。勾选本地任务分析后，可提取类别、难度、长度和工具需求。数据库只保留派生特征。
 - 在 **AI Usage** 查看真实日志计数和估算 Token。网页 Token 使用可见文字的字节数估算。缺失字段保持未知。订阅费、账单金额和 API 估算费用是不同的数据。
-- 需要定期同步时运行 `python3 run.py sync enable`。用 `python3 run.py sync disable` 停止后台同步。每个来源也可以在 Settings 单独暂停。
+- 需要定期同步时运行 `python3 run.py sync enable`（目前仅 macOS 支持后台同步）。用 `python3 run.py sync disable` 停止后台同步。每个来源也可以在 Settings 单独暂停。
 
 ## Chrome 和 VS Code
 
@@ -23,13 +23,13 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 
 1. 打开 **New Task**，填入任务并核对类别、能力、预算和质量门槛。批量任务使用 **Batch Optimization**。
 2. **RouterBench text ML** 适合复现历史研究；**API catalog + personal ratings** 使用当前价格和个人证据。缺乏精确型号表现的候选只供参考。
-3. 完成任务后在 **History** 将真实用量关联至任务，并给该执行评分。应用按实际使用的型号更新后续估计，也支持直接提交分类评分。Token 数量不作为质量反馈。
+3. 完成任务后在 **历史记录**（更多工具里）将真实用量关联至任务，并给该执行评分。应用按实际使用的型号更新后续估计，也支持直接提交分类评分。Token 数量不作为质量反馈。
 4. **Settings** 可以手动查 OpenAI 价格，或将后台检查设为每日／每周。要让计划生效，需要启用可选后台任务。其他厂商条目由人工核验。
 5. **Insights** 显示个人证据量、类别、实际成本和重做记录。样本少的类别还不能下结论。
 
 ## 导出、删除和卸载
 
-正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，其他系统为 `~/.ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `python3 run.py uninstall --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。
+正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，Windows 为 `%APPDATA%\AI Optimizer\personal_history.sqlite`，Linux 为 `~/.local/share/ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `python3 run.py uninstall --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。
 
 ## V3 补全版
 
@@ -45,3 +45,12 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 - Recommend 展示建议的依据、估算费用和可行备选。复杂的上下文、隐私、容量与推理限制仍在 More → Advanced routing 和 Batch Optimization。
 - My Usage 按日历时间分组，区分真实计数、估算计数、实付金额与估算费用。可以下载 HTML 或 CSV。
 - [离线演示](DEMO_GUIDE.md)继续使用隔离的演示库。
+
+## V3.2 界面变化
+
+- 左侧只有四个主入口：推荐、我的用量、模型、设置；其余工具（高级路由、批量优化、历史记录、洞察、研究结果）收在“更多工具”里。
+- 推荐页提供三个示例任务，点示例再点“推荐”即可得到结果。识别出的类别可以在结果下方的下拉框中改正，改后自动重新推荐。没有可行结果时会说明原因，并提供“预算提高到 $0.05 重试”“质量要求降到 0.40 重试”“用历史基准看看”按钮。
+- 历史基准推荐会标明“历史”，并列出当前目录中可替代的模型；“去设置里补充评测证据”会打开设置 → 模型目录。
+- 设置分为：连接工具、数据管理、模型目录、个性化，以及最下方的危险操作区。
+- 界面默认中文，左上角可切换 English。
+- 在线试用版（`ROUTER_HOSTED=1`）的数据只保存在本次会话，隐藏本地日志、浏览器连接、后台任务和危险操作。

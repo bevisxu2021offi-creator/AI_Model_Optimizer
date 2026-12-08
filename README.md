@@ -1,114 +1,123 @@
 # AI Optimizer
 
-AI Optimizer recommends which AI model to use for a task. It works from local evidence, under a budget and quality bar that you set.
+Describe a task and AI Optimizer recommends the AI model that best fits your budget and quality bar. It runs from local evidence on your own computer.
 
 ![Recommend page](QA/screenshots/v3_1/after/recommend.png)
 
-[中文使用指南](docs/USER_GUIDE.md) · [Quick start](docs/QUICK_START.md) · [Changelog (V2, V3)](docs/CHANGELOG.md)
+[中文快速开始](docs/QUICK_START.md) · [中文使用指南](docs/USER_GUIDE.md) · [Features](docs/FEATURES.md) · [Known limitations](docs/LIMITATIONS.md) · [Changelog](docs/CHANGELOG.md)
 
-## Install on a Mac (one click)
+## Install
 
-Requirements: macOS 14 or later and Python 3.12 or later from [python.org](https://www.python.org/downloads/).
+You need **Python 3.12 or later** ([python.org](https://www.python.org/downloads/)). Pick one of three ways.
 
-1. Double-click `Install.command`. It creates `.venv`, installs the dependencies and opens the app.
-2. After that, double-click `Start.command` to start the app. It opens http://127.0.0.1:8512.
-3. To stop the app, run `python3 run.py stop`.
+### 1. Mac: double-click
 
-If macOS blocks a `.command` file the first time, right-click it and choose **Open**.
+1. Double-click **`Install.command`**. It creates `.venv`, installs the dependencies and opens the app.
+2. Next time, double-click **`Start.command`**.
 
-## Manual install (macOS, Windows, Linux)
+If macOS blocks a `.command` file the first time, right-click it and choose **Open**. Windows users can double-click `Install.bat` and `Start.bat` instead.
 
-You need Python 3.12 or later. Run these commands from the project folder.
+### 2. Any system: command line
 
-macOS / Linux:
+```bash
+python3 run.py install     # Windows: py run.py install
+python3 run.py start       # later sessions
+python3 run.py stop
+```
+
+`run.py` only needs the standard library. It creates `.venv`, installs `requirements.txt` and starts the app with `python -m streamlit`. Prefer plain Streamlit? This works too:
 
 ```bash
 python3 -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
 python -m pip install -r requirements.txt
 python -m streamlit run app.py
 ```
 
-Windows (PowerShell):
+### 3. Docker
 
-```powershell
-py -3.12 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python -m streamlit run app.py
+```bash
+docker build -t ai-optimizer .
+docker run --rm -p 8512:8512 -v ai-optimizer-data:/data ai-optimizer
 ```
 
-Open http://127.0.0.1:8512. The port comes from `.streamlit/config.toml`.
+History is kept in the `ai-optimizer-data` volume. The Chrome extension cannot reach a bridge inside a container, so use options 1 or 2 if you need it.
 
-If PowerShell refuses to run `Activate.ps1`, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, or skip activation and call `.venv\Scripts\python.exe -m streamlit run app.py` directly.
+Every option opens **http://127.0.0.1:8512**.
 
-### Where your data lives
+## Get started in 3 steps
 
-Your history is a SQLite file outside the project folder. Moving or reinstalling the project does not touch it.
+1. **Describe the task.** Type it, or click an example (*Write code*, *Write an email*, *Solve a math problem*).
+2. **Click Recommend.** You get one model with a one-line reason, its estimated cost and quality, and a button that opens the provider. The detected task type is shown; change it if it is wrong and the recommendation updates.
+3. **Say how it went.** Click *Good*, *Okay* or *Poor* once. Future recommendations use your ratings.
 
-| System | Default location |
-| --- | --- |
-| macOS | `~/Library/Application Support/AI Optimizer/personal_history.sqlite` |
-| Windows / Linux | `~/.ai-optimizer/personal_history.sqlite` (on Windows `~` is `C:\Users\<you>`) |
+Everything else is one level down: **My Usage** (charts and exports), **Models**, **Settings** (connect Chrome or local logs, data, model catalog, personalization), and **More tools** (advanced routing, batch optimization, history, insights, research). Switch between 中文 and English in the sidebar.
 
-Set `ROUTER_DATA_DIR` to use another folder, or `ROUTER_HISTORY_PATH` to point at one specific database file. An older `data/personal_history.sqlite` inside the project is copied over automatically the first time, and the original is kept.
+**Offline demo:** double-click `Demo.command` / `Demo.bat`, or run `python3 run.py demo`. It opens http://127.0.0.1:8514 with synthetic data and a 6-step guide, and never touches your history. See [the demo guide](docs/DEMO_GUIDE.md).
 
-## Offline demo
-
-The demo uses synthetic data and a bundled model snapshot, so it needs no network after installation. It never touches your own history.
-
-- Mac: double-click `Demo.command`. It opens http://127.0.0.1:8514. Stop it with `python3 run.py stop --demo`.
-- Any system: set `ROUTER_DEMO=1`, then run Streamlit on port 8514:
-
-  ```bash
-  ROUTER_DEMO=1 python -m streamlit run app.py --server.port 8514        # macOS / Linux
-  ```
-
-  ```powershell
-  $env:ROUTER_DEMO="1"; python -m streamlit run app.py --server.port 8514   # Windows
-  ```
-
-Click **Reset Demo** in the sidebar to restore the sample data. See [the demo guide](docs/DEMO_GUIDE.md).
-
-## Chrome extension
-
-1. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose `extensions/chrome`.
-2. Copy the **Extension ID** from the extension's Settings.
-3. In the app, open **Settings → Connect Browser**, paste the ID and click **Create pairing code**.
-4. Paste the code into the extension's Settings and click **Save pairing**.
-
-The app runs the local bridge itself. Full details are in [extensions/chrome/README.md](extensions/chrome/README.md).
+**Chrome extension:** load `extensions/chrome` in Developer mode. Paste its Extension ID in **Settings → Connect tools** and paste the pairing code back into the extension. Details are in [extensions/chrome/README.md](extensions/chrome/README.md).
 
 ## FAQ
 
-**I moved or copied the project folder and it no longer starts.**
-`.venv` stores the absolute path of the folder it was created in. On a Mac, `Start.command` detects this, rebuilds `.venv` and starts the app. With a manual install, delete `.venv` and repeat the manual install steps. Your history is stored outside the project folder, so it is kept either way.
+**I moved or copied the project folder and it stopped working.**
+`.venv` remembers the folder it was created in. `Start.command` / `python3 run.py start` notices this, rebuilds `.venv` and starts the app. If you start Streamlit by hand, delete `.venv` and install again. Your history is not in the project folder, so it is not affected.
 
 **"Port 8512 is in use".**
-Another copy of the app, or another program, is using the port. Stop the other copy (`python3 run.py stop`) or pick a free port:
-`ROUTER_PORT=8520 python3 run.py start` on a Mac, or `python -m streamlit run app.py --server.port 8520` anywhere.
-"Browser bridge port is busy" means port 8515 is taken, usually by a hand-started `browser_bridge`. Close it and reload the page.
+Another copy of the app, or another program, is using the port. Stop the other copy with `python3 run.py stop`, or choose a free port: `ROUTER_PORT=8520 python3 run.py start` (Windows PowerShell: `$env:ROUTER_PORT=8520; py run.py start`). "Browser bridge port 8515 is already in use" means a hand-started `browser_bridge` or a second copy of the app is running. Close it and reload.
 
 **Which Python version do I need?**
-3.12 or later. CI tests 3.12 and 3.14. Check your version with `python3 --version` (on Windows, `py --version`). On a Mac with several versions installed, choose one with `ROUTER_PYTHON=/path/to/python3.12 ./install_mac.sh`.
+3.12 or later. CI tests 3.12 and 3.14 on Ubuntu and macOS. Check yours with `python3 --version` (Windows: `py --version`). To use a specific interpreter: `ROUTER_PYTHON=/path/to/python3.12 python3 run.py install`.
 
-## Reproducing the research
+**Where is my data?**
+
+| System | Folder |
+| --- | --- |
+| macOS | `~/Library/Application Support/AI Optimizer/` |
+| Windows | `%APPDATA%\AI Optimizer\` |
+| Linux | `~/.local/share/ai-optimizer/` (or `$XDG_DATA_HOME/ai-optimizer/`) |
+
+The folder holds `personal_history.sqlite` (your history) and `demo.sqlite` (the demo). Set `ROUTER_DATA_DIR` to use another folder, or `ROUTER_HISTORY_PATH` for one specific database file. A `data/personal_history.sqlite` from an older version is copied over on first start; the original is kept and the sidebar says so once. `python3 run.py uninstall --keep-data` removes the program and keeps the data. `--delete-data` removes the history database too.
+
+## Deploy online (Streamlit Community Cloud)
+
+Hosted mode lets other people try the app safely. Each visitor gets a throwaway database for their browser session. Local-only features are hidden: Chrome pairing and the bridge, local log paths and sync, background sync, "delete all", and online catalog checks. A banner says the data lasts only for the session.
+
+1. Push this repository to GitHub and sign in at [share.streamlit.io](https://share.streamlit.io).
+2. Click **Create app** and choose the repository and **branch** you want to publish.
+3. Set **Main file path** to `app.py`.
+4. Under **Advanced settings**, choose **Python 3.12** (or later).
+5. In **Secrets**, add:
+
+   ```toml
+   ROUTER_HOSTED = "1"
+   ```
+
+   `hosted = true` also works.
+6. Click **Deploy**. Streamlit installs `requirements.txt` automatically.
+
+To try hosted mode locally, run `ROUTER_HOSTED=1 python -m streamlit run app.py` and open two browser windows. Their data stays separate.
+
+## Reproduce the research
 
 The research notes, methodology and course mapping are in [research/](research/). The report, slides and demo plan are in [submission/](submission/).
 
-The experiment needs the task-level RouterBench snapshot. The data processor checks its pinned hash.
-
 ```bash
-python -m pip install -r requirements-dev.txt
+python -m pip install -r requirements-research.txt
 mkdir -p data/raw
 curl --fail --location 'https://huggingface.co/datasets/withmartian/routerbench/resolve/7840214/routerbench_0shot.pkl' -o data/raw/routerbench_0shot.pkl
 python src/data_processor.py --raw data/raw/routerbench_0shot.pkl --output data/processed/task_model_performance.csv
 python experiments/run_v3.py
-python -m pytest -q
 python submission/generate_submission.py
 ```
 
-Results, baselines and figures are written to `experiments/`. Start from [research/methodology_v3.md](research/methodology_v3.md) and [submission/submission_checklist.md](submission/submission_checklist.md).
+The data processor checks the snapshot's pinned SHA-256 before opening it. V3 results go to `experiments/v3/`. The archived V1 and V2 results are in `experiments/v1/` and `experiments/v2/`. Start from [research/methodology_v3.md](research/methodology_v3.md) and [submission/submission_checklist.md](submission/submission_checklist.md).
+
+## Development
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
 
 ## License
 

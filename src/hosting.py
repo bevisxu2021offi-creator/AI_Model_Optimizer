@@ -19,10 +19,10 @@ def hosted(secrets_source=None):
         if secrets_source is None:
             import streamlit as st
             secrets_source = st.secrets
-        value = secrets_source.get("hosted", False)
+        values = [secrets_source.get("hosted", False), secrets_source.get("ROUTER_HOSTED", False)]
     except Exception:  # no secrets.toml, or not running inside Streamlit
         return False
-    return value is True or str(value).strip().lower() in {"1", "true", "yes"}
+    return any(value is True or str(value).strip().lower() in {"1", "true", "yes"} for value in values)
 
 
 def sessions_dir():

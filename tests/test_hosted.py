@@ -29,6 +29,7 @@ def test_hosted_flag_sources(monkeypatch):
     assert hosting.hosted({"hosted": True})
     assert hosting.hosted({"hosted": "true"})
     assert not hosting.hosted({"hosted": False})
+    assert hosting.hosted({"ROUTER_HOSTED": "1"})
     monkeypatch.setenv("ROUTER_HOSTED", "1")
     assert hosting.hosted({})
 

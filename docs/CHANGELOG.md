@@ -1,6 +1,21 @@
 # Changelog
 
-Release notes for versions before V3.1. The current instructions are in the [README](../README.md).
+Release notes. The current instructions are in the [README](../README.md).
+
+## V3.2 — cleanup, simpler interface, runs anywhere
+
+- One cross-platform launcher, `run.py` (`install / start / demo / stop / sync / uninstall`), with `Install/Start/Demo.command` for Mac and matching `.bat` files for Windows. It replaces eight shell scripts (`install_mac.sh`, `start_mac.command`, `stop_mac.command`, `sync_mac.command`, `uninstall_mac.sh`, `Install_AI_Optimizer.command`, `Launch_AI_Optimizer.command`, `Launch_Demo.command`). A moved project folder rebuilds its `.venv` automatically.
+- User data moved out of the project, to the per-user application data folder (`src/paths.py`). The old `data/personal_history.sqlite` is copied over once.
+- Python 3.12+, macOS / Windows / Linux, Docker, and a hosted mode for Streamlit Community Cloud.
+- New interface: four main pages plus More tools, example tasks, a result card with one-click rating, plain-language reasons and retry buttons when nothing qualifies, Chinese/English.
+- New task classifier (`src/classifier.py`): bilingual rules first; the ML model only estimates quality and cost.
+- `app.py` split into `src/pages/`; shared loading in `src/state.py`; constants in `src/config.py`. Old QA reports and screenshots moved to `archive/`.
+- See [FEATURES.md](FEATURES.md) and [LIMITATIONS.md](LIMITATIONS.md).
+
+## V3.1 — onboarding and daily workflows
+
+- Quick **Recommend** page with priorities, an onboarding flow, **My Usage** reports with HTML/CSV export, and Chrome pairing from Settings (the app runs the bridge itself).
+- The pre-V3.2 README described installation with `./install_mac.sh` (macOS 14+, Python 3.14 only) and the app on port 8512, with manual Streamlit runs defaulting to 8501.
 
 ## V3 — research and offline product
 
