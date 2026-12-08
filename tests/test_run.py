@@ -78,3 +78,28 @@ def test_streamlit_toolbar_hides_the_deploy_button():
     config = tomllib.loads((run.ROOT / ".streamlit/config.toml").read_text())
     assert config["client"]["toolbarMode"] == "minimal"
     assert config["server"]["port"] == 8512
+
+
+def test_launchers_have_no_template_leftovers():
+    """Install/Start/Demo behave the same: foreground in a terminal window, Ctrl-C stops the app."""
+    for name in ("Install", "Start", "Demo"):
+        shell = (run.ROOT / f"{name}.command").read_text()
+        batch = (run.ROOT / f"{name}.bat").read_text()
+        assert '" == 1' not in shell and "if [[ -t 0 ]]; then args+=(--foreground); fi" in shell
+        assert batch.count("--foreground") == 2, name
+
+
+def test_install_accepts_foreground(monkeypatch):
+    calls = []
+    monkeypatch.setattr(run, "install", lambda **kwargs: calls.append(kwargs) or 0)
+    run.main(["install", "--foreground", "--no-open"])
+    assert calls == [{"start": True, "open_browser": False, "foreground": True}]
+
+
+def test_say_survives_a_console_that_cannot_encode_chinese(monkeypatch, capsys):
+    import io
+    raw = io.BytesIO()
+    monkeypatch.setattr(sys, "stdout", io.TextIOWrapper(raw, encoding="cp1252", errors="strict"))
+    run.say("按 Ctrl-C 停止。 Press Ctrl-C to stop.")
+    sys.stdout.flush()
+    assert b"Press Ctrl-C to stop." in raw.getvalue()

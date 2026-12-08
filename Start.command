@@ -2,7 +2,8 @@
 # Double-click to start AI Optimizer. Calls the cross-platform launcher run.py.
 cd "$(dirname "$0")" || exit 1
 args=(start)
-if [[ -t 0 && "1" == 1 ]]; then args+=(--foreground); fi
+# In a Terminal window, stay in the foreground: Ctrl-C stops the app.
+if [[ -t 0 ]]; then args+=(--foreground); fi
 for candidate in "${ROUTER_PYTHON:-}" python3.14 python3.13 python3.12 python3; do
   if [[ -n "$candidate" ]] && command -v "$candidate" >/dev/null 2>&1; then
     "$candidate" run.py "${args[@]}" "$@"

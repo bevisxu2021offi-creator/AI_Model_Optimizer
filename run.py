@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Cross-platform launcher for AI Optimizer.
 
-    python run.py install [--no-start]
+    python run.py install [--no-start] [--foreground] [--no-open]
     python run.py start [--foreground] [--no-open]
     python run.py demo [--foreground] [--no-open]
     python run.py stop [--demo]
@@ -38,7 +38,11 @@ SYNC_PLIST = Path.home() / "Library/LaunchAgents" / f"{SYNC_LABEL}.plist"
 
 
 def say(message):
-    print(message, flush=True)
+    try:
+        print(message, flush=True)
+    except UnicodeEncodeError:  # a legacy Windows console code page cannot show Chinese; keep the English part
+        encoding = sys.stdout.encoding or "ascii"
+        print(message.encode(encoding, "replace").decode(encoding), flush=True)
 
 
 def venv_python(venv=VENV):
@@ -79,7 +83,7 @@ def base_python():
                      f"Install it from https://www.python.org/downloads/ or {hint}.")
 
 
-def install(start=True, open_browser=True):
+def install(start=True, open_browser=True, foreground=False):
     python = base_python()
     say(f"Creating {VENV} with {python}")
     subprocess.run([python, "-m", "venv", str(VENV)], check=True)
@@ -89,7 +93,7 @@ def install(start=True, open_browser=True):
                     "path = history_path()\nwith database(path):\n    pass\nprint(f'History database: {path}')"],
                    cwd=ROOT, check=True)
     if start:
-        return run_server(demo=False, foreground=sys.stdin.isatty(), open_browser=open_browser)
+        return run_server(demo=False, foreground=foreground, open_browser=open_browser)
     return 0
 
 
@@ -242,7 +246,7 @@ def run_server(demo, foreground=False, open_browser=True):
     finally:
         lock.rmdir()
     if foreground:
-        say("Keep this window open. Press Ctrl-C to stop.")
+        say("请保持此窗口打开，按 Ctrl-C 停止。 Keep this window open. Press Ctrl-C to stop.")
         def stop_child(*_):
             kill(process.pid)
             raise SystemExit(0)
@@ -309,6 +313,7 @@ def main(argv=None):
     install_cmd = commands.add_parser("install", help="create .venv, install dependencies and start the app")
     install_cmd.add_argument("--no-start", action="store_true")
     install_cmd.add_argument("--no-open", action="store_true")
+    install_cmd.add_argument("--foreground", action="store_true", help="after installing, keep running until Ctrl-C")
     for name in ("start", "demo"):
         command = commands.add_parser(name, help=f"start the {'offline demo' if name == 'demo' else 'app'}")
         command.add_argument("--foreground", action="store_true", help="keep running until Ctrl-C")
@@ -321,10 +326,10 @@ def main(argv=None):
     choice.add_argument("--delete-data", action="store_true")
     args = parser.parse_args(argv)
     os.chdir(ROOT)
+    foreground = getattr(args, "foreground", False) or os.environ.get("ROUTER_FOREGROUND") == "1"
     if args.command == "install":
-        return install(start=not args.no_start, open_browser=not args.no_open)
+        return install(start=not args.no_start, open_browser=not args.no_open, foreground=foreground)
     if args.command in ("start", "demo"):
-        foreground = args.foreground or os.environ.get("ROUTER_FOREGROUND") == "1"
         return run_server(args.command == "demo", foreground, not args.no_open)
     if args.command == "stop":
         return stop(args.demo)
