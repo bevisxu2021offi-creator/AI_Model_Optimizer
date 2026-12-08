@@ -11,3 +11,7 @@ gatherUsageStats = false
 
 [server]
 port = 8512
+
+[client]
+# Hide the Deploy button and developer menu items; users only need the app itself.
+toolbarMode = "minimal"

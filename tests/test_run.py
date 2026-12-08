@@ -71,3 +71,10 @@ def test_pid_file_is_tied_to_its_port(tmp_path):
     assert run.read_pid(tmp_path) == 123
     assert run.read_pid(tmp_path, 8593) == 123
     assert run.read_pid(tmp_path, 8512) is None
+
+
+def test_streamlit_toolbar_hides_the_deploy_button():
+    import tomllib
+    config = tomllib.loads((run.ROOT / ".streamlit/config.toml").read_text())
+    assert config["client"]["toolbarMode"] == "minimal"
+    assert config["server"]["port"] == 8512
