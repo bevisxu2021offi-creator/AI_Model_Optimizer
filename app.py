@@ -1,16 +1,26 @@
 """AI Optimizer: shared set-up, top navigation and footer. Each page is a file under views/."""
 import streamlit as st
 
-from src import frame
-from src.browser_pairing import pairing
-from src.config import BENCHMARK_PRIOR_WEIGHT, FEEDBACK_HALF_LIFE_DAYS
-from src.demo import DEMO_PATH, demo_enabled, reset_demo, sample_usage
-from src.hosting import hosted, session_database
 from src.i18n import LANGUAGES, STATE_KEY, browser_locale, default_language, t
-from src.paths import history_path, pop_migration_notice
-from src.product_ui import bridge_busy, cached_bridge
-from src.state import load_state, load_training_stats, personalize
 from src.ui import tokens
+
+# Brand first, before the heavier imports, so the first screen has content within a second.
+st.set_page_config(page_title="AI Optimizer", layout="centered")
+tokens.apply()
+st.session_state.setdefault(STATE_KEY, default_language(browser_locale()))
+brand, language = st.columns([5, 1], vertical_alignment="center")
+brand.markdown("**AI Optimizer**")
+language.selectbox(t("lang.label"), list(LANGUAGES), key=STATE_KEY, format_func=LANGUAGES.get,
+                   label_visibility="collapsed")
+
+from src import frame  # noqa: E402
+from src.browser_pairing import pairing  # noqa: E402
+from src.config import BENCHMARK_PRIOR_WEIGHT, FEEDBACK_HALF_LIFE_DAYS  # noqa: E402
+from src.demo import DEMO_PATH, demo_enabled, reset_demo, sample_usage  # noqa: E402
+from src.hosting import hosted, session_database  # noqa: E402
+from src.paths import history_path, pop_migration_notice  # noqa: E402
+from src.product_ui import bridge_busy, cached_bridge  # noqa: E402
+from src.state import load_state, load_training_stats, personalize  # noqa: E402
 
 DEMO = demo_enabled()
 HOSTED = hosted() and not DEMO
@@ -21,14 +31,6 @@ def training_stats():
     return load_training_stats(DEMO)
 
 
-st.set_page_config(page_title="AI Optimizer", layout="centered")
-tokens.apply()
-st.session_state.setdefault(STATE_KEY, default_language(browser_locale()))
-# Brand first, so the first screen has content while the rest loads.
-brand, language = st.columns([5, 1], vertical_alignment="center")
-brand.markdown("**AI Optimizer**")
-language.selectbox(t("lang.label"), list(LANGUAGES), key=STATE_KEY, format_func=LANGUAGES.get,
-                   label_visibility="collapsed")
 # Hosted: every visitor gets a throwaway database whose random id lives only in their session.
 DB_PATH = DEMO_PATH if DEMO else session_database(st.session_state) if HOSTED else history_path()
 if HOSTED:

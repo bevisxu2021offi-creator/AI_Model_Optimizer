@@ -5,15 +5,12 @@ from src.quick_recommend import recommendation
 from src.usage_report import html_report, metrics, window
 
 
-def test_quick_optimizer_obeys_positive_and_zero_budget(tmp_path):
+def test_quick_recommendation_uses_the_catalog_and_names_an_unmet_limit(tmp_path):
     db = tmp_path / "fresh.sqlite"
     good = recommendation(db, "Explain conditional probability with an example.")
-    assert good["recommendation"]["historical"]
-    assert good["recommendation"]["destination"] is None
+    assert not good["recommendation"]["historical"] and good["recommendation"]["destination"]
     strict = recommendation(db, "Explain conditional probability with an example.", budget=0, floor=1)
-    assert strict["recommendation"] is None
-    private = recommendation(db,"Help me solve a probability problem.",source="Current models")
-    assert private["recommendation"] is None
+    assert strict["recommendation"] is not None and strict["relaxed"] == "budget_and_quality"
 
 
 def test_report_separates_unknown_and_inferred_values():

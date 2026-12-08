@@ -49,7 +49,7 @@ def test_chinese_is_the_default_language(tmp_path, monkeypatch):
     at = run(AppTest.from_file(APP, default_timeout=120))
     from src.i18n import STATE_KEY
     assert at.session_state[STATE_KEY] == "zh"
-    assert "描述你要做的事" in " ".join(c.value for c in at.caption)
+    assert at.title[0].value == "帮你挑一个合适又不浪费的 AI 模型"
     for page in MAIN + MORE:
         open_page(at, page)
 

@@ -29,10 +29,13 @@
 
 /* The result card: the one bold place in the app. */
 .aio-result {
-  background: var(--brand-soft);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--brand-soft);
   border-radius: var(--radius-card);
   padding: var(--space-24);
   animation: aio-fade 150ms ease-out;
+  scroll-margin-top: calc(3.75rem + var(--space-16));  /* stays clear of the sticky top navigation */
 }
 .aio-eyebrow {
   font-size: 14px;
@@ -51,18 +54,12 @@
   margin: 0 0 var(--space-16);
 }
 .aio-facts {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: var(--space-8) var(--space-16);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8) var(--space-24);
   margin: 0;
   font-size: 14px;
   align-items: center;
-}
-.aio-facts dt {
-  color: var(--ink-muted);
-}
-.aio-facts dd {
-  margin: 0;
 }
 .aio-chip {
   display: inline-flex;
@@ -72,14 +69,13 @@
   padding: 0 var(--space-12);
   border-radius: var(--radius-pill);
   font-weight: 500;
-  margin-right: var(--space-8);
 }
 .aio-chip svg {
   width: 16px;
   height: 16px;
 }
 .aio-chip-high {
-  background: var(--surface);
+  background: var(--brand-soft);
   color: var(--brand);
 }
 .aio-chip-mid {
@@ -114,3 +110,6 @@
     transition: none !important;
   }
 }
+
+.aio-note { color: var(--caution); }
+.aio-explain { font-size: 14px; color: var(--ink-muted); margin: var(--space-8) 0 0; }

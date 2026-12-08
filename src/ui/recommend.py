@@ -1,0 +1,284 @@
+"""Recommend page (spec 4.1) and its result (4.2), the connect-browser tip (4.5) and next-visit feedback.
+
+Top to bottom: last time's question (if any) → title → task field → examples → priority → "Recommend a model"
+→ more options → result card → alternatives → why → connect tip.
+"""
+import html
+import sqlite3
+from datetime import datetime, timezone
+
+import streamlit as st
+
+from src import browser_pairing
+from src.collectors.base import database
+from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, RATING_SCORES
+from src.decisions import migrate_decisions, save_recommendation
+from src.frame import go
+from src.i18n import error, label, t
+from src.quick_recommend import PRIORITIES, recommendation
+from src.ui.copy_open import copy_and_open
+
+EXAMPLES = ("email", "code", "math", "summary")
+ANSWERS = (*RATING_SCORES, "Unused")
+# Lucide icons (stroke 2): check-circle, circle-dot, alert-circle.
+ICONS = {"high": '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+         "medium": '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>',
+         "low": '<circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/>'
+                '<line x1="12" x2="12.01" y1="16" y2="16"/>'}
+CHIP = {"high": "aio-chip-high", "medium": "aio-chip-mid", "low": "aio-chip-low"}
+
+
+# ---------------------------------------------------------------------------- state and callbacks
+
+def _defaults():
+    for key, value in (("quick_task", ""), ("quick_priority", PRIORITIES[0]), ("quick_budget", DEFAULT_BUDGET),
+                       ("quick_floor", DEFAULT_QUALITY_FLOOR), ("quick_session_tasks", [])):
+        st.session_state.setdefault(key, value)
+
+
+def _example():
+    name = st.session_state.get("quick_example")
+    if name:
+        st.session_state.quick_task = t(f"home.ex.{name}.text")
+
+
+def _submit():
+    if not st.session_state.quick_task.strip():
+        st.session_state.quick_empty = True
+        return
+    st.session_state.quick_empty = False
+    st.session_state.quick_running = True
+    st.session_state.pop("quick_category_override", None)
+    st.session_state.pop("quick_choose", None)
+
+
+def _choose(model):
+    st.session_state.quick_choose = model
+    st.session_state.quick_refresh = True
+
+
+def _category():
+    st.session_state.quick_category_override = st.session_state.quick_category
+    st.session_state.quick_choose = None
+    st.session_state.quick_refresh = True
+
+
+def _dismiss_tip(path):
+    with database(path) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS ux_preferences(key TEXT PRIMARY KEY,value TEXT)")
+        db.execute("INSERT OR REPLACE INTO ux_preferences VALUES('connect_tip','dismissed')")
+
+
+def _tip_dismissed(path):
+    with database(path) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS ux_preferences(key TEXT PRIMARY KEY,value TEXT)")
+        return bool(db.execute("SELECT 1 FROM ux_preferences WHERE key='connect_tip'").fetchone())
+
+
+# ---------------------------------------------------------------------------- next-visit feedback
+
+def pending_feedback(path, exclude=()):
+    """The latest saved recommendation from an earlier visit that has no answer yet, or None."""
+    with database(path) as db:
+        migrate_decisions(db)
+        rows = db.execute("""SELECT r.task_id, r.recommended_model, t.category FROM recommendations r
+                             JOIN tasks t USING(task_id)
+                             WHERE r.task_id NOT IN (SELECT task_id FROM history WHERE task_id IS NOT NULL)
+                             ORDER BY r.created_at DESC LIMIT 5""").fetchall()
+    return next((dict(row) for row in rows if row["task_id"] not in exclude), None)
+
+
+def save_answer(path, pending, answer):
+    """Good/Okay/Poor become a rating for that model and task type; Unused is recorded without a score."""
+    used = None if answer == "Unused" else pending["recommended_model"]
+    with database(path) as db:
+        db.execute("""INSERT OR REPLACE INTO history(task_id,timestamp,task_category,model_recommended,model_used,
+                      quality_score,feedback) VALUES(?,?,?,?,?,?,?)""",
+                   (pending["task_id"], datetime.now(timezone.utc).isoformat(), pending["category"],
+                    pending["recommended_model"], used, RATING_SCORES.get(answer), answer.lower()))
+
+
+def _answer(path, pending, answer):
+    save_answer(path, pending, answer)
+    st.session_state.feedback_done = True
+    st.toast(t("fb.thanks"))
+
+
+def feedback_question(path, registry_labels):
+    if st.session_state.get("feedback_done"):
+        return
+    pending = pending_feedback(path, exclude=st.session_state.quick_session_tasks)
+    if not pending:
+        return
+    with st.container(border=True, key="feedback-box"):
+        model = registry_labels.get(pending["recommended_model"], pending["recommended_model"])
+        st.markdown(t("fb.ask", model=model, category=label("cat", pending["category"])))
+        for column, answer in zip(st.columns(len(ANSWERS)), ANSWERS):
+            column.button(t(f"fb.{answer}"), key=f"fb-{answer}", on_click=_answer, args=(path, pending, answer))
+
+
+# ---------------------------------------------------------------------------- page
+
+def page(path, demo=False, hosted=False):
+    _defaults()
+    from src.state import load_registry
+    feedback_question(path, load_registry().display_name.to_dict())
+    st.title(t("home.title"), anchor=False)
+    st.caption(t("home.subtitle"))
+    # Only the button is disabled while recommending: a disabled input loses its value in the browser.
+    running = st.session_state.get("quick_running", False)
+    st.text_area(t("home.input.label"), key="quick_task", placeholder=t("home.placeholder"), max_chars=6000,
+                 height=120)
+    if st.session_state.get("quick_empty"):
+        st.error(t("home.empty_error"))
+        _focus_task()
+    elif not st.session_state.quick_task and "quick_result" not in st.session_state:
+        _focus_task()  # the field gets focus on arrival
+    st.pills(t("home.examples"), EXAMPLES, key="quick_example", on_change=_example,
+             format_func=lambda name: t(f"home.ex.{name}"))
+    st.segmented_control(t("home.priority"), PRIORITIES, key="quick_priority",
+                         format_func=lambda value: label("prio", value))
+    st.button(t("home.running") if running else t("home.cta"), type="primary", on_click=_submit, disabled=running,
+              key="quick_submit")
+    with st.expander(t("home.more")):
+        st.number_input(t("home.budget"), min_value=0., step=.005, format="%.4f", key="quick_budget",
+                        help=t("home.budget.help"))
+        st.slider(t("home.floor"), 0., 1., step=.05, key="quick_floor", help=t("home.floor.help"))
+        st.caption(t("home.lab_hint"))
+    if running:
+        _run(path, demo)
+    elif st.session_state.pop("quick_refresh", False):
+        _compute(path, demo)
+    if st.session_state.get("quick_error"):
+        st.error(st.session_state.pop("quick_error"))
+    if "quick_result" in st.session_state:
+        _result(path, demo, hosted)
+
+
+def _focus_task():
+    st.html("<script>setTimeout(() => document.querySelector('textarea')?.focus(), 50)</script>",
+            unsafe_allow_javascript=True)
+
+
+def _compute(path, demo):
+    task = st.session_state.quick_task
+    result = recommendation(path, task, st.session_state.quick_priority or PRIORITIES[0],
+                            float(st.session_state.quick_budget), float(st.session_state.quick_floor), demo,
+                            category=st.session_state.get("quick_category_override"),
+                            choose=st.session_state.get("quick_choose"))
+    st.session_state.quick_result = (task, result)
+    st.session_state.quick_scroll = True
+    st.session_state.quick_category = result["category"]
+    pick = result["recommendation"]
+    if pick is not None:
+        # Saved automatically, so the next visit can ask how it went. The prompt text itself is not stored.
+        with database(path) as db:
+            migrate_decisions(db)
+            task_id = save_recommendation(db, result["category"], result["difficulty"], len(task), pick["model"],
+                                          pick["cost"], pick["quality"], pick["environment"], None)
+        st.session_state.quick_session_tasks = [*st.session_state.quick_session_tasks, task_id]
+    return result
+
+
+def _run(path, demo):
+    try:
+        with st.status(t("status.understand"), expanded=False) as status:
+            from src.state import load_registry
+            status.update(label=t("status.compare", n=len(load_registry())))
+            _compute(path, demo)
+            status.update(label=t("status.done"), state="complete")
+    except (ValueError, OSError, sqlite3.Error) as problem:
+        st.session_state.pop("quick_result", None)
+        st.session_state.quick_error = error(problem)
+    finally:
+        st.session_state.quick_running = False
+    st.rerun()
+
+
+def _result(path, demo, hosted):
+    task, result = st.session_state.quick_result
+    pick = result["recommendation"]
+    if pick is None:
+        st.warning(t(f"none.{result['reason_code']}", tools=", ".join(result["tools"])))
+        st.button(t("retry.models"), on_click=go, args=("Settings",))
+        return
+    card(pick, result)
+    if st.session_state.pop("quick_scroll", False):
+        # Bring the new result to the top of the screen; no smooth scrolling for people who turned motion off.
+        st.html("""<script>setTimeout(() => {
+          const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.querySelector('.aio-result')?.scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'start'});
+        }, 100)</script>""", unsafe_allow_javascript=True)
+    copy_and_open(task, pick["destination"], {
+        "cta": t("result.cta", site=pick["site"]), "copied": t("result.copied", site=pick["site"]),
+        "copy_only": t("result.copy_only"), "copied_only": t("result.copied_only"), "failed": t("result.copy_failed")})
+    if not pick["destination"]:
+        st.caption(t("result.no_site"))
+    alternatives(result)
+    why(result, pick)
+    if not hosted and not demo and not browser_pairing.pairing(path) and not _tip_dismissed(path):
+        with st.container(border=True, key="connect-tip"):
+            st.write(t("tip.connect"))
+            left, right = st.columns([1, 3])
+            left.button(t("tip.connect.button"), on_click=go, args=("Settings",), key="tip-connect")
+            right.button(t("tip.close"), on_click=_dismiss_tip, args=(path,), key="tip-close")
+
+
+def _money(value):
+    return f"${value:.4f}" if value >= 0.0001 else "< $0.0001"
+
+
+def card(pick, result):
+    level = pick["confidence"]
+    reason = t(f"result.reason.{result['reason']}", **result["reason_values"])
+    explain = t(f"result.conf.{pick['confidence_reason']}", n=pick["ratings"] or pick["public_samples"])
+    relaxed = (f'<p class="aio-reason aio-note">{html.escape(t("result.relaxed." + result["relaxed"], budget=_money(result["why"]["budget"])))}</p>'
+               if result["relaxed"] else "")
+    icon = (f'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
+            f'stroke-linecap="round" stroke-linejoin="round">{ICONS[level]}</svg>')
+    st.html(f"""<section class="aio-result" aria-live="polite">
+      <p class="aio-eyebrow">{html.escape(t("result.eyebrow"))}</p>
+      <p class="aio-model">{html.escape(pick["label"])}</p>
+      <p class="aio-reason">{html.escape(reason)}</p>
+      {relaxed}
+      <p class="aio-facts">
+        <span class="aio-chip {CHIP[level]}" title="{html.escape(explain)}">{icon}{html.escape(t("result.confidence", level=t("conf." + level)))}</span>
+        <span>{html.escape(t("result.cost", cost=_money(pick["cost"])))}</span>
+        <span>{html.escape(t("result.provider", provider=pick["provider"]))}</span>
+      </p>
+      <p class="aio-explain">{html.escape(explain)}</p>
+    </section>""")
+
+
+def _cost_change(ratio):
+    return t("alt.cost.more", ratio=ratio) if ratio >= 1 else t("alt.cost.less", pct=1 - ratio)
+
+
+def alternatives(result):
+    if not result["alternatives"]:
+        return
+    st.subheader(t("result.alts"), anchor=False)
+    for column, alt in zip(st.columns(len(result["alternatives"])), result["alternatives"]):
+        with column.container(border=True):
+            st.markdown(f"**{alt['label']}**")
+            st.caption(f"{t('alt.quality.' + alt['quality_change'])} · {_cost_change(alt['cost_ratio'])}")
+            st.button(t("alt.choose"), key=f"choose-{alt['model']}", on_click=_choose, args=(alt["model"],))
+
+
+def why(result, pick):
+    facts = result["why"]
+    with st.expander(t("result.why")):
+        st.selectbox(t("why.category"), CATEGORIES, key="quick_category", on_change=_category,
+                     format_func=lambda value: label("cat", value), help=t("why.category.change"))
+        if result.get("category_uncertain") and "quick_category_override" not in st.session_state:
+            st.caption(t("why.category.unsure"))
+        lines = [t("why.compared", n=facts["catalog_size"]),
+                 t("why.prior", models=facts["reference_models"], r=facts["price_correlation"]),
+                 t("why.updates", ratings=pick["ratings"]),
+                 t("why.conf"),
+                 t("why.limits", budget=_money(facts["budget"]), floor=facts["floor"]),
+                 t("why.cost_basis"),
+                 t("why.price", source=pick["price_source"], date=pick["price_checked"])]
+        if pick["public_samples"]:
+            lines.insert(3, t("why.public", n=pick["public_samples"]))
+        st.markdown("\n".join(f"- {line}" for line in lines))

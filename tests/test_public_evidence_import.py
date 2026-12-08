@@ -116,14 +116,14 @@ def test_settings_catalog_shows_the_guide_and_bulk_import(settings):
     assert button.disabled, "import stays disabled until a file is chosen and the review box is ticked"
 
 
-def test_imported_evidence_lets_a_current_model_replace_the_historical_benchmark(tmp_path):
+def test_imported_evidence_raises_confidence_for_a_current_model(tmp_path):
     from src.quick_recommend import recommendation
     path, task = tmp_path / "h.sqlite", "Fix the bug in this Python function"
-    assert recommendation(path, task)["recommendation"]["historical"], "cold start falls back to history"
+    assert recommendation(path, task)["recommendation"]["confidence"] == "low", "cold start: price-tier estimate"
     rows = [row(model=m, version=str(REGISTRY.at[m, "version"]), environment=str(REGISTRY.at[m, "environment"]),
                 successes=45) for m in REGISTRY.index[:3]]
     with database(path) as db:
         assert import_csv(db, REGISTRY, evidence_csv(*rows)) == (3, [])
     after = recommendation(path, task)["recommendation"]
-    assert not after["historical"] and after["model"] in REGISTRY.index[:3]
-    assert after["evidence"] == "Reviewed public benchmark"
+    assert after["model"] in REGISTRY.index[:3]
+    assert after["confidence_reason"] == "public" and after["public_samples"] > 0
