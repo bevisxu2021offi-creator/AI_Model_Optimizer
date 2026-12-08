@@ -141,17 +141,25 @@ def _defaults(demo):
         st.session_state.quick_source = "Benchmark preview"
 
 
-def recommend_page(path, demo=False, hosted=False, show_onboarding=False):
-    _defaults(demo)
-    st.caption(t("rec.tagline"))
-    if show_onboarding:
-        onboarding(path, hosted)
-    if demo and st.button(t("rec.demo_example")):
-        st.session_state.quick_task = demo_tasks(lang())["Coding"]
+def _examples(demo):
+    if demo:
+        st.button(t("rec.demo_example"), on_click=_fill, args=(demo_tasks(lang())["Coding"],))
     examples = st.columns([1.2, 1, 1, 1])
     examples[0].caption(t("rec.examples"))
     for column, name in zip(examples[1:], EXAMPLES):
         column.button(t(f"rec.ex.{name}"), on_click=_fill, args=(t(f"rec.ex.{name}.text"),), key=f"example-{name}")
+
+
+def recommend_page(path, demo=False, hosted=False, show_onboarding=False):
+    """Layout, top to bottom: intro (onboarding tip + examples) → result → task form.
+
+    The result sits above the form so the recommended model is on the first screen. Once a recommendation
+    exists, quick_collapsed hides the onboarding tip for this session and folds the examples into an expander.
+    The containers are filled after the form is processed, so they already reflect this run's result.
+    """
+    _defaults(demo)
+    st.caption(t("rec.tagline"))
+    intro, results = st.container(), st.container()
     with st.form("quick-recommend"):
         task = st.text_area(t("rec.task"), key="quick_task", placeholder=t("rec.placeholder"), max_chars=6000)
         priority = st.radio(t("rec.priority"), PRIORITIES, key="quick_priority", horizontal=True,
@@ -173,26 +181,42 @@ def recommend_page(path, demo=False, hosted=False, show_onboarding=False):
         st.session_state.pop("quick_result", None)
         st.session_state.pop("quick_rated", None)
         try:
-            with st.spinner(t("rec.spinner")):
+            with results, st.spinner(t("rec.spinner")):
                 result = recommendation(path, task, priority, budget, floor, source, demo,
                                         category=st.session_state.get("quick_category_override"))
         except (ValueError, OSError, sqlite3.Error) as problem:
-            st.error(error(problem))
+            with results:
+                st.error(error(problem))
         else:
             st.session_state.quick_result = (task, priority, result)
             st.session_state.quick_category = result["category"]
+            st.session_state.quick_collapsed = True
+    with intro:
+        if st.session_state.get("quick_collapsed"):
+            with st.expander(t("rec.examples.more")):
+                _examples(demo)
+        else:
+            if show_onboarding:
+                onboarding(path, hosted)
+            _examples(demo)
     if "quick_result" not in st.session_state:
         return
+    with results:
+        _show_result(path, demo, budget, floor, source)
+
+
+def _show_result(path, demo, budget, floor, source):
     prompt, chosen_priority, result = st.session_state.quick_result
+    model = result["recommendation"]
+    if model is not None:
+        result_card(path, result, model, chosen_priority)
     st.selectbox(t("rec.category"), CATEGORIES, key="quick_category", on_change=_category_changed,
                  format_func=lambda value: label("cat", value), help=t("rec.category.help"))
     if result.get("category_uncertain") and "quick_category_override" not in st.session_state:
         st.caption(t("rec.category.unsure"))
-    model = result["recommendation"]
     if model is None:
         no_result(result, budget, floor, source)
         return
-    result_card(path, result, model, chosen_priority)
     with st.expander(t("rec.details")):
         st.caption(t("rec.details.text", evidence=label("basis", model["evidence"]),
                      category=label("cat", result["category"]), difficulty=label("difficulty", result["difficulty"])))
@@ -218,6 +242,7 @@ def recommend_page(path, demo=False, hosted=False, show_onboarding=False):
     if result.get("saved_task"):
         st.caption(t("rec.saved"))
     record_result(path, result, model, demo)
+    st.divider()
 
 
 def result_card(path, result, model, priority):

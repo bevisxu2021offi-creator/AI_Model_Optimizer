@@ -69,6 +69,7 @@ STRINGS = {
                           "en": "Write an email to my professor asking for a two-day extension on the assignment."},
     "rec.ex.math.text": {"zh": "帮我解一道概率题：掷两颗骰子，点数之和为 7 的概率是多少？",
                          "en": "Solve this probability problem: what is the chance that two dice sum to 7?"},
+    "rec.examples.more": {"zh": "示例任务", "en": "Example tasks"},
     "rec.demo_example": {"zh": "载入示例任务", "en": "Load example task"},
     "rec.task": {"zh": "你想完成什么？", "en": "What do you want to accomplish?"},
     "rec.placeholder": {"zh": "例如：帮我检查这份项目计划有哪些风险……",

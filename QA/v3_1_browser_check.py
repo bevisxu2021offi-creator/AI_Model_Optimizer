@@ -44,7 +44,7 @@ with sync_playwright() as playwright:
             # The onboarding tip never blocks the form: the input is usable straight away.
             expect(page.get_by_role("textbox",name="What do you want to accomplish?")).to_be_visible()
             page.get_by_role("button",name="Start using").click()
-            expect(page.get_by_text("Which AI tools do you use?", exact=False)).to_be_visible()
+            expect(page.get_by_text("Which AI tools do you use?", exact=False).first).to_be_visible()
             settled_click(page.get_by_role("button",name="Continue",exact=True))
             expect(page.get_by_text("connect your browser and local logs",exact=False)).to_be_visible()
             settled_click(page.get_by_role("button",name="Continue",exact=True))
@@ -90,8 +90,9 @@ with sync_playwright() as playwright:
         print("complete demo" if demo else "recommendation, export and settings", round(perf_counter()-start,2))
         page.close()
     if not demo:
-        # A new visitor: open → example → Recommend is two clicks.
-        fresh = browser.new_page(viewport={"width":1440,"height":980})
+        # A new visitor on a 1280×900 window: open → example → Recommend is two clicks, and the recommended
+        # model name is on the first screen without scrolling.
+        fresh = browser.new_page(viewport={"width":1280,"height":900})
         fresh.goto(url)
         clicks = 0
         fresh.get_by_role("button",name="Write an email").click(); clicks += 1
@@ -100,6 +101,13 @@ with sync_playwright() as playwright:
         fresh.get_by_role("button",name="Recommend",exact=True).click(); clicks += 1
         expect(fresh.get_by_text("How did it go?",exact=True).first).to_be_visible(timeout=20000)
         print("clicks to first recommendation", clicks)
+        name = fresh.get_by_test_id("stMain").locator("h2").first
+        expect(name).to_be_visible()
+        box = name.bounding_box()
+        scrolled = fresh.evaluate("Math.max(scrollY, ...[...document.querySelectorAll('*')].map(e => e.scrollTop))")
+        assert scrolled == 0 and box["y"] >= 0 and box["y"] + box["height"] <= 900, (scrolled, box)
+        print("model name on first screen at y =", round(box["y"]), "of 900:", name.inner_text())
+        fresh.screenshot(path=shots/"first-screen-1280x900.png")
         fresh.close()
         mobile = browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile.goto(url)

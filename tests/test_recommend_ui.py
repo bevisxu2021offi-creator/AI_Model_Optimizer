@@ -118,3 +118,25 @@ def test_add_evidence_button_opens_the_catalog_settings(home):
     click(home, "Add evaluation evidence in Settings")
     assert home.sidebar.radio[0].value == "Settings"
     assert any(b.label == "Save reviewed evidence" for b in home.button)
+
+
+def _order(node, kinds):
+    """Depth-first element types in page order, so tests can check what comes first."""
+    for child in getattr(node, "children", {}).values():
+        kinds.append((child.type, getattr(child, "value", None)))
+        _order(child, kinds)
+    return kinds
+
+
+def test_result_is_shown_above_the_form_and_the_intro_collapses(home):
+    click(home, "Write an email")
+    click(home, "Recommend")
+    assert not any("First time here?" in m.value for m in home.markdown), "onboarding tip collapses after a result"
+    assert home.session_state["quick_collapsed"] is True
+    assert any(e.label == "Example tasks" for e in home.expander), "examples stay available, folded away"
+    kinds = _order(home.main, [])
+    card = next(i for i, (kind, value) in enumerate(kinds) if kind == "markdown" and str(value).startswith("## "))
+    form = next(i for i, (kind, _) in enumerate(kinds) if kind == "text_area")
+    assert card < form
+    click(home, "Write code")                # the folded examples still work
+    assert "Python" in home.text_area(key="quick_task").value
