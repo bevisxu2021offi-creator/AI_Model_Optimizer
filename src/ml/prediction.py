@@ -34,6 +34,15 @@ class PromptPredictor:
             self.values = dict(value)
         self.models = self.values["models"].tolist()
 
+    def category_probabilities(self, prompts):
+        """Softmax over the category head. Returns (probabilities, labels)."""
+        prompts = [str(prompt) for prompt in prompts]
+        design = features(prompts, text_counts(prompts), self.values["idf"])
+        logits = design @ self.values["category_coef"].T + self.values["category_intercept"]
+        logits = np.asarray(logits) - np.asarray(logits).max(axis=1, keepdims=True)
+        weights = np.exp(logits)
+        return weights / weights.sum(axis=1, keepdims=True), self.values["categories"]
+
     def predict(self, prompts):
         prompts = [str(prompt) for prompt in prompts]
         design = features(prompts, text_counts(prompts), self.values["idf"])

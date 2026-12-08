@@ -85,3 +85,15 @@ def test_changing_the_category_recommends_again(home):
     run(home)
     assert home.session_state["quick_result"][2]["category"] == "math"
     assert home.selectbox(key="quick_category").value == "math"
+
+
+def test_chinese_examples_get_recommendations(tmp_path, monkeypatch):
+    monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "zh.sqlite"))
+    monkeypatch.delenv("ROUTER_LANG")
+    at = run(AppTest.from_file(APP, default_timeout=120))
+    for example, category in [("写邮件", "general"), ("解数学题", "math"), ("写代码", "code")]:
+        click(at, example)
+        click(at, "推荐")
+        assert card_title(at), [w.value for w in at.warning]
+        assert at.selectbox(key="quick_category").value == category
+        assert "No verified recommendation" not in " ".join(w.value for w in at.warning)

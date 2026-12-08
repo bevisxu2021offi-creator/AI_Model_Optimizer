@@ -123,11 +123,12 @@ def store(db, source, records, *, update=False):
 
 
 def derive_prompt(text):
+    from src.classifier import classify
     from src.task_analyzer import analyze, difficulty
 
     if not isinstance(text, str) or not text.strip():
         return {}
-    category, tools = analyze(text)
+    category, tools = classify(text)[0], analyze(text)[1]
     return {"category": category, "difficulty": difficulty(text), "prompt_length": len(text),
             "required_tools": tools}
 

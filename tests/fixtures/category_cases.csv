@@ -1,0 +1,71 @@
+text,category,lang
+帮我写一封给教授的邮件，请求延期交作业,general,zh
+写一封感谢信给帮助过我的同事,general,zh
+总结一下这篇文章的主要观点,general,zh
+把这段话翻译成英文,general,zh
+帮我润色一下这段自我介绍,general,zh
+帮我起草一份周末团建的通知,general,zh
+给客户写一封道歉邮件，说明发货延迟的原因,general,zh
+Write an email to my professor,general,en
+Write a thank-you note to my host family,general,en
+Summarize this article in three bullet points,general,en
+Translate this paragraph into Spanish,general,en
+Proofread my cover letter and fix the grammar,general,en
+Draft a short announcement for the team meeting next Monday,general,en
+Rewrite this paragraph so it sounds more professional,general,en
+法国的首都是哪里？,knowledge,zh
+解释一下光合作用的原理,knowledge,zh
+谁发明了电话？,knowledge,zh
+什么是区块链？,knowledge,zh
+第二次世界大战是哪一年结束的？,knowledge,zh
+为什么天空是蓝色的？,knowledge,zh
+介绍一下长城的历史,knowledge,zh
+What is the capital of France?,knowledge,en
+Explain how photosynthesis works,knowledge,en
+Who wrote Pride and Prejudice?,knowledge,en
+What causes the seasons on Earth?,knowledge,en
+When did the Roman Empire fall?,knowledge,en
+Why is the sky blue?,knowledge,en
+Tell me about the history of the Great Wall of China,knowledge,en
+解方程 x^2-5x+6=0,math,zh
+计算 17*23 等于多少,math,zh
+帮我解一道概率题,math,zh
+求函数 f(x)=x^3 的导数,math,zh
+计算定积分 ∫0到1 x^2 dx,math,zh
+一个圆的半径是 3 厘米，求它的面积,math,zh
+掷两颗骰子，点数之和为 7 的概率是多少？,math,zh
+Solve x^2-5x+6=0,math,en
+What is 17*23?,math,en
+Calculate the integral of x^2 from 0 to 1,math,en
+Find the derivative of sin(x) * x^2,math,en
+What is the probability of getting two heads in three coin flips?,math,en
+"Compute the determinant of the matrix [[1,2],[3,4]]",math,en
+If a train travels 120 km in 1.5 hours what is its average speed?,math,en
+写一个 SQL 查询，统计每个月的订单数量,code,zh
+修复这个 Python 函数的 bug,code,zh
+帮我写一个 React 组件，显示用户列表,code,zh
+这段代码报错 TypeError: 'NoneType' object is not subscriptable，怎么改？,code,zh
+用 JavaScript 实现一个防抖函数,code,zh
+帮我写一个 shell 脚本，批量重命名文件,code,zh
+解释一下这段 Java 代码在做什么,code,zh
+Write a SQL query to count orders per month,code,en
+Fix the bug in my Python function,code,en
+Write a React component that shows a list of users,code,en
+"I get ""TypeError: undefined is not a function"" in my Node app, how do I fix it?",code,en
+Implement a debounce function in JavaScript,code,en
+Refactor this class to use dependency injection,code,en
+Write unit tests for this function,code,en
+所有的猫都是动物，有些动物会游泳，能推出有些猫会游泳吗？,reasoning,zh
+这是一道逻辑推理题：甲说乙在说谎，乙说丙在说谎，丙说甲和乙都在说谎，谁说的是真话？,reasoning,zh
+用三段论分析：所有人都会死，苏格拉底是人，所以？,reasoning,zh
+如果今天下雨，那么比赛取消；比赛没有取消，能推出什么？,reasoning,zh
+三个盒子分别标着苹果、橘子、混合，标签全错，只拿一个水果怎么判断？,reasoning,zh
+判断这个论证是否成立：有些学生是运动员，所有运动员都很自律，所以有些学生很自律,reasoning,zh
+帮我分析这个谜题的解法,reasoning,zh
+All cats are animals and some animals can swim. Does it follow that some cats can swim?,reasoning,en
+"Logic puzzle: A says B is lying, B says C is lying, C says both A and B are lying. Who tells the truth?",reasoning,en
+Evaluate this syllogism: all men are mortal; Socrates is a man; therefore?,reasoning,en
+"If it rains the game is cancelled. The game was not cancelled. What can we conclude?",reasoning,en
+Solve this riddle: what has keys but cannot open locks?,reasoning,en
+Is this argument valid: some students are athletes and all athletes are disciplined so some students are disciplined,reasoning,en
+Which of the following statements must be true given the premises?,reasoning,en

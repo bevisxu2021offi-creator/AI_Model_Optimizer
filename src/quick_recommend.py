@@ -9,7 +9,8 @@ from src.model_updates.catalog import apply_verified
 from src.optimizer import solve_assignment
 from src.personalization import rating_evidence
 from src.public_evidence import current_rows
-from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
+from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, TRAINING_STATS_PATH
+from src.classifier import classify
 from src.state import browser_feedback, load_registry
 from src.task_analyzer import analyze, difficulty
 
@@ -23,6 +24,19 @@ _DESTINATIONS = {"OpenAI": "https://chatgpt.com/", "Anthropic": "https://claude.
 @lru_cache(maxsize=1)
 def predictor():
     return PromptPredictor()
+
+
+def in_distribution(task):
+    """True when most characters are ASCII, like the English RouterBench prompts the model learned from."""
+    letters = [c for c in task if not c.isspace()]
+    return bool(letters) and sum(ord(c) < 128 for c in letters) / len(letters) >= 0.8
+
+
+@lru_cache(maxsize=1)
+def category_averages():
+    """{(category, model): (mean quality, mean cost)} from the bundled training statistics."""
+    stats = pd.read_csv(TRAINING_STATS_PATH)
+    return {(row.task_category, row.model_id): (float(row.quality), float(row.cost)) for row in stats.itertuples()}
 
 
 def no_result_reason(rows, tools, budget, floor):
@@ -45,10 +59,13 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
         raise ValueError("Enter one task, up to 6,000 characters.")
     if priority not in PRIORITIES or source not in {"Automatic", "Current models", "Benchmark preview"}:
         raise ValueError("Choose an available recommendation option.")
-    categories, scores, costs = predictor().predict([task])
+    # The ML model only estimates quality and cost; classify() decides the task type.
+    _, scores, costs = predictor().predict([task])
     if category is not None and category not in CATEGORIES:
         raise ValueError("Choose an available recommendation option.")
-    category = category or str(categories[0])
+    detected, confidence, method = classify(task)
+    uncertain = category is None and method == "default"
+    category = category or detected
     tools = analyze(task)[1]
     registry = load_registry()
     with database(db_path) as db:
@@ -86,7 +103,16 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
                              evidence=basis, samples=samples, environment=entry.environment,
                              destination=_DESTINATIONS.get(entry.provider), historical=False))
     if not rows and not tools and source != "Current models":
+        # The text model was trained on English benchmark prompts. For other text its per-prompt estimates
+        # are not meaningful, so use the measured averages for this task type instead (V3's "category mean").
+        if not in_distribution(task):
+            averages = category_averages()
+            scores = [[averages.get((category, m), (float("nan"), 0))[0] for m in predictor().models]]
+            costs = [[averages.get((category, m), (0, float("nan")))[1] for m in predictor().models]]
+        basis = "Historical RouterBench predictions" if in_distribution(task) else "Historical benchmark category averages"
         for model, quality, price in zip(predictor().models, scores[0], costs[0]):
+            if pd.isna(quality) or pd.isna(price):
+                continue
             key = (category, model)
             count = 0
             if key in evidence.index:
@@ -94,11 +120,11 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
                 quality = (10 * quality + row["total"]) / (10 + row["weight"])
                 count = int(row["count"])
             rows.append(dict(model=model, label=model, quality=float(quality), cost=float(price),
-                             evidence="Historical RouterBench predictions", samples=count,
+                             evidence=basis, samples=count,
                              environment="Benchmark replay", destination=None, historical=True))
     available = [row for row in rows if row["quality"] >= floor and row["cost"] <= budget]
     if not available:
-        return {"recommendation": None, "category": category, "tools": tools,
+        return {"recommendation": None, "category": category, "tools": tools, "category_uncertain": uncertain,
                 "reason_code": no_result_reason(rows, tools, budget, floor),
                 "reason": ("No verified recommendation can meet the tool, cost, and quality limits."
                            if rows else "No model has the required evidence or tools. Review Advanced Options or Models.")}
@@ -114,6 +140,7 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     ranks = sorted(available, key=lambda r: (r["cost"], -r["quality"]) if priority=="Lowest Cost"
                    else (-utility[r["model"]], r["cost"]))
     return {"recommendation":choice, "alternatives":[r for r in ranks if r != choice][:3],
-            "category":category, "difficulty":difficulty(task), "length":len(task), "tools":tools,
+            "category":category, "category_uncertain": uncertain, "difficulty":difficulty(task), "length":len(task),
+            "tools":tools,
             "reason_code": None if choice else "solver",
             "reason":"The optimizer could not return a feasible model." if not choice else None}

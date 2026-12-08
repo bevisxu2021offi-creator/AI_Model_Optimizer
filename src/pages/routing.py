@@ -13,6 +13,7 @@ from src.performance_estimator import matrices
 from src.task_analyzer import CATEGORIES, analyze, difficulty
 from src.token_learning import learn_output
 from src.i18n import error, routing_mode, t
+from src.classifier import classify
 from src.ml.prediction import SNAPSHOT, PromptPredictor
 
 
@@ -73,7 +74,7 @@ def render(ctx):
         if local_only:
             st.caption("All configurations in the API catalog execute on provider infrastructure.")
         estimated_in = max(1, (len(task_text.encode()) + 3) // 4)
-        observed_outputs = usage[(usage["task_category"] == analyze(task_text)[0])
+        observed_outputs = usage[(usage["task_category"] == classify(task_text)[0])
                                  & (usage["token_measurement"] == "measured")
                                  & usage["output_tokens"].notna()]
         recent = observed_outputs["output_tokens"]
@@ -135,11 +136,10 @@ def render(ctx):
     else:
         categories = {}
         needs_tools = {}
-        ml_categories, ml_quality, ml_cost = predictor.predict(tasks) if use_ml else (None, None, None)
+        _, ml_quality, ml_cost = predictor.predict(tasks) if use_ml else (None, None, None)
         for i, task in enumerate(tasks, start=1):
-            category, tools = analyze(task)
-            if use_ml:
-                category = str(ml_categories[i - 1])
+            # classify() decides the task type; the ML model only supplies quality and cost estimates.
+            category, tools = classify(task)[0], analyze(task)[1]
             left, right = st.columns([2, 1])
             left.write(task)
             left.caption(f"Estimated difficulty: {difficulty(task)}")

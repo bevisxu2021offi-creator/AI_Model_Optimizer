@@ -152,6 +152,7 @@ STRINGS = {
     "basis.Your rated outcomes": {"zh": "你的评分记录", "en": "Your rated outcomes"},
     "basis.Reviewed public benchmark": {"zh": "已审核的公开评测", "en": "Reviewed public benchmark"},
     "basis.Historical RouterBench predictions": {"zh": "历史基准预测", "en": "Historical benchmark predictions"},
+    "basis.Historical benchmark category averages": {"zh": "历史基准中同类任务的平均表现", "en": "Historical benchmark averages for this task type"},
 
     # ---------------------------------------------------------------- no result
     "none.budget": {"zh": "预算不够：有模型达到质量要求，但预估费用都超过了你的预算。",

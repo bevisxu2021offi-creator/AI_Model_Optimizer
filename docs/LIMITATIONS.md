@@ -60,6 +60,16 @@ V3.2 修复的"只能在作者电脑上、只能在固定文件夹里运行"一�
 - **改法**：`extensions/chrome/README.md` 只介绍在 Settings → Connect Browser 配对的流程。手动方式放进"高级"小节，并写明不要和应用同时运行。端口被占用时，侧边栏和配对表单都显示同一条明确提示：8515 端口被占用、可能的原因、怎么处理（`src/product_ui.py` `BRIDGE_BUSY`）。
 - **验证**：test_pages；人工阅读 README。
 
+## C10 任务分类不准
+
+- **原问题**：类别由 RouterBench 基准题训练的分类头决定。实测 14 条日常任务只分对 3 条；中文几乎都被判成 reasoning，"Write an email to my professor" 和 "Solve x^2-5x+6=0" 被判成 code。中文任务即使类别正确，ML 给出的质量也只有 0.16–0.28，低于 0.55 的门槛，所以"帮我写一封给教授的邮件"拿不到任何推荐。
+- **改法**：
+  - 新增 `src/classifier.py`，`classify(text) -> (category, confidence, method)` 分三层：①中英文关键词与正则规则（代码块、语言名、报错 → code；数学符号、方程、计算/求解/积分/概率 → math；写邮件/写信/润色/总结/翻译 → general；是什么/谁/哪里/解释 → knowledge；推理/逻辑/如果…那么 → reasoning），按权重打分，同分时按 code > math > reasoning > general > knowledge 取更具体的一类；②规则没命中、且文本主要是 ASCII 时，才用现有 PromptPredictor 的分类头，概率 ≥ 0.85 才采纳（它对日常英文同样过度自信，例如把 "Tell me a joke" 以 0.7 判成 code）；③其余情况返回 general、置信度 0.3，界面提示用户确认。
+  - 推荐、高级路由、批量优化、本地日志派生特征里的类别都改由 `classify()` 决定。ML 模型只用于估算质量和成本。
+  - 推荐页显示识别出的类别，用户可以用下拉框修改，修改后自动重新推荐（`recommendation(..., category=...)`）。
+  - 中文等主要不是 ASCII 的任务，ML 的逐条质量估计没有意义。历史基准回退改用该类别在训练数据中的实测平均质量和成本，也就是 V3 研究中的 "Category mean" 基线，标注为"历史基准中同类任务的平均表现"。没有编造任何分数。
+- **验证**：`tests/fixtures/category_cases.csv`（70 条，中英各 35 条，五类各 14 条）。`tests/test_classification.py`：整体准确率 ≥ 85%（实测 98.6%，69/70），中文 ≥ 80%（实测 97.1%），四条报告过的误判全部修正，"帮我写一封给教授的邮件"、"帮我解一道概率题"等都能拿到推荐。`tests/test_recommend_ui.py::test_chinese_examples_get_recommendations` 在中文界面下点示例 → 推荐，三类都出结果。唯一的误判是"三个盒子标签全错"这道题：它没有推理关键词，被判为 general 并提示用户确认。
+
 ## 其他"只能在作者电脑上运行"的问题
 
 | 位置 | 问题 | 处理 |
