@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>结果卡：把握高、中、低</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8F7}
+</style>
+</helmet>
+<div style="width:1280px;box-sizing:border-box;padding:64px 80px;display:flex;flex-direction:column;gap:32px;font-family:'IBM Plex Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color:#16211F;line-height:1.6;background:#F6F8F7">
+<header style="display:flex;flex-direction:column;gap:8px;max-width:832px">
+<h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:600">把握的三个档位</h1>
+<p style="margin:0;font-size:14px;color:#5B6B67">档位由校准后的质量区间宽度决定（总提示词 6.2，算法在阶段 6 实现）。低把握照样推荐，只是说明原因。</p>
+</header>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:600">高：区间窄，有你的反馈支持</span>
+<dc-import name="ResultCard" level="high" model="Gemini 3.1 Flash-Lite" reason="你上次用它改邮件，说效果好；它每次的花费约为 GPT-5.4 mini 的 1/3。（示意）" cost="0.00075" provider="Google" site="Gemini" hint-size="832px,360px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:600">中：有公开评测，还没有你的反馈</span>
+<dc-import name="ResultCard" level="mid" model="Gemini 3.1 Flash-Lite" reason="改写和翻译这类短文本，便宜的模型通常够用（示意）；它每次的花费约为 GPT-5.4 mini 的 1/3。" cost="0.00075" provider="Google" site="Gemini" hint-size="832px,360px"></dc-import>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;font-weight:600">低：证据不足，照样推荐并说明原因</span>
+<dc-import name="ResultCard" level="low" model="Claude Haiku 4.5" reason="这是一首给家人的中文小诗，和过去测过的任务都不太像，只能按同类写作任务估计。（示意）" cost="0.00252" provider="Anthropic" site="Claude" hint-size="832px,360px"></dc-import>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

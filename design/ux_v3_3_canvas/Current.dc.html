@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>现状截图（v3.2，中文界面，全新数据目录）</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;background:#F6F8F7}
+</style>
+</helmet>
+<div style="width:2000px;box-sizing:border-box;padding:56px 64px;display:flex;flex-direction:column;gap:32px;font-family:'PingFang SC','Noto Sans SC',sans-serif;color:#16211F;line-height:1.6">
+<header style="display:flex;flex-direction:column;gap:4px">
+<h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:600">现状（参考截图）</h1>
+<p style="margin:0;font-size:14px;color:#5B6B67">QA/v3_3_before.py 在真实 Chromium 中录制：全新数据目录、中文界面、示例任务「帮我把这段英文邮件改得更礼貌，并翻译成中文」。</p>
+</header>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
+<sc-for list="{{shots}}" as="s" hint-placeholder-count="9">
+<figure style="margin:0;display:flex;flex-direction:column;gap:8px">
+<img src="{{s.src}}" alt="{{s.caption}}" style="max-width:100%;max-height:640px;width:auto;height:auto;align-self:flex-start;border:1px solid #DCE3E0;border-radius:8px;background:#FFFFFF">
+<figcaption style="font-size:14px"><strong style="font-weight:600">{{s.title}}</strong><br><span style="color:#5B6B67">{{s.caption}}</span></figcaption>
+</figure>
+</sc-for>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2000,"height":2000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const shots = [
+      ['/_blob/a04d8dd4fcc44483b5a4af20860cae25', '打开 1 秒时', 'W5：整页空白，没有任何提示'],
+      ['/_blob/58c8244aecce355c34e7d50d67c91175', '首页', 'W2：「第一次使用？」卡片三个按钮，示例按钮分散'],
+      ['/_blob/512da0b72e7f208a62fb5c72491df96c', '推荐结果', 'W1 W3：推荐的是 gpt-3.5-turbo-1106，标注「历史基准，非当前可用模型」'],
+      ['/_blob/ffaaae8b5b1b3220d39bee1825bc94af', '我的用量', '空状态'],
+      ['/_blob/103c6acf075f50d702638479dd25605f', '模型', 'W6：目录里的模型需要结果数据才能参与推荐'],
+      ['/_blob/580c387f0bc81038f4d6eb714be723c9', '设置', 'W7：第一屏是插件 ID 和日志路径表单'],
+      ['/_blob/b1552bea160ae0609b34b1ab38ec9e86', '更多工具', 'W8：侧边栏单选加折叠框'],
+      ['/_blob/68b71963ceb3217ca05404612e0e0dc0', '插件：未配对时点 Recommend', 'X1 X2：英文界面，点完才说 Pair in Settings to continue.'],
+      ['/_blob/a34e4d4588fe4dde54adf94fbbbb50d5', '插件：Settings', 'X3 X4 X5：配对码、端口、Retry sync、采集开关都在这里'],
+    ].map(([src, title, caption]) => ({ src, title, caption }));
+    return { shots };
+  }
+}
+</script>
+</body>
+</html>

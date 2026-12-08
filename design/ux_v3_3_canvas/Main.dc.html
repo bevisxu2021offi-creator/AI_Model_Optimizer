@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>设计系统：token 与基础组件</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8F7}
+a{color:#0F6B5C}a:hover{color:#16211F}
+.num{font-variant-numeric:tabular-nums}
+button:focus-visible,a:focus-visible,textarea:focus-visible{outline:2px solid #0F6B5C;outline-offset:2px}
+</style>
+</helmet>
+<div style="width:1280px;box-sizing:border-box;padding:64px 80px;font-family:'IBM Plex Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color:#16211F;display:flex;flex-direction:column;gap:48px;line-height:1.6">
+<header style="display:flex;flex-direction:column;gap:8px;max-width:720px">
+<h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:600">设计系统</h1>
+<p style="margin:0;font-size:16px;color:#5B6B67">安静、克制。全站只有一处醒目：结果卡上的模型名。组件只引用下面的 token，不直接写色值。</p>
+</header>
+
+<section style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">颜色</h2>
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+<sc-for list="{{colors}}" as="c" hint-placeholder-count="11">
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="height:72px;border-radius:12px;border:1px solid #DCE3E0;background:{{c.hex}}"></div>
+<div style="font-size:14px;font-weight:600">{{c.name}}</div>
+<div class="num" style="font-size:14px;color:#5B6B67">{{c.hex}}</div>
+<div style="font-size:12px;color:#5B6B67">{{c.use}}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px">
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">字号阶梯</h2>
+<div style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #DCE3E0;padding-top:16px">
+<div style="display:flex;align-items:baseline;gap:24px"><span class="num" style="width:56px;font-size:12px;color:#5B6B67">40 / 600</span><span style="font-size:40px;font-weight:600;line-height:1.25">Gemini 3.1 Flash-Lite</span></div>
+<div style="display:flex;align-items:baseline;gap:24px"><span class="num" style="width:56px;font-size:12px;color:#5B6B67">28 / 600</span><span style="font-size:28px;font-weight:600;line-height:1.25">帮你挑一个合适又不浪费的 AI 模型</span></div>
+<div style="display:flex;align-items:baseline;gap:24px"><span class="num" style="width:56px;font-size:12px;color:#5B6B67">20 / 600</span><span style="font-size:20px;font-weight:600;line-height:1.25">也可以考虑</span></div>
+<div style="display:flex;align-items:baseline;gap:24px"><span class="num" style="width:56px;font-size:12px;color:#5B6B67">16 / 400</span><span style="font-size:16px">正文：改写和翻译这类短文本，便宜的模型通常够用。</span></div>
+<div style="display:flex;align-items:baseline;gap:24px"><span class="num" style="width:56px;font-size:12px;color:#5B6B67">14 / 400</span><span style="font-size:14px;color:#5B6B67">说明文字：描述要做的事，我们推荐今天能用的模型。</span></div>
+<div style="display:flex;align-items:baseline;gap:24px"><span class="num" style="width:56px;font-size:12px;color:#5B6B67">12 / 400</span><span style="font-size:12px;color:#5B6B67">表格脚注：价格来自 model_registry.csv</span></div>
+</div>
+<p style="margin:0;font-size:14px;color:#5B6B67">中文 PingFang SC / Noto Sans SC / Microsoft YaHei；拉丁字母和数字 IBM Plex Sans；数字列用 tabular-nums。正文行高 1.6，标题 1.25。</p>
+</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">间距与圆角</h2>
+<div style="display:flex;align-items:flex-end;gap:16px;border-top:1px solid #DCE3E0;padding-top:16px">
+<sc-for list="{{spaces}}" as="s" hint-placeholder-count="7">
+<div style="display:flex;flex-direction:column;align-items:center;gap:8px">
+<div style="width:{{s.px}};height:{{s.px}};background:#0F6B5C;border-radius:2px"></div>
+<span class="num" style="font-size:12px;color:#5B6B67">{{s.v}}</span>
+</div>
+</sc-for>
+</div>
+<div style="display:flex;gap:16px;align-items:flex-end">
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="width:88px;height:44px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF"></div><span style="font-size:12px;color:#5B6B67">输入、按钮 8</span></div>
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="width:88px;height:64px;border:1px solid #DCE3E0;border-radius:12px;background:#FFFFFF"></div><span style="font-size:12px;color:#5B6B67">卡片 12</span></div>
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="width:88px;height:64px;border-radius:16px;background:#FFFFFF;box-shadow:0 8px 24px rgba(22,33,31,.16)"></div><span style="font-size:12px;color:#5B6B67">弹窗 16，唯一有阴影</span></div>
+<div style="display:flex;flex-direction:column;gap:8px;align-items:center"><div style="width:72px;height:28px;border-radius:999px;background:#E6F2EF"></div><span style="font-size:12px;color:#5B6B67">标签 999</span></div>
+</div>
+<p style="margin:0;font-size:14px;color:#5B6B67">4 为基数。区块之间 32，卡片内边距 24。普通卡片只用 line 描边，不加阴影。</p>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:24px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">基础组件</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px">
+<div style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;color:#5B6B67">按钮：主按钮（每屏只有一个）、次按钮、文字按钮、禁用</span>
+<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+<button style="height:44px;padding:0 20px;border:0;border-radius:8px;background:#0F6B5C;color:#FFFFFF;font:600 16px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">推荐模型</button>
+<button style="height:44px;padding:0 20px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:500 16px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">只复制提问</button>
+<button style="height:44px;padding:0 8px;border:0;background:transparent;color:#0F6B5C;font:500 16px 'IBM Plex Sans','PingFang SC',sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer">改用它</button>
+<button disabled style="height:44px;padding:0 20px;border:0;border-radius:8px;background:#DCE3E0;color:#5B6B67;font:600 16px 'IBM Plex Sans','PingFang SC',sans-serif">正在推荐…</button>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<label for="ds-task" style="font-size:16px;font-weight:600">你想让 AI 帮你做什么？</label>
+<textarea id="ds-task" rows="3" placeholder="例如：把这封英文邮件改得更礼貌，并翻译成中文…" style="box-sizing:border-box;width:100%;padding:12px 16px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;font:16px/1.6 'IBM Plex Sans','PingFang SC',sans-serif;color:#16211F;resize:vertical"></textarea>
+<span style="font-size:14px;color:#B42318;display:flex;gap:8px;align-items:center"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>先写一句你要做的事</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;color:#5B6B67">分段控件（偏好），点击切换</span>
+<div role="group" aria-label="更看重" style="display:inline-flex;align-self:flex-start;padding:4px;gap:4px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF">
+<sc-for list="{{prefs}}" as="p" hint-placeholder-count="3">
+<button aria-pressed="{{p.on}}" onClick="{{p.pick}}" style="height:36px;padding:0 16px;border:0;border-radius:6px;font:500 14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer;background:{{p.bg}};color:{{p.fg}}">{{p.label}}</button>
+</sc-for>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;color:#5B6B67">示例 pills（点击即填入输入框）</span>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<button style="height:32px;padding:0 14px;border:1px solid #7A8884;border-radius:999px;background:#FFFFFF;color:#16211F;font:14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">写邮件</button>
+<button style="height:32px;padding:0 14px;border:1px solid #7A8884;border-radius:999px;background:#FFFFFF;color:#16211F;font:14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">改代码</button>
+<button style="height:32px;padding:0 14px;border:1px solid #7A8884;border-radius:999px;background:#FFFFFF;color:#16211F;font:14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">讲数学题</button>
+<button style="height:32px;padding:0 14px;border:1px solid #7A8884;border-radius:999px;background:#FFFFFF;color:#16211F;font:14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">总结长文</button>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;color:#5B6B67">把握程度：文字 + 图标 + 颜色，三者同时出现</span>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:#E6F2EF;color:#0F6B5C;font-size:14px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>把握：高</span>
+<span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:#FFFFFF;border:1px solid #7A8884;color:#16211F;font-size:14px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v18"></path></svg>把握：中</span>
+<span style="display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border-radius:999px;background:#FFF6E5;color:#8A5A00;font-size:14px;font-weight:500"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>把握：低</span>
+</div>
+</div>
+<div style="display:flex;flex-direction:column;gap:8px">
+<span style="font-size:14px;color:#5B6B67">状态条（连接状态只用三种人话）</span>
+<div style="display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#0F6B5C"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><circle cx="5" cy="5" r="5" fill="#0F6B5C"></circle></svg>已连接</div>
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#8A5A00;background:#FFF6E5;padding:8px 12px;border-radius:8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="7" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg><span>应用没有打开，<a href="#" style="color:#8A5A00">点击打开</a></span></div>
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#5B6B67"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>有 3 条记录等待同步，应用打开后会自动补上</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #DCE3E0;padding-top:24px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">不用的东西</h2>
+<p style="margin:0;font-size:16px;max-width:720px">标题上方的全大写小标签；分隔符串起来的元信息；按钮文字后的箭头；等宽字体的小号数据；一排同样的卡片；渐变色块；紫色；只改标题里一个词的颜色；不是步骤却加编号；左边框强调卡；emoji 当图标。</p>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const picked = (this.state && this.state.pref) || '均衡';
+    const prefs = ['均衡', '效果优先', '省钱优先'].map((label) => ({
+      label, on: label === picked ? 'true' : 'false',
+      bg: label === picked ? '#0F6B5C' : 'transparent', fg: label === picked ? '#FFFFFF' : '#16211F',
+      pick: () => this.setState({ pref: label }),
+    }));
+    const colors = [
+      { name: 'ink', hex: '#16211F', use: '正文、标题。白底 16.5:1' },
+      { name: 'ink-muted', hex: '#5B6B67', use: '次要文字。白底 5.6:1' },
+      { name: 'canvas', hex: '#F6F8F7', use: '页面底色' },
+      { name: 'surface', hex: '#FFFFFF', use: '卡片、输入框底色' },
+      { name: 'line', hex: '#DCE3E0', use: '装饰分隔线' },
+      { name: 'control-border', hex: '#7A8884', use: '控件边框。白底 3.7:1' },
+      { name: 'brand', hex: '#0F6B5C', use: '主按钮、链接、选中。白字 6.4:1' },
+      { name: 'brand-soft', hex: '#E6F2EF', use: '结果卡底、选中底。brand 字 5.6:1' },
+      { name: 'caution', hex: '#8A5A00', use: '把握低、额度快用完。5.5:1' },
+      { name: 'caution-bg', hex: '#FFF6E5', use: 'caution 的底色' },
+      { name: 'danger', hex: '#B42318', use: '错误、危险操作。白底 6.6:1' },
+    ];
+    const spaces = [4, 8, 12, 16, 24, 32, 48].map((v) => ({ v, px: v + 'px' }));
+    return { prefs, colors, spaces };
+  }
+}
+</script>
+</body>
+</html>

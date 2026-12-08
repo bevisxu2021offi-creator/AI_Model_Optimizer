@@ -1,0 +1,16 @@
+{
+  "visible_text_at_1s": 20,
+  "seconds_to_input_visible": 2.1,
+  "primary_buttons_on_home": 0,
+  "jargon_on_result": [
+    "历史基准",
+    "证据"
+  ],
+  "result_marked_historical": true,
+  "result_has_open_site_link": false,
+  "seconds_to_result": 3.6,
+  "clicks_to_result": 1,
+  "popup_unpaired_answer": "Pair in Settings to continue.",
+  "popup_language": "en",
+  "page_errors": []
+}

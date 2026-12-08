@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>用量页</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8F7}
+a{color:#0F6B5C}a:hover{color:#16211F}
+button:focus-visible,a:focus-visible{outline:2px solid #0F6B5C;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+</style>
+</helmet>
+<div style="min-height:1100px;display:flex;flex-direction:column;font-family:'IBM Plex Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color:#16211F;line-height:1.6;background:#F6F8F7">
+<nav aria-label="主导航" style="display:flex;align-items:center;gap:32px;flex-wrap:wrap;padding:0 48px;height:64px;border-bottom:1px solid #DCE3E0;background:#FFFFFF">
+<a href="Home.dc.html" style="font-size:16px;font-weight:600;color:#16211F;text-decoration:none">AI Optimizer</a>
+<div style="display:flex;gap:8px;flex:1">
+<a href="Home.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">推荐</a>
+<a href="Usage.dc.html" aria-current="page" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;background:#E6F2EF;color:#0F6B5C;font-size:16px;font-weight:500;text-decoration:none">用量</a>
+<a href="Settings.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">设置</a>
+</div>
+<button type="button" onClick="{{toggle}}" style="height:36px;padding:0 12px;border:1px dashed #7A8884;border-radius:8px;background:#FFFFFF;color:#5B6B67;font:14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">演示：切换到{{otherLabel}}</button>
+</nav>
+
+<main style="flex:1;width:100%;max-width:880px;box-sizing:border-box;padding:40px 24px 64px;display:flex;flex-direction:column;gap:32px">
+<div style="display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap">
+<h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:600">用量</h1>
+<label style="display:flex;align-items:center;gap:8px;font-size:14px;color:#5B6B67">时间<select style="height:36px;padding:0 8px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:14px 'IBM Plex Sans','PingFang SC',sans-serif"><option>本月</option><option>上月</option><option>近 7 天</option></select></label>
+</div>
+
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<section style="display:flex;flex-direction:column;gap:16px;padding:32px;border:1px solid #DCE3E0;border-radius:12px;background:#FFFFFF">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">还没有用量记录</h2>
+<p style="margin:0;font-size:16px;max-width:600px">连接浏览器后，在 ChatGPT、Claude、Gemini 网页上的每次使用都会记在这里（只记录模型、时间和估算的 token，不记提问原文）。</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<a href="Extension.dc.html" style="display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:#0F6B5C;color:#FFFFFF;font-size:16px;font-weight:600;text-decoration:none">连接浏览器</a>
+<a href="Settings.dc.html" style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid #7A8884;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">导入 ChatGPT / Claude 导出</a>
+<a href="Settings.dc.html" style="display:inline-flex;align-items:center;height:44px;padding:0 16px;border:1px solid #7A8884;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">发现本机的编程工具</a>
+</div>
+</section>
+</sc-if>
+
+<sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
+<section aria-labelledby="pace" style="display:flex;flex-direction:column;gap:16px">
+<p id="pace" class="num" style="margin:0;font-size:20px;line-height:1.4;max-width:720px">本月已花 <strong style="font-weight:600">$3.62</strong>，照这个节奏月底约 <strong style="font-weight:600">$9.20</strong>，在 $10.00 的预算内。</p>
+<div role="img" aria-label="已花 36%，预计月底 92%，预算 100%" style="position:relative;height:12px;border-radius:999px;background:#DCE3E0">
+<div style="position:absolute;left:0;top:0;bottom:0;width:36%;border-radius:999px;background:#0F6B5C"></div>
+<div style="position:absolute;left:92%;top:-6px;width:2px;height:24px;background:#16211F"></div>
+</div>
+<div class="num" style="display:flex;justify-content:space-between;font-size:14px;color:#5B6B67"><span>已花 $3.62（实测 $3.01，估算 $0.61）</span><span>竖线：照这个节奏的月底花费</span></div>
+<p style="margin:0;font-size:14px;color:#5B6B67">订阅额度：ChatGPT Plus 的 GPT-5.4 这 3 小时还剩 12 条（示意）。</p>
+</section>
+
+<section aria-labelledby="by-model" style="display:flex;flex-direction:column;gap:12px">
+<h2 id="by-model" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">钱花在哪个模型上</h2>
+<div style="display:flex;flex-direction:column;gap:8px">
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="4">
+<div class="num" style="display:grid;grid-template-columns:180px minmax(0,1fr) 72px;gap:12px;align-items:center;font-size:14px">
+<span>{{b.model}}</span>
+<div style="height:16px;border-radius:4px;background:#0F6B5C;width:{{b.width}}" title="{{b.model}}：{{b.cost}}"></div>
+<span style="text-align:right">{{b.cost}}</span>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section aria-labelledby="detail" style="display:flex;flex-direction:column;gap:12px">
+<h2 id="detail" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">明细</h2>
+<div style="overflow-x:auto">
+<table class="num" style="width:100%;border-collapse:collapse;font-size:14px">
+<thead><tr style="text-align:left;color:#5B6B67"><th style="padding:8px 12px 8px 0;font-weight:500;border-bottom:1px solid #DCE3E0">时间</th><th style="padding:8px 12px;font-weight:500;border-bottom:1px solid #DCE3E0">来源</th><th style="padding:8px 12px;font-weight:500;border-bottom:1px solid #DCE3E0">模型</th><th style="padding:8px 12px;font-weight:500;border-bottom:1px solid #DCE3E0">可信度</th><th style="padding:8px 0;font-weight:500;border-bottom:1px solid #DCE3E0;text-align:right">花费</th></tr></thead>
+<tbody>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<tr><td style="padding:10px 12px 10px 0;border-bottom:1px solid #DCE3E0">{{r.time}}</td><td style="padding:10px 12px;border-bottom:1px solid #DCE3E0">{{r.source}}</td><td style="padding:10px 12px;border-bottom:1px solid #DCE3E0">{{r.model}}</td><td style="padding:10px 12px;border-bottom:1px solid #DCE3E0"><span style="display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:{{r.tagBg}};color:{{r.tagFg}}">{{r.trust}}</span></td><td style="padding:10px 0;border-bottom:1px solid #DCE3E0;text-align:right">{{r.cost}}</td></tr>
+</sc-for>
+</tbody>
+</table>
+</div>
+<p style="margin:0;font-size:12px;color:#5B6B67">本页数字均为示意。实测：日志或 API 给出的 token；估算：插件或导出按文字估算；手动：你自己填写。</p>
+<a href="#" style="align-self:flex-start;font-size:14px">导出 CSV</a>
+</section>
+</sc-if>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"variant":{"editor":"enum","options":["data","empty"],"default":"data"},"$preview":{"width":1280,"height":1100}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const variant = (this.state && this.state.variant) || this.props.variant || 'data';
+    const bars = [
+      ['Claude Sonnet 5.5', 1.62], ['GPT-5.4 mini', 1.05], ['Claude Haiku 4.5', 0.61], ['Gemini 3.1 Flash-Lite', 0.34],
+    ].map(([model, cost]) => ({ model, cost: '$' + cost.toFixed(2), width: Math.round(cost / 1.62 * 100) + '%' }));
+    const tag = { 实测: ['#E6F2EF', '#0F6B5C'], 估算: ['#FFF6E5', '#8A5A00'], 手动: ['#FFFFFF', '#16211F'] };
+    const rows = [
+      ['12-08 14:20', 'Claude Code', 'Claude Sonnet 5.5', '实测', '$0.084'],
+      ['12-08 11:05', 'chatgpt.com', 'GPT-5.4 mini', '估算', '$0.003'],
+      ['12-07 21:40', 'gemini.google.com', 'Gemini 3.1 Flash-Lite', '估算', '$0.001'],
+      ['12-07 09:12', '手动录入', 'Claude Haiku 4.5', '手动', '$0.010'],
+    ].map(([time, source, model, trust, cost]) => ({ time, source, model, trust, cost, tagBg: tag[trust][0], tagFg: tag[trust][1] }));
+    return {
+      bars, rows, empty: variant === 'empty', full: variant !== 'empty',
+      otherLabel: variant === 'empty' ? '有数据' : '空状态',
+      toggle: () => this.setState({ variant: variant === 'empty' ? 'data' : 'empty' }),
+    };
+  }
+}
+</script>
+</body>
+</html>

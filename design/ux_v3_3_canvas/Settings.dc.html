@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>设置页</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8F7}
+a{color:#0F6B5C}a:hover{color:#16211F}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #0F6B5C;outline-offset:2px}
+</style>
+</helmet>
+<div style="position:relative;min-height:1640px;display:flex;flex-direction:column;font-family:'IBM Plex Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color:#16211F;line-height:1.6;background:#F6F8F7">
+<nav aria-label="主导航" style="display:flex;align-items:center;gap:32px;flex-wrap:wrap;padding:0 48px;height:64px;border-bottom:1px solid #DCE3E0;background:#FFFFFF">
+<a href="Home.dc.html" style="font-size:16px;font-weight:600;color:#16211F;text-decoration:none">AI Optimizer</a>
+<div style="display:flex;gap:8px;flex:1">
+<a href="Home.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">推荐</a>
+<a href="Usage.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">用量</a>
+<a href="Settings.dc.html" aria-current="page" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;background:#E6F2EF;color:#0F6B5C;font-size:16px;font-weight:500;text-decoration:none">设置</a>
+</div>
+</nav>
+
+<main style="flex:1;width:100%;max-width:880px;box-sizing:border-box;padding:40px 24px 64px;display:flex;flex-direction:column;gap:32px">
+<h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:600">设置</h1>
+
+<section aria-labelledby="s-browser" style="display:flex;flex-direction:column;gap:12px;padding:24px;border:1px solid #DCE3E0;border-radius:12px;background:#FFFFFF">
+<h2 id="s-browser" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">连接我的浏览器（推荐）</h2>
+<div style="display:flex;align-items:center;gap:8px;font-size:14px;color:#8A5A00"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><line x1="12" y1="7" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>还没有连接</div>
+<p style="margin:0;font-size:16px">装好插件后，在插件里点「连接 AI Optimizer」，这里会弹出确认框，点「允许」就好。不需要复制任何东西。</p>
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center">
+<a href="#" style="display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:8px;background:#0F6B5C;color:#FFFFFF;font-size:16px;font-weight:600;text-decoration:none">查看安装方法</a>
+<a href="Extension.dc.html" style="font-size:14px">看看连接是什么样</a>
+</div>
+</section>
+
+<section aria-labelledby="s-plan" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #DCE3E0;padding-top:24px">
+<h2 id="s-plan" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">我的方案与预算</h2>
+<fieldset style="margin:0;padding:0;border:0;display:flex;flex-direction:column;gap:8px">
+<legend style="font-size:14px;color:#5B6B67;padding:0 0 8px">我怎么为 AI 付费</legend>
+<label style="display:flex;align-items:center;gap:8px;font-size:16px;min-height:32px"><input type="radio" name="plan" checked style="width:18px;height:18px">按量付费（API）</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:16px;min-height:32px"><input type="radio" name="plan" style="width:18px;height:18px">订阅（例如 ChatGPT Plus、Claude Pro），按消息额度算</label>
+<label style="display:flex;align-items:center;gap:8px;font-size:16px;min-height:32px"><input type="radio" name="plan" style="width:18px;height:18px">两者都有</label>
+</fieldset>
+<label style="display:flex;flex-direction:column;gap:4px;font-size:16px">本月预算 (USD)<input type="text" value="10.00" style="width:160px;height:40px;padding:0 12px;border:1px solid #7A8884;border-radius:8px;font:16px 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums"></label>
+</section>
+
+<section aria-labelledby="s-sources" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #DCE3E0;padding-top:24px">
+<h2 id="s-sources" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">连接其他来源（可选）</h2>
+<div style="display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #DCE3E0"><span style="flex:1 1 240px;font-size:16px">本机编程工具</span><span style="flex:1 1 200px;font-size:14px;color:#5B6B67">找到 Claude Code、Codex（示意）</span><button style="height:40px;padding:0 16px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:500 14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">全部启用</button></div>
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #DCE3E0"><span style="flex:1 1 240px;font-size:16px">ChatGPT / Claude 官方导出</span><span style="flex:1 1 200px;font-size:14px;color:#5B6B67">覆盖桌面 App 和手机 App 的使用</span><button style="height:40px;padding:0 16px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:500 14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">导入 ZIP</button></div>
+<div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid #DCE3E0"><span style="flex:1 1 240px;font-size:16px">API 用量（管理员 key）</span><span style="flex:1 1 200px;font-size:14px;color:#5B6B67">key 只存进系统钥匙串</span><button style="height:40px;padding:0 16px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:500 14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">连接</button></div>
+</div>
+</section>
+
+<section aria-labelledby="s-models" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #DCE3E0;padding-top:24px">
+<h2 id="s-models" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">模型与价格</h2>
+<p style="margin:0;font-size:14px;color:#5B6B67">当前目录 8 个模型。价格来自各家官网，每个模型都标了核对日期（原「模型」页移到这里）。</p>
+<details><summary style="cursor:pointer;font-size:16px;min-height:24px">查看全部模型和价格</summary><p style="margin:8px 0 0;font-size:14px;color:#5B6B67">表格：模型、提供方、每百万 token 输入 / 输出价格、核对日期、来源链接。</p></details>
+</section>
+
+<section aria-labelledby="s-data" style="display:flex;flex-direction:column;gap:12px;border-top:1px solid #DCE3E0;padding-top:24px">
+<h2 id="s-data" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">数据与隐私</h2>
+<p style="margin:0;font-size:16px">只保存元数据：时间、模型、类别、token 数和花费。提问原文不保存，也不上传。</p>
+<p style="margin:0;font-size:14px;color:#5B6B67">文件在本机：~/Library/Application Support/AI Optimizer/（示意路径）</p>
+<a href="#" style="align-self:flex-start;font-size:14px">导出全部数据</a>
+<details><summary style="cursor:pointer;font-size:16px;min-height:24px">高级</summary><p style="margin:8px 0 0;font-size:14px;color:#5B6B67">日志路径、同步位置、端口等技术字段都在这里。</p></details>
+<div style="padding-top:24px">
+<button type="button" onClick="{{openDelete}}" style="height:40px;padding:0 16px;border:1px solid #B42318;border-radius:8px;background:#FFFFFF;color:#B42318;font:500 14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">删除全部数据</button>
+</div>
+</section>
+</main>
+
+<sc-if value="{{dialog}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(22,33,31,.4);display:flex;align-items:center;justify-content:center">
+<div role="dialog" aria-modal="true" aria-labelledby="del-title" style="width:440px;box-sizing:border-box;padding:24px;border-radius:16px;background:#FFFFFF;box-shadow:0 8px 24px rgba(22,33,31,.16);display:flex;flex-direction:column;gap:16px">
+<h2 id="del-title" style="margin:0;font-size:20px;line-height:1.25;font-weight:600">删除全部数据？</h2>
+<p style="margin:0;font-size:16px">用量记录、反馈和连接都会删掉，不能恢复。确定的话请输入「删除」。</p>
+<input aria-label="输入删除以确认" value="{{typed}}" onChange="{{type}}" style="height:44px;padding:0 12px;border:1px solid #7A8884;border-radius:8px;font:16px 'IBM Plex Sans','PingFang SC',sans-serif">
+<div style="display:flex;gap:12px;justify-content:flex-end">
+<button type="button" onClick="{{closeDelete}}" style="height:44px;padding:0 16px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:500 16px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">取消</button>
+<button type="button" disabled="{{locked}}" onClick="{{closeDelete}}" style="height:44px;padding:0 16px;border:0;border-radius:8px;background:{{dangerBg}};color:#FFFFFF;font:600 16px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">删除全部数据</button>
+</div>
+</div>
+</div>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const state = this.state || {};
+    const typed = state.typed || '';
+    const locked = typed !== '删除';
+    return {
+      dialog: !!state.dialog, typed, locked, dangerBg: locked ? '#DCE3E0' : '#B42318',
+      openDelete: () => this.setState({ dialog: true, typed: '' }),
+      closeDelete: () => this.setState({ dialog: false, typed: '' }),
+      type: (event) => this.setState({ typed: event.target.value }),
+    };
+  }
+}
+</script>
+</body>
+</html>

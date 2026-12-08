@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>实验室</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8F7}
+a{color:#0F6B5C}a:hover{color:#16211F}
+a:focus-visible{outline:2px solid #0F6B5C;outline-offset:2px}
+</style>
+</helmet>
+<div style="min-height:820px;display:flex;flex-direction:column;font-family:'IBM Plex Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color:#16211F;line-height:1.6;background:#F6F8F7">
+<nav aria-label="主导航" style="display:flex;align-items:center;gap:32px;flex-wrap:wrap;padding:0 48px;height:64px;border-bottom:1px solid #DCE3E0;background:#FFFFFF">
+<a href="Home.dc.html" style="font-size:16px;font-weight:600;color:#16211F;text-decoration:none">AI Optimizer</a>
+<div style="display:flex;gap:8px;flex:1">
+<a href="Home.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">推荐</a>
+<a href="Usage.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">用量</a>
+<a href="Settings.dc.html" style="display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:8px;color:#16211F;font-size:16px;text-decoration:none">设置</a>
+</div>
+</nav>
+<main style="width:100%;max-width:880px;box-sizing:border-box;padding:40px 24px 64px;display:flex;flex-direction:column;gap:24px">
+<header style="display:flex;flex-direction:column;gap:8px">
+<h1 style="margin:0;font-size:28px;line-height:1.25;font-weight:600">实验室</h1>
+<p style="margin:0;font-size:14px;color:#5B6B67">高级工具都还在这里，日常推荐用不到它们。</p>
+</header>
+<ul style="list-style:none;margin:0;padding:0;border-top:1px solid #DCE3E0">
+<li style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;padding:16px 0;border-bottom:1px solid #DCE3E0"><a href="#" style="flex:0 0 200px;font-size:16px;font-weight:600">高级路由</a><span style="flex:1 1 400px;font-size:14px;color:#5B6B67">手动设定运行环境、推理强度、截止时间和额度，看单个任务怎么分配</span></li>
+<li style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;padding:16px 0;border-bottom:1px solid #DCE3E0"><a href="#" style="flex:0 0 200px;font-size:16px;font-weight:600">批量优化</a><span style="flex:1 1 400px;font-size:14px;color:#5B6B67">一次放入最多 100 个任务，用整数规划在预算内整体分配模型</span></li>
+<li style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;padding:16px 0;border-bottom:1px solid #DCE3E0"><a href="#" style="flex:0 0 200px;font-size:16px;font-weight:600">历史</a><span style="flex:1 1 400px;font-size:14px;color:#5B6B67">每次推荐和实际结果，可以补记或改评价</span></li>
+<li style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;padding:16px 0;border-bottom:1px solid #DCE3E0"><a href="#" style="flex:0 0 200px;font-size:16px;font-weight:600">洞察</a><span style="flex:1 1 400px;font-size:14px;color:#5B6B67">按任务类型看哪个模型对你最好用</span></li>
+<li style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;padding:16px 0;border-bottom:1px solid #DCE3E0"><a href="#" style="flex:0 0 200px;font-size:16px;font-weight:600">研究</a><span style="flex:1 1 400px;font-size:14px;color:#5B6B67">课程报告里的实验：预测误差、路由对比、稳健性</span></li>
+<li style="display:flex;gap:24px;flex-wrap:wrap;align-items:baseline;padding:16px 0;border-bottom:1px solid #DCE3E0"><a href="#" style="flex:0 0 200px;font-size:16px;font-weight:600">试用 Demo</a><span style="flex:1 1 400px;font-size:14px;color:#5B6B67">用示例数据走一遍全部功能，不碰你的真实数据</span></li>
+</ul>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":820}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

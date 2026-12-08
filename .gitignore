@@ -14,3 +14,7 @@ submission/*.zip
 # Private key for the Chrome extension (manifest.json holds only the public key). Never commit it.
 keys/
 *.pem
+
+# Downloaded embedding model (stage 6).
+models/embeddings/
+experiments/v3_3/cache/

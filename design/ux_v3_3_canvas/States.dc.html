@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>加载、空输入、出错</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F8F7}
+a{color:#0F6B5C}
+</style>
+</helmet>
+<div style="width:1280px;box-sizing:border-box;padding:64px 80px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px;font-family:'IBM Plex Sans','PingFang SC','Noto Sans SC','Microsoft YaHei',sans-serif;color:#16211F;line-height:1.6;background:#F6F8F7">
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">首屏 1 秒内</h2>
+<p style="margin:0;font-size:14px;color:#5B6B67">先出品牌名和骨架，模型和数据之后再懒加载（现状是约 4 秒全白）。</p>
+<div aria-busy="true" style="display:flex;flex-direction:column;gap:16px;padding:24px;border:1px solid #DCE3E0;border-radius:12px;background:#FFFFFF">
+<span style="font-size:16px;font-weight:600">AI Optimizer</span>
+<div style="height:28px;width:70%;border-radius:8px;background:#DCE3E0"></div>
+<div style="height:96px;border-radius:8px;background:#EEF2F0"></div>
+<div style="height:44px;width:140px;border-radius:8px;background:#DCE3E0"></div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">输入为空时点「推荐模型」</h2>
+<p style="margin:0;font-size:14px;color:#5B6B67">提示出现在字段下方，焦点回到输入框。</p>
+<div style="display:flex;flex-direction:column;gap:8px;padding:24px;border:1px solid #DCE3E0;border-radius:12px;background:#FFFFFF">
+<label for="empty-task" style="font-size:16px;font-weight:600">你想让 AI 帮你做什么？</label>
+<textarea id="empty-task" rows="3" aria-invalid="true" aria-describedby="empty-err" placeholder="例如：把这封英文邮件改得更礼貌，并翻译成中文…" style="box-sizing:border-box;width:100%;padding:12px 16px;border:2px solid #B42318;border-radius:8px;background:#FFFFFF;font:16px/1.6 'IBM Plex Sans','PingFang SC',sans-serif;resize:none"></textarea>
+<span id="empty-err" style="display:flex;gap:8px;align-items:center;font-size:14px;color:#B42318"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>先写一句你要做的事</span>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">推荐中（超过 1 秒才出现）</h2>
+<p style="margin:0;font-size:14px;color:#5B6B67">按钮变为「正在推荐…」并暂时不可点；下方分步显示进度。点「下一步」可以看每一步。</p>
+<div style="display:flex;flex-direction:column;gap:16px;padding:24px;border:1px solid #DCE3E0;border-radius:12px;background:#FFFFFF">
+<button disabled style="align-self:flex-start;height:44px;padding:0 24px;border:0;border-radius:8px;background:#DCE3E0;color:#5B6B67;font:600 16px 'IBM Plex Sans','PingFang SC',sans-serif">正在推荐…</button>
+<ol role="status" style="margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px;font-size:14px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<li style="display:flex;gap:8px;align-items:center;color:{{s.color}}"><span style="width:16px;text-align:center" aria-hidden="true">{{s.mark}}</span>{{s.label}}</li>
+</sc-for>
+</ol>
+<button type="button" onClick="{{next}}" style="align-self:flex-start;height:36px;padding:0 12px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">下一步（仅演示）</button>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:12px">
+<h2 style="margin:0;font-size:20px;line-height:1.25;font-weight:600">出错：先说发生了什么，再说怎么修</h2>
+<p style="margin:0;font-size:14px;color:#5B6B67">不道歉，不含糊，每个出错都带一个能点的出路。</p>
+<div role="alert" style="display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;background:#FFF6E5;color:#8A5A00">
+<p style="margin:0;font-size:16px;color:#16211F">每次最多 $0.0002，没有模型在这个花费内。</p>
+<p style="margin:0;font-size:14px">最便宜的 Mistral Small 4 每次约 $0.00030。</p>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<button style="height:40px;padding:0 16px;border:1px solid #7A8884;border-radius:8px;background:#FFFFFF;color:#16211F;font:500 14px 'IBM Plex Sans','PingFang SC',sans-serif;cursor:pointer">把上限改为 $0.0005 再推荐</button>
+</div>
+</div>
+<div role="alert" style="display:flex;flex-direction:column;gap:12px;padding:16px;border-radius:12px;background:#FFFFFF;border:1px solid #B42318">
+<p style="margin:0;font-size:16px">本机数据文件无法写入。</p>
+<p style="margin:0;font-size:14px;color:#5B6B67">推荐照常可用，只是不会记入历史。到「设置 → 数据与隐私」查看文件位置。</p>
+</div>
+</section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const step = (this.state && this.state.step) || 1;
+    const labels = ['正在理解任务…', '正在比较 8 个模型…', '正在核对你的预算…'];
+    const steps = labels.map((label, i) => ({
+      label: i + 1 < step ? label.replace('…', '') + '，完成' : label,
+      mark: i + 1 < step ? '✓' : i + 1 === step ? '•' : '',
+      color: i + 1 <= step ? '#16211F' : '#5B6B67',
+    }));
+    return { steps, next: () => this.setState({ step: step >= 3 ? 1 : step + 1 }) };
+  }
+}
+</script>
+</body>
+</html>
