@@ -9,6 +9,8 @@ from src.decisions import link_execution
 from src.state import save_ratings
 from src.task_analyzer import CATEGORIES
 from src.usage_cost import estimated_text_cost
+from src.i18n import error as translate, t
+from src.navigation import next_steps
 
 FIELDS = ["task_category", "model_used", "quality_score"]
 
@@ -51,7 +53,11 @@ def render(ctx):
                                (observed_score, category, int(event)))
                 st.rerun()
     if history.empty:
-        st.info("Cold start · No personal ratings recorded.")
+        st.info(t("history.empty"))
+        steps = [(t("usage.empty.recommend"), "Recommend")]
+        if not ctx.hosted:
+            steps.append((t("usage.empty.connect"), "Settings"))
+        next_steps(*steps)
     query = st.text_input("Search ratings by category or model")
     selected_history = history[history["task_category"].fillna("").str.contains(query, case=False, regex=False)
                                | history["model_used"].fillna("").str.contains(query, case=False, regex=False)]
@@ -74,7 +80,7 @@ def render(ctx):
                 with database(db_path) as db:
                     st.success(f"Imported {store(db, 'Metadata import', preview)} events.")
         except (ValueError, TypeError, UnicodeError, OverflowError) as error:
-            st.error(str(error))
+            st.error(translate(error))
     selected_history = selected_history.dropna(subset=["model_used", "quality_score"])
     if not selected_history.empty:
         rating_id = st.selectbox("Select a rating to edit or delete", selected_history["task_id"],
@@ -111,7 +117,7 @@ def render(ctx):
                     or not frame["quality_score"].between(0, 1).all()):
                 raise ValueError("Use known categories, exact model IDs and scores from 0 to 1.")
         except ValueError as error:
-            st.error(str(error))
+            st.error(translate(error))
         else:
             import hashlib
             signature = hashlib.sha256(upload.getvalue()).hexdigest()
@@ -120,6 +126,7 @@ def render(ctx):
             st.rerun()
     if ctx.hosted:
         return
+    st.markdown(f"#### {t('set.danger')}")
     confirm = st.checkbox("Confirm deletion of all local ratings")
     if st.button("Delete all personal history", disabled=not confirm):
         with database(db_path) as db:

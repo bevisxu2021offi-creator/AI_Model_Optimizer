@@ -1,4 +1,8 @@
-"""Browser smoke tests against isolated application data. Set ROUTER_TEST_URL."""
+"""Browser smoke tests against isolated application data.
+
+Start the app with ROUTER_LANG=en and a new, empty ROUTER_HISTORY_PATH, then set ROUTER_TEST_URL
+(and QA_DEMO=1 for a demo server). Optionally set ROUTER_BROWSER_PATH to a Chromium executable.
+"""
 import json
 import os
 from pathlib import Path
@@ -11,6 +15,13 @@ shots = Path("QA/screenshots/v3_1/after")
 shots.mkdir(parents=True, exist_ok=True)
 url = os.environ["ROUTER_TEST_URL"]
 demo = os.environ.get("QA_DEMO") == "1"
+
+
+def settled_click(locator):
+    """Streamlit briefly keeps the previous run's widgets while it reruns; wait for a single match."""
+    expect(locator).to_have_count(1)
+    locator.click()
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("ROUTER_BROWSER_PATH"))
     for run in range(3 if demo else 1):
@@ -30,17 +41,20 @@ with sync_playwright() as playwright:
                 json.loads(Path("demo/tasks.json").read_text())["Coding"]
             )
         else:
-            page.get_by_role("button",name="Start using").click()
-            expect(page.get_by_text("Which AI tools do you use?", exact=True)).to_be_visible()
-            page.get_by_role("button",name="Continue",exact=True).click()
-            expect(page.get_by_text("You can connect browser tools",exact=False)).to_be_visible()
-            page.get_by_role("button",name="Continue",exact=True).click()
-            expect(page.get_by_text("Collection stays off",exact=False)).to_be_visible()
-            page.get_by_role("button",name="Continue to recommendation").click()
+            # The onboarding tip never blocks the form: the input is usable straight away.
             expect(page.get_by_role("textbox",name="What do you want to accomplish?")).to_be_visible()
-            page.get_by_role("textbox",name="What do you want to accomplish?").fill("Help me solve a probability problem.")
+            page.get_by_role("button",name="Start using").click()
+            expect(page.get_by_text("Which AI tools do you use?", exact=False)).to_be_visible()
+            settled_click(page.get_by_role("button",name="Continue",exact=True))
+            expect(page.get_by_text("connect your browser and local logs",exact=False)).to_be_visible()
+            settled_click(page.get_by_role("button",name="Continue",exact=True))
+            expect(page.get_by_text("Collection stays off",exact=False)).to_be_visible()
+            settled_click(page.get_by_role("button",name="Done",exact=True))
+            page.get_by_role("button",name="Solve a math problem").click()
+            expect(page.get_by_role("textbox",name="What do you want to accomplish?")).to_have_value(
+                "Solve this probability problem: what is the chance that two dice sum to 7?")
         page.get_by_role("button",name="Recommend",exact=True).click()
-        expect(page.get_by_text("Historical configuration. Live availability is unverified.",exact=True)).to_be_visible(timeout=12000)
+        expect(page.get_by_text("How did it go?",exact=True).first).to_be_visible(timeout=20000)
         print("demo" if demo else "first recommendation", run+1, round(perf_counter()-start,2))
         page.screenshot(path=shots / ("demo.png" if demo else "recommend.png"))
         if demo:
@@ -71,10 +85,22 @@ with sync_playwright() as playwright:
             page.get_by_test_id("stSidebar").get_by_text("Settings",exact=True).click()
             expect(page.get_by_text("Pair this browser",exact=False)).to_have_count(0)
             expect(page.get_by_role("button",name="Create pairing code")).to_be_visible()
+            expect(page.get_by_text("Danger zone",exact=True)).to_be_visible()
             page.screenshot(path=shots/"settings.png")
         print("complete demo" if demo else "recommendation, export and settings", round(perf_counter()-start,2))
         page.close()
     if not demo:
+        # A new visitor: open → example → Recommend is two clicks.
+        fresh = browser.new_page(viewport={"width":1440,"height":980})
+        fresh.goto(url)
+        clicks = 0
+        fresh.get_by_role("button",name="Write an email").click(); clicks += 1
+        expect(fresh.get_by_role("textbox",name="What do you want to accomplish?")).to_have_value(
+            "Write an email to my professor asking for a two-day extension on the assignment.")
+        fresh.get_by_role("button",name="Recommend",exact=True).click(); clicks += 1
+        expect(fresh.get_by_text("How did it go?",exact=True).first).to_be_visible(timeout=20000)
+        print("clicks to first recommendation", clicks)
+        fresh.close()
         mobile = browser.new_page(viewport={"width":390,"height":844},is_mobile=True,has_touch=True)
         mobile.goto(url)
         expect(mobile.get_by_role("button",name="Recommend",exact=True)).to_be_visible()

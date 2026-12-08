@@ -17,13 +17,10 @@ def run(at):
     return at
 
 
-def open_page(at, section, tool=None):
-    at.sidebar.radio[0].set_value(section)
-    run(at)
-    if tool:
-        at.sidebar.radio[1].set_value(tool)
-        run(at)
-    return at
+def open_page(at, page):
+    radio = at.sidebar.radio[0] if page in at.sidebar.radio[0].options else at.sidebar.radio[1]
+    radio.set_value(page)
+    return run(at)
 
 
 def test_hosted_flag_sources(monkeypatch):
@@ -64,10 +61,10 @@ def test_hosted_hides_local_machine_features(tmp_path, monkeypatch):
     open_page(at, "Settings")
     text = " ".join([*(e.label for e in at.expander), *(s.value for s in at.subheader),
                      *(b.label for b in at.button), *(c.label for c in at.checkbox), *(t.label for t in at.text_input)])
-    for hidden in ("Connect Browser", "Local data sources", "Authorized log path", "Check public catalog now",
+    for hidden in ("Connect tools", "Create pairing code", "Authorized log path", "Check public catalog now",
                    "Delete usage metadata", "Confirm deletion and pause of all usage sources"):
         assert hidden not in text
-    open_page(at, "More", "History")
+    open_page(at, "History")
     assert "Delete all personal history" not in [b.label for b in at.button]
     assert "Launch offline Demo" not in [b.label for b in at.sidebar.button]
 
@@ -84,11 +81,11 @@ def test_two_hosted_sessions_do_not_share_data(monkeypatch):
     second = run(AppTest.from_file(APP, default_timeout=120))
     a, b = first.session_state[hosting.SESSION_KEY], second.session_state[hosting.SESSION_KEY]
     assert a != b
-    open_page(first, "More", "History")
+    open_page(first, "History")
     next(btn for btn in first.button if btn.label == "Save rating").click()
     run(first)
     assert len(history_rows(a)) == 1
-    open_page(second, "More", "History")
+    open_page(second, "History")
     assert history_rows(b) == []
     assert all(frame.value.empty for frame in second.dataframe)
 

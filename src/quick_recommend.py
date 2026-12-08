@@ -9,7 +9,7 @@ from src.model_updates.catalog import apply_verified
 from src.optimizer import solve_assignment
 from src.personalization import rating_evidence
 from src.public_evidence import current_rows
-from src.config import DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
+from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
 from src.state import browser_feedback, load_registry
 from src.task_analyzer import analyze, difficulty
 
@@ -25,14 +25,30 @@ def predictor():
     return PromptPredictor()
 
 
+def no_result_reason(rows, tools, budget, floor):
+    """Why nothing qualified: needs_tools, no_evidence, budget, quality or budget_and_quality."""
+    if not rows:
+        return "needs_tools" if tools else "no_evidence"
+    cheap = any(row["cost"] <= budget for row in rows)
+    good = any(row["quality"] >= floor for row in rows)
+    if good and not cheap:
+        return "budget"
+    if cheap and not good:
+        return "quality"
+    return "budget_and_quality"
+
+
 def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, floor=DEFAULT_QUALITY_FLOOR,
-                   source="Automatic", demo=False):
+                   source="Automatic", demo=False, category=None):
+    """Recommend one model. category overrides the detected task type (the user corrected it)."""
     if not isinstance(task, str) or not 0 < len(task.strip()) <= 6000:
         raise ValueError("Enter one task, up to 6,000 characters.")
     if priority not in PRIORITIES or source not in {"Automatic", "Current models", "Benchmark preview"}:
         raise ValueError("Choose an available recommendation option.")
     categories, scores, costs = predictor().predict([task])
-    category = str(categories[0])
+    if category is not None and category not in CATEGORIES:
+        raise ValueError("Choose an available recommendation option.")
+    category = category or str(categories[0])
     tools = analyze(task)[1]
     registry = load_registry()
     with database(db_path) as db:
@@ -83,6 +99,7 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
     available = [row for row in rows if row["quality"] >= floor and row["cost"] <= budget]
     if not available:
         return {"recommendation": None, "category": category, "tools": tools,
+                "reason_code": no_result_reason(rows, tools, budget, floor),
                 "reason": ("No verified recommendation can meet the tool, cost, and quality limits."
                            if rows else "No model has the required evidence or tools. Review Advanced Options or Models.")}
     utility = {r["model"]: r["quality"] for r in available}
@@ -98,4 +115,5 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
                    else (-utility[r["model"]], r["cost"]))
     return {"recommendation":choice, "alternatives":[r for r in ranks if r != choice][:3],
             "category":category, "difficulty":difficulty(task), "length":len(task), "tools":tools,
+            "reason_code": None if choice else "solver",
             "reason":"The optimizer could not return a feasible model." if not choice else None}

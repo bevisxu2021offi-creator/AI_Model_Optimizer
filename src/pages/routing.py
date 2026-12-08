@@ -12,6 +12,7 @@ from src.optimizer import solve_assignment
 from src.performance_estimator import matrices
 from src.task_analyzer import CATEGORIES, analyze, difficulty
 from src.token_learning import learn_output
+from src.i18n import error, routing_mode, t
 from src.ml.prediction import SNAPSHOT, PromptPredictor
 
 
@@ -38,7 +39,7 @@ def render(ctx):
     options = ["RouterBench replay", "API catalog + personal ratings"]
     if predictor:
         options.insert(0, "RouterBench text ML")
-    mode = st.radio("Routing evidence", options, horizontal=True)
+    mode = st.radio(t("route.mode"), options, horizontal=True, format_func=routing_mode, help=t("route.mode.help"))
     use_ml = mode == "RouterBench text ML"
     replay = mode != "API catalog + personal ratings"
     batch = page == "Batch Optimization"
@@ -55,16 +56,16 @@ def render(ctx):
     task_text = st.text_area("Tasks, one per line" if batch else "Task",
                              "Help me solve a probability problem.", key=key)
     if replay:
-        st.info("RouterBench replay uses 11 historical model configurations and historical task costs.")
+        st.info(t("route.replay.info"))
     else:
-        st.info("Formal assignments use exact-model personal ratings or reviewed public binary outcome evidence.")
+        st.info(t("route.catalog.info"))
         local_only = st.checkbox("Only recommend configurations that execute locally")
         environments = st.multiselect("Allowed API environments", registry["environment"].unique(),
                                       default=list(registry["environment"].unique()))
         reasoning_required = st.checkbox("Require a documented reasoning mode")
         exact_effort = st.selectbox("Required exact reasoning mode",
                                     ["Any", "none", "low", "medium", "high", "xhigh", "thinking", "non-thinking"])
-        deadline = st.number_input("Maximum p90 call duration (seconds, 0 = no limit)", min_value=0.0)
+        deadline = st.number_input(t("route.deadline"), min_value=0.0, help=t("route.deadline.help"))
         with st.expander("Model request quotas for this batch"):
             quota_models = st.multiselect("Set remaining requests for these exact configurations", registry.index)
             quota_limits = {model: st.number_input(f"Remaining requests · {model}", min_value=0,
@@ -130,7 +131,7 @@ def render(ctx):
     tasks = ([line.strip() for line in task_text.splitlines() if line.strip()]
              if page == "Batch Optimization" else ([task_text.strip()] if task_text.strip() else []))
     if not 1 <= len(tasks) <= 100:
-        st.warning("Enter 1 to 100 tasks.")
+        st.warning(error("Enter 1 to 100 tasks."))
     else:
         categories = {}
         needs_tools = {}
@@ -255,10 +256,11 @@ def render(ctx):
                     st.dataframe(pd.DataFrame(rows), hide_index=True)
                     if len(tasks) == 1:
                         scores = lower if robust else quality
-                        alternatives = pd.DataFrame({"Cost (USD)": costs.loc[1], "Eligibility score": scores.loc[1]})
+                        alternatives = pd.DataFrame({"Cost (USD)": costs.loc[1], t("route.score"): scores.loc[1]})
                         alternatives = alternatives[
                             (alternatives["Cost (USD)"] <= budget)
-                            & (alternatives["Eligibility score"] >= threshold)
+                            & (alternatives[t("route.score")] >= threshold)
                         ].drop(index=result.assignments[1])
                         st.write("Other feasible choices")
+                        st.caption(t("route.score.help"))
                         st.dataframe(alternatives.sort_values("Cost (USD)").head(3))

@@ -1,4 +1,4 @@
-"""Settings: browser pairing, catalog checks, public evidence, local sources and data management."""
+"""Settings, grouped: Connect tools · Data management · Model catalog · Personalization · Danger zone."""
 from datetime import date
 from pathlib import Path
 
@@ -8,144 +8,166 @@ import streamlit as st
 from src.browser_pairing import clear_pairing
 from src.collectors.__main__ import PARSERS, sync
 from src.collectors.base import database, files_for
+from src.hosting import background_sync_supported
+from src.i18n import error, label, t
 from src.model_updates.catalog import check_all as check_catalog, schedule
 from src.privacy import delete_usage
 from src.product_ui import cached_bridge, connect_browser
-from src.hosting import background_sync_supported
 from src.public_evidence import save as save_public_evidence
 from src.task_analyzer import CATEGORIES
 
 
-def render(ctx):
-    db_path = ctx.db_path
-    usage = ctx.state.usage
-    registry = ctx.state.registry
-    public_rows = ctx.state.public_rows
-    hosted = ctx.hosted
-    if not hosted:
-        st.subheader("Connected AI tools")
-        with st.expander("Connect Browser", expanded=True):
+def render(ctx, learning_preferences):
+    db_path, usage, hosted = ctx.db_path, ctx.state.usage, ctx.hosted
+    if not hosted:  # browser pairing and server-side log paths only make sense on your own computer
+        with st.expander(t("set.connect"), expanded=True):
+            st.markdown(f"**{t('set.chrome')}**")
             connect_browser(db_path)
-        st.subheader("Model catalog updates")
-        st.caption("Checks five entries on official OpenAI, Google, Anthropic and DeepSeek pages. Other entries are maintained manually.")
-        with database(db_path) as db:
-            cadence = schedule(db)
-        options = ["Off", "Daily", "Weekly"]
-        planned = st.selectbox("Background catalog check", options, index=options.index(cadence))
-        if st.button("Save update schedule"):
-            with database(db_path) as db:
-                schedule(db, planned)
-            st.success("Saved. Scheduled checks run when the optional macOS background sync is enabled."
-                       if background_sync_supported() else
-                       "Saved. Background sync is not available on this system yet. Use Check public catalog now.")
-        if st.button("Check public catalog now"):
-            with database(db_path) as db:
-                st.write(check_catalog(db))
-    with st.expander("Add reviewed public quality evidence"):
-        st.caption("Enter comparable binary pass/fail results for an exact configuration. The app uses a conservative Wilson score when personal evidence is unavailable.")
-        model = st.selectbox("Evidence model", registry.index)
-        version = st.text_input("Version reported in the evaluation", str(registry.at[model, "version"]),
-                                key=f"public-version-{model}")
-        environment = st.text_input("Environment reported in the evaluation", str(registry.at[model, "environment"]),
-                                    key=f"public-environment-{model}")
-        category = st.selectbox("Evaluated category", CATEGORIES, key="public-evidence-category")
-        url = st.text_input("Public benchmark results URL")
-        samples = st.number_input("Binary outcomes", min_value=10, max_value=1_000_000, value=10)
-        successes = st.number_input("Successful outcomes", min_value=0, max_value=samples)
-        reviewed = st.checkbox("I checked the source, exact configuration and outcome definition")
-        if st.button("Save reviewed evidence", disabled=not reviewed):
-            try:
-                with database(db_path) as db:
-                    save_public_evidence(db, registry, model=model, version=version, environment=environment,
-                                         category=category, url=url, successes=successes, samples=samples)
-            except ValueError as error:
-                st.error(str(error))
-            else:
-                st.rerun()
-        if public_rows:
-            st.dataframe(pd.DataFrame(public_rows.values()), hide_index=True)
+            st.divider()
+            st.markdown(f"**{t('set.logs')}**")
+            local_logs(db_path)
+    with st.expander(t("set.data")):
+        data_management(db_path, usage)
+    with st.expander(t("set.catalog")):
+        model_catalog(ctx)
+    with st.expander(t("set.personal")):
+        st.caption(t("set.personal.caption"))
+        learning_preferences()
     if not hosted:
-        with database(db_path) as db:
-            st.dataframe(pd.read_sql_query("SELECT checked_at, model_id, status FROM catalog_checks "
-                                          "ORDER BY id DESC LIMIT 10", db), hide_index=True)
-        st.subheader("Local data sources")
-        st.caption("Select a specific JSONL file or dedicated log folder. Only metadata is stored. "
-                   "Collection starts when you save the source and sync.")
-        with database(db_path) as db:
-            sources = {row["source"]: dict(row) for row in db.execute("SELECT * FROM data_sources")}
-            learning = dict(db.execute("SELECT source, task_learning FROM source_options"))
-        for name, parser in PARSERS.items():
-            current = sources.get(name, {})
-            with st.expander(name, expanded=False):
-                location = st.text_input("Authorized log path", current.get("path", ""), key=f"{name}-path")
-                enabled = st.checkbox("Enable source", bool(current.get("enabled")), key=f"{name}-enabled")
-                feature_opt_in = st.checkbox("Analyze task text locally and retain derived features",
-                                             bool(learning.get(name)), key=f"{name}-learn")
-                if st.button("Save source", key=f"{name}-save"):
-                    candidate = Path(location).expanduser().resolve() if location.strip() else None
-                    if enabled and (candidate is None or not candidate.exists() or
-                                    candidate in {*Path.home().parents, Path.home()}):
-                        st.error("Select an existing dedicated log folder or JSONL file.")
-                    else:
-                        with database(db_path) as db:
-                            db.execute("INSERT INTO data_sources(source, path, enabled) VALUES (?, ?, ?) "
-                                       "ON CONFLICT(source) DO UPDATE SET path=excluded.path, enabled=excluded.enabled",
-                                       (name, str(candidate or ""), int(enabled)))
-                            db.execute("INSERT OR REPLACE INTO source_options VALUES (?, ?)",
-                                       (name, int(feature_opt_in)))
-                            if feature_opt_in != bool(learning.get(name)):
-                                db.execute("DELETE FROM log_cursors WHERE source=?", (name,))
-                        st.rerun()
-                if st.button("Preview saved source", key=f"{name}-preview", disabled=not current.get("enabled")):
-                    try:
-                        file = next(files_for(Path(current["path"])), None)
-                        sample = list(parser(file.read_bytes(), file, {}, bool(learning.get(name))))[:10] if file else []
-                        if sample:
-                            st.dataframe(pd.DataFrame(sample), hide_index=True)
-                        else:
-                            st.info("No usage-bearing records in the first log file.")
-                    except (OSError, ValueError) as error:
-                        st.error(str(error))
-                if current.get("last_sync"):
-                    st.caption(f"{current['last_sync']} · {current['status']}")
-        if not background_sync_supported():
-            st.caption("Background sync (`python run.py sync enable`) is only available on macOS for now. "
-                       "Click Sync enabled sources whenever you want to import new usage.")
-        if st.button("Sync enabled sources"):
-            st.write(sync(db_path))
-        if st.button("Rebuild enabled source cursors"):
-            with database(db_path) as db:
-                db.execute("DELETE FROM log_cursors WHERE source IN (SELECT source FROM data_sources WHERE enabled=1)")
-            st.success("Cursors cleared. Deleted event IDs remain blocked.")
-    if not usage.empty:
-        st.download_button("Export usage metadata", usage.to_csv(index=False), "ai-usage.csv", "text/csv")
-        with st.form("delete-usage-slice"):
-            selected_source = st.selectbox("Usage source to delete", ["All", *sorted(usage.source.unique())])
-            event_id = st.selectbox("Delete only this event (optional)", [None, *usage.event_id])
-            use_dates = st.checkbox("Restrict to a UTC date range")
-            date_range = st.date_input("UTC date range (both endpoints included)", value=(date.today(), date.today()))
-            confirm_slice = st.checkbox("Confirm deletion of the selected usage")
-            if st.form_submit_button("Delete selected usage") and confirm_slice:
-                if use_dates and len(date_range) != 2:
-                    st.error("Select both date endpoints.")
-                else:
-                    try:
-                        with database(db_path) as db:
-                            delete_usage(db, None if selected_source == "All" else selected_source,
-                                         None if event_id is None else int(event_id),
-                                         *(date_range if use_dates else (None, None)))
-                    except ValueError as error:
-                        st.error(str(error))
-                    else:
-                        st.rerun()
-    if not hosted:
-        if st.checkbox("Confirm deletion and pause of all usage sources"):
-            if st.button("Delete usage metadata"):
+        st.markdown(f"#### {t('set.danger')}")
+        if st.checkbox(t("set.danger.confirm")):
+            if st.button(t("set.danger.delete"), type="primary"):
                 cached_bridge(db_path).stop()
                 clear_pairing(db_path)
                 with database(db_path) as db:
                     db.execute("UPDATE data_sources SET enabled=0, last_sync=NULL, status=NULL")
                     db.execute("DELETE FROM usage_events")
-                    if db.execute("SELECT 1 FROM sqlite_master WHERE name='browser_feedback'").fetchone():
-                        db.execute("DELETE FROM browser_feedback")
+                    db.execute("DELETE FROM browser_feedback")
+                st.rerun()
+
+
+def local_logs(db_path):
+    st.caption(t("set.logs.caption"))
+    with database(db_path) as db:
+        sources = {row["source"]: dict(row) for row in db.execute("SELECT * FROM data_sources")}
+        learning = dict(db.execute("SELECT source, task_learning FROM source_options"))
+    for name, parser in PARSERS.items():
+        current = sources.get(name, {})
+        with st.container(border=True):
+            st.markdown(f"**{name}**")
+            location = st.text_input(t("set.logs.path"), current.get("path", ""), key=f"{name}-path")
+            enabled = st.checkbox(t("set.logs.enable"), bool(current.get("enabled")), key=f"{name}-enabled")
+            feature_opt_in = st.checkbox(t("set.logs.learn"), bool(learning.get(name)), key=f"{name}-learn")
+            save, preview = st.columns(2)
+            if save.button(t("set.logs.save"), key=f"{name}-save"):
+                candidate = Path(location).expanduser().resolve() if location.strip() else None
+                if enabled and (candidate is None or not candidate.exists() or
+                                candidate in {*Path.home().parents, Path.home()}):
+                    st.error(t("set.logs.bad_path"))
+                else:
+                    with database(db_path) as db:
+                        db.execute("INSERT INTO data_sources(source, path, enabled) VALUES (?, ?, ?) "
+                                   "ON CONFLICT(source) DO UPDATE SET path=excluded.path, enabled=excluded.enabled",
+                                   (name, str(candidate or ""), int(enabled)))
+                        db.execute("INSERT OR REPLACE INTO source_options VALUES (?, ?)",
+                                   (name, int(feature_opt_in)))
+                        if feature_opt_in != bool(learning.get(name)):
+                            db.execute("DELETE FROM log_cursors WHERE source=?", (name,))
                     st.rerun()
+            if preview.button(t("set.logs.preview"), key=f"{name}-preview", disabled=not current.get("enabled")):
+                try:
+                    file = next(files_for(Path(current["path"])), None)
+                    sample = list(parser(file.read_bytes(), file, {}, bool(learning.get(name))))[:10] if file else []
+                    if sample:
+                        st.dataframe(pd.DataFrame(sample), hide_index=True)
+                    else:
+                        st.info(t("set.logs.preview.empty"))
+                except (OSError, ValueError) as problem:
+                    st.error(error(problem))
+            if current.get("last_sync"):
+                st.caption(f"{current['last_sync']} · {current['status']}")
+    st.caption(t("set.logs.background") if background_sync_supported() else t("set.logs.no_background"))
+    sync_now, rebuild = st.columns(2)
+    if sync_now.button(t("set.logs.sync")):
+        st.write(sync(db_path))
+    if rebuild.button(t("set.logs.rebuild")):
+        with database(db_path) as db:
+            db.execute("DELETE FROM log_cursors WHERE source IN (SELECT source FROM data_sources WHERE enabled=1)")
+        st.success(t("set.logs.rebuilt"))
+
+
+def data_management(db_path, usage):
+    if usage.empty:
+        st.caption(t("set.data.empty"))
+        return
+    st.download_button(t("set.data.export"), usage.to_csv(index=False), "ai-usage.csv", "text/csv")
+    with st.form("delete-usage-slice"):
+        selected_source = st.selectbox(t("set.data.source"), ["All", *sorted(usage.source.unique())],
+                                       format_func=lambda value: t("set.data.all") if value == "All" else value)
+        event_id = st.selectbox(t("set.data.event"), [None, *usage.event_id])
+        use_dates = st.checkbox(t("set.data.use_dates"))
+        date_range = st.date_input(t("set.data.dates"), value=(date.today(), date.today()))
+        confirm_slice = st.checkbox(t("set.data.confirm"))
+        if st.form_submit_button(t("set.data.delete")) and confirm_slice:
+            if use_dates and len(date_range) != 2:
+                st.error(t("set.data.both_dates"))
+            else:
+                try:
+                    with database(db_path) as db:
+                        delete_usage(db, None if selected_source == "All" else selected_source,
+                                     None if event_id is None else int(event_id),
+                                     *(date_range if use_dates else (None, None)))
+                except ValueError as problem:
+                    st.error(error(problem))
+                else:
+                    st.rerun()
+
+
+def model_catalog(ctx):
+    db_path, registry, public_rows = ctx.db_path, ctx.state.registry, ctx.state.public_rows
+    if not ctx.hosted:  # network checks of provider pages are a local-only feature
+        st.caption(t("set.catalog.caption"))
+        with database(db_path) as db:
+            cadence = schedule(db)
+        options = ["Off", "Daily", "Weekly"]
+        planned = st.selectbox(t("set.catalog.schedule"), options, index=options.index(cadence),
+                               format_func=lambda value: label("sched", value))
+        save, check = st.columns(2)
+        if save.button(t("set.catalog.save")):
+            with database(db_path) as db:
+                schedule(db, planned)
+            st.success(t("set.catalog.saved_mac") if background_sync_supported() else t("set.catalog.saved_other"))
+        if check.button(t("set.catalog.check")):
+            with database(db_path) as db:
+                st.write(check_catalog(db))
+        with database(db_path) as db:
+            checks = pd.read_sql_query("SELECT checked_at, model_id, status FROM catalog_checks "
+                                       "ORDER BY id DESC LIMIT 10", db)
+        if not checks.empty:
+            st.caption(t("set.catalog.log"))
+            st.dataframe(checks, hide_index=True)
+        st.divider()
+    st.markdown(f"**{t('set.evidence')}**")
+    st.caption(t("set.evidence.caption"))
+    model = st.selectbox(t("set.evidence.model"), registry.index, key="public-evidence-model")
+    version = st.text_input(t("set.evidence.version"), str(registry.at[model, "version"]),
+                            key=f"public-version-{model}")
+    environment = st.text_input(t("set.evidence.environment"), str(registry.at[model, "environment"]),
+                                key=f"public-environment-{model}")
+    category = st.selectbox(t("set.evidence.category"), CATEGORIES, key="public-evidence-category",
+                            format_func=lambda value: label("cat", value))
+    url = st.text_input(t("set.evidence.url"))
+    samples = st.number_input(t("set.evidence.samples"), min_value=10, max_value=1_000_000, value=10)
+    successes = st.number_input(t("set.evidence.successes"), min_value=0, max_value=samples)
+    reviewed = st.checkbox(t("set.evidence.reviewed"))
+    if st.button(t("set.evidence.save"), disabled=not reviewed):
+        try:
+            with database(db_path) as db:
+                save_public_evidence(db, registry, model=model, version=version, environment=environment,
+                                     category=category, url=url, successes=successes, samples=samples)
+        except ValueError as problem:
+            st.error(error(problem))
+        else:
+            st.rerun()
+    if public_rows:
+        st.dataframe(pd.DataFrame(public_rows.values()), hide_index=True)

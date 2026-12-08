@@ -1,0 +1,387 @@
+"""Interface text in Chinese (default) and English.
+
+t("key", **values) returns the string for the language chosen in the sidebar. ROUTER_LANG=en|zh sets
+the default. Keys missing from the active language fall back to English, then to the key itself.
+"""
+import os
+import re
+
+LANGUAGES = {"zh": "中文", "en": "English"}
+STATE_KEY = "lang"
+
+STRINGS = {
+    # ---------------------------------------------------------------- shell & navigation
+    "app.title": {"zh": "AI Optimizer", "en": "AI Optimizer"},
+    "lang.label": {"zh": "语言 / Language", "en": "Language / 语言"},
+    "nav.label": {"zh": "导航", "en": "Navigation"},
+    "nav.more": {"zh": "更多工具", "en": "More tools"},
+    "page.Recommend": {"zh": "推荐", "en": "Recommend"},
+    "page.My Usage": {"zh": "我的用量", "en": "My Usage"},
+    "page.Models": {"zh": "模型", "en": "Models"},
+    "page.Settings": {"zh": "设置", "en": "Settings"},
+    "page.New Task": {"zh": "高级路由", "en": "Advanced routing"},
+    "page.Batch Optimization": {"zh": "批量优化", "en": "Batch Optimization"},
+    "page.History": {"zh": "历史记录", "en": "History"},
+    "page.Insights": {"zh": "洞察", "en": "Insights"},
+    "page.Research": {"zh": "研究结果", "en": "Research"},
+    "page.AI Usage": {"zh": "AI 用量", "en": "AI Usage"},
+    "hosted.banner": {"zh": "这是试用版，数据只保存在本次会话里，请勿输入敏感信息。",
+                      "en": "Trial version: your data is kept only for this browser session. Do not enter sensitive information."},
+    "migrated": {"zh": "你的历史数据已从 {legacy} 复制到 {target}，旧文件仍保留。",
+                 "en": "Your history was copied from {legacy} to {target}. The old file was kept."},
+    "bridge.busy": {"zh": "浏览器桥接端口 {port} 已被占用，Chrome 插件暂时无法连接。请关闭单独运行的 "
+                          "`python -m src.collectors.browser_bridge` 窗口或另一个 AI Optimizer，然后刷新页面。",
+                    "en": "Browser bridge port {port} is already in use, so Chrome cannot connect. Close any "
+                          "`python -m src.collectors.browser_bridge` window or other copy of AI Optimizer, then reload."},
+    "demo.launch": {"zh": "启动离线 Demo", "en": "Launch offline Demo"},
+    "demo.open": {"zh": "打开 Demo", "en": "Open Demo"},
+    "demo.unsupported_hosted": {"zh": "离线 Demo 需要在你自己的电脑上运行，请在本地安装后使用。",
+                                "en": "The offline demo runs on your own computer. Install the app locally to try it."},
+    "demo.unsupported_missing": {"zh": "安装目录中缺少 run.py，无法启动 Demo。",
+                                 "en": "run.py is missing from this installation."},
+    "demo.symlink": {"zh": "请使用普通的独立 Demo 数据库文件。", "en": "Use a regular, isolated demo database."},
+
+    # ---------------------------------------------------------------- onboarding tip bar
+    "onb.title": {"zh": "第一次使用？", "en": "First time here?"},
+    "onb.0": {"zh": "直接在下面描述任务就能拿到推荐。也可以花 30 秒了解怎么连接你的 AI 工具。",
+              "en": "Describe a task below to get a recommendation right away, or take 30 seconds to see how to connect your AI tools."},
+    "onb.1": {"zh": "你平时用哪些 AI 工具？", "en": "Which AI tools do you use?"},
+    "onb.2": {"zh": "拿到第一次推荐后，可以在「设置 → 连接工具」里连接浏览器和本地日志。",
+              "en": "After your first recommendation, connect your browser and local logs in Settings → Connect tools."},
+    "onb.3": {"zh": "任务只在本机处理。在你明确启用某个来源之前，不会采集任何数据。",
+              "en": "Your task is processed locally. Collection stays off until you explicitly enable a source."},
+    "onb.start": {"zh": "开始使用", "en": "Start using"},
+    "onb.next": {"zh": "下一步", "en": "Continue"},
+    "onb.finish": {"zh": "完成", "en": "Done"},
+    "onb.demo": {"zh": "试用 Demo", "en": "Try Demo"},
+    "onb.skip": {"zh": "跳过，不再提示", "en": "Skip setup"},
+
+    # ---------------------------------------------------------------- recommend
+    "rec.tagline": {"zh": "描述你要做的事，我们推荐最合适、最省钱的 AI 模型。",
+                    "en": "Describe what you want to do and we'll recommend the best-value AI model."},
+    "rec.examples": {"zh": "试试这些例子：", "en": "Try an example:"},
+    "rec.ex.code": {"zh": "写代码", "en": "Write code"},
+    "rec.ex.email": {"zh": "写邮件", "en": "Write an email"},
+    "rec.ex.math": {"zh": "解数学题", "en": "Solve a math problem"},
+    "rec.ex.code.text": {"zh": "帮我修复这个 Python 函数的 bug，它按月份汇总销售额时结果不对。",
+                         "en": "Fix the bug in this Python function that groups sales by month."},
+    "rec.ex.email.text": {"zh": "帮我写一封给教授的邮件，请求把作业截止日期延后两天。",
+                          "en": "Write an email to my professor asking for a two-day extension on the assignment."},
+    "rec.ex.math.text": {"zh": "帮我解一道概率题：掷两颗骰子，点数之和为 7 的概率是多少？",
+                         "en": "Solve this probability problem: what is the chance that two dice sum to 7?"},
+    "rec.demo_example": {"zh": "载入示例任务", "en": "Load example task"},
+    "rec.task": {"zh": "你想完成什么？", "en": "What do you want to accomplish?"},
+    "rec.placeholder": {"zh": "例如：帮我检查这份项目计划有哪些风险……",
+                        "en": "Help me check this project plan for risks…"},
+    "rec.priority": {"zh": "优先考虑", "en": "Priority"},
+    "prio.Balanced": {"zh": "均衡", "en": "Balanced"},
+    "prio.Best Quality": {"zh": "质量最好", "en": "Best Quality"},
+    "prio.Lowest Cost": {"zh": "最便宜", "en": "Lowest Cost"},
+    "rec.advanced": {"zh": "高级选项", "en": "Advanced Options"},
+    "rec.budget": {"zh": "每个任务的预算上限（美元）", "en": "Maximum budget (USD)"},
+    "rec.budget.help": {"zh": "单个任务预估费用的上限。费用按输入长度和 500 个输出 token 估算，不含工具调用和重试。",
+                        "en": "Upper limit on one task's estimated cost, using the input length and 500 output tokens. Tool calls and retries are excluded."},
+    "rec.budget.explain": {"zh": "预算 = 单个任务的预估费用上限。默认 $0.01；嫌推荐太少时可以调高。",
+                           "en": "Budget = the most one task may cost. Default $0.01; raise it if nothing qualifies."},
+    "rec.floor": {"zh": "最低质量要求", "en": "Minimum estimated quality"},
+    "rec.floor.help": {"zh": "原术语：quality floor。质量分是同类题目中答对的比例（0–1）。",
+                       "en": "Also called the quality floor. Quality is the share of similar tasks answered correctly (0–1)."},
+    "rec.floor.explain": {"zh": "质量 {floor:.2f} ≈ 历史上同类题目约 {pct:.0%} 能答对的水平。",
+                          "en": "Quality {floor:.2f} ≈ models that historically got about {pct:.0%} of similar tasks right."},
+    "rec.source": {"zh": "证据来源", "en": "Evidence"},
+    "src.Automatic": {"zh": "自动", "en": "Automatic"},
+    "src.Current models": {"zh": "仅当前模型", "en": "Current models"},
+    "src.Benchmark preview": {"zh": "历史基准数据", "en": "Historical benchmark data"},
+    "rec.source.help": {"zh": "「历史基准数据」原术语为 RouterBench replay：用 2023–2024 年的公开基准结果估算，模型可能已下线。",
+                        "en": "Historical benchmark data (RouterBench replay) uses 2023–2024 public benchmark results; those models may be retired."},
+    "rec.more_constraints": {"zh": "需要容量、推理模式、隐私、工具或批量约束时，请用「更多工具 → 高级路由」。",
+                             "en": "For capacity, reasoning, privacy, tools or batch constraints, use More tools → Advanced routing."},
+    "rec.submit": {"zh": "推荐", "en": "Recommend"},
+    "rec.spinner": {"zh": "正在寻找合适的模型……", "en": "Finding an eligible model…"},
+    "rec.category": {"zh": "识别出的任务类型", "en": "Detected task type"},
+    "rec.category.help": {"zh": "识别不对？换一个类型会自动重新推荐。", "en": "Wrong? Pick another type and the recommendation updates."},
+    "rec.category.unsure": {"zh": "不太确定这是什么类型的任务，先按「通用」处理，请确认或修改。",
+                            "en": "Not sure what kind of task this is, so it is treated as General. Please confirm or change it."},
+    "cat.math": {"zh": "数学", "en": "Math"},
+    "cat.code": {"zh": "编程", "en": "Code"},
+    "cat.knowledge": {"zh": "知识问答", "en": "Knowledge"},
+    "cat.reasoning": {"zh": "逻辑推理", "en": "Reasoning"},
+    "cat.general": {"zh": "通用写作", "en": "General"},
+    "rec.badge": {"zh": "推荐", "en": "RECOMMENDATION"},
+    "rec.badge_hist": {"zh": "历史基准，非当前可用模型", "en": "HISTORICAL BENCHMARK · NOT A CURRENT MODEL"},
+    "rec.why": {"zh": "在你的预算和质量要求内，它在「{priority}」上排名最高。",
+                "en": "It fits your limits and ranks highest for {priority}."},
+    "rec.cost": {"zh": "预估成本", "en": "Estimated cost"},
+    "rec.quality": {"zh": "预估质量", "en": "Estimated quality"},
+    "rec.go": {"zh": "去使用", "en": "Open AI provider"},
+    "rec.go.help": {"zh": "在提供商页面选择对应的模型（如果有）。", "en": "Choose the exact model on the provider if available."},
+    "rec.hist_note": {"zh": "这是 2023–2024 年基准数据里的模型，今天可能已经无法使用。下面是当前目录里可以替代的模型。",
+                      "en": "This model comes from 2023–2024 benchmark data and may no longer be available. Current catalog alternatives are listed below."},
+    "rec.current_alts": {"zh": "当前目录中的替代模型", "en": "Current catalog alternatives"},
+    "rec.current_alts.none": {"zh": "当前目录里暂时没有这一类型的可用模型。", "en": "No current catalog model is listed for this task type."},
+    "rec.current_alts.note": {"zh": "这些模型还没有这一类型的评测分数，所以不能正式推荐。补充评测证据后就能参与推荐。",
+                              "en": "These models have no scores for this task type yet, so they cannot be recommended formally. Add evidence to include them."},
+    "rec.add_evidence": {"zh": "去设置里补充评测证据", "en": "Add evaluation evidence in Settings"},
+    "rec.feedback": {"zh": "这次用得怎么样？", "en": "How did it go?"},
+    "rate.Good": {"zh": "好", "en": "Good"},
+    "rate.Okay": {"zh": "一般", "en": "Okay"},
+    "rate.Poor": {"zh": "差", "en": "Poor"},
+    "rec.feedback.saved": {"zh": "已保存，之后的推荐会参考这次反馈。", "en": "Result saved. Future recommendations can use this feedback."},
+    "rec.details": {"zh": "证据详情", "en": "Evidence details"},
+    "rec.details.text": {"zh": "依据：{evidence} · 类型：{category} · 难度：{difficulty}",
+                         "en": "Basis: {evidence} · Type: {category} · Difficulty: {difficulty}"},
+    "rec.details.count": {"zh": "证据数量：{count}", "en": "Evidence count: {count}"},
+    "difficulty.standard": {"zh": "普通", "en": "Standard"},
+    "difficulty.complex": {"zh": "复杂", "en": "Complex"},
+    "rec.alternatives": {"zh": "备选模型", "en": "View alternatives"},
+    "rec.alternatives.none": {"zh": "在当前限制下没有其他模型。", "en": "No other configuration meets the current limits."},
+    "col.model": {"zh": "模型", "en": "Model"},
+    "col.quality": {"zh": "质量", "en": "Quality"},
+    "col.cost": {"zh": "预估成本", "en": "Est. cost"},
+    "col.evidence": {"zh": "依据", "en": "Evidence"},
+    "rec.copy": {"zh": "复制 prompt", "en": "Copy prompt"},
+    "rec.save": {"zh": "保存推荐", "en": "Save recommendation"},
+    "rec.saved": {"zh": "推荐已保存到历史记录。", "en": "Recommendation saved to History."},
+    "rec.record": {"zh": "记录实际结果（用了别的模型？）", "en": "Record result"},
+    "rec.record.caption": {"zh": "给你实际用的模型打分。历史基准模型今天可能已经用不了。",
+                           "en": "Rate the model you actually used. Historical previews may not be available today."},
+    "rec.record.model": {"zh": "实际使用的模型", "en": "Model used"},
+    "rec.record.rating": {"zh": "效果如何？", "en": "How did it go?"},
+    "rec.record.save": {"zh": "保存结果", "en": "Save result"},
+    "rec.record.missing": {"zh": "请选择你实际使用的模型。", "en": "Choose the model you used."},
+    "basis.Your rated outcomes": {"zh": "你的评分记录", "en": "Your rated outcomes"},
+    "basis.Reviewed public benchmark": {"zh": "已审核的公开评测", "en": "Reviewed public benchmark"},
+    "basis.Historical RouterBench predictions": {"zh": "历史基准预测", "en": "Historical benchmark predictions"},
+
+    # ---------------------------------------------------------------- no result
+    "none.budget": {"zh": "预算不够：有模型达到质量要求，但预估费用都超过了你的预算。",
+                    "en": "Budget too low: some models meet the quality bar, but all cost more than your budget."},
+    "none.quality": {"zh": "质量要求太高：在预算内的模型，预估质量都低于你设的门槛。",
+                     "en": "Quality bar too high: the models within budget are all estimated below your minimum quality."},
+    "none.budget_and_quality": {"zh": "预算和质量要求同时太严：没有模型既够便宜又够好。",
+                                "en": "Budget and quality bar are both too strict: no model is both cheap enough and good enough."},
+    "none.no_evidence": {"zh": "缺少当前模型的数据：当前目录里的模型还没有这一类型的评分或评测证据。",
+                         "en": "Missing data for current models: no current model has ratings or evaluation evidence for this task type yet."},
+    "none.needs_tools": {"zh": "需要联网或文件工具：这个任务需要 {tools}，但没有已验证支持这些工具的模型。",
+                         "en": "Needs web or file tools: this task needs {tools}, and no model with verified support for them is available."},
+    "none.solver": {"zh": "优化器没能给出可行的模型。", "en": "The optimizer could not return a feasible model."},
+    "none.kept": {"zh": "你的限制没有被自动放宽。可以点下面的按钮带着新参数重试。",
+                  "en": "Your limits were not relaxed automatically. Use a button below to retry with new settings."},
+    "retry.budget": {"zh": "预算提高到 ${value:.2f} 重试", "en": "Raise budget to ${value:.2f} and retry"},
+    "retry.quality": {"zh": "质量要求降到 {value:.2f} 重试", "en": "Lower quality bar to {value:.2f} and retry"},
+    "retry.benchmark": {"zh": "用历史基准看看", "en": "Try historical benchmark data"},
+    "retry.models": {"zh": "到「模型」页查看各模型支持的工具。", "en": "See which tools each model supports on the Models page."},
+
+    # ---------------------------------------------------------------- my usage
+    "usage.period": {"zh": "时间段", "en": "Period"},
+    "period.Today": {"zh": "今天", "en": "Today"},
+    "period.Last 7 days": {"zh": "最近 7 天", "en": "Last 7 days"},
+    "period.Last 30 days": {"zh": "最近 30 天", "en": "Last 30 days"},
+    "period.All time": {"zh": "全部", "en": "All time"},
+    "metric.Recorded activities": {"zh": "记录次数", "en": "Recorded activities"},
+    "metric.Measured tokens": {"zh": "实测 token", "en": "Measured tokens"},
+    "metric.Estimated tokens": {"zh": "估算 token", "en": "Estimated tokens"},
+    "metric.Actual cost": {"zh": "实际费用", "en": "Actual cost"},
+    "metric.Estimated cost": {"zh": "估算费用", "en": "Estimated cost"},
+    "metric.Unavailable": {"zh": "暂无", "en": "Unavailable"},
+    "usage.empty": {"zh": "这个时间段还没有用量记录。下一步可以：", "en": "No activity in this period yet. Next steps:"},
+    "usage.empty.connect": {"zh": "去设置连接工具", "en": "Connect a tool in Settings"},
+    "usage.empty.recommend": {"zh": "先做一次推荐", "en": "Get a recommendation first"},
+    "usage.empty.import": {"zh": "导入用量文件", "en": "Import a usage file"},
+    "usage.over_time": {"zh": "每天的使用次数", "en": "Activity over time"},
+    "usage.by_model": {"zh": "按模型", "en": "By model"},
+    "usage.by_task": {"zh": "按任务类型", "en": "By task"},
+    "usage.cost_by_model": {"zh": "按模型统计费用", "en": "Cost by model"},
+    "usage.unknown": {"zh": "未知", "en": "Unknown"},
+    "usage.uncategorized": {"zh": "未分类", "en": "Uncategorized"},
+    "usage.note": {"zh": "实测和估算的数字分开显示；缺失的用量或账单显示为「暂无」。",
+                   "en": "Measured and estimated numbers are shown separately. Missing usage or billing is shown as unavailable."},
+    "usage.export_html": {"zh": "导出报告（HTML）", "en": "Export report (HTML)"},
+    "usage.export_data": {"zh": "导出明细数据", "en": "Export activity data"},
+    "usage.download_csv": {"zh": "下载 CSV", "en": "Download CSV"},
+
+    # ---------------------------------------------------------------- settings
+    "set.connect": {"zh": "连接工具", "en": "Connect tools"},
+    "set.chrome": {"zh": "Chrome 插件", "en": "Chrome extension"},
+    "set.chrome.saved": {"zh": "Chrome 已配对。本地桥接会随应用一起启动。", "en": "Chrome pairing saved. The local bridge starts with this app."},
+    "set.chrome.paste": {"zh": "把这个配对码粘贴到插件的 Settings 里，请勿泄露。", "en": "Paste this code into the extension’s Settings. Keep it private."},
+    "set.chrome.disconnect": {"zh": "断开 Chrome", "en": "Disconnect Chrome"},
+    "set.chrome.load": {"zh": "在 Chrome 开发者模式中加载 extensions/chrome 文件夹。", "en": "Load the extension from the extensions/chrome folder in Chrome Developer mode."},
+    "set.chrome.id": {"zh": "插件 ID（Extension ID）", "en": "Extension ID"},
+    "set.chrome.id.help": {"zh": "从插件的 Settings 里复制。", "en": "Copy the ID shown in the extension’s Settings."},
+    "set.chrome.create": {"zh": "生成配对码", "en": "Create pairing code"},
+    "set.logs": {"zh": "本地日志", "en": "Local logs"},
+    "set.logs.caption": {"zh": "选择一个具体的 JSONL 文件或专用日志文件夹。只保存元数据。保存来源并同步后才开始采集。",
+                         "en": "Select a specific JSONL file or dedicated log folder. Only metadata is stored. Collection starts when you save the source and sync."},
+    "set.logs.path": {"zh": "授权的日志路径", "en": "Authorized log path"},
+    "set.logs.enable": {"zh": "启用此来源", "en": "Enable source"},
+    "set.logs.learn": {"zh": "在本机分析任务文本并保留派生特征", "en": "Analyze task text locally and retain derived features"},
+    "set.logs.save": {"zh": "保存来源", "en": "Save source"},
+    "set.logs.bad_path": {"zh": "请选择一个已存在的专用日志文件夹或 JSONL 文件。", "en": "Select an existing dedicated log folder or JSONL file."},
+    "set.logs.preview": {"zh": "预览已保存的来源", "en": "Preview saved source"},
+    "set.logs.preview.empty": {"zh": "第一个日志文件里没有包含用量的记录。", "en": "No usage-bearing records in the first log file."},
+    "set.logs.sync": {"zh": "同步已启用的来源", "en": "Sync enabled sources"},
+    "set.logs.rebuild": {"zh": "重建已启用来源的游标", "en": "Rebuild enabled source cursors"},
+    "set.logs.rebuilt": {"zh": "游标已清空。已删除的事件不会被重新导入。", "en": "Cursors cleared. Deleted event IDs remain blocked."},
+    "set.logs.no_background": {"zh": "暂不支持后台同步（`python run.py sync enable` 目前只支持 macOS），可以随时手动点「同步已启用的来源」。",
+                               "en": "Background sync (`python run.py sync enable`) is only available on macOS for now. Click Sync enabled sources whenever you want to import new usage."},
+    "set.logs.background": {"zh": "需要定时同步时，在项目目录运行 `python run.py sync enable`（macOS）。",
+                            "en": "For automatic syncing, run `python run.py sync enable` in the project folder (macOS)."},
+    "set.data": {"zh": "数据管理", "en": "Data management"},
+    "set.data.export": {"zh": "导出用量元数据", "en": "Export usage metadata"},
+    "set.data.empty": {"zh": "还没有用量记录。", "en": "No usage recorded yet."},
+    "set.data.source": {"zh": "要删除的用量来源", "en": "Usage source to delete"},
+    "set.data.all": {"zh": "全部", "en": "All"},
+    "set.data.event": {"zh": "只删除这一条（可选）", "en": "Delete only this event (optional)"},
+    "set.data.use_dates": {"zh": "限定 UTC 日期范围", "en": "Restrict to a UTC date range"},
+    "set.data.dates": {"zh": "UTC 日期范围（包含两端）", "en": "UTC date range (both endpoints included)"},
+    "set.data.confirm": {"zh": "确认删除所选用量", "en": "Confirm deletion of the selected usage"},
+    "set.data.delete": {"zh": "删除所选用量", "en": "Delete selected usage"},
+    "set.data.both_dates": {"zh": "请选择起止两个日期。", "en": "Select both date endpoints."},
+    "set.catalog": {"zh": "模型目录", "en": "Model catalog"},
+    "set.catalog.caption": {"zh": "从 OpenAI、Google、Anthropic、DeepSeek 官网核对 5 个条目，其余条目人工维护。",
+                            "en": "Checks five entries on official OpenAI, Google, Anthropic and DeepSeek pages. Other entries are maintained manually."},
+    "set.catalog.schedule": {"zh": "后台检查频率", "en": "Background catalog check"},
+    "sched.Off": {"zh": "关闭", "en": "Off"},
+    "sched.Daily": {"zh": "每天", "en": "Daily"},
+    "sched.Weekly": {"zh": "每周", "en": "Weekly"},
+    "set.catalog.save": {"zh": "保存检查计划", "en": "Save update schedule"},
+    "set.catalog.saved_mac": {"zh": "已保存。启用 macOS 后台同步后会按计划检查。", "en": "Saved. Scheduled checks run when the optional macOS background sync is enabled."},
+    "set.catalog.saved_other": {"zh": "已保存。这个系统暂不支持后台同步，请用「立即检查」。", "en": "Saved. Background sync is not available on this system yet. Use Check public catalog now."},
+    "set.catalog.check": {"zh": "立即检查公开目录", "en": "Check public catalog now"},
+    "set.catalog.log": {"zh": "最近的检查记录", "en": "Recent checks"},
+    "set.evidence": {"zh": "补充已审核的公开评测证据", "en": "Add reviewed public quality evidence"},
+    "set.evidence.caption": {"zh": "填入某个具体配置可比较的二元（通过/失败）评测结果。没有个人证据时，应用使用保守的 Wilson 下界。",
+                             "en": "Enter comparable binary pass/fail results for an exact configuration. The app uses a conservative Wilson score when personal evidence is unavailable."},
+    "set.evidence.model": {"zh": "模型", "en": "Evidence model"},
+    "set.evidence.version": {"zh": "评测中报告的版本", "en": "Version reported in the evaluation"},
+    "set.evidence.environment": {"zh": "评测中报告的运行环境", "en": "Environment reported in the evaluation"},
+    "set.evidence.category": {"zh": "评测的任务类型", "en": "Evaluated category"},
+    "set.evidence.url": {"zh": "公开评测结果链接", "en": "Public benchmark results URL"},
+    "set.evidence.samples": {"zh": "二元结果数量", "en": "Binary outcomes"},
+    "set.evidence.successes": {"zh": "成功数量", "en": "Successful outcomes"},
+    "set.evidence.reviewed": {"zh": "我已核对来源、具体配置和结果定义", "en": "I checked the source, exact configuration and outcome definition"},
+    "set.evidence.save": {"zh": "保存证据", "en": "Save reviewed evidence"},
+    "set.personal": {"zh": "个性化", "en": "Personalization"},
+    "set.personal.caption": {"zh": "控制你的评分对推荐的影响有多大。", "en": "Control how much your own ratings affect recommendations."},
+    "prefs.title": {"zh": "学习偏好", "en": "Learning preferences"},
+    "prefs.half_life": {"zh": "反馈半衰期（天）", "en": "Feedback half-life (days)"},
+    "prefs.half_life.help": {"zh": "越早的评分权重越低；过了这么多天，权重减半。", "en": "Older ratings count less; after this many days a rating counts half."},
+    "prefs.prior": {"zh": "基准先验权重", "en": "Benchmark prior weight"},
+    "prefs.prior.help": {"zh": "相当于多少条个人评分的基准数据。数值越大，个人评分影响越小。", "en": "How many personal ratings the benchmark is worth. Higher means your ratings move estimates less."},
+    "set.danger": {"zh": "危险操作", "en": "Danger zone"},
+    "set.danger.confirm": {"zh": "确认删除全部用量并暂停所有来源", "en": "Confirm deletion and pause of all usage sources"},
+    "set.danger.delete": {"zh": "删除全部用量元数据", "en": "Delete usage metadata"},
+    "set.demo": {"zh": "Demo 模式下不能使用实时日志来源。", "en": "Live log sources are disabled in Demo Mode."},
+
+    # ---------------------------------------------------------------- advanced routing terms (B5)
+    "route.mode": {"zh": "用哪种数据估算", "en": "Evidence used for estimates"},
+    "route.mode.help": {"zh": "原术语：RouterBench text ML（按任务文本预测）、RouterBench replay（历史基准数据）、"
+                              "API catalog + personal ratings（当前模型目录 + 个人评分）。",
+                        "en": "Original terms: RouterBench text ML, RouterBench replay, API catalog + personal ratings."},
+    "route.replay.info": {"zh": "历史基准数据：用 11 个历史模型配置在基准题上的实际表现和费用来估算。",
+                          "en": "Historical benchmark data: estimates use how 11 historical model configurations performed, and what they cost, on benchmark tasks."},
+    "route.catalog.info": {"zh": "正式分配只使用具体模型的个人评分，或已审核的公开二元评测证据。",
+                           "en": "Formal assignments use exact-model personal ratings or reviewed public binary outcome evidence."},
+    "route.deadline": {"zh": "大多数请求的耗时上限（秒，0 = 不限）", "en": "Time limit for most requests (seconds, 0 = no limit)"},
+    "route.deadline.help": {"zh": "原术语：p90 call duration，即 90% 的调用能在这个时间内完成。",
+                            "en": "Original term: p90 call duration, the time within which 90% of calls finish."},
+    "route.score": {"zh": "达标分数", "en": "Qualifying score"},
+    "route.score.help": {"zh": "「达标分数」原术语为 Eligibility score：用于判断是否达到质量门槛的分数（启用保守下界时为下界）。",
+                         "en": "Qualifying score (originally Eligibility score): the score compared with the quality floor; the lower bound when conservative bounds are on."},
+
+    # ---------------------------------------------------------------- other pages: empty states
+    "history.empty": {"zh": "还没有个人评分。下一步可以：", "en": "Cold start · No personal ratings recorded. Next steps:"},
+    "insights.empty": {"zh": "还没有足够的反馈来比较模型。下一步可以：", "en": "Record explicit outcomes to compare models within a category. Next steps:"},
+    "goto.history": {"zh": "去历史记录打分", "en": "Rate results in History"},
+}
+
+# Plain-language names for the routing modes (B5). The original terms stay in the help text.
+ROUTING_MODES = {
+    "RouterBench text ML": {"zh": "按任务文本预测（历史基准）", "en": "Predict from task text (historical benchmark)"},
+    "RouterBench replay": {"zh": "历史基准数据", "en": "Historical benchmark data"},
+    "API catalog + personal ratings": {"zh": "当前模型目录 + 个人评分", "en": "Current catalog + your ratings"},
+}
+
+# English messages raised by the core modules, shown translated in the interface.
+ERRORS_ZH = {
+    "Enter one task, up to 6,000 characters.": "请输入一个任务，最多 6000 个字符。",
+    "Choose an available recommendation option.": "请选择可用的推荐选项。",
+    "Paste the 32-letter ID shown by Chrome.": "请粘贴 Chrome 显示的 32 位字母 ID。",
+    "Use a public HTTPS evidence URL.": "请使用公开的 HTTPS 评测链接。",
+    "Evidence must match the exact model, version and execution environment.": "证据必须与具体的模型、版本和运行环境一致。",
+    "Provide at least ten labeled binary outcomes for a supported category.": "请为支持的任务类型提供至少 10 个二元结果。",
+    "The start date must precede the end date.": "开始日期必须早于结束日期。",
+    "Select an existing backup.": "请选择一个已存在的备份。",
+    "Recovery requires a new destination. The active database is preserved.": "恢复需要一个新的目标文件，当前数据库保持不变。",
+    "The backup failed integrity validation.": "备份没有通过完整性校验。",
+    "The selected task does not exist.": "所选任务不存在。",
+    "The usage event is missing or already linked.": "该用量记录不存在或已经关联。",
+    "Provide a nonempty CSV or a JSON array.": "请提供非空的 CSV 或 JSON 数组。",
+    "Every usage event needs an ISO 8601 timestamp with timezone.": "每条用量记录都需要带时区的 ISO 8601 时间戳。",
+    "Timestamps need a timezone.": "时间戳需要包含时区。",
+    "Metadata labels and identifiers must be strings.": "元数据标签和标识必须是字符串。",
+    "Token measurement must be measured or estimated.": "token 计量方式必须是 measured 或 estimated。",
+    "Quality must be in [0, 1] and success must be 0 or 1.": "质量必须在 0 到 1 之间，success 必须是 0 或 1。",
+    "Mark quality as observed or user_rating.": "请把质量标记为 observed 或 user_rating。",
+    "Use known categories, exact model IDs and scores from 0 to 1.": "请使用已知的任务类型、准确的模型 ID 和 0 到 1 之间的分数。",
+    "Unknown update schedule.": "未知的检查计划。",
+    "Enter 1 to 100 tasks.": "请输入 1 到 100 个任务。",
+    "Reset requires the isolated demo database.": "重置只能用于独立的 Demo 数据库。",
+}
+ERROR_PATTERNS_ZH = [
+    (re.compile(r"^(\w+) must be a nonnegative integer\.$"), "{0} 必须是非负整数。"),
+    (re.compile(r"^(\w+) must be finite and nonnegative\.$"), "{0} 必须是有限的非负数。"),
+]
+
+
+def _session():
+    try:
+        import streamlit as st
+        return st.session_state
+    except Exception:  # pragma: no cover - outside Streamlit
+        return {}
+
+
+def default_language():
+    value = os.environ.get("ROUTER_LANG", "zh").lower()
+    return value if value in LANGUAGES else "zh"
+
+
+def lang():
+    try:
+        value = _session().get(STATE_KEY)
+    except Exception:
+        value = None
+    return value if value in LANGUAGES else default_language()
+
+
+def t(key, **values):
+    entry = STRINGS.get(key)
+    text = key if entry is None else entry.get(lang()) or entry.get("en") or key
+    return text.format(**values) if values else text
+
+
+def label(prefix, value):
+    """Translate an option value such as a page key, priority or category; unknown values pass through."""
+    key = f"{prefix}.{value}"
+    return t(key) if key in STRINGS else str(value)
+
+
+def routing_mode(value):
+    entry = ROUTING_MODES.get(value)
+    return entry.get(lang(), value) if entry else value
+
+
+def error(message):
+    """Translate an error raised by the core modules."""
+    message = str(message)
+    if lang() != "zh":
+        return message
+    if message in ERRORS_ZH:
+        return ERRORS_ZH[message]
+    for pattern, template in ERROR_PATTERNS_ZH:
+        match = pattern.match(message)
+        if match:
+            return template.format(*match.groups())
+    return message

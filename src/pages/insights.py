@@ -2,6 +2,9 @@
 import pandas as pd
 import streamlit as st
 
+from src.i18n import t
+from src.navigation import next_steps
+
 
 def render(ctx):
     usage = ctx.state.usage
@@ -9,7 +12,8 @@ def render(ctx):
     evidence = ctx.prefs.evidence
     st.subheader("Personal outcome evidence")
     if evidence.empty:
-        st.info("Record explicit outcomes in History to compare models within a category.")
+        st.info(t("insights.empty"))
+        next_steps((t("usage.empty.recommend"), "Recommend"), (t("goto.history"), "History"))
     else:
         insights = evidence.assign(weighted_quality=evidence["total"] / evidence["weight"])
         range_dates = pd.to_datetime(feedback["timestamp"], utc=True, errors="coerce", format="mixed")

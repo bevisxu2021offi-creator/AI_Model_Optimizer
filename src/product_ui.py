@@ -1,4 +1,4 @@
-"""Streamlit user-facing flows for V3.1."""
+"""Streamlit user-facing flows: onboarding tip, quick recommendation, My Usage and Chrome pairing."""
 import json
 import sqlite3
 import subprocess
@@ -12,16 +12,23 @@ import streamlit as st
 
 from src.browser_pairing import BrowserBridge, clear_pairing, pairing
 from src.collectors.base import database
-from src.config import BRIDGE_PORT, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_PORT, DEMO_TASKS_PATH, RATING_SCORES
+from src.config import (BRIDGE_PORT, CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_PORT, DEMO_TASKS_PATH,
+                        RATING_SCORES, RETRY_BUDGET, RETRY_QUALITY_FLOOR)
 from src.decisions import save_recommendation
 from src.hosting import demo_launch_supported
+from src.i18n import error, label, t
+from src.navigation import go, next_steps
 from src.quick_recommend import PRIORITIES, recommendation
 from src.state import load_registry
 from src.usage_report import PERIODS, display, html_report, metrics, window
 
 TOOLS = ["ChatGPT", "Claude", "Gemini", "Claude Code", "Codex", "Gemini CLI"]
-BRIDGE_BUSY = (f"Browser bridge port {BRIDGE_PORT} is already in use, so Chrome cannot connect. "
-               "Close any `python -m src.collectors.browser_bridge` window or other copy of AI Optimizer, then reload.")
+SOURCES = ["Automatic", "Current models", "Benchmark preview"]
+EXAMPLES = ["code", "email", "math"]
+
+
+def bridge_busy():
+    return t("bridge.busy", port=BRIDGE_PORT)
 
 
 @st.cache_resource
@@ -33,24 +40,24 @@ def connect_browser(path):
     bridge = cached_bridge(path)
     saved = pairing(path)
     if saved:
-        st.caption("Chrome pairing saved. The local bridge starts with this app.")
+        st.caption(t("set.chrome.saved"))
         st.code(saved[1], language=None)
-        st.caption("Paste this code into the extension’s Settings. Keep it private.")
-        if st.button("Disconnect Chrome"):
+        st.caption(t("set.chrome.paste"))
+        if st.button(t("set.chrome.disconnect")):
             bridge.stop()
             clear_pairing(path)
             st.rerun()
     else:
-        st.caption("Load the extension from the extensions/chrome folder in Chrome Developer mode.")
+        st.caption(t("set.chrome.load"))
         with st.form("browser-pairing"):
-            extension = st.text_input("Extension ID", help="Copy the ID shown in the extension’s Settings.")
-            if st.form_submit_button("Create pairing code"):
+            extension = st.text_input(t("set.chrome.id"), help=t("set.chrome.id.help"))
+            if st.form_submit_button(t("set.chrome.create")):
                 try:
                     bridge.start(pairing(path, extension))
                 except OSError:
-                    st.error(BRIDGE_BUSY)
-                except ValueError as error:
-                    st.error(str(error))
+                    st.error(bridge_busy())
+                except ValueError as problem:
+                    st.error(error(problem))
                 else:
                     st.rerun()
 
@@ -70,147 +77,252 @@ def launch_demo():
 
 
 def onboarding(path, hosted=False):
-    st.markdown("## Start here")
+    """The three-step introduction as a dismissible tip bar. It never blocks the recommendation form."""
     stage = st.session_state.get("onboarding", 0)
-    if stage == 0:
-        st.write("Get a model recommendation from local evidence, then connect your tools when you are ready.")
-        if st.button("Start using", type="primary"):
-            st.session_state.onboarding = 1
-            st.rerun()
-        if demo_launch_supported(hosted)[0] and st.button("Try Demo"):
-            launch_demo()
-            st.link_button("Open Demo", f"http://127.0.0.1:{DEMO_PORT}/")
-        if st.button("Skip setup"):
-            onboarding_done(path, finish=True)
-            st.rerun()
-        return
-    if stage == 1:
-        st.multiselect("Which AI tools do you use?", TOOLS, key="setup_tools")
-    elif stage == 2:
-        st.write("You can connect browser tools and local logs in Settings after your first recommendation.")
-        if st.session_state.get("setup_tools"):
+    with st.container(border=True):
+        st.markdown(f"**{t('onb.title')}** {t(f'onb.{stage}')}")
+        if stage == 1:
+            st.multiselect(t("onb.1"), TOOLS, key="setup_tools", label_visibility="collapsed")
+        elif stage == 2 and st.session_state.get("setup_tools"):
             st.caption(", ".join(st.session_state.setup_tools))
-    elif stage == 3:
-        st.write("Your task is processed locally. Collection stays off until you explicitly enable a source.")
-    if st.button("Continue to recommendation" if stage == 3 else "Continue", type="primary"):
-        if stage == 3:
+        primary, demo_column, skip = st.columns([1, 1, 1])
+        start = t("onb.start") if stage == 0 else t("onb.finish") if stage == 3 else t("onb.next")
+        if primary.button(start, key="onb-primary"):
+            if stage == 3:
+                onboarding_done(path, finish=True)
+            else:
+                st.session_state.onboarding = stage + 1
+            st.rerun()
+        if demo_launch_supported(hosted)[0] and demo_column.button(t("onb.demo")):
+            launch_demo()
+            demo_column.link_button(t("demo.open"), f"http://127.0.0.1:{DEMO_PORT}/")
+        if skip.button(t("onb.skip"), key="onb-skip"):
             onboarding_done(path, finish=True)
-        else:
-            st.session_state.onboarding = stage + 1
-        st.rerun()
+            st.rerun()
 
 
-def recommend_page(path, demo=False):
-    if demo and st.button("Load example task"):
+# ---------------------------------------------------------------------------- recommendation
+
+def _fill(text):
+    st.session_state.quick_task = text
+
+
+def _retry(**changes):
+    """Retry buttons: change the form's own widgets, then recommend again on the next run."""
+    for key, value in changes.items():
+        st.session_state[key] = value
+    st.session_state.quick_autorun = True
+
+
+def _category_changed():
+    st.session_state.quick_category_override = st.session_state.quick_category
+    st.session_state.quick_autorun = True
+
+
+def _save_rating(path, result, actual, rating):
+    with database(path) as db:
+        db.execute("""INSERT INTO history(task_id,timestamp,task_category,task_difficulty,
+                   model_recommended,model_used,quality_score) VALUES(?,?,?,?,?,?,?)""",
+                   (str(uuid4()), datetime.now(timezone.utc).isoformat(), result["category"],
+                    result["difficulty"], result["recommendation"]["model"], actual, RATING_SCORES[rating]))
+
+
+def _rate_click(path, result, rating):
+    _save_rating(path, result, result["recommendation"]["model"], rating)
+    st.session_state.quick_rated = rating
+
+
+def _defaults(demo):
+    st.session_state.setdefault("quick_budget", DEFAULT_BUDGET)
+    st.session_state.setdefault("quick_floor", DEFAULT_QUALITY_FLOOR)
+    st.session_state.setdefault("quick_priority", PRIORITIES[0])
+    st.session_state.setdefault("quick_source", SOURCES[0])
+    if demo:
+        st.session_state.quick_source = "Benchmark preview"
+
+
+def recommend_page(path, demo=False, hosted=False, show_onboarding=False):
+    _defaults(demo)
+    st.caption(t("rec.tagline"))
+    if show_onboarding:
+        onboarding(path, hosted)
+    if demo and st.button(t("rec.demo_example")):
         st.session_state.quick_task = json.loads(DEMO_TASKS_PATH.read_text())["Coding"]
-    st.caption("Find the right AI for your next task.")
+    examples = st.columns([1.2, 1, 1, 1])
+    examples[0].caption(t("rec.examples"))
+    for column, name in zip(examples[1:], EXAMPLES):
+        column.button(t(f"rec.ex.{name}"), on_click=_fill, args=(t(f"rec.ex.{name}.text"),), key=f"example-{name}")
     with st.form("quick-recommend"):
-        task = st.text_area("What do you want to accomplish?", key="quick_task",
-                            placeholder="Help me check this project plan for risks…", max_chars=6000)
-        priority = st.radio("Priority", PRIORITIES, horizontal=True)
-        with st.expander("Advanced Options"):
-            budget = st.number_input("Maximum budget (USD)", min_value=0., value=DEFAULT_BUDGET, format="%.6f")
-            floor = st.slider("Minimum estimated quality", 0., 1., DEFAULT_QUALITY_FLOOR, .01)
-            source = st.selectbox("Evidence", ["Automatic", "Current models", "Benchmark preview"],
-                                  disabled=demo, index=2 if demo else 0)
-            st.caption("For capacity, reasoning, privacy, tools or batch constraints, use Advanced routing in More.")
-        submitted = st.form_submit_button("Recommend", type="primary")
+        task = st.text_area(t("rec.task"), key="quick_task", placeholder=t("rec.placeholder"), max_chars=6000)
+        priority = st.radio(t("rec.priority"), PRIORITIES, key="quick_priority", horizontal=True,
+                            format_func=lambda value: label("prio", value))
+        with st.expander(t("rec.advanced")):
+            budget = st.number_input(t("rec.budget"), min_value=0., format="%.6f", key="quick_budget",
+                                     help=t("rec.budget.help"))
+            st.caption(t("rec.budget.explain"))
+            floor = st.slider(t("rec.floor"), 0., 1., step=.01, key="quick_floor", help=t("rec.floor.help"))
+            st.caption(t("rec.floor.explain", floor=floor, pct=floor))
+            source = st.selectbox(t("rec.source"), SOURCES, key="quick_source", disabled=demo,
+                                  format_func=lambda value: label("src", value), help=t("rec.source.help"))
+            st.caption(t("rec.more_constraints"))
+        submitted = st.form_submit_button(t("rec.submit"), type="primary")
+    autorun = st.session_state.pop("quick_autorun", False)
     if submitted:
+        st.session_state.pop("quick_category_override", None)
+    if submitted or autorun:
         st.session_state.pop("quick_result", None)
+        st.session_state.pop("quick_rated", None)
         try:
-            with st.spinner("Finding an eligible model…"):
-                result = recommendation(path, task, priority, budget, floor, source, demo)
-        except (ValueError, OSError, sqlite3.Error) as error:
-            st.error(str(error))
+            with st.spinner(t("rec.spinner")):
+                result = recommendation(path, task, priority, budget, floor, source, demo,
+                                        category=st.session_state.get("quick_category_override"))
+        except (ValueError, OSError, sqlite3.Error) as problem:
+            st.error(error(problem))
         else:
             st.session_state.quick_result = (task, priority, result)
+            st.session_state.quick_category = result["category"]
     if "quick_result" not in st.session_state:
         return
     prompt, chosen_priority, result = st.session_state.quick_result
+    st.selectbox(t("rec.category"), CATEGORIES, key="quick_category", on_change=_category_changed,
+                 format_func=lambda value: label("cat", value), help=t("rec.category.help"))
+    if result.get("category_uncertain") and "quick_category_override" not in st.session_state:
+        st.caption(t("rec.category.unsure"))
     model = result["recommendation"]
     if model is None:
-        st.warning(result["reason"])
-        if result["tools"]:
-            st.caption("Required tools: " + ", ".join(result["tools"]))
-        st.caption("Your limits stayed in effect. Review the evidence in Models or use Advanced routing in More.")
+        no_result(result, budget, floor, source)
         return
-    with st.container(border=True):
-        st.caption("BENCHMARK PREVIEW" if model["historical"] else "RECOMMENDATION")
-        st.subheader(model["label"])
-        if model["historical"]:
-            st.caption("Historical configuration. Live availability is unverified.")
-        st.write(f"**Why this model?** It fits your limits and ranks highest for {chosen_priority.lower()}.")
-        st.write(f"**Estimated cost** ${model['cost']:.6f} · **Estimated quality** {model['quality']:.0%}")
-        st.caption(f"{model['evidence']} · {result['category'].title()} · {result['difficulty'].title()} task")
+    result_card(path, result, model, chosen_priority)
+    with st.expander(t("rec.details")):
+        st.caption(t("rec.details.text", evidence=label("basis", model["evidence"]),
+                     category=label("cat", result["category"]), difficulty=label("difficulty", result["difficulty"])))
         if model["samples"]:
-            st.caption(f"Evidence count: {model['samples']}")
-        if model["destination"]:
-            st.link_button("Open AI provider", model["destination"], help="Choose the exact model on the provider if available.")
-    with st.expander("Copy prompt"):
-        st.code(prompt, language=None)
-    with st.expander("View alternatives"):
+            st.caption(t("rec.details.count", count=model["samples"]))
+    with st.expander(t("rec.alternatives")):
         if result["alternatives"]:
-            st.dataframe(pd.DataFrame(result["alternatives"])[["label","quality","cost","evidence"]],
-                         column_config={"label":"Model","quality":st.column_config.NumberColumn("Quality",format="percent"),
-                                        "cost":st.column_config.NumberColumn("Est. cost",format="$%.6f"),
-                                        "evidence":"Evidence"}, hide_index=True)
+            st.dataframe(pd.DataFrame(result["alternatives"])[["label", "quality", "cost", "evidence"]],
+                         column_config={"label": t("col.model"),
+                                        "quality": st.column_config.NumberColumn(t("col.quality"), format="percent"),
+                                        "cost": st.column_config.NumberColumn(t("col.cost"), format="$%.6f"),
+                                        "evidence": t("col.evidence")}, hide_index=True)
         else:
-            st.caption("No other configuration meets the current limits.")
-    task_id = result.get("saved_task")
-    if not task_id and st.button("Save recommendation"):
+            st.caption(t("rec.alternatives.none"))
+    with st.expander(t("rec.copy")):
+        st.code(prompt, language=None)
+    if not result.get("saved_task") and st.button(t("rec.save")):
         with database(path) as db:
-            result["saved_task"] = save_recommendation(db,result["category"],result["difficulty"],len(prompt),
-                                                      model["model"],model["cost"],model["quality"],model["environment"],None)
+            result["saved_task"] = save_recommendation(db, result["category"], result["difficulty"], len(prompt),
+                                                       model["model"], model["cost"], model["quality"],
+                                                       model["environment"], None)
         st.rerun()
     if result.get("saved_task"):
-        st.caption("Recommendation saved to History.")
-    with st.expander("Record result"):
-        st.caption("Rate the model you actually used. Historical previews may not be available today.")
+        st.caption(t("rec.saved"))
+    record_result(path, result, model, demo)
+
+
+def result_card(path, result, model, priority):
+    """Name → one-line reason → cost and quality → Go → one-click rating."""
+    with st.container(border=True):
+        st.caption(t("rec.badge_hist") if model["historical"] else t("rec.badge"))
+        st.markdown(f"## {model['label']}")
+        st.write(t("rec.why", priority=label("prio", priority)))
+        cost, quality = st.columns(2)
+        cost.metric(t("rec.cost"), f"${model['cost']:.6f}")
+        quality.metric(t("rec.quality"), f"{model['quality']:.0%}")
+        if model["destination"]:
+            st.link_button(t("rec.go"), model["destination"], help=t("rec.go.help"), type="primary")
+        if model["historical"]:
+            historical_note(result)
+        st.write(f"**{t('rec.feedback')}**")
+        buttons = st.columns(len(RATING_SCORES) + 2)
+        for column, rating in zip(buttons, RATING_SCORES):
+            column.button(label("rate", rating), key=f"rate-{rating}", on_click=_rate_click, args=(path, result, rating))
+        if st.session_state.get("quick_rated"):
+            st.success(t("rec.feedback.saved"))
+
+
+def historical_note(result):
+    st.info(t("rec.hist_note"))
+
+
+def record_result(path, result, model, demo):
+    with st.expander(t("rec.record")):
+        st.caption(t("rec.record.caption"))
         registry = load_registry()
         model_labels = registry.display_name.to_dict()
         models = list(model_labels) + ([model["model"]] if demo else [])
         with st.form("record-quick"):
-            actual = st.selectbox("Model used", models, index=None, format_func=lambda item: model_labels.get(item,item))
-            rating = st.radio("How did it go?", list(RATING_SCORES), horizontal=True)
-            if st.form_submit_button("Save result"):
+            actual = st.selectbox(t("rec.record.model"), models, index=None,
+                                  format_func=lambda item: model_labels.get(item, item))
+            rating = st.radio(t("rec.record.rating"), list(RATING_SCORES), horizontal=True,
+                              format_func=lambda value: label("rate", value))
+            if st.form_submit_button(t("rec.record.save")):
                 if not actual:
-                    st.error("Choose the model you used.")
+                    st.error(t("rec.record.missing"))
                 else:
-                    score = RATING_SCORES[rating]
-                    with database(path) as db:
-                        db.execute("""INSERT INTO history(task_id,timestamp,task_category,task_difficulty,
-                                   model_recommended,model_used,quality_score) VALUES(?,?,?,?,?,?,?)""",
-                                   (str(uuid4()),datetime.now(timezone.utc).isoformat(),result["category"],
-                                    result["difficulty"],model["model"],actual,score))
-                    st.success("Result saved. Future recommendations can use this feedback.")
+                    _save_rating(path, result, actual, rating)
+                    st.success(t("rec.feedback.saved"))
 
 
-def usage_page(data, demo=False):
-    period = st.selectbox("Period", [*PERIODS, "All time"], index=3 if demo else 0)
+def no_result(result, budget, floor, source):
+    """Say why in plain words and offer one-click retries with relaxed settings."""
+    code = result.get("reason_code") or "solver"
+    st.warning(t(f"none.{code}", tools=", ".join(result.get("tools", []))))
+    st.caption(t("none.kept"))
+    retries = []
+    if budget < RETRY_BUDGET and code in {"budget", "budget_and_quality", "solver"}:
+        retries.append((t("retry.budget", value=RETRY_BUDGET), {"quick_budget": RETRY_BUDGET}))
+    if floor > RETRY_QUALITY_FLOOR and code in {"quality", "budget_and_quality", "solver"}:
+        retries.append((t("retry.quality", value=RETRY_QUALITY_FLOOR), {"quick_floor": RETRY_QUALITY_FLOOR}))
+    if source != "Benchmark preview" and not result.get("tools"):
+        retries.append((t("retry.benchmark"), {"quick_source": "Benchmark preview"}))
+    if retries:
+        for column, (text, change) in zip(st.columns(len(retries)), retries):
+            column.button(text, on_click=_retry, kwargs=change, key=f"retry-{text}")
+    if result.get("tools"):
+        st.button(t("retry.models"), on_click=go, args=("Models",))
+
+
+# ---------------------------------------------------------------------------- my usage
+
+def usage_page(data, demo=False, hosted=False):
+    periods = [*PERIODS, "All time"]
+    period = st.selectbox(t("usage.period"), periods, index=3 if demo else 0,
+                          format_func=lambda value: label("period", value))
     chosen = window(data, period)
     totals = metrics(chosen)
-    for col, (label,value) in zip(st.columns(3),list(totals.items())[:3]):
-        col.metric(label, display(label,value))
-    for col, label in zip(st.columns(2),["Actual cost","Estimated cost"]):
-        col.metric(label,display(label,totals[label]))
+
+    def shown(name, value):
+        text = display(name, value)
+        return t("metric.Unavailable") if text == "Unavailable" else text
+
+    for col, (name, value) in zip(st.columns(3), list(totals.items())[:3]):
+        col.metric(label("metric", name), shown(name, value))
+    for col, name in zip(st.columns(2), ["Actual cost", "Estimated cost"]):
+        col.metric(label("metric", name), shown(name, totals[name]))
     if chosen.empty:
-        st.info("No activity in this period. Connect an AI tool in Settings or select a wider period.")
+        st.info(t("usage.empty"))
+        steps = [(t("usage.empty.recommend"), "Recommend"), (t("usage.empty.import"), "History")]
+        if not hosted:
+            steps.insert(0, (t("usage.empty.connect"), "Settings"))
+        next_steps(*steps)
     else:
-        chart = chosen.assign(day=pd.to_datetime(chosen.timestamp,utc=True,format="mixed",errors="coerce").dt.date)
-        st.subheader("Activity over time")
+        chart = chosen.assign(day=pd.to_datetime(chosen.timestamp, utc=True, format="mixed", errors="coerce").dt.date)
+        st.subheader(t("usage.over_time"))
         st.bar_chart(chart.groupby("day").size())
-        left,right = st.columns(2)
+        left, right = st.columns(2)
         with left:
-            st.subheader("By model")
-            st.bar_chart(chosen.model_id.fillna("Unknown").value_counts())
+            st.subheader(t("usage.by_model"))
+            st.bar_chart(chosen.model_id.fillna(t("usage.unknown")).value_counts())
         with right:
-            st.subheader("By task")
-            st.bar_chart(chosen.task_category.fillna("Uncategorized").value_counts())
-        with st.expander("Cost by model"):
-            cost = chosen.groupby(chosen.model_id.fillna("Unknown"))[["actual_cost","estimated_cost"]].sum(min_count=1)
+            st.subheader(t("usage.by_task"))
+            st.bar_chart(chosen.task_category.fillna(t("usage.uncategorized")).value_counts())
+        with st.expander(t("usage.cost_by_model")):
+            cost = chosen.groupby(chosen.model_id.fillna(t("usage.unknown")))[["actual_cost", "estimated_cost"]].sum(min_count=1)
             st.dataframe(cost)
-    st.caption("Measured and estimated numbers are shown separately. Missing usage or billing is shown as unavailable.")
-    st.download_button("Export report (HTML)",html_report(chosen,period,demo),"ai-usage-report.html","text/html")
-    with st.expander("Export activity data"):
-        st.download_button("Download CSV",chosen.drop(columns=["source_event_id"],errors="ignore").to_csv(index=False),
-                           "ai-usage.csv","text/csv")
+    st.caption(t("usage.note"))
+    st.download_button(t("usage.export_html"), html_report(chosen, period, demo), "ai-usage-report.html", "text/html")
+    with st.expander(t("usage.export_data")):
+        st.download_button(t("usage.download_csv"),
+                           chosen.drop(columns=["source_event_id"], errors="ignore").to_csv(index=False),
+                           "ai-usage.csv", "text/csv")
