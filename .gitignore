@@ -10,3 +10,7 @@ data/processed/task_model_performance.csv
 submission/*.zip
 
 .runtime/
+
+# Private key for the Chrome extension (manifest.json holds only the public key). Never commit it.
+keys/
+*.pem

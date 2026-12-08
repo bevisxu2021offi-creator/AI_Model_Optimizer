@@ -15,7 +15,7 @@ async function request(endpoint, body={}) {
     throw new Error("App not running. Open AI Optimizer to continue.");
   }
   if (response.status === 403) throw new Error("Connection rejected. Check the pairing code in Settings.");
-  if (response.status === 404) throw new Error("Open the V3.1 app and pair in Settings.");
+  if (response.status === 404) throw new Error("Open AI Optimizer and pair it in Settings → Connect tools.");
   if (!response.ok) throw new Error("The app could not process this request.");
   return response.json();
 }

@@ -103,3 +103,13 @@ def test_say_survives_a_console_that_cannot_encode_chinese(monkeypatch, capsys):
     run.say("按 Ctrl-C 停止。 Press Ctrl-C to stop.")
     sys.stdout.flush()
     assert b"Press Ctrl-C to stop." in raw.getvalue()
+
+
+def test_bridge_port_can_be_moved_with_an_environment_variable():
+    import subprocess
+    probe = "from src.config import BRIDGE_PORT; print(BRIDGE_PORT)"
+    env = {**__import__("os").environ, "ROUTER_BRIDGE_PORT": "8525"}
+    moved = subprocess.run([sys.executable, "-c", probe], cwd=run.ROOT, env=env, capture_output=True, text=True)
+    env.pop("ROUTER_BRIDGE_PORT")
+    default = subprocess.run([sys.executable, "-c", probe], cwd=run.ROOT, env=env, capture_output=True, text=True)
+    assert (moved.stdout.strip(), default.stdout.strip()) == ("8525", "8515")

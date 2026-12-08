@@ -131,3 +131,12 @@ def test_chinese_demo_has_no_english_sentences(monkeypatch):
             next(b for b in at.sidebar.button if b.label == "下一步").click()
             run(at)
     assert not {key: runs for key, runs in found.items() if runs}, found
+
+
+def test_settings_prefills_the_fixed_extension_id(app):
+    from src.extension_id import EXTENSION_ID
+    run(app)
+    app.sidebar.radio[0].set_value("Settings")
+    run(app)
+    field = next(box for box in app.text_input if box.label == "Extension ID")
+    assert field.value == EXTENSION_ID

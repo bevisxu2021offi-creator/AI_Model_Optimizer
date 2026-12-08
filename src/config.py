@@ -2,6 +2,7 @@
 
 User data locations (the SQLite files) live in src/paths.py.
 """
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,7 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Local ports
 APP_PORT = 8512
 DEMO_PORT = 8514
-BRIDGE_PORT = 8515
+# The Chrome bridge port; ROUTER_BRIDGE_PORT moves it (e.g. to test beside a running app). The extension
+# has a matching "Bridge port" setting.
+BRIDGE_PORT = int(os.environ.get("ROUTER_BRIDGE_PORT", "8515"))
 
 # Recommendation defaults
 DEFAULT_BUDGET = 0.01          # USD per task

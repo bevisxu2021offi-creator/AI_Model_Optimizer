@@ -38,7 +38,12 @@ def test_hosted_flag_sources(monkeypatch):
 def paired(monkeypatch):
     """Pretend Chrome was paired and record bridge starts instead of opening a port."""
     starts = []
-    monkeypatch.setattr(browser_pairing, "pairing", lambda path, extension=None: ("a" * 32, "token"))
+    # Import product_ui first so its own `from src.browser_pairing import pairing` binds the real function;
+    # then patch both names. Otherwise the fake would stay bound in product_ui after this test.
+    import src.product_ui as product_ui
+    fake = lambda path, extension=None: ("a" * 32, "token")  # noqa: E731
+    monkeypatch.setattr(browser_pairing, "pairing", fake)
+    monkeypatch.setattr(product_ui, "pairing", fake)
     monkeypatch.setattr(browser_pairing.BrowserBridge, "start", lambda self, config, port=None: starts.append(config))
     return starts
 

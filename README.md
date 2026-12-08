@@ -66,7 +66,7 @@ Everything else is one level down: **My Usage** (charts and exports), **Models**
 
 **Offline demo:** double-click `Demo.command` / `Demo.bat`, or run `python3 run.py demo`. It opens http://127.0.0.1:8514 with synthetic data and a 6-step guide, and never touches your history. See [the demo guide](docs/DEMO_GUIDE.md).
 
-**Chrome extension:** load `extensions/chrome` in Developer mode. Paste its Extension ID in **Settings → Connect tools** and paste the pairing code back into the extension. Details are in [extensions/chrome/README.md](extensions/chrome/README.md).
+**Chrome extension** (fixed ID `hnhomgmlgdcnbehhmifcoedahhcdgbfa`): copy `extensions/chrome` to a permanent folder (not Downloads) and load it in Developer mode. In **Settings → Connect tools** the ID is already filled in: create a pairing code and paste it into the extension. Details are in [extensions/chrome/README.md](extensions/chrome/README.md).
 
 ## FAQ
 

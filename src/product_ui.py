@@ -16,6 +16,7 @@ from src.config import (BRIDGE_PORT, CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY
 from src.decisions import save_recommendation
 from src.hosting import demo_launch_supported
 from src.demo import demo_tasks
+from src.extension_id import EXTENSION_ID
 from src.i18n import error, label, lang, t
 from src.navigation import go, next_steps
 from src.quick_recommend import PRIORITIES, recommendation
@@ -50,7 +51,8 @@ def connect_browser(path):
     else:
         st.caption(t("set.chrome.load"))
         with st.form("browser-pairing"):
-            extension = st.text_input(t("set.chrome.id"), help=t("set.chrome.id.help"))
+            # The manifest's public key fixes the ID, so it is filled in; a self-packed build can still override it.
+            extension = st.text_input(t("set.chrome.id"), value=EXTENSION_ID or "", help=t("set.chrome.id.help"))
             if st.form_submit_button(t("set.chrome.create")):
                 try:
                     bridge.start(pairing(path, extension))
