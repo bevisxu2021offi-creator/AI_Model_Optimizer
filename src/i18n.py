@@ -264,6 +264,33 @@ STRINGS = {
     "set.evidence.samples": {"zh": "二元结果数量", "en": "Binary outcomes"},
     "set.evidence.successes": {"zh": "成功数量", "en": "Successful outcomes"},
     "set.evidence.reviewed": {"zh": "我已核对来源、具体配置和结果定义", "en": "I checked the source, exact configuration and outcome definition"},
+    "set.guide": {"zh": "去哪里找公开评测", "en": "Where to find public evaluations"},
+    "set.guide.caption": {"zh": "下面是每个当前模型的官方模型页，以及提供商发布模型卡 / 系统卡评测结果的官方页面。"
+                                "应用不会自动读取或编造分数：请自己查阅，只录入版本和运行环境都一致的通过/失败计数。",
+                          "en": "Each current model's official page and where its provider publishes model or system "
+                                "cards with evaluation results. The app never reads or invents scores: check them "
+                                "yourself and record pass/fail counts only for the exact version and environment."},
+    "col.model_page": {"zh": "官方模型页", "en": "Model page"},
+    "col.evaluations": {"zh": "官方评测发布处", "en": "Published evaluations"},
+    "col.version": {"zh": "版本", "en": "Version"},
+    "col.environment": {"zh": "运行环境", "en": "Environment"},
+    "set.bulk": {"zh": "用 CSV 批量导入已复核的评测", "en": "Import reviewed evaluations from CSV"},
+    "set.bulk.caption": {"zh": "列：`model`, `version`, `environment`, `category`, `url`, `successes`, `samples`（与单条录入相同）。"
+                               "`category` 取 `math` / `code` / `knowledge` / `reasoning` / `general`，`url` 必须是 https，"
+                               "`samples` 至少 10。任何一行不合格时整份文件都不会导入。重复导入同一文件不会产生重复记录。",
+                         "en": "Columns: `model`, `version`, `environment`, `category`, `url`, `successes`, `samples` (the same "
+                               "fields as a single entry). `category` is `math` / `code` / `knowledge` / `reasoning` / `general`, "
+                               "`url` must be https and `samples` at least 10. If any row fails, nothing is imported. "
+                               "Importing the same file again adds no duplicates."},
+    "set.bulk.template": {"zh": "下载模板（已填好当前模型的版本和运行环境，不含分数）",
+                          "en": "Download template (current models' versions and environments, no scores)"},
+    "set.bulk.file": {"zh": "评测 CSV 文件", "en": "Evaluation CSV"},
+    "set.bulk.reviewed": {"zh": "文件中的每一行我都已核对来源、具体配置和结果定义",
+                          "en": "I checked the source, exact configuration and outcome definition of every row"},
+    "set.bulk.import": {"zh": "导入评测", "en": "Import evaluations"},
+    "set.bulk.done": {"zh": "已导入 {n} 条评测证据。", "en": "Imported {n} evaluation rows."},
+    "set.bulk.failed": {"zh": "没有导入任何内容。请修正下面的行后重试：", "en": "Nothing was imported. Fix these rows and try again:"},
+    "set.bulk.row": {"zh": "第 {line} 行：{message}", "en": "Line {line}: {message}"},
     "set.evidence.save": {"zh": "保存证据", "en": "Save reviewed evidence"},
     "set.personal": {"zh": "个性化", "en": "Personalization"},
     "set.personal.caption": {"zh": "控制你的评分对推荐的影响有多大。", "en": "Control how much your own ratings affect recommendations."},
@@ -469,6 +496,10 @@ ERRORS_ZH = {
     "Choose an available recommendation option.": "请选择可用的推荐选项。",
     "Paste the 32-letter ID shown by Chrome.": "请粘贴 Chrome 显示的 32 位字母 ID。",
     "Use a public HTTPS evidence URL.": "请使用公开的 HTTPS 评测链接。",
+    "Successes and samples must be whole numbers.": "成功数和样本数必须是整数。",
+    "No evidence rows found.": "文件里没有找到证据行（模板里留空的行会被跳过）。",
+    "CSV columns must be: model, version, environment, category, url, successes, samples.":
+        "CSV 的列必须是：`model`, `version`, `environment`, `category`, `url`, `successes`, `samples`。",
     "Evidence must match the exact model, version and execution environment.": "证据必须与具体的模型、版本和运行环境一致。",
     "Provide at least ten labeled binary outcomes for a supported category.": "请为支持的任务类型提供至少 10 个二元结果。",
     "The start date must precede the end date.": "开始日期必须早于结束日期。",

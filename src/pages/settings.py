@@ -13,7 +13,7 @@ from src.i18n import error, label, t
 from src.model_updates.catalog import check_all as check_catalog, schedule
 from src.privacy import delete_usage
 from src.product_ui import cached_bridge, connect_browser
-from src.public_evidence import save as save_public_evidence
+from src.public_evidence import evaluation_guide, import_csv, save as save_public_evidence, template_csv
 from src.task_analyzer import CATEGORIES
 
 
@@ -147,6 +147,8 @@ def model_catalog(ctx):
             st.caption(t("set.catalog.log"))
             st.dataframe(checks, hide_index=True)
         st.divider()
+    evidence_guide(registry)
+    st.divider()
     st.markdown(f"**{t('set.evidence')}**")
     st.caption(t("set.evidence.caption"))
     model = st.selectbox(t("set.evidence.model"), registry.index, key="public-evidence-model")
@@ -169,5 +171,39 @@ def model_catalog(ctx):
             st.error(error(problem))
         else:
             st.rerun()
+    st.divider()
+    bulk_evidence(db_path, registry)
     if public_rows:
         st.dataframe(pd.DataFrame(public_rows.values()), hide_index=True)
+
+
+def evidence_guide(registry):
+    """Official links only; no scores are shown or guessed."""
+    st.markdown(f"**{t('set.guide')}**")
+    st.caption(t("set.guide.caption"))
+    st.dataframe(evaluation_guide(registry), hide_index=True, column_order=(
+        "name", "provider", "version", "environment", "model_page", "evaluations"), column_config={
+        "name": t("col.model"), "provider": t("col.provider"), "version": t("col.version"),
+        "environment": t("col.environment"),
+        "model_page": st.column_config.LinkColumn(t("col.model_page")),
+        "evaluations": st.column_config.LinkColumn(t("col.evaluations"))})
+
+
+def bulk_evidence(db_path, registry):
+    st.markdown(f"**{t('set.bulk')}**")
+    st.caption(t("set.bulk.caption"))
+    st.download_button(t("set.bulk.template"), template_csv(registry), "public_evidence_template.csv", "text/csv")
+    upload = st.file_uploader(t("set.bulk.file"), type="csv", key="public-evidence-csv")
+    reviewed = st.checkbox(t("set.bulk.reviewed"), key="public-evidence-csv-reviewed")
+    if st.button(t("set.bulk.import"), disabled=upload is None or not reviewed):
+        with database(db_path) as db:
+            saved, problems = import_csv(db, registry, upload.getvalue())
+        if problems:
+            st.error(t("set.bulk.failed"))
+            for line, message in problems:
+                st.caption(t("set.bulk.row", line=line, message=error(message)))
+        else:
+            st.session_state.evidence_imported = saved
+            st.rerun()
+    if "evidence_imported" in st.session_state:
+        st.success(t("set.bulk.done", n=st.session_state.pop("evidence_imported")))
