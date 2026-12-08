@@ -4,7 +4,18 @@ Describe a task and AI Optimizer recommends the AI model that best fits your bud
 
 ![Recommend page](QA/screenshots/v3_1/after/recommend.png)
 
-[中文快速开始](docs/QUICK_START.md) · [中文使用指南](docs/USER_GUIDE.md) · [Features](docs/FEATURES.md) · [Known limitations](docs/LIMITATIONS.md) · [Changelog](docs/CHANGELOG.md)
+[中文快速开始](#快速开始中文) · [中文使用指南](docs/USER_GUIDE.md) · [Documentation](#documentation) · [Changelog](docs/CHANGELOG.md)
+
+## 快速开始（中文）
+
+1. **安装**：需要 Python 3.12 或更高版本。Mac 双击 `Install.command`，Windows 双击 `Install.bat`，其他系统运行 `python3 run.py install`。首次安装会下载依赖，装好后直接打开应用。
+2. **打开**：以后双击 `Start.command` / `Start.bat`，或运行 `python3 run.py start`。浏览器打开 http://127.0.0.1:8512。启动窗口要保持打开，按 Ctrl-C 停止；也可以运行 `python3 run.py stop`。
+3. **推荐**：在首页输入任务，或点「写代码」「写邮件」「解数学题」示例，再点「推荐」。结果卡片显示在输入框上方，不用滚动就能看到推荐的模型；示例和引导提示条会自动收起（「示例任务」里还能找到）。
+4. **反馈**：在结果卡片上点「好 / 一般 / 差」，一次点击就保存。用了别的模型时，展开「记录实际结果」。识别出的任务类型不对时，在卡片下方的下拉框里改，推荐会自动更新。
+5. **连接与查看**：在「设置 → 连接工具」配对 Chrome 插件（见[插件说明](extensions/chrome/README.md#中文说明)）、添加本地日志；在「我的用量」查看和导出报告。侧边栏可以切换中文 / English。
+6. **离线体验**：双击 `Demo.command` / `Demo.bat`（或运行 `python3 run.py demo`），从侧边栏的「引导演示」开始，见[课堂演示指南](docs/DEMO_GUIDE.md)。
+
+没有当前模型的评测证据时，普通文本任务会得到标明"历史基准，非当前可用模型"的结果，并附上当前目录里的替代模型；可以在「设置 → 模型目录」批量导入复核过的公开评测。任务需要联网或编辑文件时，工具限制不会被放宽。更详细的说明见[使用手册](docs/USER_GUIDE.md)。
 
 ## Install
 
@@ -118,6 +129,22 @@ The data processor checks the snapshot's pinned SHA-256 before opening it. V3 re
 python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
+
+## Documentation
+
+This README is the entry point. Everything else:
+
+| Document | What it covers |
+| --- | --- |
+| [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | 详细使用手册（中文）: data sources, recommendations, privacy, export and deletion |
+| [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md) | Classroom demo walkthrough |
+| [extensions/chrome/README.md](extensions/chrome/README.md) | Chrome extension: pairing, privacy, limitations (English and 中文) |
+| [extensions/vscode/README.md](extensions/vscode/README.md) | VS Code extension |
+| [docs/FEATURES.md](docs/FEATURES.md) | Feature checklist and where each feature lives |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Known limitations and what each fix changed |
+| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Version history |
+| [research/](research/), [submission/](submission/) | Research methods, report and slides |
+| [archive/](archive/README.md) | Old QA reports, team notes, design notes and project progress (not used by the app) |
 
 ## License
 

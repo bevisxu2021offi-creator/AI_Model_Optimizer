@@ -41,7 +41,7 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 
 ## V3.1 日常入口
 
-- [快速开始](QUICK_START.md)和[浏览器连接指南](CHROME_EXTENSION_GUIDE.md)说明一键启动及图形配对。应用打开后，已保存的配对会启动本地桥接。
+- [README 中的快速开始](../README.md#快速开始中文)和[Chrome 插件说明](../extensions/chrome/README.md#中文说明)说明一键启动及图形配对。应用打开后，已保存的配对会启动本地桥接。
 - Recommend 展示建议的依据、估算费用和可行备选。复杂的上下文、隐私、容量与推理限制仍在 More → Advanced routing 和 Batch Optimization。
 - My Usage 按日历时间分组，区分真实计数、估算计数、实付金额与估算费用。可以下载 HTML 或 CSV。
 - [离线演示](DEMO_GUIDE.md)继续使用隔离的演示库。

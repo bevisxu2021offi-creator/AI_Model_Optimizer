@@ -1,6 +1,6 @@
 # V3.1 baseline UX audit
 
-Baseline `0900b49`, clean working tree before creating `v3.1-ux-release`. Main entry is app.py. Native launch scripts are in the repository root, plugins in extensions, and research fixtures in data, experiments and submission. The baseline ran against a throwaway SQLite database in Edge. These are scripted observation times, excluding human reading and typing. Screenshots are in [before](screenshots/v3_1/before/).
+Baseline `0900b49`, clean working tree before creating `v3.1-ux-release`. Main entry is app.py. Native launch scripts are in the repository root, plugins in extensions, and research fixtures in data, experiments and submission. The baseline ran against a throwaway SQLite database in Edge. These are scripted observation times, excluding human reading and typing. Screenshots are in [before](screenshots/v3_1-before/).
 
 | Goal | Baseline steps and friction | Observed seconds | Change |
 |---|---|---:|---|

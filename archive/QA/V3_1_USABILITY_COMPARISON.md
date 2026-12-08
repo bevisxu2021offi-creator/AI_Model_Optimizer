@@ -13,4 +13,4 @@
 
 旧版推荐耗时 0.25 秒从单次提交起算。新版首轮耗时包括页面冷打开和引导，不能据此判断求解性能变化。详见[基线审计](V3_1_UX_AUDIT.md)和[测试记录](V3_1_TEST_RESULTS.md)。
 
-[改前截图](screenshots/v3_1/before/) · [改后截图](screenshots/v3_1/after/)
+[改前截图](screenshots/v3_1-before/) · [改后截图](../../QA/screenshots/v3_1/after/)

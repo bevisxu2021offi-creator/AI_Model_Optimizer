@@ -2,7 +2,7 @@
 
 ## Data and reproducibility
 
-The local RouterBench 0-shot file matched the public upstream SHA-256. A clean rebuild reproduced all model IDs, task IDs, categories, split labels, costs and quality outcomes. There are 36,497 tasks, 401,467 matched outcomes, and 11 historical models. Split sizes are 25,496 / 5,419 / 5,582. See the [data cleaning audit](../research/data_cleaning_report.md) for data limitations and provenance.
+The local RouterBench 0-shot file matched the public upstream SHA-256. A clean rebuild reproduced all model IDs, task IDs, categories, split labels, costs and quality outcomes. There are 36,497 tasks, 401,467 matched outcomes, and 11 historical models. Split sizes are 25,496 / 5,419 / 5,582. See the [data cleaning audit](../../research/data_cleaning_report.md) for data limitations and provenance.
 
 The experiment ran repeatedly on 3,000 held-out tasks. The 30 result rows and five baseline rows reproduced, excluding solver timing. Infeasibility is recorded for 25 rows. Costs used to set budgets come from training outcomes. Held-out outcomes enter evaluation after routing. The Oracle uses held-out outcomes by definition.
 
