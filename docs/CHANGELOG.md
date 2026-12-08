@@ -4,6 +4,16 @@ Release notes. The current instructions are in the [README](../README.md).
 
 ## V3.2 — cleanup, simpler interface, runs anywhere
 
+Second round:
+- Classifier: new held-out (70) and blind (50) test sets; only generic word-class rules added. Accuracy: original set 100%, held-out 100% (48.6% before), blind 68%.
+- Every page and the demo guide are now translated; a test fails on any run of six English words in Chinese mode.
+- The recommendation card sits above the form and the intro collapses, so the model name is on the first screen at 1280×900.
+- Deploy button hidden (`toolbarMode = "minimal"`); launcher template leftovers removed; `run.py install --foreground`.
+- README is the single entry point (quick start merged in; Chrome guide merged into the extension README; notes archived); links are checked by `tests/test_docs.py`.
+- Settings → Model catalog: official links to each provider's published evaluations and CSV import of reviewed pass/fail evidence. No scores are invented.
+
+First round:
+
 - One cross-platform launcher, `run.py` (`install / start / demo / stop / sync / uninstall`), with `Install/Start/Demo.command` for Mac and matching `.bat` files for Windows. It replaces eight shell scripts (`install_mac.sh`, `start_mac.command`, `stop_mac.command`, `sync_mac.command`, `uninstall_mac.sh`, `Install_AI_Optimizer.command`, `Launch_AI_Optimizer.command`, `Launch_Demo.command`). A moved project folder rebuilds its `.venv` automatically.
 - User data moved out of the project, to the per-user application data folder (`src/paths.py`). The old `data/personal_history.sqlite` is copied over once.
 - Python 3.12+, macOS / Windows / Linux, Docker, and a hosted mode for Streamlit Community Cloud.

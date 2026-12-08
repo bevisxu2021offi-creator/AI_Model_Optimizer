@@ -3,7 +3,14 @@
 每完成一个阶段都逐项核对。状态一栏写明是否仍然可用，"位置"一栏写当前代码所在文件，"验证"一栏写怎么确认的。
 自动化验证中，`tests/test_pages.py` 会用 Streamlit AppTest 打开每个页面（含"更多工具"下的每一页），出现任何异常即失败；它还会走完 Demo 的 6 步引导。
 
-最近一次核对：**阶段 C12–C13 完成后**（阶段 A、C1–C9、B、C10–C11 后各核对过一次，18 项全部仍然可用）
+最近一次核对：**V3.2 第二轮（分类泛化、中文补全、第一屏、启动文件、文档合并、冷启动证据）完成后**（之前在阶段 A、C1–C9、B、C10–C11、C12–C13 后各核对过一次）。18 项全部仍然可用，pytest 144 项通过。
+
+第二轮的位置变化（功能都在）：
+- 第 1、2 项：推荐页布局改为 引导条与示例 → 结果卡片 → 输入表单。拿到推荐后引导条在本次会话收起、示例折叠进「示例任务」（`quick_collapsed`），Skip / Start using / Try Demo 仍在提示条里。`src/product_ui.py` `recommend_page()`、`_show_result()`。
+- 第 5c 项：单条录入不变；新增「去哪里找公开评测」（官方链接）和 CSV 批量导入，同在 设置 → 模型目录，`src/public_evidence.py` `evaluation_guide()`、`import_csv()`。
+- 第 6–11 项：界面文字改为 `src/i18n.py`，功能和英文标签不变。Demo 示例任务按界面语言读取 `demo/tasks.json` 或 `demo/tasks.zh.json`（`src/demo.py` `demo_tasks()`）。
+- 第 16 项：`run.py install` 新增 `--foreground`。
+- 验证：tests/test_pages.py（中文模式各页与 Demo 全部引导步骤无英文句子）、tests/test_recommend_ui.py（结果在表单之前、引导收起）、tests/test_public_evidence_import.py、tests/test_docs.py（坏链）、QA/v3_1_browser_check.py（1280×900 第一屏）。
 
 C10–C11：第 2 项的类别改由 `src/classifier.py` 决定，用户可以修改；历史基准结果额外列出当前目录中的替代模型。第 6、7 项的类别同样改由 `classify()` 决定，三种证据模式、ML 质量与成本估算都不变。
 
