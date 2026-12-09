@@ -28,6 +28,15 @@ SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or (ROOT / "QA/screenshots/
 TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
 
 
+def popup_text(page):
+    """The popup's own words. Chrome picks the extension language from the browser's UI language, which --lang
+    cannot set on macOS (GitHub's macOS runners are English), so expectations follow what the popup chose."""
+    language = page.evaluate("chrome.i18n.getUILanguage()")
+    folder = "zh_CN" if language.lower().startswith("zh") else "en"
+    messages = json.loads((EXTENSION / "_locales" / folder / "messages.json").read_text(encoding="utf-8"))
+    return lambda key: re.split(r"\$\w+\$", messages[key]["message"])[0]
+
+
 def chromium_with(playwright, folder, profile):
     try:
         context = playwright.chromium.launch_persistent_context(
@@ -77,7 +86,8 @@ def test_script_b(app, tmp_path):
             page = popup(context, ids[0])
             errors = []
             page.on("pageerror", lambda problem: errors.append(str(problem)))
-            connect = page.get_by_role("button", name="连接 AI Optimizer")
+            say = popup_text(page)
+            connect = page.get_by_role("button", name=say("connect"))
             expect(connect).to_be_visible()
             assert page.locator("button.primary:visible").count() == 1
             assert "Pair in Settings" not in page.locator("body").inner_text()
@@ -95,21 +105,21 @@ def test_script_b(app, tmp_path):
             web.wait_for_timeout(500)
             web.screenshot(path=SHOTS / "b-02-allow-dialog.png")
             dialog.get_by_role("button", name="允许").click()
-            expect(page.locator("#connection")).to_have_text("已连接", timeout=20000)
-            expect(page.get_by_label("你想让 AI 帮你做什么？")).to_be_visible()
+            expect(page.locator("#connection")).to_have_text(say("connected"), timeout=20000)
+            expect(page.get_by_label(say("taskLabel"))).to_be_visible()
             page.screenshot(path=SHOTS / "b-03-state-b.png")
 
             # 3. Recommend; both buttons work
-            page.get_by_label("你想让 AI 帮你做什么？").fill(TASK)
-            page.get_by_role("button", name="推荐模型").click()
+            page.get_by_label(say("taskLabel")).fill(TASK)
+            page.get_by_role("button", name=say("recommend")).click()
             model = page.locator("#model")
             expect(model).to_be_visible(timeout=30000)
             assert model.inner_text() == "ChatGPT"
-            expect(page.locator("#confidence")).to_contain_text("把握：")
+            expect(page.locator("#confidence")).to_contain_text(say("confidence"))
             page.wait_for_timeout(300)
             page.screenshot(path=SHOTS / "b-04-state-c.png")
-            page.get_by_role("button", name="复制提问").click()
-            expect(page.locator("#copy-status")).to_have_text("已复制提问")
+            page.get_by_role("button", name=say("copy")).click()
+            expect(page.locator("#copy-status")).to_have_text(say("copied"))
             site_button = page.locator("#open-site")
             with context.expect_page() as site:
                 site_button.click()
@@ -126,8 +136,9 @@ def test_script_b(app, tmp_path):
         try:
             ids.append(loaded_id(context))
             page = popup(context, ids[1])
-            expect(page.locator("#connection")).to_have_text("已连接", timeout=20000)
-            expect(page.locator("#feedback")).to_contain_text("效果怎么样"), "asked on the next open"
+            say = popup_text(page)
+            expect(page.locator("#connection")).to_have_text(say("connected"), timeout=20000)
+            expect(page.locator("#feedback")).to_contain_text(say("feedbackAsk")), "asked on the next open"
             page.screenshot(path=SHOTS / "b-05-moved-still-connected.png")
         finally:
             context.close()
