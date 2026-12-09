@@ -14,7 +14,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tests.playwright_browser import SKIP_REASON, launch_options, missing  # noqa: E402
-SHOTS = ROOT / "QA/screenshots/v3_3/after"
 sync_api = pytest.importorskip("playwright.sync_api")
 
 

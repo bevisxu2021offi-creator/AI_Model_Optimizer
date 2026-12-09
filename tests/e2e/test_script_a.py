@@ -9,6 +9,7 @@ Writes the measurements to QA/screenshots/v3_3/after/script_a.json and screensho
 """
 import json
 import os
+import tempfile
 import re
 import time
 from pathlib import Path
@@ -17,7 +18,7 @@ from playwright.sync_api import expect
 
 from tests.v35_fixtures import access
 
-SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or (Path(__file__).resolve().parents[2] / "QA/screenshots/v3_5/regression"))
+SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or Path(tempfile.gettempdir()) / "aio-qa-screenshots")  # evidence runs set the folder
 
 TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
 BANNED = ("历史基准", "证据", "游标")

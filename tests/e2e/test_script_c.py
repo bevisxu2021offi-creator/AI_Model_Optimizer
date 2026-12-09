@@ -8,13 +8,14 @@ fixture and never the tester's own logs.
 """
 import json
 import os
+import tempfile
 import zipfile
 from pathlib import Path
 
 from playwright.sync_api import expect
 
 ROOT = Path(__file__).resolve().parents[2]
-SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or (ROOT / "QA/screenshots/v3_5/regression"))
+SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or Path(tempfile.gettempdir()) / "aio-qa-screenshots")  # evidence runs set the folder
 EXPORT = ROOT / "tests/fixtures/exports/chatgpt_conversations.json"
 
 

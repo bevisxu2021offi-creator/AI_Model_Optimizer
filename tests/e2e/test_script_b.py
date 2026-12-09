@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
@@ -24,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tests.playwright_browser import EXTENSION_SKIP_REASON, extension_launch_options, missing  # noqa: E402
 EXTENSION = ROOT / "extensions/chrome"
-SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or (ROOT / "QA/screenshots/v3_5/regression"))
+SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or Path(tempfile.gettempdir()) / "aio-qa-screenshots")  # evidence runs set the folder
 TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
 
 
