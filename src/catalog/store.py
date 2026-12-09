@@ -8,7 +8,9 @@ Versions:
 
 <state> is data/catalog/ (ROUTER_CATALOG_DIR overrides it, e.g. in tests). <state>/active.json names the version
 in use and the ones it replaced, newest last; rollback steps back through that list. Replaced versions are never
-deleted. With no active.json the app keeps the legacy list until the user applies a newer catalog.
+deleted. With no active.json (a new install, or a v3.3 install upgraded) the newest bundled version is in use and
+legacy is the version before it, so Settings can roll back to the v3.3 list. (Stage 2 kept legacy until the user
+applied the bundled catalog; stage 4 changed this because a new install then recommended from 8 old models.)
 """
 import json
 import os
@@ -26,6 +28,7 @@ REGISTRY_COLUMNS = ["provider", "version", "environment", "reasoning", "input_us
                     "context_tokens", "max_output_tokens", "source", "checked_on", "display_name",
                     "cached_input_usd_per_million", "tools", "availability", "subscription_requirements",
                     "price_max_input_tokens"]
+SHUTDOWN_NOTICE = 30  # days before a model's shutdown date from which it is no longer recommended
 WEB = {"web_search", "google_search"}
 FILES = {"apply_patch", "file_editing"}
 
@@ -85,7 +88,10 @@ def active_state():
     path = _active_file()
     if path.exists():
         return json.loads(path.read_text())
-    return {"active": LEGACY, "history": [], "dismissed": []}
+    shipped = sorted(p.name for p in bundled_dir().glob("*") if (p / "catalog.json").exists())
+    if not shipped:
+        return {"active": LEGACY, "history": [], "dismissed": []}
+    return {"active": f"bundled/{shipped[-1]}", "history": [LEGACY], "dismissed": []}
 
 
 def _save_state(state):
@@ -263,7 +269,10 @@ def registry_frame(payload, on):
             "price_max_input_tokens": record.get("max_input_tokens"),
             "price_tiers": json.dumps(tiers) if len(tiers) > 1 else None,
             "price_kind": prices["kind"], "price_until": prices.get("effective_to"),
-            "catalog_model_id": record["model_id"]}
+            "catalog_model_id": record["model_id"],
+            # Not recommended in its last SHUTDOWN_NOTICE days: no new habit on a model that is going away.
+            "shuts_down_soon": bool(record.get("retirement_date")) and
+                               (date.fromisoformat(record["retirement_date"]) - on).days <= SHUTDOWN_NOTICE}
     frame = pd.DataFrame.from_dict(rows, orient="index")
     frame.index.name = "model_id"
     for column in ("context_tokens", "max_output_tokens", "price_max_input_tokens"):

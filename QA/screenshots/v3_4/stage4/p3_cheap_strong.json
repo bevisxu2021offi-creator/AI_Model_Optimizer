@@ -1,0 +1,98 @@
+[
+ {
+  "prior": "price",
+  "model": "gpt-6.2-astra",
+  "cost_per_task": 0.02009,
+  "quality": 0.611,
+  "rank_of": "2/47",
+  "confidence": "low"
+ },
+ {
+  "prior": "price",
+  "model": "claude-opus-5-5",
+  "cost_per_task": 0.01004,
+  "quality": 0.573,
+  "rank_of": "8/47",
+  "confidence": "low"
+ },
+ {
+  "prior": "price",
+  "model": "gemini-3.6-flash",
+  "cost_per_task": 0.00188,
+  "quality": 0.481,
+  "rank_of": "34/47",
+  "confidence": "low"
+ },
+ {
+  "prior": "price",
+  "model": "deepseek-v4-pro",
+  "cost_per_task": 0.00199,
+  "quality": 0.484,
+  "rank_of": "32/47",
+  "confidence": "low"
+ },
+ {
+  "prior": "price",
+  "model": "qwen3.7-plus-2026-05-26",
+  "cost_per_task": 0.0008,
+  "quality": 0.434,
+  "rank_of": "39/47",
+  "confidence": "low"
+ },
+ {
+  "prior": "price",
+  "model": "glm-5.2",
+  "cost_per_task": 0.00222,
+  "quality": 0.49,
+  "rank_of": "31/47",
+  "confidence": "low"
+ },
+ {
+  "prior": "benchmark",
+  "model": "gpt-6.2-astra",
+  "cost_per_task": 0.02009,
+  "quality": 0.562,
+  "rank_of": "17/47",
+  "confidence": "low"
+ },
+ {
+  "prior": "benchmark",
+  "model": "claude-opus-5-5",
+  "cost_per_task": 0.01004,
+  "quality": 0.645,
+  "rank_of": "3/47",
+  "confidence": "medium"
+ },
+ {
+  "prior": "benchmark",
+  "model": "gemini-3.6-flash",
+  "cost_per_task": 0.00188,
+  "quality": 0.599,
+  "rank_of": "12/47",
+  "confidence": "medium"
+ },
+ {
+  "prior": "benchmark",
+  "model": "deepseek-v4-pro",
+  "cost_per_task": 0.00199,
+  "quality": 0.483,
+  "rank_of": "31/47",
+  "confidence": "medium"
+ },
+ {
+  "prior": "benchmark",
+  "model": "qwen3.7-plus-2026-05-26",
+  "cost_per_task": 0.0008,
+  "quality": 0.521,
+  "rank_of": "30/47",
+  "confidence": "medium"
+ },
+ {
+  "prior": "benchmark",
+  "model": "glm-5.2",
+  "cost_per_task": 0.00222,
+  "quality": 0.587,
+  "rank_of": "13/47",
+  "confidence": "medium"
+ }
+]

@@ -16,7 +16,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from src.benchmarks.prior import benchmark_prior, catalog_key
+from src.benchmarks.prior import benchmark_prior, catalog_key, model_map
 from src.catalog_estimates import PRIOR_WEIGHT, combine, confidence, price_fit, price_prior
 from src import bandit, pacing
 from src.classifier import classify
@@ -30,7 +30,8 @@ from src.personalization import rating_evidence
 from src.plan import get_plan
 from src.public_evidence import current_rows
 from src.state import browser_feedback, load_registry
-from src.task_analyzer import analyze, difficulty
+from src.access import usable
+from src.task_analyzer import analyze, demand, difficulty
 from src.tokens import estimate_tokens
 
 PRIORITIES = ("Balanced", "Best Quality", "Lowest Cost")
@@ -130,6 +131,7 @@ def _eligible(registry, task, tools, output_upper=OUTPUT_TOKENS):
         # An unknown limit (the official page does not state it) does not exclude a model; a known one that is
         # too small does.
         if (not set(tools) <= offered
+                or isinstance(entry.get("shuts_down_soon"), (bool, np.bool_)) and entry.get("shuts_down_soon")
                 or (pd.notna(entry.max_output_tokens) and entry.max_output_tokens < OUTPUT_TOKENS)
                 or (pd.notna(entry.context_tokens) and tokens + OUTPUT_TOKENS > entry.context_tokens)
                 or (pd.notna(entry.price_max_input_tokens) and tokens > entry.price_max_input_tokens)):
@@ -152,7 +154,10 @@ def _estimate(rows, category, evidence, published, unsure, prior_source="price",
     bench = {}
     if prior_source == "benchmark":
         keys = {row["model"]: catalog_key(row["model"]) for row in rows}
-        found = benchmark_prior(category, tuple(sorted({k for k in keys.values() if k})), chinese)
+        # Percentiles against every mapped catalog model, not just this request's pool: a model's estimate must not
+        # change because others were filtered out (shutting down, not in the user's subscriptions, too small).
+        reference = tuple(sorted(set(model_map()["catalog"]) | {k for k in keys.values() if k}))
+        found = benchmark_prior(category, reference, chinese)
         bench = {model: found.get(key) for model, key in keys.items() if key}
     for row in rows:
         known = bench.get(row["model"])
@@ -185,8 +190,18 @@ def _estimate(rows, category, evidence, published, unsure, prior_source="price",
                    ratings=ratings, public_samples=public)
 
 
-def _rank(pool, priority, pace=None):
-    """pace: this month's λ and per-task budget (src/pacing.py). Balanced subtracts λ · cost / per-task budget."""
+# V3.4: how much Balanced weighs quality, and the default floor, by how much model the task needs
+# (task_analyzer.demand). Hard tasks: the highest estimated quality, cost only breaks ties (a wrong proof costs
+# more than the cents saved). Easy tasks: every model above the floor is good enough, so the cheapest wins.
+# The low-demand floor of 0.3 lets cheap models in when the user has not set a floor; a floor the user sets is
+# always kept. Run 3 in experiments/v3_4 used .95 / .75 / .4 and is kept; these are the run 4 values.
+DEMAND_WEIGHT = {"high": 1.0, "normal": .75, "low": 0.0}
+DEMAND_FLOOR = {"high": DEFAULT_QUALITY_FLOOR, "normal": DEFAULT_QUALITY_FLOOR, "low": .3}
+
+
+def _rank(pool, priority, pace=None, weight=.75):
+    """pace: this month's λ and per-task budget (src/pacing.py). Balanced subtracts λ · cost / per-task budget.
+    weight: the share of quality in the Balanced score (DEMAND_WEIGHT)."""
     if not pool:
         return []
     if priority == "Lowest Cost":
@@ -195,8 +210,9 @@ def _rank(pool, priority, pace=None):
         return sorted(pool, key=lambda r: (-r["quality"], r["cost"]))
     top = max(r["cost"] for r in pool) or 1
     penalty = (pace["lambda"] / pace["per_task"]) if pace and pace["lambda"] > 0 else 0.0
-    return sorted(pool, key=lambda r: (-(.75 * r["quality"] + .25 * (1 - r["cost"] / top) - penalty * r["cost"]),
-                                       r["cost"]))
+    return sorted(pool, key=lambda r: (-(weight * r["quality"] + (1 - weight) * (1 - r["cost"] / top)
+                                         - penalty * r["cost"]),
+                                       r["cost"], -r["quality"]))
 
 
 def _reason(choice, pool, priority):
@@ -209,9 +225,15 @@ def _reason(choice, pool, priority):
     return "balanced", {"other": best["label"], "share": choice["cost"] / best["cost"]}
 
 
+def _measured(row):
+    """Whether a quality estimate rests on something measured: ratings, reviewed public results or benchmarks."""
+    return bool(row["ratings"] or row["public_samples"]
+                or any(b["source"] != "price" for b in row.get("prior_basis") or []))
+
+
 def compare(alternative, choice):
-    if not (alternative["ratings"] or alternative["public_samples"] or choice["ratings"] or choice["public_samples"]):
-        change = "unknown"  # both estimates come only from the price prior: no real comparison
+    if not (_measured(alternative) and _measured(choice)):
+        change = "unknown"  # one side is only a price-based guess: no real comparison (P7)
     else:
         diff = alternative["quality"] - choice["quality"]
         change = "similar" if abs(diff) < SIMILAR else "better" if diff > 0 else "worse"
@@ -226,7 +248,6 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
     Settings, otherwise no hard cap (the estimated cost is still shown). floor: None means the default quality
     floor, which the page calls a default requirement rather than the user's own limit."""
     floor_set = floor is not None
-    floor = DEFAULT_QUALITY_FLOOR if floor is None else floor
     if not isinstance(task, str) or not 0 < len(task.strip()) <= 6000:
         raise ValueError("Enter one task, up to 6,000 characters.")
     if priority not in PRIORITIES or (category is not None and category not in CATEGORIES):
@@ -234,6 +255,9 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
     detected, _, method = classify(task)
     uncertain = category is None and method == "default"
     category = category or detected
+    need = demand(task, category)
+    weight = DEMAND_WEIGHT[need]
+    floor = DEMAND_FLOOR[need] if floor is None else floor
     tools = analyze(task)[1]
     prior_source = prior_source or PRIOR_SOURCE
     registry = load_registry() if registry is None else registry
@@ -252,13 +276,22 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
     unsure = ("out_of_distribution" if status == "out_of_distribution"
               else "embeddings_off" if status == "embeddings_off" and not mostly_ascii(task) else None)
     rows = _eligible(registry, task, tools, reserve["output_tokens"] if reserve else OUTPUT_TOKENS)
+    # Spec 2.4: only models the user can use (their subscriptions and API vendors); nothing ticked = all.
+    mine = get_plan(db_path) if not demo else {"subscriptions": [], "api_vendors": []}
+    access = usable(registry, mine["subscriptions"], mine["api_vendors"])
+    if access is not None:
+        rows = [dict(r, access=access[r["model"]]) for r in rows if r["model"] in access]
     quota_blocked = [{"model": r["model"], "label": r["label"], **quota[r["model"]]} for r in rows if r["model"] in quota]
     rows = [r for r in rows if r["model"] not in quota]
-    base = {"pacing": pace, "quota_blocked": quota_blocked,"category": category, "category_uncertain": uncertain, "tools": tools, "difficulty": difficulty(task),
-            "length": len(task), "evidence_status": status, "nearest_similarity": similarity}
+    base = {"pacing": pace, "quota_blocked": quota_blocked,"category": category, "category_uncertain": uncertain, "tools": tools, "difficulty": difficulty(task), "demand": need,
+            "length": len(task), "evidence_status": status, "nearest_similarity": similarity,
+            # P6: off / ready / installing / missing / failed, shown when a non-English prompt could not be matched
+            "matching": embedding.status() if unsure == "embeddings_off" else None,
+            "access": {"set": access is not None, "subscriptions": mine["subscriptions"],
+                       "api_vendors": mine["api_vendors"]}}
     if not rows:
         return {**base, "recommendation": None, "alternatives": [], "relaxed": None, "exploring": False,
-                "reason_code": "needs_tools" if tools else "no_model"}
+                "reason_code": "needs_tools" if tools else "no_usable_model" if access is not None else "no_model"}
     _estimate(rows, category, evidence, published, unsure, prior_source, chinese=not mostly_ascii(task))
     # The budget is checked against the cost upper bound (the reserve), so a long answer rarely overspends.
     cheap = rows if budget is None else [r for r in rows if r["cost_upper"] <= budget]
@@ -269,10 +302,10 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
         # Never a dead end: say which limit could not be met and recommend from what is left.
         relaxed = "quality" if cheap else "budget" if good else "budget_and_quality"
         pool = cheap or good or rows
-    ranked = _rank(pool, priority, pace)
+    ranked = _rank(pool, priority, pace, weight)
     # Alternatives come first from the pool, then from in-budget models under the floor (marked), so the card
     # always has something to compare with.
-    outside = _rank([r for r in (cheap or rows) if r not in pool], priority, pace)
+    outside = _rank([r for r in (cheap or rows) if r not in pool], priority, pace, weight)
     for row in rows:
         row["below_floor"] = row not in pool and row["quality"] < floor
     choice = next((r for r in ranked + outside if r["model"] == choose), ranked[0])
@@ -288,7 +321,7 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
             since = _since_explore(db)
             index, exploring = bandit.thompson_pick(
                 [r["quality"] for r in ranked], strength, costs, 0, since, np.random.default_rng(),
-                lambda q: .75 * q + .25 * (1 - costs / top) - penalty * costs)
+                lambda q: weight * q + (1 - weight) * (1 - costs / top) - penalty * costs)
             _since_explore(db, advance=exploring)
         choice = ranked[index]
     reason, values = _reason(choice, pool, priority)

@@ -16,3 +16,7 @@ def pytest_configure(config):
     os.environ["ROUTER_LANG"] = "en"
     # Catalog versions applied on this computer (data/catalog/active.json) must not change test results.
     os.environ["ROUTER_CATALOG_DIR"] = tempfile.mkdtemp(prefix="ai-optimizer-catalog-")
+    # The v3.3 tests were written against the 8-model v3.3 list; pin it here. A new install uses the newest
+    # bundled catalog (src/catalog/store.py); tests of that use their own empty ROUTER_CATALOG_DIR.
+    with open(os.path.join(os.environ["ROUTER_CATALOG_DIR"], "active.json"), "w") as file:
+        file.write('{"active": "legacy", "history": [], "dismissed": []}\n')

@@ -24,3 +24,7 @@ data/catalog/pending/
 data/catalog/applied/
 data/catalog/active.json
 data/catalog/active.tmp
+
+# V3.4 P6: the offline bundle of the matching model (a release asset, never committed)
+models/embedding-model.zip
+dist/

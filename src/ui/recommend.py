@@ -14,7 +14,8 @@ from src.collectors.base import database
 from src.config import CATEGORIES, DEFAULT_QUALITY_FLOOR, RATING_SCORES
 from src.decisions import migrate_decisions, save_recommendation
 from src.frame import go
-from src.i18n import error, label, t
+from src.access import plans
+from src.i18n import error, label, lang, t
 from src.quick_recommend import PRIORITIES, recommendation
 from src.ui.copy_open import copy_and_open
 
@@ -218,6 +219,7 @@ def _result(path, demo, hosted):
         "copy_only": t("result.copy_only"), "copied_only": t("result.copied_only"), "failed": t("result.copy_failed")})
     if not pick["destination"]:
         st.caption(t("result.no_site"))
+    access_hint(result, demo)
     alternatives(result)
     why(result, pick)
     if not hosted and not demo and not browser_pairing.pairing(path) and not _tip_dismissed(path):
@@ -265,6 +267,10 @@ def card(pick, result):
     level = pick["confidence"]
     reason = t(f"result.reason.{result['reason']}", **result["reason_values"])
     explain = _explain(pick)
+    chip = t("result.confidence", level=t("conf." + level))
+    if pick["confidence_reason"] == "embeddings_off" and result.get("matching") != "off":
+        # P6: one short line on the card; the reason and the fix are under "Why"
+        chip, explain = t("result.confidence.matching", level=t("conf." + level)), ""
     notes = []
     if result.get("exploring"):
         notes.append(t("result.exploring"))
@@ -288,12 +294,32 @@ def card(pick, result):
       <p class="aio-reason">{html.escape(reason)}</p>
       {relaxed}
       <p class="aio-facts">
-        <span class="aio-chip {CHIP[level]}" title="{html.escape(explain)}">{icon}{html.escape(t("result.confidence", level=t("conf." + level)))}</span>
+        <span class="aio-chip {CHIP[level]}" title="{html.escape(explain)}">{icon}{html.escape(chip)}</span>
         <span>{html.escape(t("result.cost", cost=_money(pick["cost"])))}</span>
         <span>{html.escape(t("result.provider", provider=pick["provider"]))}</span>
       </p>
-      <p class="aio-explain">{html.escape(explain)}</p>
+      {_access_line(pick)}
+      {f'<p class="aio-explain">{html.escape(explain)}</p>' if explain else ""}
     </section>""")
+
+
+def _access_line(pick):
+    """How the user can use the pick, from Settings → Models I can use (nothing when they have not said)."""
+    ways = pick.get("access") or []
+    if not ways:
+        return ""
+    kind, value = ways[0]  # a subscription first: it is already paid for
+    text = (t("result.access.subscription", plan=plans()[value]["name"][lang()]) if kind == "subscription"
+            else t("result.access.api", vendor=value))
+    return f'<p class="aio-reason">{html.escape(text)}</p>'
+
+
+def access_hint(result, demo):
+    if demo or result.get("access", {}).get("set", True):
+        return
+    with st.container(horizontal=True, gap="small", vertical_alignment="center", key="access-hint"):
+        st.caption(t("access.hint"))
+        st.button(t("access.hint.button"), on_click=go, args=("Settings",), key="access-hint-go")
 
 
 def _cost_change(ratio):
@@ -307,7 +333,8 @@ def alternatives(result):
     for column, alt in zip(st.columns(len(result["alternatives"])), result["alternatives"]):
         with column.container(border=True):
             st.markdown(f"**{alt['label']}**")
-            st.caption(f"{t('alt.quality.' + alt['quality_change'])} · {_cost_change(alt['cost_ratio'])}")
+            st.caption(t("alt.quality." + alt["quality_change"]))  # two lines, no middle dot (P7)
+            st.caption(_cost_change(alt["cost_ratio"]))
             if alt.get("below_floor") and result["why"]["floor_set"]:  # quiet while the floor is the default
                 st.caption(t("alt.below_floor"))
             st.button(t("alt.choose"), key=f"choose-{alt['model']}", on_click=_choose, args=(alt["model"],))
@@ -338,3 +365,24 @@ def why(result, pick):
         if result.get("nearest_similarity") is not None:
             lines.insert(2, t("why.similar", similarity=result["nearest_similarity"]))
         st.markdown("\n".join(f"- {line}" for line in lines))
+        matching(result)
+
+
+def _install_matching():
+    from src.ml import embedding
+    embedding.warm(retry=True)
+
+
+def matching(result):
+    """P6: why a non-English task could not be matched, and a one-click install."""
+    state = result.get("matching")
+    if not state or state == "ready":
+        return
+    if state == "failed":
+        from src.ml.embedding_install import last_attempt
+        errors = (last_attempt() or {}).get("errors") or {}
+        st.caption(t("why.matching.failed", error="; ".join(f"{k}: {v.split(':')[0]}" for k, v in errors.items()) or "?"))
+    else:
+        st.caption(t(f"why.matching.{state}"))
+    if state in ("missing", "failed"):
+        st.button(t("why.matching.fix"), key="matching-fix", on_click=_install_matching)

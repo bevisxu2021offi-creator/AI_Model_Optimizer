@@ -96,6 +96,11 @@ def install(start=True, open_browser=True, foreground=False):
                     "from src.collectors.base import database\nfrom src.paths import history_path\n"
                     "path = history_path()\nwith database(path):\n    pass\nprint(f'History database: {path}')"],
                    cwd=ROOT, check=True)
+    # V3.4 P6: install the multilingual matching model now (bundle, then Hugging Face / ModelScope / mirror),
+    # not on the first Chinese question. A failure does not stop the install: Settings has a one-click retry.
+    say("Installing the multilingual matching model (about 250 MB; skipped if already here)...")
+    if subprocess.run([str(venv_python()), "-m", "src.ml.embedding_install", "install"], cwd=ROOT).returncode:
+        say("The app works without it; Chinese questions show lower confidence until it is installed.")
     if start:
         return run_server(demo=False, foreground=foreground, open_browser=open_browser)
     return 0
@@ -261,7 +266,8 @@ def run_server(demo, foreground=False, open_browser=True):
 UPDATE_URL = os.environ.get("ROUTER_UPDATE_URL",
                             "https://github.com/bevisxu2021offi-creator/AI_Model_Optimizer/archive/refs/heads/main.zip")
 # Never overwritten by an update: your environment, data, keys and downloaded models.
-KEEP = (".venv", ".runtime", ".git", "keys", "models/embeddings", "experiments/v3_3/cache", "data/raw",
+KEEP = (".venv", ".runtime", ".git", "keys", "models/embeddings", "models/embedding-model.zip",
+        "experiments/v3_3/cache", "data/raw",
         "data/processed", "data/catalog/pending", "data/catalog/applied", "data/catalog/active.json")
 KEEP_SUFFIXES = (".sqlite", ".sqlite-wal", ".sqlite-shm", ".pem")
 
@@ -442,6 +448,15 @@ def catalog_command(arguments):
     return subprocess.call([str(python), "-m", "src.catalog.update", *(arguments or ["status"])], cwd=ROOT)
 
 
+def embeddings_command(arguments):
+    """Runs src/ml/embedding_install.py inside .venv: install [--source ...] [--from ZIP], pack, status."""
+    python = venv_python()
+    if not python.exists():
+        say("Run `python run.py install` first.")
+        return 1
+    return subprocess.call([str(python), "-m", "src.ml.embedding_install", *(arguments or ["status"])], cwd=ROOT)
+
+
 def uninstall(delete_data):
     stop(False)
     stop(True)
@@ -475,6 +490,8 @@ def main(argv=None):
     commands.add_parser("sync", help="macOS background log sync").add_argument("action", choices=["enable", "disable"])
     catalog = commands.add_parser("catalog", help="model catalog: update, apply, rollback, status")
     catalog.add_argument("action", nargs=argparse.REMAINDER)
+    models = commands.add_parser("embeddings", help="multilingual matching model: install, pack, status")
+    models.add_argument("action", nargs=argparse.REMAINDER)
     remove = commands.add_parser("uninstall", help="remove .venv and runtime files")
     choice = remove.add_mutually_exclusive_group(required=True)
     choice.add_argument("--keep-data", action="store_true")
@@ -494,6 +511,8 @@ def main(argv=None):
         return sync(args.action)
     if args.command == "catalog":
         return catalog_command(args.action)
+    if args.command == "embeddings":
+        return embeddings_command(args.action)
     return uninstall(args.delete_data)
 
 

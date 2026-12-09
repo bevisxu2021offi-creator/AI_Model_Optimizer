@@ -1,0 +1,37 @@
+{
+  "fetched_at": "2026-12-09",
+  "user_agent": "AI-Optimizer-catalog-check/0.1 (local install; respects robots.txt)",
+  "note": "Visible text of each official plan page (HTML tags removed, or the rendered page text). robots.txt allowed every page. https://tongyi.aliyun.com/ redirects to www.qianwen.com.",
+  "pages": {
+    "openai/chatgpt-pricing.txt": {
+      "url": "https://chatgpt.com/pricing",
+      "method": "http",
+      "sha256": "3d98d6c08f19c15da7334e47d1ab859614c57233aad6b0684f15a12a196d9adf",
+      "bytes": 18827
+    },
+    "anthropic/claude-pricing.txt": {
+      "url": "https://claude.com/pricing",
+      "method": "http",
+      "sha256": "e130ffdf3654311fb4739facb795906302dea6508df51a3a49f21b70cc43540d",
+      "bytes": 24886
+    },
+    "google/gemini-subscriptions-us.txt": {
+      "url": "https://gemini.google/us/subscriptions/",
+      "method": "http",
+      "sha256": "2475cd6915bbfdb8b908e7bd31781c8f707dcfdb2027ed88d9c5c9d2f1e3552d",
+      "bytes": 20368
+    },
+    "moonshot/kimi-membership-pricing.txt": {
+      "url": "https://www.kimi.com/membership/pricing",
+      "method": "rendered",
+      "sha256": "a874f05e9d5b1998e8b6486cd6eb4cb980ae7776b4318fb261ff58bb2ee03b86",
+      "bytes": 3845
+    },
+    "alibaba/qianwen-home.txt": {
+      "url": "https://www.qianwen.com/",
+      "method": "rendered",
+      "sha256": "b6571f84db45ad05118de1d5130a6e5297faa8b2fdf1244aec1baa104bdcc89b",
+      "bytes": 846
+    }
+  }
+}

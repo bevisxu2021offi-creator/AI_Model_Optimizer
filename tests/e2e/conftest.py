@@ -78,6 +78,21 @@ def running_app(tmp_path, **extra_env):
         server.wait(10)
 
 
+def fresh_install_registry():
+    """The catalog a fresh install uses (the newest bundled version, no active.json): what the app under test
+    recommends from. The test process itself is pinned to the v3.3 list by tests/conftest.py."""
+    import tempfile
+    from src.catalog import store
+    previous = os.environ.get("ROUTER_CATALOG_DIR")
+    os.environ["ROUTER_CATALOG_DIR"] = tempfile.mkdtemp(prefix="fresh-catalog-")
+    try:
+        store._cached_frame.cache_clear()
+        return store.active_registry()
+    finally:
+        os.environ["ROUTER_CATALOG_DIR"] = previous
+        store._cached_frame.cache_clear()
+
+
 @pytest.fixture
 def app(tmp_path):
     with running_app(tmp_path) as started:

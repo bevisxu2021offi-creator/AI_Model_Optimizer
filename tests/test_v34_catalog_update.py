@@ -21,10 +21,19 @@ DAY = date(2027, 1, 15)
 
 
 @pytest.fixture
-def state(tmp_path, monkeypatch):
+def fresh(tmp_path, monkeypatch):
+    """A state folder with no active.json: a new install."""
     monkeypatch.setenv("ROUTER_CATALOG_DIR", str(tmp_path / "state"))
     store._cached_frame.cache_clear()
     return tmp_path / "state"
+
+
+@pytest.fixture
+def state(fresh):
+    """A computer still on the v3.3 list (it rolled back to it, or chose it)."""
+    fresh.mkdir(parents=True, exist_ok=True)
+    (fresh / "active.json").write_text(json.dumps({"active": "legacy", "history": [], "dismissed": []}))
+    return fresh
 
 
 @pytest.fixture
@@ -40,7 +49,17 @@ def prepare(fixture):
 
 # ---------------------------------------------------------------- versions, apply, rollback
 
-def test_without_a_choice_the_app_keeps_the_v33_list_and_offers_the_bundled_catalog(state):
+def test_a_new_install_uses_the_newest_bundled_catalog_and_can_roll_back_to_the_v33_list(fresh):
+    assert store.active_ref() == BUNDLED
+    frame = store.active_registry()
+    assert "claude-opus-5-5" in frame.index and len(frame) > 8
+    assert store.candidates() == []
+    assert store.rollback() == "legacy"
+    assert len(store.active_registry()) == 8
+    assert store.candidates() == [], "the version the user rolled back from is not offered again"
+
+
+def test_on_the_v33_list_the_app_offers_the_bundled_catalog(state):
     assert store.active_ref() == "legacy"
     frame = store.active_registry()
     assert list(frame.index) == list(pd.read_csv(store.legacy_path())["model_id"])
@@ -61,7 +80,6 @@ def test_apply_and_rollback_switch_the_registry_and_keep_every_version(state):
 
 
 def test_a_missing_or_strange_version_falls_back_to_the_v33_list(state):
-    state.mkdir(parents=True)
     (state / "active.json").write_text(json.dumps({"active": "pending/../../etc", "history": []}))
     assert store.active_ref() == "legacy"
     (state / "active.json").write_text(json.dumps({"active": "applied/2030-01-01", "history": []}))

@@ -1,0 +1,81 @@
+prior,priority,id,language,category,demand,model,tier,acceptable,hit,direction,cost_per_task,confidence,basis,task
+price,Balanced,h01,zh,math,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02516,low,price,证明：任意有限群中，元素的阶整除群的阶
+price,Balanced,h02,en,math,high,gpt-6-astra,strong,balanced|strong|light,True,ok,0.02511,low,price,Prove that the square root of 2 is irrational.
+price,Balanced,h03,zh,general,high,gpt-6-astra,strong,strong,True,ok,0.02521,low,price,我的 Go 服务在高并发下偶发数据竞争，怎么定位和修复？
+price,Balanced,h04,en,general,high,gpt-6-astra,strong,strong,True,ok,0.02527,low,price,"Design the sharding and replication scheme for a globally distributed key-value store with strong consistency, and justify the trade-offs."
+price,Balanced,h05,zh,general,low,gpt-6-luna,light,light|balanced,True,ok,0.0002512,low,price,帮我把这段英文邮件改得更礼貌
+price,Balanced,h06,en,general,low,gpt-6-luna,light,light,True,ok,0.0002514,low,price,Make this message sound more friendly: Send me the report today.
+price,Balanced,h07,zh,general,low,gpt-6-luna,light,light,True,ok,0.00025130000000000004,low,price,把“谢谢您的耐心等待”翻译成英文
+price,Balanced,h08,en,knowledge,low,gpt-5.6-luna,light,light,True,ok,0.0006016,low,price,What year did the Berlin Wall fall?
+price,Balanced,h09,zh,knowledge,low,gpt-5.6-luna,light,light,True,ok,0.0006016,low,price,珠穆朗玛峰有多高？
+price,Balanced,h10,en,knowledge,low,gpt-5.6-luna,light,light,True,ok,0.0006016,low,price,What is 15 times 24?
+price,Balanced,h11,zh,math,low,gpt-6-luna,light,light,True,ok,0.0002523,low,price,一件衣服原价 200 元，打八折后再减 20 元，最后多少钱？
+price,Balanced,h12,en,code,normal,gpt-5.4,strong,light|balanced,False,over,0.007535,low,price,Write a Python function that checks whether a string is a palindrome.
+price,Balanced,h13,zh,code,normal,gpt-5.4,strong,light|balanced,False,over,0.0075325,low,price,用 SQL 查出每个部门工资最高的员工
+price,Balanced,h14,en,code,high,gpt-6-astra,strong,strong,True,ok,0.02518,low,price,Find and fix the race condition in this multithreaded C++ producer-consumer code.
+price,Balanced,h15,zh,general,normal,gpt-6.2-sol,balanced,balanced|strong,True,ok,0.00504,low,price,分析一下这家公司三年财报里现金流和利润背离的原因
+price,Balanced,h16,en,general,low,gpt-6-luna,light,light,True,ok,0.0002511,low,price,Write a limerick about a cat who loves coffee.
+price,Balanced,h17,zh,general,normal,gpt-6.2-sol,balanced,light|balanced,True,ok,0.005026,low,price,给我讲讲黑洞是怎么形成的，要通俗
+price,Balanced,h18,en,knowledge,low,gpt-5.6-luna,light,light|balanced,True,ok,0.0006026,low,price,"Explain the difference between TCP and UDP, with examples."
+price,Balanced,h19,zh,math,low,gpt-6-luna,light,balanced|strong,False,under,0.0002525,low,price,求极限：当 x 趋于 0 时，(sin x - x) / x^3 的值，并给出推导
+price,Balanced,h20,en,general,low,gpt-6-luna,light,light|balanced,True,ok,0.0002514,low,price,Draft a polite reminder email to a client about an overdue invoice.
+price,Best Quality,h01,zh,math,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02516,low,price,证明：任意有限群中，元素的阶整除群的阶
+price,Best Quality,h02,en,math,high,gpt-6-astra,strong,balanced|strong|light,True,ok,0.02511,low,price,Prove that the square root of 2 is irrational.
+price,Best Quality,h03,zh,general,high,gpt-6-astra,strong,strong,True,ok,0.02521,low,price,我的 Go 服务在高并发下偶发数据竞争，怎么定位和修复？
+price,Best Quality,h04,en,general,high,gpt-6-astra,strong,strong,True,ok,0.02527,low,price,"Design the sharding and replication scheme for a globally distributed key-value store with strong consistency, and justify the trade-offs."
+price,Best Quality,h05,zh,general,low,gpt-6-astra,strong,light|balanced,False,over,0.02512,low,price,帮我把这段英文邮件改得更礼貌
+price,Best Quality,h06,en,general,low,gpt-6-astra,strong,light,False,over,0.02514,low,price,Make this message sound more friendly: Send me the report today.
+price,Best Quality,h07,zh,general,low,gpt-6-astra,strong,light,False,over,0.02513,low,price,把“谢谢您的耐心等待”翻译成英文
+price,Best Quality,h08,en,knowledge,low,gpt-6-astra,strong,light,False,over,0.02508,low,price,What year did the Berlin Wall fall?
+price,Best Quality,h09,zh,knowledge,low,gpt-6-astra,strong,light,False,over,0.02508,low,price,珠穆朗玛峰有多高？
+price,Best Quality,h10,en,knowledge,low,gpt-6-astra,strong,light,False,over,0.02508,low,price,What is 15 times 24?
+price,Best Quality,h11,zh,math,low,gpt-6-astra,strong,light,False,over,0.02523,low,price,一件衣服原价 200 元，打八折后再减 20 元，最后多少钱？
+price,Best Quality,h12,en,code,normal,gpt-6-astra,strong,light|balanced,False,over,0.02514,low,price,Write a Python function that checks whether a string is a palindrome.
+price,Best Quality,h13,zh,code,normal,gpt-6-astra,strong,light|balanced,False,over,0.02513,low,price,用 SQL 查出每个部门工资最高的员工
+price,Best Quality,h14,en,code,high,gpt-6-astra,strong,strong,True,ok,0.02518,low,price,Find and fix the race condition in this multithreaded C++ producer-consumer code.
+price,Best Quality,h15,zh,general,normal,gpt-6-astra,strong,balanced|strong,True,ok,0.0252,low,price,分析一下这家公司三年财报里现金流和利润背离的原因
+price,Best Quality,h16,en,general,low,gpt-6-astra,strong,light,False,over,0.02511,low,price,Write a limerick about a cat who loves coffee.
+price,Best Quality,h17,zh,general,normal,gpt-6-astra,strong,light|balanced,False,over,0.02513,low,price,给我讲讲黑洞是怎么形成的，要通俗
+price,Best Quality,h18,en,knowledge,low,gpt-6-astra,strong,light|balanced,False,over,0.02513,low,price,"Explain the difference between TCP and UDP, with examples."
+price,Best Quality,h19,zh,math,low,gpt-6-astra,strong,balanced|strong,True,ok,0.02525,low,price,求极限：当 x 趋于 0 时，(sin x - x) / x^3 的值，并给出推导
+price,Best Quality,h20,en,general,low,gpt-6-astra,strong,light|balanced,False,over,0.02514,low,price,Draft a polite reminder email to a client about an overdue invoice.
+benchmark,Balanced,h01,zh,math,high,gemini-4-carbon,strong,strong|balanced,True,ok,0.010064,medium,artificial_analysis+lmarena,证明：任意有限群中，元素的阶整除群的阶
+benchmark,Balanced,h02,en,math,high,gemini-4-neon,strong,balanced|strong|light,True,ok,0.007533,medium,lmarena+artificial_analysis,Prove that the square root of 2 is irrational.
+benchmark,Balanced,h03,zh,general,high,gemini-4-carbon,strong,strong,True,ok,0.010084,low,lmarena+artificial_analysis,我的 Go 服务在高并发下偶发数据竞争，怎么定位和修复？
+benchmark,Balanced,h04,en,general,high,gemini-4-neon,strong,strong,True,ok,0.007581,medium,lmarena+artificial_analysis,"Design the sharding and replication scheme for a globally distributed key-value store with strong consistency, and justify the trade-offs."
+benchmark,Balanced,h05,zh,general,low,claude-haiku-5-5,light,light|balanced,True,ok,0.0002512,low,lmarena+artificial_analysis,帮我把这段英文邮件改得更礼貌
+benchmark,Balanced,h06,en,general,low,claude-haiku-5-5,light,light,True,ok,0.0002514,low,lmarena+artificial_analysis,Make this message sound more friendly: Send me the report today.
+benchmark,Balanced,h07,zh,general,low,claude-haiku-5-5,light,light,True,ok,0.00025130000000000004,low,lmarena+artificial_analysis,把“谢谢您的耐心等待”翻译成英文
+benchmark,Balanced,h08,en,knowledge,low,claude-haiku-5-5,light,light,True,ok,0.0002508,low,artificial_analysis+lmarena,What year did the Berlin Wall fall?
+benchmark,Balanced,h09,zh,knowledge,low,claude-haiku-5-5,light,light,True,ok,0.0002508,low,artificial_analysis+lmarena,珠穆朗玛峰有多高？
+benchmark,Balanced,h10,en,knowledge,low,claude-haiku-5-5,light,light,True,ok,0.0002508,low,artificial_analysis+lmarena,What is 15 times 24?
+benchmark,Balanced,h11,zh,math,low,claude-haiku-5-5,light,light,True,ok,0.0002523,low,lmarena+artificial_analysis,一件衣服原价 200 元，打八折后再减 20 元，最后多少钱？
+benchmark,Balanced,h12,en,code,normal,gemini-3.6-flash,balanced,light|balanced,True,ok,0.0018855,medium,lmarena,Write a Python function that checks whether a string is a palindrome.
+benchmark,Balanced,h13,zh,code,normal,gemini-4-hydrogen,balanced,light|balanced,True,ok,0.0037695,low,lmarena+artificial_analysis,用 SQL 查出每个部门工资最高的员工
+benchmark,Balanced,h14,en,code,high,gemini-4-neon,strong,strong,True,ok,0.007554,medium,lmarena+artificial_analysis,Find and fix the race condition in this multithreaded C++ producer-consumer code.
+benchmark,Balanced,h15,zh,general,normal,gemini-3.6-flash,balanced,balanced|strong,True,ok,0.00189,medium,lmarena,分析一下这家公司三年财报里现金流和利润背离的原因
+benchmark,Balanced,h16,en,general,low,claude-haiku-5-5,light,light,True,ok,0.0002511,low,lmarena+artificial_analysis,Write a limerick about a cat who loves coffee.
+benchmark,Balanced,h17,zh,general,normal,gemini-3.6-flash,balanced,light|balanced,True,ok,0.00188475,medium,lmarena,给我讲讲黑洞是怎么形成的，要通俗
+benchmark,Balanced,h18,en,knowledge,low,claude-haiku-5-5,light,light|balanced,True,ok,0.00025130000000000004,low,artificial_analysis+lmarena,"Explain the difference between TCP and UDP, with examples."
+benchmark,Balanced,h19,zh,math,low,claude-haiku-5-5,light,balanced|strong,False,under,0.0002525,low,lmarena+artificial_analysis,求极限：当 x 趋于 0 时，(sin x - x) / x^3 的值，并给出推导
+benchmark,Balanced,h20,en,general,low,claude-haiku-5-5,light,light|balanced,True,ok,0.0002514,low,lmarena+artificial_analysis,Draft a polite reminder email to a client about an overdue invoice.
+benchmark,Best Quality,h01,zh,math,high,gemini-4-carbon,strong,strong|balanced,True,ok,0.010064,medium,artificial_analysis+lmarena,证明：任意有限群中，元素的阶整除群的阶
+benchmark,Best Quality,h02,en,math,high,gemini-4-neon,strong,balanced|strong|light,True,ok,0.007533,medium,lmarena+artificial_analysis,Prove that the square root of 2 is irrational.
+benchmark,Best Quality,h03,zh,general,high,gemini-4-carbon,strong,strong,True,ok,0.010084,low,lmarena+artificial_analysis,我的 Go 服务在高并发下偶发数据竞争，怎么定位和修复？
+benchmark,Best Quality,h04,en,general,high,gemini-4-neon,strong,strong,True,ok,0.007581,medium,lmarena+artificial_analysis,"Design the sharding and replication scheme for a globally distributed key-value store with strong consistency, and justify the trade-offs."
+benchmark,Best Quality,h05,zh,general,low,gemini-4-carbon,strong,light|balanced,False,over,0.010048,low,lmarena+artificial_analysis,帮我把这段英文邮件改得更礼貌
+benchmark,Best Quality,h06,en,general,low,gemini-4-neon,strong,light,False,over,0.007542,medium,lmarena+artificial_analysis,Make this message sound more friendly: Send me the report today.
+benchmark,Best Quality,h07,zh,general,low,gemini-4-carbon,strong,light,False,over,0.010052,low,lmarena+artificial_analysis,把“谢谢您的耐心等待”翻译成英文
+benchmark,Best Quality,h08,en,knowledge,low,gemini-4-neon,strong,light,False,over,0.007524,low,artificial_analysis+lmarena,What year did the Berlin Wall fall?
+benchmark,Best Quality,h09,zh,knowledge,low,gemini-4-carbon,strong,light,False,over,0.010032,low,artificial_analysis+lmarena,珠穆朗玛峰有多高？
+benchmark,Best Quality,h10,en,knowledge,low,gemini-4-neon,strong,light,False,over,0.007524,low,artificial_analysis+lmarena,What is 15 times 24?
+benchmark,Best Quality,h11,zh,math,low,gemini-4-carbon,strong,light,False,over,0.010092,medium,artificial_analysis+lmarena,一件衣服原价 200 元，打八折后再减 20 元，最后多少钱？
+benchmark,Best Quality,h12,en,code,normal,gemini-4-neon,strong,light|balanced,False,over,0.007542,medium,lmarena+artificial_analysis,Write a Python function that checks whether a string is a palindrome.
+benchmark,Best Quality,h13,zh,code,normal,gemini-4-carbon,strong,light|balanced,False,over,0.010052,medium,lmarena+artificial_analysis,用 SQL 查出每个部门工资最高的员工
+benchmark,Best Quality,h14,en,code,high,gemini-4-neon,strong,strong,True,ok,0.007554,medium,lmarena+artificial_analysis,Find and fix the race condition in this multithreaded C++ producer-consumer code.
+benchmark,Best Quality,h15,zh,general,normal,gemini-4-carbon,strong,balanced|strong,True,ok,0.01008,low,lmarena+artificial_analysis,分析一下这家公司三年财报里现金流和利润背离的原因
+benchmark,Best Quality,h16,en,general,low,gemini-4-neon,strong,light,False,over,0.007533,medium,lmarena+artificial_analysis,Write a limerick about a cat who loves coffee.
+benchmark,Best Quality,h17,zh,general,normal,gemini-4-carbon,strong,light|balanced,False,over,0.010052,low,lmarena+artificial_analysis,给我讲讲黑洞是怎么形成的，要通俗
+benchmark,Best Quality,h18,en,knowledge,low,gemini-4-neon,strong,light|balanced,False,over,0.007539,low,artificial_analysis+lmarena,"Explain the difference between TCP and UDP, with examples."
+benchmark,Best Quality,h19,zh,math,low,gemini-4-carbon,strong,balanced|strong,True,ok,0.0101,medium,artificial_analysis+lmarena,求极限：当 x 趋于 0 时，(sin x - x) / x^3 的值，并给出推导
+benchmark,Best Quality,h20,en,general,low,gemini-4-neon,strong,light|balanced,False,over,0.007542,medium,lmarena+artificial_analysis,Draft a polite reminder email to a client about an overdue invoice.

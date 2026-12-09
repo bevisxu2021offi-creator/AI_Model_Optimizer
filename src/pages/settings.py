@@ -12,8 +12,10 @@ from src.collectors.base import database, files_for
 from src.collectors.discover import discover, enable
 from src.collectors.exports import import_any
 from src.hosting import background_sync_supported, sync_instructions
-from src.i18n import error, label, t
+from src.i18n import error, label, lang, t
 from src.catalog import store as catalog_store, update as catalog_update
+from src.ml import embedding, embedding_install
+from src.access import plans, subscriptions as access_data, vendors
 from src.plan import PLANS, get_plan, save_plan
 from src.privacy import delete_usage
 from src.product_ui import connect_browser
@@ -48,6 +50,9 @@ def render(ctx, learning_preferences):
                 local_logs(db_path)
     with _group(t("set.g.models"), "set-models"):
         models_and_prices(ctx)
+        if not hosted:
+            st.divider()
+            matching_model()
     with _group(t("set.g.data"), "set-data"):
         st.caption(t("set.data.what"))
         if not hosted:
@@ -113,6 +118,7 @@ def api_keys(db_path):
 
 def plan_and_budget(db_path, registry):
     current = get_plan(db_path)
+    my_models(current, registry)
     st.radio(t("set.plan.kind"), PLANS, index=PLANS.index(current["plan"]), key="plan-kind", horizontal=True,
              format_func=lambda value: t("set.plan." + value))
     st.number_input(t("set.plan.budget"), min_value=0.0, step=5.0, format="%.2f", key="plan-budget",
@@ -128,11 +134,52 @@ def plan_and_budget(db_path, registry):
     st.toggle(t("set.plan.explore"), value=current["explore"], key="plan-explore", help=t("set.plan.explore.help"))
     if st.button(t("set.plan.save")):
         values = {"plan": st.session_state["plan-kind"], "explore": bool(st.session_state["plan-explore"]),
-                  "monthly_budget": float(st.session_state["plan-budget"]) or None}
+                  "monthly_budget": float(st.session_state["plan-budget"]) or None,
+                  "subscriptions": list(st.session_state["plan-subs"]),
+                  "api_vendors": list(st.session_state["plan-vendors"])}
         if quotas is not None:
             values["quotas"] = {"rows": quotas.dropna().to_dict("records")}
         save_plan(db_path, **values)
         st.success(t("set.plan.saved"))
+
+
+def my_models(current, registry):
+    """Spec 2.4: the subscriptions and API vendors the user has. Yes / no only; no key is asked for here."""
+    every = plans()
+    st.markdown(f"**{t('set.plan.mine')}**")
+    st.multiselect(t("set.plan.subs"), list(every), default=[p for p in current["subscriptions"] if p in every],
+                   key="plan-subs", format_func=lambda plan: every[plan]["name"][lang()],
+                   help=t("set.plan.subs.help", date=access_data()["checked_on"]),
+                   placeholder=t("set.plan.choose"))
+    options = vendors(registry)
+    st.multiselect(t("set.plan.vendors"), options, default=[v for v in current["api_vendors"] if v in options],
+                   key="plan-vendors", help=t("set.plan.vendors.help"), placeholder=t("set.plan.choose"))
+    unclear = [every[p]["name"][lang()] for p in st.session_state["plan-subs"] if not every[p]["verified"]]
+    if unclear:
+        st.caption(t("set.plan.unverified", plans="、".join(unclear) if lang() == "zh" else ", ".join(unclear)))
+    if not st.session_state["plan-subs"] and not st.session_state["plan-vendors"]:
+        st.caption(t("set.plan.mine.none"))
+
+
+def _install_matching():
+    embedding_install.set_source(st.session_state["matching-source"])
+    embedding.warm(st.session_state["matching-source"], retry=True)
+
+
+def matching_model():
+    """P6: the multilingual matching model: whether it is installed, where it downloads from, one-click install."""
+    st.markdown(f"**{t('set.match.title')}**")
+    state = embedding.status()
+    st.caption(t(f"set.match.{state}", folder=embedding_install.folder()))
+    st.selectbox(t("set.match.source"), embedding_install.CHOICES, key="matching-source",
+                 index=embedding_install.CHOICES.index(embedding_install.source()),
+                 format_func=lambda name: t(f"set.match.src.{name}"), help=t("set.match.source.help"))
+    attempt = embedding_install.last_attempt()
+    if state == "failed" and attempt:
+        st.caption(t("set.match.errors", errors="; ".join(f"{k}: {v[:160]}" for k, v in attempt["errors"].items())))
+    if state in ("missing", "failed"):
+        st.button(t("set.match.install"), key="matching-install", on_click=_install_matching)
+    st.caption(t("set.match.offline"))
 
 
 def discovered(db_path):

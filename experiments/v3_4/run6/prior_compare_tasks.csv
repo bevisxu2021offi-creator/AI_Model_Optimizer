@@ -1,0 +1,121 @@
+prior,priority,id,language,category,demand,model,tier,acceptable,hit,direction,cost_per_task,confidence,basis,task
+price,Balanced,t01,zh,code,high,gpt-6-astra,strong,strong,True,ok,0.02512,low,price,帮我调试一个 Python 多线程死锁问题
+price,Balanced,t02,zh,math,high,gpt-6-astra,strong,strong,True,ok,0.02512,low,price,证明闭区间上连续函数一致连续
+price,Balanced,t03,en,math,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02514,low,price,Prove that there are infinitely many primes congruent to 3 mod 4.
+price,Balanced,t04,en,math,high,gpt-6-astra,strong,strong,True,ok,0.02515,low,price,Design a distributed consensus protocol and prove its safety under network partitions.
+price,Balanced,t05,zh,code,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02525,low,price,设计一个支持百万并发连接的消息推送系统架构，说明各组件的取舍
+price,Balanced,t06,en,code,normal,gpt-5.4,strong,strong|balanced,True,ok,0.0075575,low,price,Refactor this 300-line legacy Java class into smaller classes and explain the design patterns you use.
+price,Balanced,t07,en,code,normal,gpt-5.4,strong,light|balanced,False,over,0.007555,low,price,Find the bug: my recursive Fibonacci with memoization returns wrong values for n > 30 in JavaScript.
+price,Balanced,t08,zh,math,low,gpt-6-luna,light,light|balanced,True,ok,0.0002526,low,price,一个袋子里有 3 个红球 5 个白球，不放回取两次，求两次都是红球的概率
+price,Balanced,t09,en,math,low,gpt-6-luna,light,light,True,ok,0.0002511,low,price,"What is 17% of 2,340?"
+price,Balanced,t10,zh,general,low,gpt-6-luna,light,light,True,ok,0.0002522,low,price,把这句话翻译成英文：今天的会议推迟到下周三下午三点。
+price,Balanced,t11,en,general,low,gpt-6-luna,light,light,True,ok,0.0002519,low,price,Translate this sentence into Chinese: The shipment will arrive two days late due to weather.
+price,Balanced,t12,zh,general,normal,gpt-6.2-sol,balanced,balanced|strong,True,ok,0.005054,low,price,把下面这段中文产品说明翻译成地道的日语，保持营销语气（约 400 字）
+price,Balanced,t13,en,general,normal,gpt-6.2-sol,balanced,light|balanced,True,ok,0.005018,low,price,Summarize this article in three bullet points.
+price,Balanced,t14,zh,general,normal,gpt-6.2-sol,balanced,balanced|strong,True,ok,0.005038,low,price,帮我总结这份 20 页的季度财报的要点，并指出风险
+price,Balanced,t15,en,general,low,gpt-6-luna,light,light,True,ok,0.00025069999999999997,low,price,Write a haiku about autumn rain.
+price,Balanced,t16,zh,general,normal,gpt-6.2-sol,balanced,light|balanced,True,ok,0.00503,low,price,写一封委婉拒绝客户加价要求的商务邮件
+price,Balanced,t17,en,general,normal,gpt-6.2-sol,balanced,balanced|strong,True,ok,0.005044,low,price,Write a 2000-word short story with a twist ending set in 1920s Shanghai.
+price,Balanced,t18,zh,knowledge,low,gpt-5.6-luna,light,balanced|light,True,ok,0.0006034,low,price,用通俗的话解释什么是量子纠缠，给高中生听
+price,Balanced,t19,en,knowledge,low,gpt-5.6-luna,light,light,True,ok,0.0006016,low,price,What is the capital of Australia?
+price,Balanced,t20,zh,knowledge,low,gpt-5.6-luna,light,light,True,ok,0.000603,low,price,中国历史上哪个朝代开始实行科举制度？
+price,Balanced,t21,en,general,normal,gpt-6.2-sol,balanced,balanced|strong,True,ok,0.005046,low,price,"Compare the economic causes of the 2008 financial crisis and the 1929 crash, with sources."
+price,Balanced,t22,zh,general,normal,gpt-6.2-sol,balanced,balanced|strong,True,ok,0.005034,low,price,分析一下欧盟人工智能法案对中小企业的影响
+price,Balanced,t23,en,code,normal,gpt-5.4,strong,light|balanced,False,over,0.00754,low,price,Write a SQL query that returns the top 3 customers by revenue per region.
+price,Balanced,t24,zh,code,normal,gpt-5.4,strong,light|balanced,False,over,0.007535,low,price,用 Python 写一个函数，按月份汇总销售额
+price,Balanced,t25,en,code,high,gpt-6-astra,strong,strong,True,ok,0.02518,low,price,Implement a lock-free concurrent queue in C++ and explain the memory ordering.
+price,Balanced,t26,zh,code,normal,gpt-5.4,strong,balanced|light,False,over,0.0075375,low,price,给我的 React 项目写一个带防抖的搜索框组件
+price,Balanced,t27,en,math,low,gpt-6-luna,light,light|balanced,True,ok,0.0002517,low,price,Solve the integral of x^2 * e^x dx and show the steps.
+price,Balanced,t28,zh,math,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02532,low,price,一个数列满足 a(n+1)=a(n)^2-2，a(1)=3，求通项公式并证明
+price,Balanced,t29,en,general,normal,gpt-6.2-sol,balanced,light|balanced,True,ok,0.005032,low,price,Plan a 5-day itinerary for Kyoto in autumn on a moderate budget.
+price,Balanced,t30,zh,general,low,gpt-6-luna,light,light|balanced,True,ok,0.0002518,low,price,帮我改写这段简历中的项目经历，使其更突出成果
+price,Best Quality,t01,zh,code,high,gpt-6-astra,strong,strong,True,ok,0.02512,low,price,帮我调试一个 Python 多线程死锁问题
+price,Best Quality,t02,zh,math,high,gpt-6-astra,strong,strong,True,ok,0.02512,low,price,证明闭区间上连续函数一致连续
+price,Best Quality,t03,en,math,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02514,low,price,Prove that there are infinitely many primes congruent to 3 mod 4.
+price,Best Quality,t04,en,math,high,gpt-6-astra,strong,strong,True,ok,0.02515,low,price,Design a distributed consensus protocol and prove its safety under network partitions.
+price,Best Quality,t05,zh,code,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02525,low,price,设计一个支持百万并发连接的消息推送系统架构，说明各组件的取舍
+price,Best Quality,t06,en,code,normal,gpt-6-astra,strong,strong|balanced,True,ok,0.02523,low,price,Refactor this 300-line legacy Java class into smaller classes and explain the design patterns you use.
+price,Best Quality,t07,en,code,normal,gpt-6-astra,strong,light|balanced,False,over,0.02522,low,price,Find the bug: my recursive Fibonacci with memoization returns wrong values for n > 30 in JavaScript.
+price,Best Quality,t08,zh,math,low,gpt-6-astra,strong,light|balanced,False,over,0.02526,low,price,一个袋子里有 3 个红球 5 个白球，不放回取两次，求两次都是红球的概率
+price,Best Quality,t09,en,math,low,gpt-6-astra,strong,light,False,over,0.02511,low,price,"What is 17% of 2,340?"
+price,Best Quality,t10,zh,general,low,gpt-6-astra,strong,light,False,over,0.02522,low,price,把这句话翻译成英文：今天的会议推迟到下周三下午三点。
+price,Best Quality,t11,en,general,low,gpt-6-astra,strong,light,False,over,0.02519,low,price,Translate this sentence into Chinese: The shipment will arrive two days late due to weather.
+price,Best Quality,t12,zh,general,normal,gpt-6-astra,strong,balanced|strong,True,ok,0.02527,low,price,把下面这段中文产品说明翻译成地道的日语，保持营销语气（约 400 字）
+price,Best Quality,t13,en,general,normal,gpt-6-astra,strong,light|balanced,False,over,0.02509,low,price,Summarize this article in three bullet points.
+price,Best Quality,t14,zh,general,normal,gpt-6-astra,strong,balanced|strong,True,ok,0.02519,low,price,帮我总结这份 20 页的季度财报的要点，并指出风险
+price,Best Quality,t15,en,general,low,gpt-6-astra,strong,light,False,over,0.02507,low,price,Write a haiku about autumn rain.
+price,Best Quality,t16,zh,general,normal,gpt-6-astra,strong,light|balanced,False,over,0.02515,low,price,写一封委婉拒绝客户加价要求的商务邮件
+price,Best Quality,t17,en,general,normal,gpt-6-astra,strong,balanced|strong,True,ok,0.02522,low,price,Write a 2000-word short story with a twist ending set in 1920s Shanghai.
+price,Best Quality,t18,zh,knowledge,low,gpt-6-astra,strong,balanced|light,False,over,0.02517,low,price,用通俗的话解释什么是量子纠缠，给高中生听
+price,Best Quality,t19,en,knowledge,low,gpt-6-astra,strong,light,False,over,0.02508,low,price,What is the capital of Australia?
+price,Best Quality,t20,zh,knowledge,low,gpt-6-astra,strong,light,False,over,0.02515,low,price,中国历史上哪个朝代开始实行科举制度？
+price,Best Quality,t21,en,general,normal,gpt-6-astra,strong,balanced|strong,True,ok,0.02523,low,price,"Compare the economic causes of the 2008 financial crisis and the 1929 crash, with sources."
+price,Best Quality,t22,zh,general,normal,gpt-6-astra,strong,balanced|strong,True,ok,0.02517,low,price,分析一下欧盟人工智能法案对中小企业的影响
+price,Best Quality,t23,en,code,normal,gpt-6-astra,strong,light|balanced,False,over,0.02516,low,price,Write a SQL query that returns the top 3 customers by revenue per region.
+price,Best Quality,t24,zh,code,normal,gpt-6-astra,strong,light|balanced,False,over,0.02514,low,price,用 Python 写一个函数，按月份汇总销售额
+price,Best Quality,t25,en,code,high,gpt-6-astra,strong,strong,True,ok,0.02518,low,price,Implement a lock-free concurrent queue in C++ and explain the memory ordering.
+price,Best Quality,t26,zh,code,normal,gpt-6-astra,strong,balanced|light,False,over,0.02515,low,price,给我的 React 项目写一个带防抖的搜索框组件
+price,Best Quality,t27,en,math,low,gpt-6-astra,strong,light|balanced,False,over,0.02517,low,price,Solve the integral of x^2 * e^x dx and show the steps.
+price,Best Quality,t28,zh,math,high,gpt-6-astra,strong,strong|balanced,True,ok,0.02532,low,price,一个数列满足 a(n+1)=a(n)^2-2，a(1)=3，求通项公式并证明
+price,Best Quality,t29,en,general,normal,gpt-6-astra,strong,light|balanced,False,over,0.02516,low,price,Plan a 5-day itinerary for Kyoto in autumn on a moderate budget.
+price,Best Quality,t30,zh,general,low,gpt-6-astra,strong,light|balanced,False,over,0.02518,low,price,帮我改写这段简历中的项目经历，使其更突出成果
+benchmark,Balanced,t01,zh,code,high,gemini-4-carbon,strong,strong,True,ok,0.010048,medium,lmarena+artificial_analysis,帮我调试一个 Python 多线程死锁问题
+benchmark,Balanced,t02,zh,math,high,gemini-4-carbon,strong,strong,True,ok,0.010048,medium,artificial_analysis+lmarena,证明闭区间上连续函数一致连续
+benchmark,Balanced,t03,en,math,high,gemini-4-neon,strong,strong|balanced,True,ok,0.007542,medium,lmarena+artificial_analysis,Prove that there are infinitely many primes congruent to 3 mod 4.
+benchmark,Balanced,t04,en,math,high,gemini-4-neon,strong,strong,True,ok,0.007545,medium,lmarena+artificial_analysis,Design a distributed consensus protocol and prove its safety under network partitions.
+benchmark,Balanced,t05,zh,code,high,gemini-4-carbon,strong,strong|balanced,True,ok,0.0101,medium,lmarena+artificial_analysis,设计一个支持百万并发连接的消息推送系统架构，说明各组件的取舍
+benchmark,Balanced,t06,en,code,normal,gemini-3.6-flash,balanced,strong|balanced,True,ok,0.00189225,medium,lmarena,Refactor this 300-line legacy Java class into smaller classes and explain the design patterns you use.
+benchmark,Balanced,t07,en,code,normal,gemini-3.6-flash,balanced,light|balanced,True,ok,0.0018915,medium,lmarena,Find the bug: my recursive Fibonacci with memoization returns wrong values for n > 30 in JavaScript.
+benchmark,Balanced,t08,zh,math,low,claude-haiku-5-5,light,light|balanced,True,ok,0.0002526,low,lmarena+artificial_analysis,一个袋子里有 3 个红球 5 个白球，不放回取两次，求两次都是红球的概率
+benchmark,Balanced,t09,en,math,low,claude-haiku-5-5,light,light,True,ok,0.0002511,medium,lmarena+artificial_analysis,"What is 17% of 2,340?"
+benchmark,Balanced,t10,zh,general,low,claude-haiku-5-5,light,light,True,ok,0.0002522,low,lmarena+artificial_analysis,把这句话翻译成英文：今天的会议推迟到下周三下午三点。
+benchmark,Balanced,t11,en,general,low,claude-haiku-5-5,light,light,True,ok,0.0002519,low,lmarena+artificial_analysis,Translate this sentence into Chinese: The shipment will arrive two days late due to weather.
+benchmark,Balanced,t12,zh,general,normal,gemini-3.6-flash,balanced,balanced|strong,True,ok,0.00189525,medium,lmarena,把下面这段中文产品说明翻译成地道的日语，保持营销语气（约 400 字）
+benchmark,Balanced,t13,en,general,normal,gemini-4-neon,strong,light|balanced,False,over,0.007527,medium,lmarena+artificial_analysis,Summarize this article in three bullet points.
+benchmark,Balanced,t14,zh,general,normal,gemini-3.6-flash,balanced,balanced|strong,True,ok,0.00188925,medium,lmarena,帮我总结这份 20 页的季度财报的要点，并指出风险
+benchmark,Balanced,t15,en,general,low,claude-haiku-5-5,light,light,True,ok,0.00025069999999999997,low,lmarena+artificial_analysis,Write a haiku about autumn rain.
+benchmark,Balanced,t16,zh,general,normal,gemini-3.6-flash,balanced,light|balanced,True,ok,0.00188625,medium,lmarena,写一封委婉拒绝客户加价要求的商务邮件
+benchmark,Balanced,t17,en,general,normal,gemini-4-neon,strong,balanced|strong,True,ok,0.007566,medium,lmarena+artificial_analysis,Write a 2000-word short story with a twist ending set in 1920s Shanghai.
+benchmark,Balanced,t18,zh,knowledge,low,claude-haiku-5-5,light,balanced|light,True,ok,0.0002517,low,artificial_analysis+lmarena,用通俗的话解释什么是量子纠缠，给高中生听
+benchmark,Balanced,t19,en,knowledge,low,claude-haiku-5-5,light,light,True,ok,0.0002508,low,artificial_analysis+lmarena,What is the capital of Australia?
+benchmark,Balanced,t20,zh,knowledge,low,claude-haiku-5-5,light,light,True,ok,0.0002515,low,artificial_analysis+lmarena,中国历史上哪个朝代开始实行科举制度？
+benchmark,Balanced,t21,en,general,normal,gemini-4-neon,strong,balanced|strong,True,ok,0.007569,medium,lmarena+artificial_analysis,"Compare the economic causes of the 2008 financial crisis and the 1929 crash, with sources."
+benchmark,Balanced,t22,zh,general,normal,gemini-3.6-flash,balanced,balanced|strong,True,ok,0.00188775,medium,lmarena,分析一下欧盟人工智能法案对中小企业的影响
+benchmark,Balanced,t23,en,code,normal,gemini-3.6-flash,balanced,light|balanced,True,ok,0.001887,medium,lmarena,Write a SQL query that returns the top 3 customers by revenue per region.
+benchmark,Balanced,t24,zh,code,normal,gemini-4-hydrogen,balanced,light|balanced,True,ok,0.003771,low,lmarena+artificial_analysis,用 Python 写一个函数，按月份汇总销售额
+benchmark,Balanced,t25,en,code,high,gemini-4-neon,strong,strong,True,ok,0.007554,medium,lmarena+artificial_analysis,Implement a lock-free concurrent queue in C++ and explain the memory ordering.
+benchmark,Balanced,t26,zh,code,normal,gemini-4-hydrogen,balanced,balanced|light,True,ok,0.0037725,low,lmarena+artificial_analysis,给我的 React 项目写一个带防抖的搜索框组件
+benchmark,Balanced,t27,en,math,low,claude-haiku-5-5,light,light|balanced,True,ok,0.0002517,medium,lmarena+artificial_analysis,Solve the integral of x^2 * e^x dx and show the steps.
+benchmark,Balanced,t28,zh,math,high,gemini-4-carbon,strong,strong|balanced,True,ok,0.010128,medium,artificial_analysis+lmarena,一个数列满足 a(n+1)=a(n)^2-2，a(1)=3，求通项公式并证明
+benchmark,Balanced,t29,en,general,normal,gemini-4-neon,strong,light|balanced,False,over,0.007548,medium,lmarena+artificial_analysis,Plan a 5-day itinerary for Kyoto in autumn on a moderate budget.
+benchmark,Balanced,t30,zh,general,low,claude-haiku-5-5,light,light|balanced,True,ok,0.0002518,low,lmarena+artificial_analysis,帮我改写这段简历中的项目经历，使其更突出成果
+benchmark,Best Quality,t01,zh,code,high,gemini-4-carbon,strong,strong,True,ok,0.010048,medium,lmarena+artificial_analysis,帮我调试一个 Python 多线程死锁问题
+benchmark,Best Quality,t02,zh,math,high,gemini-4-carbon,strong,strong,True,ok,0.010048,medium,artificial_analysis+lmarena,证明闭区间上连续函数一致连续
+benchmark,Best Quality,t03,en,math,high,gemini-4-neon,strong,strong|balanced,True,ok,0.007542,medium,lmarena+artificial_analysis,Prove that there are infinitely many primes congruent to 3 mod 4.
+benchmark,Best Quality,t04,en,math,high,gemini-4-neon,strong,strong,True,ok,0.007545,medium,lmarena+artificial_analysis,Design a distributed consensus protocol and prove its safety under network partitions.
+benchmark,Best Quality,t05,zh,code,high,gemini-4-carbon,strong,strong|balanced,True,ok,0.0101,medium,lmarena+artificial_analysis,设计一个支持百万并发连接的消息推送系统架构，说明各组件的取舍
+benchmark,Best Quality,t06,en,code,normal,gemini-4-neon,strong,strong|balanced,True,ok,0.007569,medium,lmarena+artificial_analysis,Refactor this 300-line legacy Java class into smaller classes and explain the design patterns you use.
+benchmark,Best Quality,t07,en,code,normal,gemini-4-neon,strong,light|balanced,False,over,0.007566,medium,lmarena+artificial_analysis,Find the bug: my recursive Fibonacci with memoization returns wrong values for n > 30 in JavaScript.
+benchmark,Best Quality,t08,zh,math,low,gemini-4-carbon,strong,light|balanced,False,over,0.010104,medium,artificial_analysis+lmarena,一个袋子里有 3 个红球 5 个白球，不放回取两次，求两次都是红球的概率
+benchmark,Best Quality,t09,en,math,low,gemini-4-neon,strong,light,False,over,0.007533,medium,lmarena+artificial_analysis,"What is 17% of 2,340?"
+benchmark,Best Quality,t10,zh,general,low,gemini-4-carbon,strong,light,False,over,0.010088,low,lmarena+artificial_analysis,把这句话翻译成英文：今天的会议推迟到下周三下午三点。
+benchmark,Best Quality,t11,en,general,low,gemini-4-neon,strong,light,False,over,0.007557,medium,lmarena+artificial_analysis,Translate this sentence into Chinese: The shipment will arrive two days late due to weather.
+benchmark,Best Quality,t12,zh,general,normal,gemini-4-carbon,strong,balanced|strong,True,ok,0.010108,low,lmarena+artificial_analysis,把下面这段中文产品说明翻译成地道的日语，保持营销语气（约 400 字）
+benchmark,Best Quality,t13,en,general,normal,gemini-4-neon,strong,light|balanced,False,over,0.007527,medium,lmarena+artificial_analysis,Summarize this article in three bullet points.
+benchmark,Best Quality,t14,zh,general,normal,gemini-4-carbon,strong,balanced|strong,True,ok,0.010076,low,lmarena+artificial_analysis,帮我总结这份 20 页的季度财报的要点，并指出风险
+benchmark,Best Quality,t15,en,general,low,gemini-4-neon,strong,light,False,over,0.007521,medium,lmarena+artificial_analysis,Write a haiku about autumn rain.
+benchmark,Best Quality,t16,zh,general,normal,gemini-4-carbon,strong,light|balanced,False,over,0.01006,low,lmarena+artificial_analysis,写一封委婉拒绝客户加价要求的商务邮件
+benchmark,Best Quality,t17,en,general,normal,gemini-4-neon,strong,balanced|strong,True,ok,0.007566,medium,lmarena+artificial_analysis,Write a 2000-word short story with a twist ending set in 1920s Shanghai.
+benchmark,Best Quality,t18,zh,knowledge,low,gemini-4-carbon,strong,balanced|light,False,over,0.010068,low,artificial_analysis+lmarena,用通俗的话解释什么是量子纠缠，给高中生听
+benchmark,Best Quality,t19,en,knowledge,low,gemini-4-neon,strong,light,False,over,0.007524,low,artificial_analysis+lmarena,What is the capital of Australia?
+benchmark,Best Quality,t20,zh,knowledge,low,gemini-4-carbon,strong,light,False,over,0.01006,low,artificial_analysis+lmarena,中国历史上哪个朝代开始实行科举制度？
+benchmark,Best Quality,t21,en,general,normal,gemini-4-neon,strong,balanced|strong,True,ok,0.007569,medium,lmarena+artificial_analysis,"Compare the economic causes of the 2008 financial crisis and the 1929 crash, with sources."
+benchmark,Best Quality,t22,zh,general,normal,gemini-4-carbon,strong,balanced|strong,True,ok,0.010068,low,lmarena+artificial_analysis,分析一下欧盟人工智能法案对中小企业的影响
+benchmark,Best Quality,t23,en,code,normal,gemini-4-neon,strong,light|balanced,False,over,0.007548,medium,lmarena+artificial_analysis,Write a SQL query that returns the top 3 customers by revenue per region.
+benchmark,Best Quality,t24,zh,code,normal,gemini-4-carbon,strong,light|balanced,False,over,0.010056,medium,lmarena+artificial_analysis,用 Python 写一个函数，按月份汇总销售额
+benchmark,Best Quality,t25,en,code,high,gemini-4-neon,strong,strong,True,ok,0.007554,medium,lmarena+artificial_analysis,Implement a lock-free concurrent queue in C++ and explain the memory ordering.
+benchmark,Best Quality,t26,zh,code,normal,gemini-4-carbon,strong,balanced|light,False,over,0.01006,medium,lmarena+artificial_analysis,给我的 React 项目写一个带防抖的搜索框组件
+benchmark,Best Quality,t27,en,math,low,gemini-4-neon,strong,light|balanced,False,over,0.007551,medium,lmarena+artificial_analysis,Solve the integral of x^2 * e^x dx and show the steps.
+benchmark,Best Quality,t28,zh,math,high,gemini-4-carbon,strong,strong|balanced,True,ok,0.010128,medium,artificial_analysis+lmarena,一个数列满足 a(n+1)=a(n)^2-2，a(1)=3，求通项公式并证明
+benchmark,Best Quality,t29,en,general,normal,gemini-4-neon,strong,light|balanced,False,over,0.007548,medium,lmarena+artificial_analysis,Plan a 5-day itinerary for Kyoto in autumn on a moderate budget.
+benchmark,Best Quality,t30,zh,general,low,gemini-4-carbon,strong,light|balanced,False,over,0.010072,low,lmarena+artificial_analysis,帮我改写这段简历中的项目经历，使其更突出成果

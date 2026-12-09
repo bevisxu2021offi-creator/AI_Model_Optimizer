@@ -1,0 +1,153 @@
+"""V3.4 spec 2.4 / P10: recommend only from models the user can use (Settings → Models I can use)."""
+import json
+import re
+from datetime import date
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from src import access
+from src.catalog import store
+from src.plan import get_plan, save_plan
+from src.quick_recommend import recommendation
+
+ROOT = Path(__file__).resolve().parents[1]
+SNAPSHOT = ROOT / "data/catalog/snapshots/subscriptions-2026-12-09"
+REGISTRY = store.registry_frame(store.load("bundled/2026-12-09"), date(2026, 12, 9))
+CLAUDE_PRO = {"claude-opus-5-5", "claude-sonnet-5-5", "claude-haiku-5-5"}
+TASKS = ["帮我调试一个 Python 多线程死锁问题", "证明闭区间上连续函数一致连续", "帮我把这段英文邮件改得更礼貌",
+         "Write a Python function that sums sales by month.", "What is the capital of Australia?",
+         "把下面这段中文产品说明翻译成地道的日语，保持营销语气（约 400 字）"]
+
+
+# ---------------------------------------------------------------- the plan data
+
+def test_every_plan_model_is_in_the_catalog_and_every_page_quote_is_on_the_page():
+    catalog = {m["model_id"] for m in store.load("bundled/2026-12-09")["models"]}
+    manifest = json.loads((SNAPSHOT / "manifest.json").read_text())
+    for name, plan in access.plans().items():
+        assert plan["snapshot"] in manifest["pages"], name
+        assert manifest["pages"][plan["snapshot"]]["url"] == plan["source"], name
+        page = re.sub(r"\s+", " ", (SNAPSHOT / plan["snapshot"]).read_text())
+        if not plan["verified"]:
+            assert plan["models"] == [] and plan["notes"], f"{name}: an unverified plan unlocks nothing and says why"
+        for entry in plan["models"]:
+            assert entry["model"] in catalog, (name, entry["model"])
+            assert entry["match"] in {"name", "family"}
+            if not entry["quote"].startswith("Models and usage table"):  # a reading of the plan table
+                assert re.sub(r"\s+", " ", entry["quote"]) in page, (name, entry["quote"])
+
+
+def test_claude_pro_does_not_include_fable_but_max_does():
+    plans = access.plans()
+    assert {m["model"] for m in plans["claude-pro"]["models"]} == CLAUDE_PRO
+    assert "claude-fable-5-2" in {m["model"] for m in plans["claude-max"]["models"]}
+
+
+def test_usable():
+    assert access.usable(REGISTRY, [], []) is None  # nothing said: every model stays in
+    mine = access.usable(REGISTRY, ["claude-pro"], [])
+    assert set(mine) == CLAUDE_PRO and mine["claude-opus-5-5"] == [("subscription", "claude-pro")]
+    both = access.usable(REGISTRY, ["claude-pro"], ["DeepSeek"])
+    assert {"deepseek-v4-pro", "deepseek-flash"} <= set(both) and CLAUDE_PRO <= set(both)
+    assert access.usable(REGISTRY, ["kimi-plus"], []) == {}  # names no model
+
+
+def test_only_known_plans_are_saved_and_no_key_is_stored(tmp_path):
+    path = tmp_path / "h.sqlite"
+    with pytest.raises(ValueError):
+        save_plan(path, subscriptions=["claude-pro", "made-up"])
+    save_plan(path, subscriptions=["claude-pro"], api_vendors=["OpenAI"])
+    plan = get_plan(path)
+    assert plan["subscriptions"] == ["claude-pro"] and plan["api_vendors"] == ["OpenAI"]
+    assert get_plan(tmp_path / "new.sqlite")["subscriptions"] == []
+
+
+# ---------------------------------------------------------------- acceptance: only Claude Pro ticked
+
+@pytest.mark.parametrize("task", TASKS)
+def test_with_only_claude_pro_every_recommendation_is_a_claude_pro_model(tmp_path, task):
+    path = tmp_path / "h.sqlite"
+    save_plan(path, subscriptions=["claude-pro"])
+    result = recommendation(path, task, registry=REGISTRY)
+    assert result["access"]["set"]
+    assert result["recommendation"]["model"] in CLAUDE_PRO
+    assert {a["model"] for a in result["alternatives"]} <= CLAUDE_PRO
+    assert result["recommendation"]["access"] == [("subscription", "claude-pro")]
+
+
+def test_only_unverified_plans_ticked_says_so(tmp_path):
+    path = tmp_path / "h.sqlite"
+    save_plan(path, subscriptions=["kimi-plus"])
+    result = recommendation(path, "Write a haiku about autumn rain.", registry=REGISTRY)
+    assert result["recommendation"] is None and result["reason_code"] == "no_usable_model"
+
+
+# ---------------------------------------------------------------- pages
+
+def _app(tmp_path, monkeypatch, lang="zh"):
+    monkeypatch.setenv("ROUTER_CATALOG_DIR", str(tmp_path / "catalog"))  # a new install: the bundled catalog
+    store._cached_frame.cache_clear()
+    monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "history.sqlite"))
+    monkeypatch.setenv("ROUTER_LANG", lang)
+    at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
+    at.run()
+    assert not at.exception
+    return at
+
+
+def _recommend(at, task):
+    at.text_area(key="quick_task").set_value(task)
+    at.run()
+    next(b for b in at.button if b.label == "推荐模型").click()
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    return at
+
+
+def test_recommend_page_asks_for_the_plan_until_it_is_given(tmp_path, monkeypatch):
+    at = _recommend(_app(tmp_path, monkeypatch), "帮我把这段英文邮件改得更礼貌")
+    assert "告诉我你有哪些订阅，推荐会更准" in [c.value for c in at.caption]
+    assert any(b.label == "填写我的方案" for b in at.button)
+    save_plan(tmp_path / "history.sqlite", subscriptions=["claude-pro"])
+    at = _recommend(at, "帮我调试一个 Python 多线程死锁问题")
+    assert "告诉我你有哪些订阅，推荐会更准" not in [c.value for c in at.caption]
+    html = "\n".join(str(node.proto.body) for node in at.get("html"))
+    assert "在你的 Claude Pro 里可用" in html
+
+
+def test_settings_records_subscriptions_and_vendors_without_keys(tmp_path, monkeypatch):
+    from tests.test_pages import open_page
+    at = open_page(_app(tmp_path, monkeypatch, lang="en"), "Settings")
+    subs = at.multiselect(key="plan-subs")
+    vendors = at.multiselect(key="plan-vendors")
+    assert "Claude Pro" in subs.options and "DeepSeek" in vendors.options
+    assert not [i for i in at.text_input if "plan" in (i.key or "")], "no key field in My plan"
+    subs.set_value(["claude-pro"])
+    vendors.set_value(["DeepSeek"])
+    at.run()
+    next(b for b in at.button if b.label == "Save plan").click()
+    at.run()
+    assert not at.exception
+    plan = get_plan(tmp_path / "history.sqlite")
+    assert plan["subscriptions"] == ["claude-pro"] and plan["api_vendors"] == ["DeepSeek"]
+
+
+def test_an_estimate_does_not_depend_on_which_models_are_in_the_pool(tmp_path):
+    everyone = recommendation(tmp_path / "a.sqlite", "帮我调试一个 Python 多线程死锁问题", registry=REGISTRY)
+    path = tmp_path / "b.sqlite"
+    save_plan(path, subscriptions=["claude-pro"])
+    mine = recommendation(path, "帮我调试一个 Python 多线程死锁问题", registry=REGISTRY)
+    quality = {r["model"]: r["quality"] for r in [everyone["recommendation"], *everyone["alternatives"]]}
+    for row in [mine["recommendation"], *mine["alternatives"]]:
+        if row["model"] in quality:
+            assert row["quality"] == pytest.approx(quality[row["model"]])
+    from src.quick_recommend import _eligible, _estimate
+    import pandas as pd
+    rows = _eligible(REGISTRY, "Write a SQL query.", [])
+    _estimate(rows, "code", pd.DataFrame(columns=["weight", "total", "count"]), {}, None, "benchmark")
+    full = {r["model"]: r["quality"] for r in rows}
+    few = [r for r in _eligible(REGISTRY, "Write a SQL query.", []) if r["model"] in CLAUDE_PRO]
+    _estimate(few, "code", pd.DataFrame(columns=["weight", "total", "count"]), {}, None, "benchmark")
+    assert {r["model"]: r["quality"] for r in few} == pytest.approx({m: full[m] for m in CLAUDE_PRO})

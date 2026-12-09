@@ -1,23 +1,23 @@
 """Local multilingual sentence embeddings (fastembed + ONNX). Prompt text never leaves this machine.
 
-The model files are downloaded once, on first use, into models/embeddings/ (ROUTER_EMBEDDING_CACHE moves
-it); after that everything runs offline. Hosted mode turns embeddings off unless ROUTER_EMBEDDINGS=1;
+The model files are installed by `python run.py install` (or on first use, in the background) into
+models/embeddings/ (ROUTER_EMBEDDING_CACHE moves it), from Hugging Face, a mirror or an offline bundle
+(src/ml/embedding_install.py); after that everything runs offline. Hosted mode turns embeddings off unless ROUTER_EMBEDDINGS=1;
 ROUTER_EMBEDDINGS=0 turns them off anywhere.
 """
 import os
 from functools import lru_cache
-from pathlib import Path
 
 import numpy as np
 
-from src.config import ROOT
+from src.ml import embedding_install as files
 
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 DIMENSIONS = 384
 
 
 def cache_dir():
-    return Path(os.environ.get("ROUTER_EMBEDDING_CACHE") or ROOT / "models/embeddings")
+    return files.cache_dir()
 
 
 def enabled():
@@ -31,8 +31,32 @@ def enabled():
 
 
 def _load():
+    """Only from files already on disk: downloading is install()'s job, so loading never reaches the network."""
+    if not files.installed() and not files.adopt_cache():
+        raise FileNotFoundError("the multilingual matching model is not installed")
     from fastembed import TextEmbedding
-    return TextEmbedding(MODEL_NAME, cache_dir=str(cache_dir()))
+    return TextEmbedding(MODEL_NAME, cache_dir=str(cache_dir()), specific_model_path=str(files.folder()))
+
+
+def status():
+    """off / ready / installing / missing / failed, for the card and Settings."""
+    if not enabled():
+        return "off"
+    if ready():
+        return "ready"
+    if _warming["thread"] and _warming["thread"].is_alive():
+        return "installing"
+    if files.installed():
+        return "ready"  # on disk; loads on next use
+    attempt = files.last_attempt()
+    return "failed" if attempt and not attempt["ok"] else "missing"
+
+
+def _install_and_load(choice=None):
+    if not files.installed():
+        files.install(choice)
+    encoder.cache_clear()
+    encoder()
 
 
 @lru_cache(maxsize=1)
@@ -55,7 +79,7 @@ def encode(texts, batch_size=64):
     return vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
 
 
-_warming = {"thread": None}
+_warming = {"thread": None, "tried": False}
 
 
 def ready():
@@ -63,12 +87,17 @@ def ready():
     return encoder.cache_info().currsize > 0 and encoder() is not None
 
 
-def warm():
-    """Load (and on first use download) the model in a background thread. Safe to call repeatedly."""
+def warm(choice=None, retry=False):
+    """Load (and when missing, install from the chosen source) in a background thread. Safe to call repeatedly:
+    an automatic attempt happens once per process; retry=True (the Settings / card button) tries again."""
     import threading
     if not enabled() or ready() or (_warming["thread"] and _warming["thread"].is_alive()):
         return
-    _warming["thread"] = threading.Thread(target=encoder, name="embedding-warmup", daemon=True)
+    if _warming.get("tried") and not retry:
+        return
+    _warming["tried"] = True
+    _warming["thread"] = threading.Thread(target=_install_and_load, args=(choice,), name="embedding-warmup",
+                                          daemon=True)
     _warming["thread"].start()
 
 

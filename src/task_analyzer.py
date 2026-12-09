@@ -25,3 +25,37 @@ def difficulty(task):
         r"\b(complex|multi-step|refactor)\b|复杂|多步骤", task, re.I
     )
     return "complex" if complex_prompt else "standard"
+
+
+# How much model a task needs (V3.4 stage 4). Written from the 30 tasks in experiments/v3_4/tier_tasks.csv and
+# general vocabulary only; the 20 held-out tasks (tier_tasks_holdout.csv) were committed before these rules and
+# are used once, to check them. "high": proofs, concurrency, distributed or architecture design.
+# "low": short translations, short rewrites, short factual questions, plain arithmetic, very short verse.
+HIGH_DEMAND = re.compile(
+    r"证明|求证|\b(prove|proof)\b|死锁|多线程|并发|lock-free|memory ordering|\b(deadlock|concurren\w+|multithread\w*)\b"
+    r"|分布式|一致性协议|\b(distributed|consensus)\b|架构|system design|\barchitecture\b", re.I)
+SHORT_REWRITE = re.compile(r"翻译|translate|润色|改写|改得|礼貌|\b(rewrite|rephrase|proofread|polite\w*|friendl\w+)\b", re.I)
+RICH_REWRITE = re.compile(r"营销|语气|文学|\b(marketing|literary|tone of voice)\b", re.I)
+SHORT_VERSE = re.compile(r"俳句|短诗|\b(haiku|limerick)\b", re.I)
+
+
+def _size(task):
+    """Words for mostly-Latin text, characters / 2 for CJK text: a rough length in 'words'."""
+    cjk = sum("一" <= c <= "鿿" for c in task)
+    return len(task.split()) + cjk / 2 if cjk else len(task.split())
+
+
+def demand(task, category):
+    """'high', 'normal' or 'low': how strong a model the task calls for."""
+    size = _size(task)
+    if HIGH_DEMAND.search(task):
+        return "high"
+    if SHORT_VERSE.search(task) and size <= 20:
+        return "low"
+    if SHORT_REWRITE.search(task) and not RICH_REWRITE.search(task) and size <= 30:
+        return "low"
+    if category == "knowledge" and size <= 16:
+        return "low"
+    if category == "math" and size <= 20 and re.search(r"\d", task):
+        return "low"
+    return "normal"

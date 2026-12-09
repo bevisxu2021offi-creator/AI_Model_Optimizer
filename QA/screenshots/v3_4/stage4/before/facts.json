@@ -1,0 +1,46 @@
+{
+  "stage": "before",
+  "p2_card": {
+    "model": "Claude Sonnet 5.5",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nClaude Sonnet 5.5\n\n它属于目录里效果较好的一档，适合要求高的任务。\n\n把握：低\n预计花费：约 $0.0050 / 次\n来自 Anthropic\n\n还没有你对它的评价，也没有这类任务的公开测试结果，先按价格档次估计。"
+  },
+  "p7_alternatives": [
+    "DeepSeek Flash | 效果 暂无对比 · 花费 −88% | 低于你设的效果下限 | 选它",
+    "Gemini 3.1 Flash-Lite | 效果 暂无对比 · 花费 −85% | 低于你设的效果下限 | 选它",
+    "Qwen 3.7 Plus | 效果 暂无对比 · 花费 −84% | 低于你设的效果下限 | 选它"
+  ],
+  "p3_card": {
+    "model": "Qwen 3.7 Plus",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nQwen 3.7 Plus\n\n效果和花费比较平衡：花费约为 Claude Sonnet 5.5 的 16%。\n\n把握：低\n预计花费：约 $0.0008 / 次\n来自 Alibaba Cloud\n\n本机多语言匹配还没准备好（首次使用会在后台下载）或没有开启，暂时无法判断这条非英文提问和公开测试题像不像，先按价格档次估计。"
+  },
+  "p3_alternatives": [
+    "Gemini 3.1 Flash-Lite | 效果 暂无对比 · 花费 −7% | 选它",
+    "GPT-5.4 mini | 效果 暂无对比 · 花费 2.8 倍 | 选它",
+    "Claude Haiku 4.5 | 效果 暂无对比 · 花费 3.1 倍 | 选它"
+  ],
+  "script_a_a1-deadlock": {
+    "model": "Claude Sonnet 5.5",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nClaude Sonnet 5.5\n\n它属于目录里效果较好的一档，适合要求高的任务。\n\n把握：低\n预计花费：约 $0.0050 / 次\n来自 Anthropic\n\n本机多语言匹配还没准备好（首次使用会在后台下载）或没有开启，暂时无法判断这条非英文提问和公开测试题像不像，先按价格档次估计。"
+  },
+  "script_a_a2-proof": {
+    "model": "Claude Sonnet 5.5",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nClaude Sonnet 5.5\n\n它属于目录里效果较好的一档，适合要求高的任务。\n\n把握：低\n预计花费：约 $0.0050 / 次\n来自 Anthropic\n\n本机多语言匹配还没准备好（首次使用会在后台下载）或没有开启，暂时无法判断这条非英文提问和公开测试题像不像，先按价格档次估计。"
+  },
+  "script_a_a3-polite": {
+    "model": "Qwen 3.7 Plus",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nQwen 3.7 Plus\n\n效果和花费比较平衡：花费约为 Claude Sonnet 5.5 的 16%。\n\n把握：低\n预计花费：约 $0.0008 / 次\n来自 Alibaba Cloud\n\n本机多语言匹配还没准备好（首次使用会在后台下载）或没有开启，暂时无法判断这条非英文提问和公开测试题像不像，先按价格档次估计。"
+  },
+  "p1_models_caption": "模型与价格\nkeyboard_arrow_right\n\n检查目录更新、录入公开评测结果\n\nkeyboard_arrow_right\n\n参考：RouterBench（2023–24）各类任务的表现",
+  "p10_plan_group": "我的方案与预算\n\n你怎么为 AI 付费？\n\n按量付费 API\n\n订阅\n\n两者都有\n\n本月预算（美元，0 表示不设）\n\n偶尔尝试新模型（实验）\n\n保存方案",
+  "p6_card": {
+    "model": "Qwen 3.7 Plus",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nQwen 3.7 Plus\n\n效果和花费比较平衡：花费约为 Claude Sonnet 5.5 的 16%。\n\n把握：低\n预计花费：约 $0.0008 / 次\n来自 Alibaba Cloud\n\n本机多语言匹配还没准备好（首次使用会在后台下载）或没有开启，暂时无法判断这条非英文提问和公开测试题像不像，先按价格档次估计。"
+  },
+  "p6_why": "keyboard_arrow_down\n\n为什么这样推荐\n\n任务类型\n\n比较了目录里能做这件事的 6 个模型。\n初始估计：在 RouterBench（2023–24 年的公开测试集）里，同一类任务上价格更高的模型平均得分更高（11 个模型，相关系数 0.72）。我们假设今天的模型也是这样，这一点未验证。\n你对这个模型在这类任务上的评价：0 次。每评价一次，估计就会更新。\n这个估计的误差范围是 ±19%。范围来自留出验证（conformal）：把每个参考模型轮流拿出来，用其余模型预测它，在 90% 的情况下误差不超过这个数；每多一次评价，范围就缩小一些。不超过 ±10% 为把握高，不超过 ±20% 为中；只有初始估计时一律为低。\n你的限制：每次最多 $0.0100，效果至少 55%。\n花费按提问长度和 500 个输出 token 估算。\n实测记录还不够（至少要 9 条），预算按估算值检查，没有预留。\n价格来自 https://www.alibabacloud.com/help/en/model-studio/model-pricing（核对于 2026-12-07）。"
+}

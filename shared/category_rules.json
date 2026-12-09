@@ -77,6 +77,15 @@
       {
         "pattern": "\\b(math|sum|product|how many|how much)\\b",
         "weight": 1
+      },
+      {
+        "pattern": "证明|求证|\\b(prove|proof|lemma|corollary)\\b",
+        "weight": 2,
+        "note": "V3.4: proofs are math unless code words outweigh them"
+      },
+      {
+        "pattern": "一致连续|连续函数|闭区间|开区间|数列|通项|收敛|不等式|定理|引理|素数|质数|\\b(infinitely many|primes?|congruent|theorem)\\b",
+        "weight": 2
       }
     ],
     "general": [

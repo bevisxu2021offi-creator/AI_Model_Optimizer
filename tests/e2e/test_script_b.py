@@ -17,7 +17,7 @@ import pytest
 from playwright.sync_api import expect
 
 from src.extension_id import EXTENSION_ID
-from src.state import load_registry
+from tests.e2e.conftest import fresh_install_registry
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -102,7 +102,7 @@ def test_script_b(app, tmp_path):
             page.get_by_role("button", name="推荐模型").click()
             model = page.locator("#model")
             expect(model).to_be_visible(timeout=30000)
-            names = {re.sub(r" \(.*\)$", "", name) for name in load_registry().display_name}
+            names = {re.sub(r" \(.*\)$", "", name) for name in fresh_install_registry().display_name}
             assert model.inner_text() in names
             expect(page.locator("#confidence")).to_contain_text("把握：")
             page.wait_for_timeout(300)

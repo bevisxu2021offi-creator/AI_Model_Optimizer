@@ -163,6 +163,8 @@ def benchmark_prior(category, models, chinese=False, alpha=CONFORMAL_ALPHA, snap
         if "preview" in (entry.get("lmarena_match"), entry.get("artificial_analysis_match")):
             reasons.append("preview_build")
         steps = len(reasons)
+        if confidence(width) != confidence(base_margin):
+            reasons.append("sources_disagree")  # shown on the card; the wider range already lowers the level
         basis = []
         for source in by_source:
             snap = snapshots[source]

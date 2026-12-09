@@ -14,7 +14,7 @@ from pathlib import Path
 
 from playwright.sync_api import expect
 
-from src.state import load_registry
+from tests.e2e.conftest import fresh_install_registry
 
 SHOTS = Path(__file__).resolve().parents[2] / "QA/screenshots/v3_3/after"
 
@@ -68,7 +68,7 @@ def test_script_a(app, chromium):
     page.screenshot(path=SHOTS / "a-02-result.png")
     box = model.bounding_box()
     assert box and 0 <= box["y"] < 900, "the result is scrolled into view"
-    names = {re.sub(r" \(.*\)$", "", name) for name in load_registry().display_name}
+    names = {re.sub(r" \(.*\)$", "", name) for name in fresh_install_registry().display_name}
     recommended = model.inner_text().strip()
     assert recommended in names, recommended
     shown = page.locator("body").inner_text()

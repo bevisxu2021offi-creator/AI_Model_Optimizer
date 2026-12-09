@@ -13,7 +13,12 @@ acceptable tier for more of the 30 tasks than the price prior, and its RouterBen
 worse by more than 0.01. Otherwise keep the price prior. Every run is reported; nothing is re-run to pick seeds.
 
     ROUTER_EMBEDDINGS=0 .venv/bin/python experiments/v3_4/prior_compare.py
+    ROUTER_EMBEDDINGS=0 .venv/bin/python experiments/v3_4/prior_compare.py --tasks tier_tasks_holdout.csv --out holdout
+
+Stage 4 (run 3 and the held-out run) adds task demand to the ranking; --out writes into a sub-folder so the
+earlier runs stay as they were.
 """
+import argparse
 import json
 import os
 import sys
@@ -77,8 +82,9 @@ def routerbench():
             "bootstrap": BOOTSTRAP, "seed": SEED, "by_task_type": by_type}
 
 
-def tasks():
-    labels = pd.read_csv(OUT / "tier_tasks.csv")
+def tasks(task_file="tier_tasks.csv", out=None):
+    out = out or OUT
+    labels = pd.read_csv(OUT / task_file)
     tiers = pd.read_csv(OUT / "model_tiers.csv").set_index("model_id").tier
     registry = store.registry_frame(store.load("bundled/2026-12-09"), DAY)
     order = {"light": 0, "balanced": 1, "strong": 2}
@@ -94,7 +100,7 @@ def tasks():
                     tier = tiers.get(model)
                     accepted = task.acceptable_tiers.split("|")
                     rows.append({"prior": source, "priority": priority, "id": task.id, "language": task.language,
-                                 "category": result["category"], "model": model, "tier": tier,
+                                 "category": result["category"], "demand": result.get("demand"), "model": model, "tier": tier,
                                  "acceptable": task.acceptable_tiers, "hit": tier in accepted,
                                  "direction": "ok" if tier in accepted else
                                  ("over" if order[tier] > max(order[a] for a in accepted) else "under"),
@@ -102,7 +108,7 @@ def tasks():
                                  "basis": "+".join(b["source"] for b in choice.get("prior_basis", [])),
                                  "task": task.task})
     frame = pd.DataFrame(rows)
-    frame.to_csv(OUT / "prior_compare_tasks.csv", index=False)
+    frame.to_csv(out / "prior_compare_tasks.csv", index=False)
     summary = []
     for (source, priority), part in frame.groupby(["prior", "priority"]):
         hits = int(part.hit.sum())
@@ -128,18 +134,24 @@ def tasks():
     return summary, paired
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--tasks", default="tier_tasks.csv")
+    parser.add_argument("--out", default="")
+    args = parser.parse_args(argv)
+    out = OUT / args.out if args.out else OUT
+    out.mkdir(exist_ok=True)
     a = routerbench()
-    b, paired = tasks()
+    b, paired = tasks(args.tasks, out)
     balanced = {row["prior"]: row["acceptable"] for row in b if row["priority"] == "Balanced"}
     adopt = balanced["benchmark"] > balanced["price"] and a["difference"] <= 0.01
     result = {"routerbench": a, "tasks": b, "paired": paired,
               "decision": "benchmark" if adopt else "price",
               "rule": "benchmark if Balanced acceptable(benchmark) > acceptable(price) and RouterBench MAE "
                       "difference <= 0.01, else price",
-              "sources": {"lmarena": prior.sources()["lmarena"]["publish_date"],
+              "task_file": args.tasks, "sources": {"lmarena": prior.sources()["lmarena"]["publish_date"],
                           "artificial_analysis": (prior.sources()["artificial_analysis"] or {}).get("fetched_at")}}
-    (OUT / "prior_compare_summary.json").write_text(json.dumps(result, indent=1, ensure_ascii=False, default=float) + "\n")
+    (out / "prior_compare_summary.json").write_text(json.dumps(result, indent=1, ensure_ascii=False, default=float) + "\n")
     print(json.dumps(result, indent=1, ensure_ascii=False, default=float))
 
 

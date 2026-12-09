@@ -1,0 +1,81 @@
+{
+  "stage": "after",
+  "p2_card": {
+    "model": "Gemini 3.6 Flash",
+    "chip": "把握：中",
+    "card": "推荐使用\n\nGemini 3.6 Flash\n\n效果和花费比较平衡：花费约为 Gemini 4 Neon 的 25%。\n\n把握：中\n预计花费：约 $0.0019 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 编程类评分（2026-11-22）。"
+  },
+  "p7_alternatives": [
+    "Gemini 4 Hydrogen | 效果：相近 | 花费：2.0 倍 | 选它",
+    "GLM-5.2 | 效果：相近 | 花费：1.2 倍 | 选它",
+    "MiniMax M4 | 效果：相近 | 花费：−17% | 选它"
+  ],
+  "p3_card": {
+    "model": "Gemini 3.6 Flash",
+    "chip": "把握：中",
+    "card": "推荐使用\n\nGemini 3.6 Flash\n\n效果和花费比较平衡：花费约为 Gemini 4 Carbon 的 19%。\n\n把握：中\n预计花费：约 $0.0019 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和总评分（2026-11-22）。"
+  },
+  "p3_alternatives": [
+    "Gemini 4 Neon | 效果：略好 | 花费：4.0 倍 | 选它",
+    "Gemini 4 Hydrogen | 效果：相近 | 花费：2.0 倍 | 选它",
+    "Gemini 3.8 Flash | 效果：相近 | 花费：1.0 倍 | 选它"
+  ],
+  "script_a_a1-deadlock": {
+    "model": "Gemini 4 Carbon",
+    "chip": "把握：中",
+    "card": "推荐使用\n\nGemini 4 Carbon\n\n它属于目录里效果较好的一档，适合要求高的任务。\n\n把握：中\n预计花费：约 $0.0100 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和编程类评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。"
+  },
+  "script_a_a2-proof": {
+    "model": "Gemini 4 Carbon",
+    "chip": "把握：中",
+    "card": "推荐使用\n\nGemini 4 Carbon\n\n它属于目录里效果较好的一档，适合要求高的任务。\n\n把握：中\n预计花费：约 $0.0100 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：Artificial Analysis 综合指数（2026-12-09）、LMArena 中文提问评分（2026-11-22）。"
+  },
+  "script_a_a3-polite": {
+    "model": "Claude Haiku 5.5",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nClaude Haiku 5.5\n\n在能做这件事的 47 个模型里，它花费最少。\n\n把握：低\n预计花费：约 $0.0003 / 次\n来自 Anthropic\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和总评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。两个来源对它的排名差得比较多，误差范围更宽，所以把握低。"
+  },
+  "p1_models_caption": "模型与价格\n\n模型目录：官方页面 2026-12-09 读取，51 个模型已核实。\n\n回滚到上一个目录版本\n\n每周自动检查官方价格页\n\n立即检查官方价格页\n\n效果评估数据\n\nLMArena 排行榜 2026-11-22 发布；Artificial Analysis 数据 2026-12-09 获取。推荐的初始估计来自这两份公开评测。\n\nArtificial Analysis API key（可选）\n\nvisibility\n\n存进钥匙串\n\nkeyboard_arrow_right\n\n录入公开评测结果\n\nkeyboard_arrow_right\n\n参考：RouterBench（2023–24）各类任务的表现\n\n中文匹配模型\n\n已关闭（ROUTER_EMBEDDINGS=0 或在线托管模式）。\n\n下载来源\n\n没有网络时：把发布页的 embedding-model.zip 放到 models/ 文",
+  "p10_plan_group": "我的方案与预算\n\n我能用的模型\n\n我有的订阅\n\n我有 API key 的厂商\n\n都不选时，推荐会从全部模型里挑。\n\n你怎么为 AI 付费？\n\n按量付费 API\n\n订阅\n\n两者都有\n\n本月预算（美元，0 表示不设）\n\n偶尔尝试新模型（实验）\n\n保存方案",
+  "p10_claude_pro": {
+    "deadlock": {
+      "model": "Claude Opus 5.5",
+      "chip": "把握：中",
+      "card": "推荐使用\n\nClaude Opus 5.5\n\n它属于目录里效果较好的一档，适合要求高的任务。\n\n把握：中\n预计花费：约 $0.0100 / 次\n来自 Anthropic\n\n在你的 Claude Pro 里可用\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和编程类评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。",
+      "alternatives": [
+        "Claude Sonnet 5.5 | 效果：相近 | 花费：−50% | 选它",
+        "Claude Haiku 5.5 | 效果：略差 | 花费：−98% | 选它"
+      ]
+    },
+    "polite": {
+      "model": "Claude Haiku 5.5",
+      "chip": "把握：低",
+      "card": "推荐使用\n\nClaude Haiku 5.5\n\n在能做这件事的 3 个模型里，它花费最少。\n\n把握：低\n预计花费：约 $0.0003 / 次\n来自 Anthropic\n\n在你的 Claude Pro 里可用\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和总评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。两个来源对它的排名差得比较多，误差范围更宽，所以把握低。",
+      "alternatives": [
+        "Claude Sonnet 5.5 | 效果：略好 | 花费：20.0 倍 | 选它",
+        "Claude Opus 5.5 | 效果：略好 | 花费：40.0 倍 | 选它"
+      ]
+    },
+    "code": {
+      "model": "Claude Sonnet 5.5",
+      "chip": "把握：中",
+      "card": "推荐使用\n\nClaude Sonnet 5.5\n\n在能做这件事的 2 个模型里，它花费最少。\n\n把握：中\n预计花费：约 $0.0050 / 次\n来自 Anthropic\n\n在你的 Claude Pro 里可用\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 编程类评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。",
+      "alternatives": [
+        "Claude Opus 5.5 | 效果：相近 | 花费：2.0 倍 | 选它",
+        "Claude Haiku 5.5 | 效果：略差 | 花费：−95% | 选它"
+      ]
+    }
+  },
+  "p6_card": {
+    "model": "Claude Haiku 5.5",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nClaude Haiku 5.5\n\n在能做这件事的 47 个模型里，它花费最少。\n\n把握：低\n预计花费：约 $0.0003 / 次\n来自 Anthropic\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和总评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。两个来源对它的排名差得比较多，误差范围更宽，所以把握低。"
+  },
+  "p6_why": "ena 中文提问评分和总评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。分数在今天的目录里排名次，再换算到 RouterBench 的得分范围。在 RouterBench 能对上的 8 个模型上，这样估计和按价格估计的误差相当，排序更准（实验见 experiments/v3_4/）。\n你对这个模型在这类任务上的评价：0 次。每评价一次，估计就会更新。\n这个估计的误差范围是 ±25%。范围来自留出验证（conformal）：把每个参考模型轮流拿出来，用其余模型预测它，在 90% 的情况下误差不超过这个数；每多一次评价，范围就缩小一些。不超过 ±10% 为把握高，不超过 ±20% 为中；只按价格估计时一律为低，公开评测的估计还会因为缺少直接指标等原因降档。\n没有设每次花费上限，只显示预计花费。可以在「设置」里填月预算，或在「更多选项」里填每次上限。\n效果默认至少 30%，可在「更多选项」里改。\n花费按提问长度和 500 个输出 token 估算。\n实测记录还不够（至少要 9 条），预算按估算值检查，没有预留。\n价格来自 https://platform.claude.com/docs/en/about-claude/pricing.md（核对于 2026-12-09）。\n\n上次安装没有成功：huggingface: ProxyError; modelscope: ProxyError; hf-mirror: ProxyError。可以在设置里换一个下载来源（比如 ModelScope）再试，或用离线安装包。\n\n安装中文匹配模型",
+  "p6_installed_card": {
+    "model": "Claude Haiku 5.5",
+    "chip": "把握：低",
+    "card": "推荐使用\n\nClaude Haiku 5.5\n\n在能做这件事的 47 个模型里，它花费最少。\n\n把握：低\n预计花费：约 $0.0003 / 次\n来自 Anthropic\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和总评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。两个来源对它的排名差得比较多，误差范围更宽，所以把握低。"
+  },
+  "p6_installed_why": "nch 能对上的 8 个模型上，这样估计和按价格估计的误差相当，排序更准（实验见 experiments/v3_4/）。\n和公开测试集里最像的题目相似度 0.56（本机多语言模型计算，提问不离开本机）。\n你对这个模型在这类任务上的评价：0 次。每评价一次，估计就会更新。\n这个估计的误差范围是 ±25%。范围来自留出验证（conformal）：把每个参考模型轮流拿出来，用其余模型预测它，在 90% 的情况下误差不超过这个数；每多一次评价，范围就缩小一些。不超过 ±10% 为把握高，不超过 ±20% 为中；只按价格估计时一律为低，公开评测的估计还会因为缺少直接指标等原因降档。\n没有设每次花费上限，只显示预计花费。可以在「设置」里填月预算，或在「更多选项」里填每次上限。\n效果默认至少 30%，可在「更多选项」里改。\n花费按提问长度和 500 个输出 token 估算。\n实测记录还不够（至少要 9 条），预算按估算值检查，没有预留。\n价格来自 https://platform.claude.com/docs/en/about-claude/pricing.md（核对于 2026-12-09）。"
+}

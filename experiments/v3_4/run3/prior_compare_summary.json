@@ -1,0 +1,163 @@
+{
+ "routerbench": {
+  "models": 8,
+  "errors": 40,
+  "benchmark_mae": 0.10550103313612616,
+  "price_mae": 0.10472700105649195,
+  "difference": 0.0007740320796342098,
+  "difference_ci95": [
+   -0.026763995760579532,
+   0.0243860917489504
+  ],
+  "bootstrap": 5000,
+  "seed": 20261209,
+  "by_task_type": [
+   {
+    "task_category": "code",
+    "metric": "coding",
+    "models": 8,
+    "benchmark_mae": 0.09846777827850381,
+    "price_mae": 0.10730168667787104,
+    "spearman_rating_quality": 0.7857142857142858,
+    "spearman_price_quality": 0.5714285714285715
+   },
+   {
+    "task_category": "general",
+    "metric": "overall",
+    "models": 8,
+    "benchmark_mae": 0.1183035714285714,
+    "price_mae": 0.11203076083892183,
+    "spearman_rating_quality": 0.6904761904761906,
+    "spearman_price_quality": 0.5000000000000001
+   },
+   {
+    "task_category": "knowledge",
+    "metric": "overall",
+    "models": 8,
+    "benchmark_mae": 0.18155514873422693,
+    "price_mae": 0.18145460581779765,
+    "spearman_rating_quality": 0.8095238095238096,
+    "spearman_price_quality": 0.6190476190476191
+   },
+   {
+    "task_category": "math",
+    "metric": "math",
+    "models": 8,
+    "benchmark_mae": 0.06859736024844722,
+    "price_mae": 0.05371587400083872,
+    "spearman_rating_quality": 0.7857142857142858,
+    "spearman_price_quality": 0.7380952380952381
+   },
+   {
+    "task_category": "reasoning",
+    "metric": "hard_prompts",
+    "models": 8,
+    "benchmark_mae": 0.060581306990881455,
+    "price_mae": 0.0691320779470305,
+    "spearman_rating_quality": 0.6666666666666669,
+    "spearman_price_quality": 0.4523809523809524
+   }
+  ]
+ },
+ "tasks": [
+  {
+   "prior": "benchmark",
+   "priority": "Balanced",
+   "tasks": 30,
+   "acceptable": 21,
+   "acceptable_ci95": [
+    0.5212387898833981,
+    0.8333543735604105
+   ],
+   "over": 8,
+   "under": 1,
+   "zh_acceptable": 12,
+   "en_acceptable": 9,
+   "median_cost": 0.001891875,
+   "confidence": {
+    "medium": 23,
+    "low": 7
+   }
+  },
+  {
+   "prior": "benchmark",
+   "priority": "Best Quality",
+   "tasks": 30,
+   "acceptable": 13,
+   "acceptable_ci95": [
+    0.2737723743061511,
+    0.6080299045459127
+   ],
+   "over": 17,
+   "under": 0,
+   "zh_acceptable": 7,
+   "en_acceptable": 6,
+   "median_cost": 0.0088085,
+   "confidence": {
+    "medium": 21,
+    "low": 9
+   }
+  },
+  {
+   "prior": "price",
+   "priority": "Balanced",
+   "tasks": 30,
+   "acceptable": 16,
+   "acceptable_ci95": [
+    0.3614201328152505,
+    0.6976787277587178
+   ],
+   "over": 14,
+   "under": 0,
+   "zh_acceptable": 9,
+   "en_acceptable": 7,
+   "median_cost": 0.005025625,
+   "confidence": {
+    "low": 30
+   }
+  },
+  {
+   "prior": "price",
+   "priority": "Best Quality",
+   "tasks": 30,
+   "acceptable": 13,
+   "acceptable_ci95": [
+    0.2737723743061511,
+    0.6080299045459127
+   ],
+   "over": 17,
+   "under": 0,
+   "zh_acceptable": 7,
+   "en_acceptable": 6,
+   "median_cost": 0.02517,
+   "confidence": {
+    "low": 30
+   }
+  }
+ ],
+ "paired": {
+  "Balanced": {
+   "both": 15,
+   "only_benchmark": 6,
+   "only_price": 1,
+   "neither": 8,
+   "mcnemar_exact_p": 0.125,
+   "same_model_for_every_task_of_a_type": false
+  },
+  "Best Quality": {
+   "both": 13,
+   "only_benchmark": 0,
+   "only_price": 0,
+   "neither": 17,
+   "mcnemar_exact_p": 1.0,
+   "same_model_for_every_task_of_a_type": false
+  }
+ },
+ "decision": "benchmark",
+ "rule": "benchmark if Balanced acceptable(benchmark) > acceptable(price) and RouterBench MAE difference <= 0.01, else price",
+ "task_file": "tier_tasks.csv",
+ "sources": {
+  "lmarena": "2026-11-22",
+  "artificial_analysis": "2026-12-09T17:35:47+00:00"
+ }
+}
