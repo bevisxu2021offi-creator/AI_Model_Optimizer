@@ -121,7 +121,6 @@ def test_api_option_is_not_offered_when_the_plan_model_is_unverified(tmp_path):
 
 
 def test_api_option_card_is_separate_and_bilingual(tmp_path, monkeypatch):
-    import pandas as pd
     from src import entry_recommend
     from tests.test_v33_recommend_ui import new_session, recommend
 
