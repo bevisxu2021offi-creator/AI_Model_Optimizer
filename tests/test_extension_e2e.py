@@ -53,9 +53,8 @@ def _loaded_id(context):
     return worker.url.split("/")[2]
 
 
-def test_same_id_from_two_folders_and_pairing_works(tmp_path):
-    from src.collectors.browser_bridge import handler_for
-
+def test_same_id_from_two_folders(tmp_path):
+    """One-click pairing itself is covered by new-user script B (tests/e2e/test_script_b.py)."""
     ids = []
     with sync_api.sync_playwright() as playwright:
         for name in ("Downloads/chrome", "Somewhere else/AI Optimizer extension"):
@@ -64,44 +63,19 @@ def test_same_id_from_two_folders_and_pairing_works(tmp_path):
             context = _chromium(playwright, folder, tmp_path / f"profile-{len(ids)}")
             try:
                 ids.append(_loaded_id(context))
-                if len(ids) == 2:
-                    _pair_in_popup(context, ids[-1], tmp_path / "bridge.sqlite", handler_for)
             finally:
                 context.close()
     assert ids == [EXTENSION_ID, EXTENSION_ID]
 
 
-def _pair_in_popup(context, loaded_id, db, handler_for):
-    expect = sync_api.expect
-    errors = []
-    token = "e2e-test-pairing-code"
-    with HTTPServer(("127.0.0.1", 0), handler_for(db, loaded_id, token, product=True)) as bridge, \
-            ThreadPoolExecutor(1) as thread:
-        thread.submit(bridge.serve_forever)
-        try:
-            popup = context.new_page()
-            popup.on("pageerror", lambda error: errors.append(str(error)))
-            popup.goto(f"chrome-extension://{loaded_id}/popup.html")
-            expect(popup.locator("#status")).not_to_have_text("Checking connection…")
-            expect(popup.locator("#status")).to_contain_text("Pair in Settings")   # not paired yet
-            popup.get_by_role("button", name="Settings", exact=True).click()
-            expect(popup.locator("#extension-id")).to_have_text(EXTENSION_ID)
-            popup.locator("#token").fill(token)
-            popup.locator("#port").fill(str(bridge.server_port))
-            popup.get_by_role("button", name="Save pairing").click()
-            expect(popup.locator("#token")).to_have_attribute("placeholder", "Pairing saved")
-            expect(popup.locator("#status")).to_contain_text("Connected")
-            shots = ROOT / "QA/screenshots/v3_3"
-            shots.mkdir(parents=True, exist_ok=True)
-            popup.set_viewport_size({"width": 360, "height": 620})
-            popup.screenshot(path=shots / "extension-paired.png")
-            popup.locator("#token").fill("wrong-code")
-            popup.get_by_role("button", name="Save pairing").click()
-            expect(popup.locator("#status")).to_contain_text("Connection rejected")
-            popup.screenshot(path=shots / "extension-pairing-rejected.png")
-        finally:
-            bridge.shutdown()
-    assert errors == []
+def _paired_popup(context, loaded, port, token):
+    """Open the popup already paired (pairing is script B's subject), with Advanced open."""
+    popup = context.new_page()
+    popup.goto(f"chrome-extension://{loaded}/popup.html")
+    popup.evaluate("([port, token]) => chrome.storage.local.set({port, token})", [port, token])
+    popup.reload()
+    popup.locator("#advanced summary").click()
+    return popup
 
 
 def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
@@ -128,12 +102,7 @@ def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
                     ThreadPoolExecutor(1) as thread:
                 thread.submit(bridge.serve_forever)
                 try:
-                    popup = context.new_page()
-                    popup.goto(f"chrome-extension://{loaded}/popup.html")
-                    popup.get_by_role("button", name="Settings", exact=True).click()
-                    popup.locator("#token").fill(token)
-                    popup.locator("#port").fill(str(bridge.server_port))
-                    popup.get_by_role("button", name="Save pairing").click()
+                    popup = _paired_popup(context, loaded, bridge.server_port, token)
                     popup.get_by_role("checkbox", name="ChatGPT").check()
                     sync_api.expect(popup.get_by_role("checkbox", name="ChatGPT")).to_be_checked()
                     popup.wait_for_function(
@@ -168,8 +137,8 @@ def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
 
 def test_stale_capture_scripts_are_refreshed(tmp_path):
     """Registered content scripts keep their file list across updates. background.js re-registers them on
-    onInstalled and on Retry sync; Playwright cannot reload a --load-extension extension, so the test clicks
-    Retry sync, which runs the same function."""
+    onInstalled and on "Sync now"; Playwright cannot reload a --load-extension extension, so the test clicks
+    "Sync now", which runs the same function."""
     background = (EXTENSION / "background.js").read_text()
     assert "chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations))" in background
     folder = tmp_path / "chrome"
@@ -182,9 +151,7 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
         context = _chromium(playwright, folder, tmp_path / "profile")
         try:
             loaded = _loaded_id(context)
-            popup = context.new_page()
-            popup.goto(f"chrome-extension://{loaded}/popup.html")
-            popup.get_by_role("button", name="Settings", exact=True).click()
+            popup = _paired_popup(context, loaded, 8599, "stale-test")
             popup.get_by_role("checkbox", name="ChatGPT").check()
             popup.wait_for_function("chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'])")
             popup.evaluate("""async () => {   // what an older version left behind
@@ -193,7 +160,7 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
                     js: ["adapters.js", "content.js"], runAt: "document_idle"}]);
             }""")
             assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == ["adapters.js", "content.js"]
-            popup.get_by_role("button", name="Retry sync").click()
+            popup.locator("#sync").click()
             popup.wait_for_function(registered + ".then(files => files?.length === 4)")
             assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == [
                 "shared_data.js", "classify.js", "adapters.js", "content.js"]

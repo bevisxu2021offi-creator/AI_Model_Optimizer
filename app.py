@@ -14,13 +14,13 @@ language.selectbox(t("lang.label"), list(LANGUAGES), key=STATE_KEY, format_func=
                    label_visibility="collapsed")
 
 from src import frame  # noqa: E402
-from src.browser_pairing import pairing  # noqa: E402
 from src.config import BENCHMARK_PRIOR_WEIGHT, FEEDBACK_HALF_LIFE_DAYS  # noqa: E402
 from src.demo import DEMO_PATH, demo_enabled, reset_demo, sample_usage  # noqa: E402
 from src.hosting import hosted, session_database  # noqa: E402
 from src.paths import history_path, pop_migration_notice  # noqa: E402
 from src.product_ui import bridge_busy, cached_bridge  # noqa: E402
 from src.state import load_state, load_training_stats, personalize  # noqa: E402
+from src.ui import pairing as pairing_ui  # noqa: E402
 
 DEMO = demo_enabled()
 HOSTED = hosted() and not DEMO
@@ -54,12 +54,13 @@ if not DEMO:
     legacy = None if HOSTED else pop_migration_notice(DB_PATH)
     if legacy:
         st.info(t("migrated", legacy=legacy, target=DB_PATH))
-    config = None if HOSTED else pairing(DB_PATH)  # hosted: never open the local bridge port
-    if config:
+    if not HOSTED:  # hosted: never open the local bridge port
+        # The bridge runs paired or not, so the extension can ask to connect (one-click pairing).
         try:
-            cached_bridge(DB_PATH).start(config)
+            cached_bridge(DB_PATH).start(app_port=st.get_option("server.port"))
         except OSError:
             st.warning(bridge_busy())
+        pairing_ui.ask(DB_PATH)
 else:
     # (instruction key, page). The instruction text lives in src/i18n.py as demo.step.0 … demo.step.5.
     guided_steps = [
@@ -97,3 +98,5 @@ frame.keep(db_path=DB_PATH, demo=DEMO, hosted=HOSTED, state=state, prefs=persona
            half_life=half_life, prior=prior)
 frame.navigation(DEMO).run()
 frame.footer(HOSTED, DEMO)
+if not DEMO and not HOSTED:
+    pairing_ui.watch(DB_PATH)

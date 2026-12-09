@@ -36,15 +36,10 @@ def test_hosted_flag_sources(monkeypatch):
 
 @pytest.fixture
 def paired(monkeypatch):
-    """Pretend Chrome was paired and record bridge starts instead of opening a port."""
+    """Record bridge starts instead of opening a port. The bridge starts whether or not Chrome is paired."""
     starts = []
-    # Import product_ui first so its own `from src.browser_pairing import pairing` binds the real function;
-    # then patch both names. Otherwise the fake would stay bound in product_ui after this test.
-    import src.product_ui as product_ui
-    fake = lambda path, extension=None: ("a" * 32, "token")  # noqa: E731
-    monkeypatch.setattr(browser_pairing, "pairing", fake)
-    monkeypatch.setattr(product_ui, "pairing", fake)
-    monkeypatch.setattr(browser_pairing.BrowserBridge, "start", lambda self, config, port=None: starts.append(config))
+    monkeypatch.setattr(browser_pairing.BrowserBridge, "start",
+                        lambda self, app_port=None, port=None: starts.append(app_port))
     return starts
 
 
@@ -52,7 +47,7 @@ def test_bridge_starts_locally_but_never_when_hosted(paired, tmp_path, monkeypat
     monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "local.sqlite"))
     monkeypatch.delenv("ROUTER_HOSTED", raising=False)
     run(AppTest.from_file(APP, default_timeout=120))
-    assert paired, "control: the local app starts the bridge when paired"
+    assert paired, "control: the local app starts the bridge (paired or not, so the extension can ask)"
     paired.clear()
     monkeypatch.setenv("ROUTER_HOSTED", "1")
     at = run(AppTest.from_file(APP, default_timeout=120))

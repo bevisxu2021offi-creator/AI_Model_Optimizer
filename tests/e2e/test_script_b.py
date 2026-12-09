@@ -1,0 +1,132 @@
+"""New-user script B (spec section 8): the Chrome extension, in real Chromium with real clicks.
+
+1. Load the extension, open the popup: Chinese, state A, one primary button.
+2. Click it; the web app asks "允许这个浏览器连接吗？"; click "允许": the popup says "已连接". No copy and paste.
+3. Type a task, click "推荐模型": state C; "复制提问" and "打开 …" both work.
+4. Move the extension folder and load it again: same ID, still "已连接".
+
+As in real use (python run.py start opens the app), the app page is opened once first; that starts the bridge.
+"""
+import json
+import re
+import shutil
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import expect
+
+from src.extension_id import EXTENSION_ID
+from src.state import load_registry
+
+ROOT = Path(__file__).resolve().parents[2]
+EXTENSION = ROOT / "extensions/chrome"
+SHOTS = ROOT / "QA/screenshots/v3_3/after"
+TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
+
+
+def chromium_with(playwright, folder, profile):
+    try:
+        context = playwright.chromium.launch_persistent_context(
+            str(profile), channel="chromium", headless=True, locale="zh-CN",
+            viewport={"width": 360, "height": 640},
+            args=[f"--disable-extensions-except={folder}", f"--load-extension={folder}", "--lang=zh-CN"])
+    except Exception as problem:  # pragma: no cover - depends on the machine
+        if "Executable doesn't exist" in str(problem):
+            pytest.skip("Playwright Chromium is not installed (python -m playwright install chromium)")
+        raise
+    # The chat sites are outside the test: answer them locally instead of going online.
+    context.route(re.compile(r"https://.*"), lambda route: route.fulfill(status=200, body="ok"))
+    return context
+
+
+def loaded_id(context):
+    worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker")
+    return worker.url.split("/")[2]
+
+
+def popup(context, extension_id):
+    page = context.new_page()
+    page.set_viewport_size({"width": 360, "height": 640})
+    page.goto(f"chrome-extension://{extension_id}/popup.html")
+    return page
+
+
+def test_script_b(app, tmp_path):
+    from playwright.sync_api import sync_playwright
+
+    SHOTS.mkdir(parents=True, exist_ok=True)
+    first, moved, profile = tmp_path / "Downloads/chrome", tmp_path / "Somewhere else/AI Optimizer", tmp_path / "profile"
+    shutil.copytree(EXTENSION, first)
+    measurements = {}
+    with sync_playwright() as playwright:
+        context = chromium_with(playwright, first, profile)
+        try:
+            ids = [loaded_id(context)]
+            assert ids[0] == EXTENSION_ID
+            started = context.new_page()                       # what run.py start does: open the app
+            started.goto(app.url)
+            expect(started.get_by_label("你想让 AI 帮你做什么？")).to_be_visible(timeout=30000)  # fully loaded
+            started.close()
+
+            # 1. State A in Chinese, one primary button
+            page = popup(context, ids[0])
+            errors = []
+            page.on("pageerror", lambda problem: errors.append(str(problem)))
+            connect = page.get_by_role("button", name="连接 AI Optimizer")
+            expect(connect).to_be_visible()
+            assert page.locator("button.primary:visible").count() == 1
+            assert "Pair in Settings" not in page.locator("body").inner_text()
+            page.screenshot(path=SHOTS / "b-01-state-a.png")
+            if not app.discoverable:  # another app holds a lower port in the range: point the extension here
+                page.evaluate(f"chrome.storage.local.set({{port: {app.bridge_port}}})")
+
+            # 2. One click; allow it in the web app
+            with context.expect_page(timeout=15000) as opened:
+                connect.click()
+            web = opened.value
+            dialog = web.get_by_role("dialog")
+            expect(dialog).to_contain_text("允许这个浏览器连接吗？", timeout=30000)
+            expect(dialog.get_by_role("button", name="允许")).to_be_visible()
+            web.wait_for_timeout(500)
+            web.screenshot(path=SHOTS / "b-02-allow-dialog.png")
+            dialog.get_by_role("button", name="允许").click()
+            expect(page.locator("#connection")).to_have_text("已连接", timeout=20000)
+            expect(page.get_by_label("你想让 AI 帮你做什么？")).to_be_visible()
+            page.screenshot(path=SHOTS / "b-03-state-b.png")
+
+            # 3. Recommend; both buttons work
+            page.get_by_label("你想让 AI 帮你做什么？").fill(TASK)
+            page.get_by_role("button", name="推荐模型").click()
+            model = page.locator("#model")
+            expect(model).to_be_visible(timeout=30000)
+            names = {re.sub(r" \(.*\)$", "", name) for name in load_registry().display_name}
+            assert model.inner_text() in names
+            expect(page.locator("#confidence")).to_contain_text("把握：")
+            page.wait_for_timeout(300)
+            page.screenshot(path=SHOTS / "b-04-state-c.png")
+            page.get_by_role("button", name="复制提问").click()
+            expect(page.locator("#copy-status")).to_have_text("已复制提问")
+            site_button = page.locator("#open-site")
+            with context.expect_page() as site:
+                site_button.click()
+            measurements.update(recommended=model.inner_text(), opened=site.value.url,
+                                open_button=site_button.inner_text())
+            assert site.value.url.startswith("https://")
+            assert errors == []
+        finally:
+            context.close()
+
+        # 4. Move the folder, load again with the same browser profile
+        shutil.move(str(first), str(moved))
+        context = chromium_with(playwright, moved, profile)
+        try:
+            ids.append(loaded_id(context))
+            page = popup(context, ids[1])
+            expect(page.locator("#connection")).to_have_text("已连接", timeout=20000)
+            expect(page.locator("#feedback")).to_contain_text("效果怎么样"), "asked on the next open"
+            page.screenshot(path=SHOTS / "b-05-moved-still-connected.png")
+        finally:
+            context.close()
+    assert ids == [EXTENSION_ID, EXTENSION_ID]
+    measurements.update(extension_id=ids[0], discoverable_port=app.discoverable)
+    (SHOTS / "script_b.json").write_text(json.dumps(measurements, ensure_ascii=False, indent=2) + "\n")

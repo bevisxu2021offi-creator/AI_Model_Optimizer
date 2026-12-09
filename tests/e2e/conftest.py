@@ -20,15 +20,36 @@ def free_port():
         return probe.getsockname()[1]
 
 
+def port_free(port):
+    with socket.socket() as probe:
+        try:
+            probe.bind(("127.0.0.1", port))
+        except OSError:
+            return False
+        return True
+
+
+def bridge_port():
+    """The first free port in the range the extension searches (background.js PORTS), and whether every port
+    before it is free too, i.e. whether automatic discovery will reach this app and not another one."""
+    for port in range(8515, 8525):
+        if port_free(port):
+            return port, all(port_free(p) for p in range(8515, port))
+    return free_port(), False
+
+
 class App:
-    def __init__(self, url, data, history, bridge_port):
+    def __init__(self, url, data, history, bridge_port, discoverable):
         self.url, self.data, self.history, self.bridge_port = url, data, history, bridge_port
+        self.discoverable = discoverable
+        self.port = int(url.rsplit(":", 1)[1])
 
 
 @pytest.fixture
 def app(tmp_path):
     """A fresh app: empty data folder, no language override (the browser's language decides)."""
-    port, bridge = free_port(), free_port()
+    port = free_port()
+    bridge, discoverable = bridge_port()
     data = tmp_path / "data"
     env = {**os.environ, "ROUTER_DATA_DIR": str(data), "ROUTER_BRIDGE_PORT": str(bridge),
            "ROUTER_HISTORY_PATH": str(data / "personal_history.sqlite")}
@@ -47,7 +68,7 @@ def app(tmp_path):
                 time.sleep(0.5)
         else:
             pytest.fail("the app did not start")
-        yield App(url, data, Path(env["ROUTER_HISTORY_PATH"]), bridge)
+        yield App(url, data, Path(env["ROUTER_HISTORY_PATH"]), bridge, discoverable)
     finally:
         server.terminate()
         server.wait(10)

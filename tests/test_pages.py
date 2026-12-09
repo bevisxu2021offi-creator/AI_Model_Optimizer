@@ -130,9 +130,9 @@ def test_chinese_demo_has_no_english_sentences(monkeypatch):
     assert not {key: runs for key, runs in found.items() if runs}, found
 
 
-def test_settings_prefills_the_fixed_extension_id(app):
+def test_settings_shows_the_fixed_extension_id(app):
     from src.extension_id import EXTENSION_ID
     run(app)
     open_page(app, "Settings")
-    field = next(box for box in app.text_input if box.label == "Extension ID")
-    assert field.value == EXTENSION_ID
+    assert any(EXTENSION_ID in c.value for c in app.caption)
+    assert not any(box.label == "Extension ID" for box in app.text_input), "nothing to paste (X3)"

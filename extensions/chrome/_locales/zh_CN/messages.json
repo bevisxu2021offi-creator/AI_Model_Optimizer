@@ -1,0 +1,232 @@
+{
+  "extName": {
+    "message": "AI Optimizer"
+  },
+  "extDescription": {
+    "message": "推荐合适的 AI 模型，并在你允许的网站上记录用量元数据，发送给本机的 AI Optimizer。"
+  },
+  "connectIntro": {
+    "message": "连接到本机的 AI Optimizer，就能在这里直接拿到推荐。"
+  },
+  "connect": {
+    "message": "连接 AI Optimizer"
+  },
+  "installHelp": {
+    "message": "还没有安装应用？查看安装方法"
+  },
+  "waiting": {
+    "message": "请在刚打开的 AI Optimizer 网页里点「允许」…"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "denied": {
+    "message": "连接被拒绝了。需要时可以再连一次。"
+  },
+  "expired": {
+    "message": "连接已失效，请重新连接。"
+  },
+  "searching": {
+    "message": "正在寻找本机的 AI Optimizer…"
+  },
+  "appClosed": {
+    "message": "应用没有打开，点击打开"
+  },
+  "connected": {
+    "message": "已连接"
+  },
+  "pending": {
+    "message": "有 $COUNT$ 条记录等待同步，应用打开后会自动补上",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteAsk": {
+    "message": "要在这个网站记录用量吗？"
+  },
+  "allow": {
+    "message": "允许"
+  },
+  "later": {
+    "message": "以后再说"
+  },
+  "reload": {
+    "message": "刷新一下"
+  },
+  "reloadHint": {
+    "message": "刷新这个页面后开始记录。"
+  },
+  "recording": {
+    "message": "这个网站的用量正在记录（只有元数据）。"
+  },
+  "taskLabel": {
+    "message": "你想让 AI 帮你做什么？"
+  },
+  "taskPlaceholder": {
+    "message": "例如：把这封英文邮件改得更礼貌…"
+  },
+  "priority": {
+    "message": "更看重"
+  },
+  "prioBalanced": {
+    "message": "均衡"
+  },
+  "prioQuality": {
+    "message": "效果"
+  },
+  "prioCost": {
+    "message": "省钱"
+  },
+  "recommend": {
+    "message": "推荐模型"
+  },
+  "recommending": {
+    "message": "正在推荐…"
+  },
+  "emptyTask": {
+    "message": "先写一句你要做的事"
+  },
+  "eyebrow": {
+    "message": "推荐使用"
+  },
+  "reasonCheapest": {
+    "message": "在能做这件事的 $COUNT$ 个模型里，它花费最少。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonBestRated": {
+    "message": "根据你的评价和公开测试结果，它在这类任务上效果最好。"
+  },
+  "reasonBestPrior": {
+    "message": "它属于目录里效果较好的一档，适合要求高的任务。"
+  },
+  "reasonBalanced": {
+    "message": "效果和花费比较平衡：花费约为 $OTHER$ 的 $SHARE$。",
+    "placeholders": {
+      "other": {
+        "content": "$1"
+      },
+      "share": {
+        "content": "$2"
+      }
+    }
+  },
+  "confidence": {
+    "message": "把握：$LEVEL$",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
+  },
+  "confHigh": {
+    "message": "高"
+  },
+  "confMedium": {
+    "message": "中"
+  },
+  "confLow": {
+    "message": "低"
+  },
+  "relaxed": {
+    "message": "你设的预算或效果下限没法同时满足，这是最接近的选择。"
+  },
+  "copy": {
+    "message": "复制提问"
+  },
+  "copied": {
+    "message": "已复制提问"
+  },
+  "copyFailed": {
+    "message": "浏览器没有允许复制，请在上面的输入框里手动复制。"
+  },
+  "open": {
+    "message": "打开 $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "onSite": {
+    "message": "你已经在 $SITE$ 上：在本页把模型切换为 $MODEL$。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      },
+      "model": {
+        "content": "$2"
+      }
+    }
+  },
+  "again": {
+    "message": "再推荐一个"
+  },
+  "noModel": {
+    "message": "这个任务需要的工具，目前目录里没有模型支持。"
+  },
+  "failed": {
+    "message": "这次没能推荐，请稍后再试。"
+  },
+  "feedbackAsk": {
+    "message": "上次用 $MODEL$，效果怎么样？",
+    "placeholders": {
+      "model": {
+        "content": "$1"
+      }
+    }
+  },
+  "fbGood": {
+    "message": "好"
+  },
+  "fbOkay": {
+    "message": "一般"
+  },
+  "fbPoor": {
+    "message": "不好"
+  },
+  "fbUnused": {
+    "message": "没用"
+  },
+  "thanks": {
+    "message": "谢谢，之后的推荐会参考这次评价。"
+  },
+  "advanced": {
+    "message": "高级"
+  },
+  "port": {
+    "message": "连接端口（一般不用改）"
+  },
+  "savePort": {
+    "message": "保存端口"
+  },
+  "capture": {
+    "message": "记录这些网站的用量（只发送元数据）"
+  },
+  "syncNow": {
+    "message": "立即同步"
+  },
+  "disconnect": {
+    "message": "断开连接"
+  },
+  "openApp": {
+    "message": "打开 AI Optimizer"
+  },
+  "installTitle": {
+    "message": "安装 AI Optimizer"
+  },
+  "install1": {
+    "message": "在电脑上安装 Python 3.11 或更新版本。"
+  },
+  "install2": {
+    "message": "下载 AI Optimizer，在它的文件夹里运行：python run.py start"
+  },
+  "install3": {
+    "message": "应用打开后，回到这个插件点「连接 AI Optimizer」。"
+  }
+}

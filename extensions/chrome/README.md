@@ -6,13 +6,13 @@
 
 The extension ID is fixed: **`hnhomgmlgdcnbehhmifcoedahhcdgbfa`**. `manifest.json` carries the extension's public key (`"key"`), so Chrome derives the same ID wherever the folder lives, and the pairing survives a reload from a new location.
 
-1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select this `chrome` folder.
-2. Check that the ID Chrome shows is `hnhomgmlgdcnbehhmifcoedahhcdgbfa` (the extension's **Settings** shows it too).
-3. Start AI Optimizer and go to **Settings → Connect tools**. The Extension ID is already filled in; click **Create pairing code**.
-4. Copy the pairing code that the app shows, paste it into the extension's **Settings** and click **Save pairing**.
-5. Optionally allow individual sites (chatgpt.com, claude.ai, gemini.google.com) in the extension, then reload any open chat tabs.
+1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select this `chrome` folder. Check that Chrome shows the ID above.
+2. Start AI Optimizer (`python run.py start`; keep its page open).
+3. Click the extension and **Connect AI Optimizer**. The extension finds the app on this computer, opens it, and the app asks **Allow this browser to connect?** Click **Allow**. The extension now says **Connected**. Nothing is copied or pasted.
+4. Type a task and click **Recommend a model**. The result has **Copy prompt** and **Open <site>**.
+5. To record usage on chatgpt.com, claude.ai or gemini.google.com, open that site and click the extension: it asks **Record usage on this site?** Click **Allow**. The sites can also be switched on and off under **Advanced**.
 
-The app runs the local bridge on port 8515 itself, so you do not need a second terminal. If you started the app on another port (`ROUTER_PORT`), set **App port** in the extension's Settings so the *Open AI Optimizer* link points to it. If the app shows *Browser bridge port 8515 is already in use*, another copy of the app or a hand-started bridge is holding the port. Close it and reload the app. The pairing is kept when the app restarts. To unpair, click **Disconnect Chrome** in the app. When the app is closed the extension shows *App not running* and keeps a queue. Click **Retry sync** after you start the app again. Keep the pairing code private.
+The extension's language follows Chrome's (Chinese or English, from `_locales`). The app runs the local bridge on a port between 8515 and 8524 (8515 unless `ROUTER_BRIDGE_PORT` says otherwise); the extension searches that range itself, and **Advanced** can set the port by hand. When the app is closed the extension says *The app isn't running. Open it* and keeps a queue: *N records will sync when the app opens*. The pairing is kept when the app restarts. To unpair, use **Disconnect** in the extension's Advanced section or in the app's Settings.
 
 ## Signing key
 
@@ -20,7 +20,7 @@ The private key that matches `"key"` is `keys/chrome-extension.pem` in the proje
 
 ## Privacy
 
-The bridge only listens on 127.0.0.1. It checks the request origin and the pairing code, accepts one JSON event per request with a size cap, and has no read endpoint for page scripts. Prompts, replies, cookies and browser history are never queued. Token counts are a UTF-8 byte approximation. Visible model labels do not map to exact API model IDs. Unchecking a site stops capture and removes that site's queued entries. Delete already imported usage in the app's Settings.
+The bridge only listens on 127.0.0.1. It checks the request origin (only this extension's fixed ID) and, after pairing, the token. Before pairing it answers only *hello* and *pair request*; a token is created only after a person clicks **Allow** in the app and is handed over once. It accepts one JSON event per request with a size cap, and has no read endpoint for page scripts. Prompts, replies, cookies and browser history are never queued. Token counts are a UTF-8 byte approximation. Visible model labels do not map to exact API model IDs. Unchecking a site stops capture and removes that site's queued entries. Delete already imported usage in the app's Settings.
 
 ## Limitations
 
@@ -34,21 +34,16 @@ Only use this if you need the bridge without the app, for example for debugging.
 .venv/bin/python -m src.collectors.browser_bridge EXTENSION_ID [--port 8515]
 ```
 
-The command prints a pairing code that lasts for that process. Paste it into the extension. If you change `--port`, set the same port in the extension's Settings. Stop it with Ctrl-C.
+The command prints a pairing code that lasts for that process; in this mode one-click pairing is not available, so store it with `chrome.storage.local.set({token})` from the extension's console. If you change `--port`, set the same port in the extension's Settings. Stop it with Ctrl-C.
 
 ## 中文说明
 
-（原 `docs/CHROME_EXTENSION_GUIDE.md`，已合并到这里。插件界面是英文，下面的粗体英文是插件里的按钮名。）
+**先把插件文件夹放到固定位置**（例如 `~/Applications/AI Optimizer/chrome`），不要放在「下载」或临时位置。插件 ID 固定为 **`hnhomgmlgdcnbehhmifcoedahhcdgbfa`**（`manifest.json` 带公钥），换位置重新加载后 ID 不变，仍然保持连接。插件界面跟随 Chrome 的语言显示中文或英文。
 
-**先把插件文件夹放到固定位置**（例如 `~/Applications/AI Optimizer/chrome`），不要放在「下载」文件夹或临时位置。Chrome 直接从这个文件夹加载插件，文件夹被移动或删除后，Chrome 会提示找不到插件，需要重新加载。
+1. 在 Chrome 打开 `chrome://extensions`，开启开发者模式，点「加载已解压的扩展程序」，选择这个 `chrome` 文件夹。
+2. 启动 AI Optimizer（`python run.py start`，保持网页打开）。
+3. 点插件里的「连接 AI Optimizer」。插件会自己找到本机的应用并打开它，网页弹出「允许这个浏览器连接吗？」，点「允许」，插件显示「已连接」。全程不需要复制粘贴。
+4. 输入任务，点「推荐模型」，结果里有「复制提问」和「打开 网站」。
+5. 想记录 chatgpt.com、claude.ai、gemini.google.com 的用量：在这个网站上点开插件，回答「要在这个网站记录用量吗？」→「允许」。也可以在「高级」里开关。
 
-插件 ID 是固定的：**`hnhomgmlgdcnbehhmifcoedahhcdgbfa`**。`manifest.json` 里带有插件的公钥（`"key"`），所以无论文件夹放在哪里，Chrome 算出的 ID 都一样，换位置重新加载后配对也不会失效。
-
-1. 在 Chrome 打开 `chrome://extensions`，开启开发者模式，点 **Load unpacked**，选择这个 `chrome` 文件夹。
-2. 确认 Chrome 显示的 ID 是 `hnhomgmlgdcnbehhmifcoedahhcdgbfa`（插件的 **Settings** 里也会显示）。
-3. 启动 AI Optimizer，进入「设置 → 连接工具 → Chrome 插件」。插件 ID 已经填好，直接点「生成配对码」。
-4. 把应用显示的配对码粘贴到插件 **Settings**，点 **Save pairing**。本地桥接随应用一起启动（端口 8515），不需要再开一个终端；应用重启后配对仍然有效。应用不在 8512 端口时，在插件 Settings 里把 **App port** 改成实际端口。
-5. 在插件的 **Recommend** 里输入任务，或在 **Usage** 查看今天的本地记录。
-6. 需要采集网页用量时，在插件 **Settings** 里单独勾选站点（chatgpt.com、claude.ai、gemini.google.com），然后刷新已打开的聊天页。取消勾选会停止采集，并清除该站点待同步的记录。
-
-应用关闭时插件显示 *App not running* 并保留队列，启动应用后点 **Retry sync**。要解除配对，在应用里点「断开 Chrome」。配对码请勿泄露，只有配对过的插件能请求本地推荐和汇总。站点采集默认关闭，插件尚未在 Chrome Web Store 发布。与公钥对应的私钥在项目根目录的 `keys/chrome-extension.pem`，只在打包签名的 `.crx` 时用到，加载和使用插件都不需要；它已写进 `.gitignore`，不能提交，也不要放进这个文件夹。隐私和局限说明见上面的 [Privacy](#privacy) 和 [Limitations](#limitations)。
+连接状态只有三种说法：「已连接」「应用没有打开，点击打开」「有 N 条记录等待同步，应用打开后会自动补上」。本地桥接端口在 8515–8524 之间，插件自动查找，「高级」里可以手动改。要断开，在插件「高级」或应用「设置」里点「断开连接」。私钥 `keys/chrome-extension.pem` 只在打包 `.crx` 时需要，已写进 `.gitignore`，不能提交。隐私和局限见上面的 [Privacy](#privacy) 和 [Limitations](#limitations)。

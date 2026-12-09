@@ -9,7 +9,7 @@ import streamlit as st
 from src.browser_pairing import BrowserBridge, clear_pairing, pairing
 from src.config import (BRIDGE_PORT)
 from src.extension_id import EXTENSION_ID
-from src.i18n import error, label, t
+from src.i18n import label, t
 from src.frame import next_steps
 from src.usage_report import PERIODS, display, html_report, metrics, window
 
@@ -28,30 +28,16 @@ def cached_bridge(path):
 
 
 def connect_browser(path):
-    bridge = cached_bridge(path)
+    """Connected or not. Connecting starts in the extension ("Connect AI Optimizer"); this app then asks."""
     saved = pairing(path)
     if saved:
-        st.caption(t("set.chrome.saved"))
-        st.code(saved[1], language=None)
-        st.caption(t("set.chrome.paste"))
+        st.success(t("set.chrome.connected"))
         if st.button(t("set.chrome.disconnect")):
-            bridge.stop()
             clear_pairing(path)
             st.rerun()
     else:
-        st.caption(t("set.chrome.load"))
-        with st.form("browser-pairing"):
-            # The manifest's public key fixes the ID, so it is filled in; a self-packed build can still override it.
-            extension = st.text_input(t("set.chrome.id"), value=EXTENSION_ID or "", help=t("set.chrome.id.help"))
-            if st.form_submit_button(t("set.chrome.create")):
-                try:
-                    bridge.start(pairing(path, extension))
-                except OSError:
-                    st.error(bridge_busy())
-                except ValueError as problem:
-                    st.error(error(problem))
-                else:
-                    st.rerun()
+        st.caption(t("set.chrome.howto"))
+    st.caption(t("set.chrome.id.note", id=EXTENSION_ID))
 
 
 def launch_demo():

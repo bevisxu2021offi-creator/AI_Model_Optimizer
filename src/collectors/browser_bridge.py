@@ -21,16 +21,37 @@ ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input
            "token_estimate_method"}
 
 
-def handler_for(db_path, extension, token, product=False):
-    origin = f"chrome-extension://{extension}"
+PAIRING_PATHS = {"/hello", "/pair-request", "/pair-status"}
+PRODUCT_PATHS = {"/status", "/recommend", "/usage", "/feedback"}
+
+
+def handler_for(db_path, extension, token, product=False, app_port=None):
+    """token=None: the app's bridge. The pairing is read from the database on every request, so allowing a
+    browser in the web app takes effect at once, and /hello, /pair-request and /pair-status answer the
+    expected extension (the fixed ID) without a token. A fixed token: the stand-alone bridge in main()."""
+    dynamic = token is None
+    asking = f"chrome-extension://{extension}"
+
+    def credentials():
+        if not dynamic:
+            return extension, token
+        from src.browser_pairing import pairing
+
+        return pairing(db_path) or (extension, None)
 
     class Handler(BaseHTTPRequestHandler):
+        def allowed_origin(self):
+            origin = self.headers.get("Origin")
+            if dynamic and product and self.path in PAIRING_PATHS:
+                return origin == asking
+            return origin == f"chrome-extension://{credentials()[0]}"
+
         def respond(self, code, payload=None):
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Cache-Control", "no-store")
-            if self.headers.get("Origin") == origin:
-                self.send_header("Access-Control-Allow-Origin", origin)
+            if self.allowed_origin():
+                self.send_header("Access-Control-Allow-Origin", self.headers.get("Origin"))
                 self.send_header("Vary", "Origin")
             if self.command == "OPTIONS" and code == 204:
                 self.send_header("Access-Control-Allow-Headers", "Authorization, Content-Type")
@@ -40,18 +61,35 @@ def handler_for(db_path, extension, token, product=False):
                 self.wfile.write(json.dumps(payload).encode())
 
         def valid_origin(self):
+            paths = {"/events"} | (PRODUCT_PATHS if product else set()) | (PAIRING_PATHS if dynamic and product else set())
             return (self.headers.get("Host") == f"127.0.0.1:{self.server.server_port}"
-                    and self.headers.get("Origin") == origin
-                    and (self.path == "/events" or product and self.path in {"/status", "/recommend", "/usage", "/feedback"}))
+                    and self.path in paths and self.allowed_origin())
+
+        def pairing_step(self, payload):
+            from src import browser_pairing
+
+            if self.path == "/hello":
+                saved = browser_pairing.pairing(db_path)
+                return {"app": "AI Optimizer", "app_port": app_port, "paired": bool(saved and saved[0] == extension)}
+            if self.path == "/pair-request":
+                return {"request_id": browser_pairing.request_pairing(db_path, extension)}
+            if not isinstance(payload, dict) or not isinstance(payload.get("request_id"), str):
+                raise ValueError
+            return browser_pairing.pair_status(db_path, payload["request_id"], extension)
 
         def do_OPTIONS(self):
             self.respond(204 if self.valid_origin() else 403)
 
         def do_POST(self):
-            credential = self.headers.get("Authorization", "")
-            if not self.valid_origin() or not hmac.compare_digest(credential, f"Bearer {token}"):
+            if not self.valid_origin():
                 self.respond(403)
                 return
+            if self.path not in PAIRING_PATHS:
+                expected = credentials()[1]
+                credential = self.headers.get("Authorization", "")
+                if expected is None or not hmac.compare_digest(credential, f"Bearer {expected}"):
+                    self.respond(403)
+                    return
             try:
                 size = int(self.headers.get("Content-Length", "0"))
                 if not 0 < size <= LIMIT:
@@ -59,6 +97,9 @@ def handler_for(db_path, extension, token, product=False):
                     return
                 self.connection.settimeout(3)
                 payload = json.loads(self.rfile.read(size))
+                if self.path in PAIRING_PATHS:
+                    self.respond(200, self.pairing_step(payload))
+                    return
                 if product and self.path != "/events":
                     if self.path == "/status":
                         self.respond(200, {"connected": True})

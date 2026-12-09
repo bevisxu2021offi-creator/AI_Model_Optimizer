@@ -1,0 +1,232 @@
+{
+  "extName": {
+    "message": "AI Optimizer"
+  },
+  "extDescription": {
+    "message": "Recommends a suitable AI model and records usage metadata from the sites you allow, for your local AI Optimizer."
+  },
+  "connectIntro": {
+    "message": "Connect to AI Optimizer on this computer to get recommendations right here."
+  },
+  "connect": {
+    "message": "Connect AI Optimizer"
+  },
+  "installHelp": {
+    "message": "Don't have the app yet? See how to install it"
+  },
+  "waiting": {
+    "message": "Click “Allow” in the AI Optimizer page that just opened…"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "denied": {
+    "message": "The connection was denied. You can try again any time."
+  },
+  "expired": {
+    "message": "The connection is no longer valid. Connect again."
+  },
+  "searching": {
+    "message": "Looking for AI Optimizer on this computer…"
+  },
+  "appClosed": {
+    "message": "The app isn't running. Open it"
+  },
+  "connected": {
+    "message": "Connected"
+  },
+  "pending": {
+    "message": "$COUNT$ records will sync when the app opens",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "siteAsk": {
+    "message": "Record usage on this site?"
+  },
+  "allow": {
+    "message": "Allow"
+  },
+  "later": {
+    "message": "Not now"
+  },
+  "reload": {
+    "message": "Reload"
+  },
+  "reloadHint": {
+    "message": "Reload this page to start recording."
+  },
+  "recording": {
+    "message": "Usage on this site is being recorded (metadata only)."
+  },
+  "taskLabel": {
+    "message": "What do you want AI to do?"
+  },
+  "taskPlaceholder": {
+    "message": "For example: make this email more polite…"
+  },
+  "priority": {
+    "message": "Prefer"
+  },
+  "prioBalanced": {
+    "message": "Balanced"
+  },
+  "prioQuality": {
+    "message": "Quality"
+  },
+  "prioCost": {
+    "message": "Cost"
+  },
+  "recommend": {
+    "message": "Recommend a model"
+  },
+  "recommending": {
+    "message": "Recommending…"
+  },
+  "emptyTask": {
+    "message": "Describe the task first"
+  },
+  "eyebrow": {
+    "message": "Recommended"
+  },
+  "reasonCheapest": {
+    "message": "Of the $COUNT$ models that can do this, it costs the least.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonBestRated": {
+    "message": "Your ratings and public test results put it first for this kind of task."
+  },
+  "reasonBestPrior": {
+    "message": "It is in the catalog's stronger tier, suited to demanding tasks."
+  },
+  "reasonBalanced": {
+    "message": "A balance of quality and cost: about $SHARE$ of what $OTHER$ costs.",
+    "placeholders": {
+      "other": {
+        "content": "$1"
+      },
+      "share": {
+        "content": "$2"
+      }
+    }
+  },
+  "confidence": {
+    "message": "Confidence: $LEVEL$",
+    "placeholders": {
+      "level": {
+        "content": "$1"
+      }
+    }
+  },
+  "confHigh": {
+    "message": "high"
+  },
+  "confMedium": {
+    "message": "medium"
+  },
+  "confLow": {
+    "message": "low"
+  },
+  "relaxed": {
+    "message": "Your budget or minimum quality could not be met, so this is the closest choice."
+  },
+  "copy": {
+    "message": "Copy prompt"
+  },
+  "copied": {
+    "message": "Prompt copied"
+  },
+  "copyFailed": {
+    "message": "The browser blocked copying. Copy the prompt from the box above."
+  },
+  "open": {
+    "message": "Open $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "onSite": {
+    "message": "You're already on $SITE$: switch the model on this page to $MODEL$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      },
+      "model": {
+        "content": "$2"
+      }
+    }
+  },
+  "again": {
+    "message": "Recommend another"
+  },
+  "noModel": {
+    "message": "No catalog model supports the tools this task needs."
+  },
+  "failed": {
+    "message": "Couldn't recommend this time. Try again shortly."
+  },
+  "feedbackAsk": {
+    "message": "Last time you used $MODEL$. How did it go?",
+    "placeholders": {
+      "model": {
+        "content": "$1"
+      }
+    }
+  },
+  "fbGood": {
+    "message": "Good"
+  },
+  "fbOkay": {
+    "message": "Okay"
+  },
+  "fbPoor": {
+    "message": "Poor"
+  },
+  "fbUnused": {
+    "message": "Didn't use it"
+  },
+  "thanks": {
+    "message": "Thanks. Future recommendations will use this."
+  },
+  "advanced": {
+    "message": "Advanced"
+  },
+  "port": {
+    "message": "Connection port (rarely needed)"
+  },
+  "savePort": {
+    "message": "Save port"
+  },
+  "capture": {
+    "message": "Record usage on these sites (metadata only)"
+  },
+  "syncNow": {
+    "message": "Sync now"
+  },
+  "disconnect": {
+    "message": "Disconnect"
+  },
+  "openApp": {
+    "message": "Open AI Optimizer"
+  },
+  "installTitle": {
+    "message": "Install AI Optimizer"
+  },
+  "install1": {
+    "message": "Install Python 3.11 or newer on this computer."
+  },
+  "install2": {
+    "message": "Download AI Optimizer and run this in its folder: python run.py start"
+  },
+  "install3": {
+    "message": "When the app is open, come back to this extension and click “Connect AI Optimizer”."
+  }
+}
