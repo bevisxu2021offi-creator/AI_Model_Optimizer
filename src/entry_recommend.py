@@ -26,13 +26,8 @@ from src.tokens import estimate_tokens
 
 WEB = json.loads((Path(__file__).resolve().parents[1] / "shared/web_entries.json").read_text(encoding="utf-8"))
 TIERS = json.loads((Path(__file__).resolve().parents[1] / "shared/plan_tiers.json").read_text(encoding="utf-8"))
+PROVIDERS = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/api_providers.json").read_text("utf-8"))
 OUTPUT = {"low": (80, 700), "normal": (200, 2000), "high": (400, 6000)}
-API_SOURCE = "https://developers.openai.com/api/docs/guides/reasoning?api-mode=responses"
-CACHE_SOURCE = "https://developers.openai.com/api/docs/guides/prompt-caching"
-API_ENDPOINTS = {
-    "OpenAI": ("OpenAI Responses API", API_SOURCE),
-    "Google": ("Gemini Interactions API", "https://aistudio.google.com/docs/thinking#token-limits"),
-}
 
 
 def catalog_stale():
@@ -223,6 +218,37 @@ def _verified_api_spend(path, providers):
     return float(row[0])
 
 
+def _api_issue(entry, model_key, profile, region):
+    """Why this API model cannot be recommended for the task, or None. Plain text needs only catalog prices (U13);
+    attachments need the vendor's verified media billing; a web task needs a model that lists web search and a
+    published search price (U14). A region is excluded only when the vendor's verified list leaves it out."""
+    media = MEDIA_RULES.get(entry.provider)
+    if profile["attachments"] and (not media or "models" in media and model_key not in media["models"]):
+        return "api_attachment_rules_unknown"
+    if media and region not in media["regions"]:
+        return "region_unknown"
+    needed = set(profile["tools"])
+    if needed - set(str(entry.get("tools") or "").split("|")):
+        return "api_tool_unsupported"
+    if "web" in needed and "web_search" not in PROVIDERS["providers"].get(entry.provider, {}):
+        return "api_tool_price_unknown"
+    if bool(entry.get("shuts_down_soon", False)) or pd.isna(entry.max_output_tokens) or pd.isna(entry.context_tokens):
+        return "api_capability_unknown"
+    return None
+
+
+def _web_search(provider, profile):
+    """The search scenario for a web task: calls and result tokens from our stated assumption, fees from the vendor."""
+    if "web" not in profile["tools"]:
+        return None
+    price, scenario = PROVIDERS["providers"][provider]["web_search"], PROVIDERS["web_search_scenario"]
+    calls, tokens = scenario["calls"], scenario["result_tokens_per_call"]
+    return dict(calls=calls, usd_per_call=price["usd_per_call"], result_tokens_per_call=tokens,
+                result_tokens=[calls[0] * tokens[0], calls[1] * tokens[1]], results_billed_as=price["results_billed_as"],
+                fees=[calls[0] * price["usd_per_call"][0], calls[1] * price["usd_per_call"][1]],
+                source=price["source"], assumption=scenario["note"])
+
+
 def _api_routes(path, settings, profile, registry, priority, floor, prior_source, chinese, cap, pace=None):
     config = settings["access_config"]
     excluded = Counter()
@@ -245,15 +271,12 @@ def _api_routes(path, settings, profile, registry, priority, floor, prior_source
         model_key = entry.get("catalog_model_id")
         if not isinstance(model_key, str):
             model_key = model
-        allowed = MEDIA_RULES.get(provider)
-        if (provider not in API_ENDPOINTS or not allowed or config["region"] not in allowed["regions"]
-                or profile["tools"] or provider == "Google" and model_key not in allowed["models"]):
-            excluded["api_capability_unknown"] += 1
+        issue = _api_issue(entry, model_key, profile, config["region"])
+        if issue:
+            excluded[issue] += 1
             continue
-        if (bool(entry.get("shuts_down_soon", False)) or pd.isna(entry.max_output_tokens)
-                or pd.isna(entry.context_tokens)):
-            excluded["api_capability_unknown"] += 1
-            continue
+        info = PROVIDERS["providers"].get(provider, {})
+        search = _web_search(provider, profile)
         media, issue = media_input(provider, model_key, profile)
         if issue:
             excluded[issue] += 1
@@ -262,18 +285,21 @@ def _api_routes(path, settings, profile, registry, priority, floor, prior_source
         framing = 256 + 32 * len(profile["attachments"])
         image_estimate = media["estimate_tokens"] if media else 0
         image_upper = media["upper_tokens"] if media else 0
-        input_point = profile["input_tokens"] + image_estimate
-        input_limit = profile["input_bytes"] + framing + image_upper
+        found_low, found_high = search["result_tokens"] if search else (0, 0)
+        input_point = profile["input_tokens"] + image_estimate + found_low
+        input_limit = profile["input_bytes"] + framing + image_upper + found_high
         actual_cap = min(int(entry.max_output_tokens), output_cap)
         if (actual_cap < answer_max or input_limit + actual_cap > entry.context_tokens
                 or pd.notna(entry.price_max_input_tokens) and input_limit > entry.price_max_input_tokens):
             excluded["context_limit"] += 1
             continue
         price_in, price_out = tier_prices(entry, input_limit)
-        cache_write = 1.25 if provider == "OpenAI" and model_key.startswith(("gpt-5.6", "gpt-6")) else 1.
-        upper = (input_limit * price_in * cache_write + actual_cap * price_out) / 1e6
+        writes = info.get("cache_write")
+        cache_write = writes["multiplier"] if writes and model_key.startswith(tuple(writes["model_prefixes"])) else 1.
+        fees = search["fees"] if search else (0., 0.)
+        upper = (input_limit * price_in * cache_write + actual_cap * price_out) / 1e6 + fees[1]
         low_in, low_out = tier_prices(entry, input_point)
-        lower = (input_point * low_in + answer_min * low_out) / 1e6
+        lower = (input_point * low_in + answer_min * low_out) / 1e6 + fees[0]
         if upper > cap:
             excluded["api_budget"] += 1
             continue
@@ -294,16 +320,19 @@ def _api_routes(path, settings, profile, registry, priority, floor, prior_source
             # Only model the first repeated visible prefix. All other tokens keep the conservative write-rate ceiling.
             reused = input_point // 128 * 128
             discount = (rounds - 1) * reused * (in_replay * cache_write - rate) / 1e6
-            cache_hit = {"tokens_per_hit": reused, "upper": replay_upper - discount, "source": CACHE_SOURCE}
-        endpoint, output_source = API_ENDPOINTS[provider]
+            cache_hit = {"tokens_per_hit": reused, "upper": replay_upper - discount, "source": writes["source"]}
+        reasoning = info.get("reasoning")
         media_cost = [image_estimate * low_in / 1e6, image_upper * price_in * cache_write / 1e6] if media else None
-        rows.append(dict(entry_id=f"api:{model}", model=model, provider=provider, kind="api", site=endpoint,
+        rows.append(dict(entry_id=f"api:{model}", model=model, provider=provider, kind="api",
+                         site=info.get("endpoint", entry.environment),
                          label=entry.display_name, environment=entry.environment, destination=None, cost=lower,
                          cost_upper=upper, source=entry.source, price_checked=entry.checked_on,
                          estimate={"input_tokens": [input_point, input_limit],
                                    "answer_tokens": [answer_min, answer_max], "total_output_cap": actual_cap,
-                                   "reasoning": "included_in_output", "source": output_source,
-                                   "region_source": allowed["region_source"], "media_input": media,
+                                   "reasoning": "included_in_output" if reasoning else "unverified",
+                                   "source": reasoning["source"] if reasoning else entry.source,
+                                   "region_source": MEDIA_RULES.get(provider, {}).get("region_source"),
+                                   "media_input": media, "web_search": search,
                                    "cached": False, "cache_write_multiplier": cache_write,
                                    "attachment_cost": media_cost,
                                    "multi_turn": {"rounds": rounds, "upper": replay_upper,
