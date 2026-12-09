@@ -82,8 +82,9 @@ def plan_and_budget(db_path, registry):
             "model": st.column_config.SelectboxColumn(t("col.model"), options=list(registry.display_name)),
             "messages": st.column_config.NumberColumn(t("set.plan.messages"), min_value=1, step=1),
             "hours": st.column_config.NumberColumn(t("set.plan.hours"), min_value=1, step=1)})
+    st.toggle(t("set.plan.explore"), value=current["explore"], key="plan-explore", help=t("set.plan.explore.help"))
     if st.button(t("set.plan.save")):
-        values = {"plan": st.session_state["plan-kind"],
+        values = {"plan": st.session_state["plan-kind"], "explore": bool(st.session_state["plan-explore"]),
                   "monthly_budget": float(st.session_state["plan-budget"]) or None}
         if quotas is not None:
             values["quotas"] = {"rows": quotas.dropna().to_dict("records")}

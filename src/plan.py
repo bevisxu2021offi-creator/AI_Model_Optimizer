@@ -15,7 +15,7 @@ def get_plan(path):
         _table(db)
         values = {row["key"]: json.loads(row["value"]) for row in db.execute("SELECT * FROM plan_settings")}
     return {"plan": values.get("plan", "api"), "monthly_budget": values.get("monthly_budget"),
-            "quotas": values.get("quotas", {})}
+            "quotas": values.get("quotas", {}), "explore": bool(values.get("explore", False))}
 
 
 def save_plan(path, **values):

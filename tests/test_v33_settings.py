@@ -76,3 +76,14 @@ def test_delete_all_requires_typing_the_word(tmp_path, monkeypatch):
     at.run()
     with closing(sqlite3.connect(path)) as db:
         assert db.execute("SELECT COUNT(*) FROM usage_events").fetchone() == (0,)
+
+
+def test_trying_new_models_is_off_by_default_and_can_be_saved(tmp_path, monkeypatch):
+    from src.plan import get_plan
+    path = tmp_path / "explore.sqlite"
+    at = settings(path, monkeypatch)
+    toggle = at.toggle(key="plan-explore")
+    assert toggle.value is False
+    toggle.set_value(True).run()
+    next(b for b in at.button if b.label == "保存方案").click().run()
+    assert get_plan(path)["explore"] is True

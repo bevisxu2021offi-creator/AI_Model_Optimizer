@@ -49,7 +49,8 @@ def test_priorities_order_by_price_position_when_nothing_is_rated(tmp_path, regi
     task = "Write an email to my professor asking for an extension"
     cheap = recommend(tmp_path, task, priority="Lowest Cost")["recommendation"]
     best = recommend(tmp_path, task, priority="Best Quality", budget=1.0)["recommendation"]
-    assert cheap["cost"] == min(row["cost"] for row in [cheap, *recommend(tmp_path, task, priority="Lowest Cost")["alternatives"]])
+    within = [r for r in recommend(tmp_path, task, priority="Lowest Cost")["alternatives"] if not r["below_floor"]]
+    assert cheap["cost"] == min(row["cost"] for row in [cheap, *within])
     assert best["quality"] >= cheap["quality"] and best["cost"] > cheap["cost"]
 
 
@@ -104,3 +105,15 @@ def test_result_explains_the_prior_without_historical_wording(tmp_path):
     why = result["why"]
     assert why["catalog_size"] >= 2 and why["reference_models"] == 11
     assert 0 < why["price_correlation"] <= 1
+
+
+def test_alternatives_still_show_when_only_one_model_meets_the_floor(tmp_path):
+    task = "Write a Python function that sums sales by month."
+    result = recommend(tmp_path, task)
+    assert result["alternatives"], "the card always offers something to compare with"
+    pool_models = {r["model"] for r in result["alternatives"] if not r["below_floor"]}
+    assert any(r["below_floor"] for r in result["alternatives"]) or pool_models
+    outside = next(r for r in result["alternatives"] if r["below_floor"])
+    assert outside["quality"] < 0.55
+    chosen = recommend(tmp_path, task, choose=outside["model"])
+    assert chosen["recommendation"]["model"] == outside["model"]

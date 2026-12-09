@@ -143,3 +143,22 @@ def test_a_failed_recommendation_says_why(home, monkeypatch):
     recommend(home)
     assert len(home.error) == 1, "the error is shown, not swallowed"
     assert "quick_result" not in home.session_state
+
+
+def test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick(home):
+    from datetime import datetime, timedelta, timezone
+    from src.collectors.base import database, store
+    from src.plan import save_plan
+    recommend(home, "Write a Python function that sums sales by month.")
+    first = home.session_state["quick_result"][1]["recommendation"]["model"]
+    name = load_registry().loc[first, "display_name"]
+    save_plan(home.db_path, plan="both", monthly_budget=1.0,
+              quotas={"rows": [{"model": name, "messages": 1, "hours": 5}]})
+    now = datetime.now(timezone.utc)
+    with database(home.db_path) as db:
+        store(db, "API", [dict(source_event_id=f"p{i}", timestamp=(now - timedelta(minutes=i + 1)).isoformat(),
+                               model_id=first, actual_cost=1.0, token_measurement="measured") for i in range(3)])
+    recommend(home, "Write a Python function that sums sales by month, grouped by region.")
+    shown = text_of(home) + html_of(home)
+    assert "额度" in shown and "5 小时" in shown
+    assert "这个月花得比预算快" in shown

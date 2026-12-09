@@ -232,8 +232,18 @@ def card(pick, result):
     level = pick["confidence"]
     reason = t(f"result.reason.{result['reason']}", **result["reason_values"])
     explain = t(f"result.conf.{pick['confidence_reason']}", n=pick["ratings"] or pick["public_samples"])
-    relaxed = (f'<p class="aio-reason aio-note">{html.escape(t("result.relaxed." + result["relaxed"], budget=_money(result["why"]["budget"])))}</p>'
-               if result["relaxed"] else "")
+    notes = []
+    if result.get("exploring"):
+        notes.append(t("result.exploring"))
+    if result["relaxed"]:
+        notes.append(t("result.relaxed." + result["relaxed"], budget=_money(result["why"]["budget"])))
+    for gone in result.get("quota_blocked") or []:
+        notes.append(t("result.quota", label=gone["label"], hours=gone["hours"], used=gone["used"], limit=gone["limit"]))
+    pace = result.get("pacing")
+    if pace and pace["lambda"] > 0:
+        notes.append(t("result.pacing", spent=_money(pace["spent"]), target=_money(pace["target"]),
+                       budget=_money(pace["budget"])))
+    relaxed = "".join(f'<p class="aio-reason aio-note">{html.escape(note)}</p>' for note in notes)
     icon = (f'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
             f'stroke-linecap="round" stroke-linejoin="round">{ICONS[level]}</svg>')
     st.html(f"""<section class="aio-result" aria-live="polite">
@@ -262,6 +272,8 @@ def alternatives(result):
         with column.container(border=True):
             st.markdown(f"**{alt['label']}**")
             st.caption(f"{t('alt.quality.' + alt['quality_change'])} · {_cost_change(alt['cost_ratio'])}")
+            if alt.get("below_floor"):
+                st.caption(t("alt.below_floor"))
             st.button(t("alt.choose"), key=f"choose-{alt['model']}", on_click=_choose, args=(alt["model"],))
 
 

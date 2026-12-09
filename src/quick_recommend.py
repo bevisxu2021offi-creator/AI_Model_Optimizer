@@ -12,9 +12,11 @@ from functools import lru_cache
 import math
 import re
 
+import numpy as np
 import pandas as pd
 
-from src.catalog_estimates import combine, confidence, price_fit, price_prior
+from src.catalog_estimates import PRIOR_WEIGHT, combine, confidence, price_fit, price_prior
+from src import bandit, pacing
 from src.classifier import classify
 from src.collectors.base import database
 from src.config import CATEGORIES, CONFORMAL_ALPHA, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
@@ -23,6 +25,7 @@ from src.ml.conformal import margin
 from src.ml.knn import SNAPSHOT as KNN_SNAPSHOT, KnnPredictor
 from src.model_updates.catalog import apply_verified
 from src.personalization import rating_evidence
+from src.plan import get_plan
 from src.public_evidence import current_rows
 from src.state import browser_feedback, load_registry
 from src.task_analyzer import analyze, difficulty
@@ -81,6 +84,16 @@ def output_reserve(db, alpha=CONFORMAL_ALPHA):
     return {"records": len(rows), "alpha": alpha, "output_tokens": int(OUTPUT_TOKENS + extra)}
 
 
+def _since_explore(db, advance=None):
+    """Recommendations since the last exploration (stored locally); advance=True/False records one more."""
+    db.execute("CREATE TABLE IF NOT EXISTS ux_preferences(key TEXT PRIMARY KEY,value TEXT)")
+    row = db.execute("SELECT value FROM ux_preferences WHERE key='since_explore'").fetchone()
+    since = int(row[0]) if row else 0  # never explore on the first recommendations
+    if advance is not None:
+        db.execute("INSERT OR REPLACE INTO ux_preferences VALUES('since_explore',?)", (str(0 if advance else since + 1),))
+    return since
+
+
 def _personal(db, registry):
     outcomes = pd.read_sql_query(
         """SELECT timestamp, task_category, model_id AS model_used, model_version, quality_score
@@ -132,17 +145,22 @@ def _estimate(rows, category, evidence, published, unsure):
         level = confidence(width) if (ratings or public) and unsure != "out_of_distribution" else "low"
         reason = ("out_of_distribution" if unsure == "out_of_distribution" else "ratings" if ratings
                   else "public" if public else unsure or "prior_only")
-        row.update(quality=quality, prior=prior, half_width=width, confidence=level, confidence_reason=reason,
+        row.update(quality=quality, prior=prior, half_width=width, weight=weight, confidence=level, confidence_reason=reason,
                    ratings=ratings, public_samples=public)
 
 
-def _rank(pool, priority):
+def _rank(pool, priority, pace=None):
+    """pace: this month's λ and per-task budget (src/pacing.py). Balanced subtracts λ · cost / per-task budget."""
+    if not pool:
+        return []
     if priority == "Lowest Cost":
         return sorted(pool, key=lambda r: (r["cost"], -r["quality"]))
     if priority == "Best Quality":
         return sorted(pool, key=lambda r: (-r["quality"], r["cost"]))
     top = max(r["cost"] for r in pool) or 1
-    return sorted(pool, key=lambda r: (-(.75 * r["quality"] + .25 * (1 - r["cost"] / top)), r["cost"]))
+    penalty = (pace["lambda"] / pace["per_task"]) if pace and pace["lambda"] > 0 else 0.0
+    return sorted(pool, key=lambda r: (-(.75 * r["quality"] + .25 * (1 - r["cost"] / top) - penalty * r["cost"]),
+                                       r["cost"]))
 
 
 def _reason(choice, pool, priority):
@@ -182,14 +200,18 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
         published = current_rows(db, registry) if not demo else {}
         evidence = _personal(db, registry)
         reserve = output_reserve(db)
+    pace = None if demo else pacing.month_lambda(db_path)
+    quota = {} if demo else pacing.blocked(db_path, registry)
     status, similarity = evidence_status(task)
     unsure = ("out_of_distribution" if status == "out_of_distribution"
               else "embeddings_off" if status == "embeddings_off" and not mostly_ascii(task) else None)
     rows = _eligible(registry, task, tools, reserve["output_tokens"] if reserve else OUTPUT_TOKENS)
-    base = {"category": category, "category_uncertain": uncertain, "tools": tools, "difficulty": difficulty(task),
+    quota_blocked = [{"model": r["model"], "label": r["label"], **quota[r["model"]]} for r in rows if r["model"] in quota]
+    rows = [r for r in rows if r["model"] not in quota]
+    base = {"pacing": pace, "quota_blocked": quota_blocked,"category": category, "category_uncertain": uncertain, "tools": tools, "difficulty": difficulty(task),
             "length": len(task), "evidence_status": status, "nearest_similarity": similarity}
     if not rows:
-        return {**base, "recommendation": None, "alternatives": [], "relaxed": None,
+        return {**base, "recommendation": None, "alternatives": [], "relaxed": None, "exploring": False,
                 "reason_code": "needs_tools" if tools else "no_model"}
     _estimate(rows, category, evidence, published, unsure)
     # The budget is checked against the cost upper bound (the reserve), so a long answer rarely overspends.
@@ -201,13 +223,33 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
         # Never a dead end: say which limit could not be met and recommend from what is left.
         relaxed = "quality" if cheap else "budget" if good else "budget_and_quality"
         pool = cheap or good or rows
-    ranked = _rank(pool, priority)
-    choice = next((r for r in ranked if r["model"] == choose), ranked[0])
+    ranked = _rank(pool, priority, pace)
+    # Alternatives come first from the pool, then from in-budget models under the floor (marked), so the card
+    # always has something to compare with.
+    outside = _rank([r for r in (cheap or rows) if r not in pool], priority, pace)
+    for row in rows:
+        row["below_floor"] = row not in pool and row["quality"] < floor
+    choice = next((r for r in ranked + outside if r["model"] == choose), ranked[0])
+    exploring = False
+    # Off unless turned on in Settings: in the simulation it did not beat the half-life average.
+    if choose is None and priority == "Balanced" and not demo and len(ranked) > 1 and get_plan(db_path)["explore"]:
+        # Thompson sampling over the pool, at most 1 in EXPLORE_EVERY, never more than EXPLORE_COST × the cost.
+        top = max(r["cost"] for r in ranked) or 1
+        penalty = (pace["lambda"] / pace["per_task"]) if pace and pace["lambda"] > 0 else 0.0
+        costs = np.array([r["cost"] for r in ranked])
+        strength = np.array([PRIOR_WEIGHT + r["weight"] for r in ranked])
+        with database(db_path) as db:
+            since = _since_explore(db)
+            index, exploring = bandit.thompson_pick(
+                [r["quality"] for r in ranked], strength, costs, 0, since, np.random.default_rng(),
+                lambda q: .75 * q + .25 * (1 - costs / top) - penalty * costs)
+            _since_explore(db, advance=exploring)
+        choice = ranked[index]
     reason, values = _reason(choice, pool, priority)
     mean, slope, sd, correlation, models = price_fit()[category]
-    return {**base, "recommendation": choice, "relaxed": relaxed, "reason_code": None,
+    return {**base, "recommendation": choice, "relaxed": relaxed, "reason_code": None, "exploring": exploring,
             "reason": reason, "reason_values": values,
-            "alternatives": [compare(r, choice) for r in ranked if r is not choice][:3],
+            "alternatives": [compare(r, choice) for r in ranked + outside if r is not choice][:3],
             "why": {"catalog_size": len(rows), "reference_models": models, "price_correlation": correlation,
                     "budget": budget, "floor": floor, "reserve": reserve, "alpha": CONFORMAL_ALPHA,
                     "prior_margin": choice["half_width"] if not (choice["ratings"] or choice["public_samples"]) else None}}
