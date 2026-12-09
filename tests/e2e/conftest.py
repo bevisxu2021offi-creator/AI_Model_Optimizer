@@ -1,5 +1,6 @@
 """Shared set-up for the new-user scripts (spec section 8): a fresh app and a fresh Chromium for every script."""
 import os
+import signal
 import socket
 import subprocess
 import sys
@@ -59,9 +60,13 @@ def running_app(tmp_path, **extra_env):
            "ROUTER_CATALOG_DIR": str(tmp_path / "catalog"), **extra_env}
     for name in ("ROUTER_LANG", "ROUTER_DEMO", "ROUTER_HOSTED"):
         env.pop(name, None)
+    # The server's own output is kept: when a script fails, pytest shows its tail (with every thread's stack on CI).
+    log_path = tmp_path / "server.log"
+    log = log_path.open("w")
+    env.setdefault("PYTHONFAULTHANDLER", "1")
     server = subprocess.Popen([sys.executable, "-m", "streamlit", "run", "app.py", "--server.headless", "true",
                                "--server.port", str(port), "--browser.gatherUsageStats", "false"],
-                              cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                              cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
     url = f"http://127.0.0.1:{port}"
     try:
         for _ in range(120):
@@ -74,8 +79,18 @@ def running_app(tmp_path, **extra_env):
             pytest.fail("the app did not start")
         yield App(url, data, Path(env["ROUTER_HISTORY_PATH"]), bridge, discoverable)
     finally:
-        server.terminate()
-        server.wait(10)
+        if os.environ.get("CI") and hasattr(signal, "SIGABRT") and server.poll() is None:
+            server.send_signal(signal.SIGABRT)  # faulthandler: all thread stacks into the log
+            try:
+                server.wait(10)
+            except subprocess.TimeoutExpired:
+                pass
+        if server.poll() is None:
+            server.terminate()
+            server.wait(10)
+        log.close()
+        print("--- app server log (tail) ---")
+        print("\n".join(log_path.read_text(errors="replace").splitlines()[-250:]))
 
 
 def fresh_install_registry():
