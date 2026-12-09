@@ -2,6 +2,16 @@
 
 Release notes. The current instructions are in the [README](../README.md).
 
+## V3.4 — current models, benchmark estimates, models you can use
+
+Details, evidence and limits: [V3_4_REPORT.md](V3_4_REPORT.md); sources: [DATA_SOURCES.md](DATA_SOURCES.md).
+- Model catalog from official pricing pages only: 53 records from 10 vendors (2026-12-09), weekly update check with a diff, apply and rollback; promotional prices end on their date; models within 30 days of shutdown are not recommended.
+- Starting estimates from LMArena and Artificial Analysis (with attribution) instead of price; the card names the benchmark and date.
+- Task difficulty enters ranking: hard tasks favour quality, easy ones the cheapest good-enough model.
+- Settings → Models I can use: subscriptions and API vendors (yes / no only, never a key).
+- Multilingual matching model installed up front, from Hugging Face, ModelScope or hf-mirror (pinned SHA-256), or offline from a bundle.
+- Alternative cards show quality and cost on two lines; no default $0.01 per-task cap; footer and sync text fixes.
+
 ## V3.2 — cleanup, simpler interface, runs anywhere
 
 Second round:
