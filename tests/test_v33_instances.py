@@ -143,3 +143,28 @@ def test_a_bridge_cached_by_older_code_is_not_reused(tmp_path, monkeypatch):
     second = product_ui.cached_bridge(tmp_path / "h.sqlite")
     assert second is not first
     product_ui.cached_bridge.clear()
+
+
+def test_linux_without_lsof_reads_the_listener_from_proc(tmp_path, monkeypatch):
+    """GitHub's Ubuntu runner (and minimal Linux installs) have no lsof: /proc gives the same answer."""
+    proc = tmp_path / "proc"
+    (proc / "net").mkdir(parents=True)
+    header = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
+    (proc / "net/tcp").write_text(header +
+        "   0: 0100007F:D431 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 777 1\n"
+        "   1: 0100007F:D432 0100007F:9C40 01 00000000:00000000 00:00000000 00000000  1000        0 888 1\n")
+    (proc / "net/tcp6").write_text(header)
+    for pid, target in (("41", "socket:[888]"), ("42", "socket:[777]")):
+        (proc / pid / "fd").mkdir(parents=True)
+        (proc / pid / "fd" / "3").symlink_to(target)
+    (proc / "self").mkdir()
+    assert instances.proc_listener(0xD431, proc) == 42
+    assert instances.proc_listener(0xD432, proc) is None, "an established connection is not a listener"
+    assert instances.proc_listener(1, proc) is None
+
+    def no_lsof(*args, **kwargs):
+        raise FileNotFoundError("lsof")
+    monkeypatch.setattr(instances, "WINDOWS", False)
+    monkeypatch.setattr(instances.subprocess, "run", no_lsof)
+    monkeypatch.setattr(instances, "proc_listener", lambda port: ("fallback", port))
+    assert instances.pid_on_port(5) == ("fallback", 5)

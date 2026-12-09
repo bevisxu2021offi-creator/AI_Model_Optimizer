@@ -93,6 +93,8 @@
 | RapidOCR | 仅调研 | 已核对许可（Apache-2.0）和体积。因为 macOS 无法给解析进程设内存上限，暂不接入。[stage3/run13](../experiments/v3_5/stage3/run13/README.md) |
 | 站点输入框适配 | 实站验证（仅未登录公开页面） | 八站有界面实测发现 ChatGPT、Mistral 的选择器失效。先写失败测试，再修复（插件 0.6.12），复测两站各匹配 1 个输入框。[stage4/run25](../experiments/v3_5/stage4/run25/README.md) · [stage4/run26](../experiments/v3_5/stage4/run26/README.md) |
 
+基线已存在的问题：Linux 上没有 `lsof` 时，更新后无法找到并停止旧目录中仍占用端口的进程。GitHub CI 首次在 Ubuntu 上跑到 pytest 时发现，现在改为从 `/proc` 查找。[stage5/run21](../experiments/v3_5/stage5/run21/README.md)
+
 本轮仍待验收：
 
 - 登录后的 ChatGPT、Claude，以及 DeepSeek（停在人机验证页）的输入、附件卡片和型号切换。需要用户本人登录或另行授权。
