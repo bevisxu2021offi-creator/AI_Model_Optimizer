@@ -11,6 +11,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tests.playwright_browser import SKIP_REASON, launch_options, missing  # noqa: E402
 SHOTS = ROOT / "QA/screenshots/v3_3/after"
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -85,10 +87,10 @@ def app(tmp_path):
 def chromium():
     with sync_api.sync_playwright() as playwright:
         try:
-            browser = playwright.chromium.launch(channel="chromium")
+            browser = playwright.chromium.launch(**launch_options())
         except Exception as problem:  # pragma: no cover - depends on the machine
-            if "Executable doesn't exist" in str(problem):
-                pytest.skip("Playwright Chromium is not installed (python -m playwright install chromium)")
+            if missing(problem):
+                pytest.skip(SKIP_REASON)
             raise
         yield browser
         browser.close()

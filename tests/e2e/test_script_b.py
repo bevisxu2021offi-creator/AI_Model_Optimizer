@@ -10,6 +10,7 @@ As in real use (python run.py start opens the app), the app page is opened once 
 import json
 import re
 import shutil
+import sys
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,8 @@ from src.extension_id import EXTENSION_ID
 from src.state import load_registry
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from tests.playwright_browser import EXTENSION_SKIP_REASON, extension_launch_options, missing  # noqa: E402
 EXTENSION = ROOT / "extensions/chrome"
 SHOTS = ROOT / "QA/screenshots/v3_3/after"
 TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
@@ -27,12 +30,12 @@ TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
 def chromium_with(playwright, folder, profile):
     try:
         context = playwright.chromium.launch_persistent_context(
-            str(profile), channel="chromium", headless=True, locale="zh-CN",
+            str(profile), **extension_launch_options(headless=True), locale="zh-CN",
             viewport={"width": 360, "height": 640},
             args=[f"--disable-extensions-except={folder}", f"--load-extension={folder}", "--lang=zh-CN"])
     except Exception as problem:  # pragma: no cover - depends on the machine
-        if "Executable doesn't exist" in str(problem):
-            pytest.skip("Playwright Chromium is not installed (python -m playwright install chromium)")
+        if missing(problem):
+            pytest.skip(EXTENSION_SKIP_REASON)
         raise
     # The chat sites are outside the test: answer them locally instead of going online.
     context.route(re.compile(r"https://.*"), lambda route: route.fulfill(status=200, body="ok"))

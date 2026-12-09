@@ -60,3 +60,12 @@ def demo_launch_supported(is_hosted):
 def background_sync_supported():
     """macOS launch agent, Windows Task Scheduler, Linux systemd timer or cron (python run.py sync enable)."""
     return sys.platform in {"darwin", "win32"} or sys.platform.startswith("linux")
+
+
+def sync_instructions(language=None):
+    """How to turn on background sync on this computer's system only (V3.4 P8)."""
+    from src.i18n import STRINGS, lang
+    system = "linux" if sys.platform.startswith("linux") else sys.platform
+    key = f"set.logs.background.{system}" if background_sync_supported() else "set.logs.no_background"
+    entry = STRINGS[key]
+    return entry.get(language or lang()) or entry["en"]

@@ -126,7 +126,9 @@ def footer(hosted, demo):
     from src.hosting import demo_launch_supported
     from src.config import DEMO_PORT
     st.divider()
-    columns = st.columns([1, 1, 1, 1.2])
+    # One row, vertically centred: a tertiary button is taller than a page link, so top alignment left the
+    # demo link a few pixels low (V3.4 P9).
+    columns = st.columns([1, 1, 1, 1.2], vertical_alignment="center")
     if not demo:
         columns[0].page_link(FILES["Lab"], label=page_title("Lab"))
         columns[1].page_link(FILES["Privacy"], label=page_title("Privacy"))
@@ -138,4 +140,4 @@ def footer(hosted, demo):
                 st.link_button(t("demo.open"), f"http://127.0.0.1:{DEMO_PORT}/")
         else:
             columns[2].caption(t("demo.unsupported_hosted") if hosted else t("demo.unsupported_missing"))
-    columns[3].caption(t("footer.version", version="v3.3"))
+    columns[3].caption(t("footer.version", version="v3.4"))

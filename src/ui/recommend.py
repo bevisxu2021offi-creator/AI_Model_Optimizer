@@ -11,7 +11,7 @@ import streamlit as st
 
 from src import browser_pairing
 from src.collectors.base import database
-from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, RATING_SCORES
+from src.config import CATEGORIES, DEFAULT_QUALITY_FLOOR, RATING_SCORES
 from src.decisions import migrate_decisions, save_recommendation
 from src.frame import go
 from src.i18n import error, label, t
@@ -31,7 +31,7 @@ CHIP = {"high": "aio-chip-high", "medium": "aio-chip-mid", "low": "aio-chip-low"
 # ---------------------------------------------------------------------------- state and callbacks
 
 def _defaults():
-    for key, value in (("quick_task", ""), ("quick_priority", PRIORITIES[0]), ("quick_budget", DEFAULT_BUDGET),
+    for key, value in (("quick_task", ""), ("quick_priority", PRIORITIES[0]),
                        ("quick_floor", DEFAULT_QUALITY_FLOOR), ("quick_session_tasks", [])):
         st.session_state.setdefault(key, value)
 
@@ -142,7 +142,7 @@ def page(path, demo=False, hosted=False):
               key="quick_submit")
     with st.expander(t("home.more")):
         st.number_input(t("home.budget"), min_value=0., step=.005, format="%.4f", key="quick_budget",
-                        help=t("home.budget.help"))
+                        value=None, placeholder=t("home.budget.empty"), help=t("home.budget.help"))
         st.slider(t("home.floor"), 0., 1., step=.05, key="quick_floor", help=t("home.floor.help"))
         st.caption(t("home.lab_hint"))
     if running:
@@ -162,8 +162,12 @@ def _focus_task():
 
 def _compute(path, demo):
     task = st.session_state.quick_task
+    budget, floor = st.session_state.get("quick_budget"), float(st.session_state.quick_floor)
+    # An empty budget field means "no cap of my own"; the default floor is passed as None so the page can call it
+    # a default requirement rather than the user's limit.
     result = recommendation(path, task, st.session_state.quick_priority or PRIORITIES[0],
-                            float(st.session_state.quick_budget), float(st.session_state.quick_floor), demo,
+                            None if budget is None else float(budget),
+                            None if abs(floor - DEFAULT_QUALITY_FLOOR) < 1e-9 else floor, demo,
                             category=st.session_state.get("quick_category_override"),
                             choose=st.session_state.get("quick_choose"))
     st.session_state.quick_result = (task, result)
@@ -219,9 +223,17 @@ def _result(path, demo, hosted):
     if not hosted and not demo and not browser_pairing.pairing(path) and not _tip_dismissed(path):
         with st.container(border=True, key="connect-tip"):
             st.write(t("tip.connect"))
-            left, right = st.columns([1, 3])
-            left.button(t("tip.connect.button"), on_click=go, args=("Settings",), key="tip-connect")
-            right.button(t("tip.close"), on_click=_dismiss_tip, args=(path,), key="tip-close")
+            buttons = st.container(horizontal=True, gap="small")
+            buttons.button(t("tip.connect.button"), on_click=go, args=("Settings",), key="tip-connect")
+            buttons.button(t("tip.close"), on_click=_dismiss_tip, args=(path,), key="tip-close")
+
+
+def _cap_line(facts):
+    if facts["budget_source"] == "none":
+        return t("why.cap.none")
+    if facts["budget_source"] == "monthly":
+        return t("why.cap.monthly", budget=_money(facts["budget"]), monthly=f"${facts['monthly_budget']:g}")
+    return t("why.cap.manual", budget=_money(facts["budget"]))
 
 
 def _money(value):
@@ -236,7 +248,10 @@ def card(pick, result):
     if result.get("exploring"):
         notes.append(t("result.exploring"))
     if result["relaxed"]:
-        notes.append(t("result.relaxed." + result["relaxed"], budget=_money(result["why"]["budget"])))
+        facts = result["why"]
+        key = "result.relaxed." + result["relaxed"] + (".nocap" if facts["budget"] is None else "")
+        notes.append(t(key, budget=_money(facts["budget"] or 0),
+                       floor=t("floor.user") if facts["floor_set"] else t("floor.default")))
     for gone in result.get("quota_blocked") or []:
         notes.append(t("result.quota", label=gone["label"], hours=gone["hours"], used=gone["used"], limit=gone["limit"]))
     pace = result.get("pacing")
@@ -272,7 +287,7 @@ def alternatives(result):
         with column.container(border=True):
             st.markdown(f"**{alt['label']}**")
             st.caption(f"{t('alt.quality.' + alt['quality_change'])} · {_cost_change(alt['cost_ratio'])}")
-            if alt.get("below_floor"):
+            if alt.get("below_floor") and result["why"]["floor_set"]:  # quiet while the floor is the default
                 st.caption(t("alt.below_floor"))
             st.button(t("alt.choose"), key=f"choose-{alt['model']}", on_click=_choose, args=(alt["model"],))
 
@@ -288,7 +303,8 @@ def why(result, pick):
                  t("why.prior", models=facts["reference_models"], r=facts["price_correlation"]),
                  t("why.updates", ratings=pick["ratings"]),
                  t("why.conf", width=pick["half_width"], pct=1 - facts["alpha"]),
-                 t("why.limits", budget=_money(facts["budget"]), floor=facts["floor"]),
+                 _cap_line(facts),
+                 t("why.floor.user" if facts["floor_set"] else "why.floor.default", floor=facts["floor"]),
                  t("why.cost_basis"),
                  (t("why.reserve", tokens=facts["reserve"]["output_tokens"], records=facts["reserve"]["records"],
                     pct=1 - facts["reserve"]["alpha"], upper=_money(pick["cost_upper"]))

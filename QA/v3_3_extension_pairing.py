@@ -17,6 +17,7 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+from tests.playwright_browser import extension_launch_options  # noqa: E402
 sys.path.insert(0, str(ROOT))
 from src.extension_id import EXTENSION_ID  # noqa: E402
 
@@ -51,7 +52,7 @@ with tempfile.TemporaryDirectory() as scratch:
         wait_for(f"http://127.0.0.1:{APP_PORT}/_stcore/health")
         with sync_playwright() as playwright:
             context = playwright.chromium.launch_persistent_context(
-                str(scratch / "profile"), channel="chromium", headless=True, viewport={"width": 1280, "height": 900},
+                str(scratch / "profile"), **extension_launch_options(headless=True), viewport={"width": 1280, "height": 900},
                 args=[f"--disable-extensions-except={extension}", f"--load-extension={extension}"])
             worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker")
             loaded = worker.url.split("/")[2]

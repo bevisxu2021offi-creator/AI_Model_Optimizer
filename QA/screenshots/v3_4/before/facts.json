@@ -1,0 +1,15 @@
+{
+  "p4_why_limit_line": "你的限制：每次最多 $0.0100，效果至少 55%。",
+  "p4_limit_inputs": [
+    "0.0100"
+  ],
+  "p5_below_floor_lines": 4,
+  "p7_middle_dots": 3,
+  "p9_footer_centres": {
+    "实验室": 710.1,
+    "隐私说明": 710.1,
+    "启动离线 Demo": 719.9
+  },
+  "p9_tip_gap_px": 116,
+  "p8_sync_text": "需要定时同步时，在项目目录运行 python run.py sync enable（macOS）。"
+}

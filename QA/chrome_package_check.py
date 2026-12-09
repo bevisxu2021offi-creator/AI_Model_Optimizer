@@ -2,6 +2,7 @@
 import json
 import os
 import shutil
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from http.server import HTTPServer
 from pathlib import Path
@@ -13,6 +14,8 @@ from src.collectors.base import database
 from src.collectors.browser_bridge import handler_for
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tests.playwright_browser import extension_launch_options  # noqa: E402
 fixture = "<html><body><p data-message-author-role=user>Debug Python</p></body></html>"
 with TemporaryDirectory() as directory, sync_playwright() as playwright:
     target = Path(directory)
@@ -24,7 +27,7 @@ with TemporaryDirectory() as directory, sync_playwright() as playwright:
     config["host_permissions"].append("https://chatgpt.com/*")
     manifest.write_text(json.dumps(config))
     context = playwright.chromium.launch_persistent_context(
-        str(target / "profile"), channel="chromium", headless=True,
+        str(target / "profile"), **extension_launch_options(headless=True),
         executable_path=os.environ.get("ROUTER_CHROMIUM_PATH"),
         args=[f"--disable-extensions-except={extension}", f"--load-extension={extension}"])
     worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker")

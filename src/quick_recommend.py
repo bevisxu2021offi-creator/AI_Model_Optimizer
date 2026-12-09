@@ -19,7 +19,7 @@ from src.catalog_estimates import PRIOR_WEIGHT, combine, confidence, price_fit, 
 from src import bandit, pacing
 from src.classifier import classify
 from src.collectors.base import database
-from src.config import CATEGORIES, CONFORMAL_ALPHA, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
+from src.config import CATEGORIES, CONFORMAL_ALPHA, DEFAULT_QUALITY_FLOOR
 from src.ml import embedding
 from src.ml.conformal import margin
 from src.ml.knn import SNAPSHOT as KNN_SNAPSHOT, KnnPredictor
@@ -182,9 +182,15 @@ def compare(alternative, choice):
     return dict(alternative, quality_change=change, cost_ratio=alternative["cost"] / choice["cost"])
 
 
-def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, floor=DEFAULT_QUALITY_FLOOR,
+def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
                    demo=False, category=None, choose=None):
-    """Recommend one catalog model. category overrides the detected task type; choose swaps in an alternative."""
+    """Recommend one catalog model. category overrides the detected task type; choose swaps in an alternative.
+
+    budget: the most one task may cost. None means: the per-task share of the monthly budget when one is set in
+    Settings, otherwise no hard cap (the estimated cost is still shown). floor: None means the default quality
+    floor, which the page calls a default requirement rather than the user's own limit."""
+    floor_set = floor is not None
+    floor = DEFAULT_QUALITY_FLOOR if floor is None else floor
     if not isinstance(task, str) or not 0 < len(task.strip()) <= 6000:
         raise ValueError("Enter one task, up to 6,000 characters.")
     if priority not in PRIORITIES or (category is not None and category not in CATEGORIES):
@@ -201,6 +207,9 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
         evidence = _personal(db, registry)
         reserve = output_reserve(db)
     pace = None if demo else pacing.month_lambda(db_path)
+    budget_source = "manual" if budget is not None else "monthly" if pace else "none"
+    if budget is None and pace:
+        budget = pace["per_task"]
     quota = {} if demo else pacing.blocked(db_path, registry)
     status, similarity = evidence_status(task)
     unsure = ("out_of_distribution" if status == "out_of_distribution"
@@ -215,7 +224,7 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
                 "reason_code": "needs_tools" if tools else "no_model"}
     _estimate(rows, category, evidence, published, unsure)
     # The budget is checked against the cost upper bound (the reserve), so a long answer rarely overspends.
-    cheap = [r for r in rows if r["cost_upper"] <= budget]
+    cheap = rows if budget is None else [r for r in rows if r["cost_upper"] <= budget]
     good = [r for r in rows if r["quality"] >= floor]
     pool = [r for r in cheap if r in good]
     relaxed = None
@@ -251,5 +260,6 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
             "reason": reason, "reason_values": values,
             "alternatives": [compare(r, choice) for r in ranked + outside if r is not choice][:3],
             "why": {"catalog_size": len(rows), "reference_models": models, "price_correlation": correlation,
-                    "budget": budget, "floor": floor, "reserve": reserve, "alpha": CONFORMAL_ALPHA,
+                    "budget": budget, "budget_source": budget_source, "monthly_budget": pace["budget"] if pace else None,
+                    "floor": floor, "floor_set": floor_set, "reserve": reserve, "alpha": CONFORMAL_ALPHA,
                     "prior_margin": choice["half_width"] if not (choice["ratings"] or choice["public_samples"]) else None}}

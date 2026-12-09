@@ -16,6 +16,8 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tests.playwright_browser import launch_options  # noqa: E402
 PORT = int(os.environ.get("QA_APP_PORT", 8561))
 SHOTS = ROOT / "QA/screenshots/v3_3/after"
 SHOTS.mkdir(parents=True, exist_ok=True)
@@ -43,7 +45,7 @@ with tempfile.TemporaryDirectory() as scratch:
     try:
         wait_for(f"http://127.0.0.1:{PORT}/_stcore/health")
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(channel="chromium")
+            browser = playwright.chromium.launch(**launch_options())
             page = browser.new_page(locale="zh-CN", viewport={"width": 1280, "height": 900})
             errors = []
             page.on("pageerror", lambda error: errors.append(str(error)))

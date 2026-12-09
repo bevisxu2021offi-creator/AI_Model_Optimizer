@@ -6,6 +6,7 @@ when Playwright's Chromium is not installed; CI installs it.
 import json
 import re
 import shutil
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import HTTPServer
@@ -16,6 +17,8 @@ import pytest
 from src.extension_id import EXTENSION_ID, extension_id
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tests.playwright_browser import EXTENSION_SKIP_REASON, extension_launch_options, missing  # noqa: E402
 EXTENSION = ROOT / "extensions/chrome"
 sync_api = pytest.importorskip("playwright.sync_api")
 
@@ -41,11 +44,11 @@ def test_popup_has_no_version_specific_wording():
 def _chromium(playwright, folder, profile):
     try:
         return playwright.chromium.launch_persistent_context(
-            str(profile), channel="chromium", headless=True,
+            str(profile), **extension_launch_options(headless=True),
             args=[f"--disable-extensions-except={folder}", f"--load-extension={folder}"])
     except Exception as problem:  # pragma: no cover - depends on the machine
-        if "Executable doesn't exist" in str(problem):
-            pytest.skip("Playwright Chromium is not installed (python -m playwright install chromium)")
+        if missing(problem):
+            pytest.skip(EXTENSION_SKIP_REASON)
         raise
 
 

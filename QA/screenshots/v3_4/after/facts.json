@@ -1,0 +1,15 @@
+{
+  "p4_why_limit_line": "没有设每次花费上限，只显示预计花费。可以在「设置」里填月预算，或在「更多选项」里填每次上限。",
+  "p4_limit_inputs": [
+    ""
+  ],
+  "p5_below_floor_lines": 1,
+  "p7_middle_dots": 3,
+  "p9_footer_centres": {
+    "实验室": 719.5,
+    "隐私说明": 719.5,
+    "启动离线 Demo": 719.3
+  },
+  "p9_tip_gap_px": 16,
+  "p8_sync_text": "需要定时同步时，在项目目录运行 python3 run.py sync enable（macOS：登录后每 5 分钟同步一次）。"
+}

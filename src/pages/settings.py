@@ -11,7 +11,7 @@ from src.collectors.__main__ import PARSERS, sync
 from src.collectors.base import database, files_for
 from src.collectors.discover import discover, enable
 from src.collectors.exports import import_any
-from src.hosting import background_sync_supported
+from src.hosting import background_sync_supported, sync_instructions
 from src.i18n import error, label, t
 from src.model_updates.catalog import check_all as check_catalog, schedule
 from src.plan import PLANS, get_plan, save_plan
@@ -157,7 +157,7 @@ def discovered(db_path):
         st.success(t("set.discover.synced", source=source, n=count))
     if enabled and st.button(t("set.logs.sync"), key="sync-enabled"):
         st.success(t("set.discover.synced_all", n=sum(sync(db_path).values())))
-    st.caption(t("set.logs.background") if background_sync_supported() else t("set.logs.no_background"))
+    st.caption(sync_instructions())
 
 
 def official_exports(db_path):
@@ -263,7 +263,7 @@ def local_logs(db_path):
                     st.error(error(problem))
             if current.get("last_sync"):
                 st.caption(f"{current['last_sync']} · {current['status']}")
-    st.caption(t("set.logs.background") if background_sync_supported() else t("set.logs.no_background"))
+    st.caption(sync_instructions())
     sync_now, rebuild = st.columns(2)
     if sync_now.button(t("set.logs.sync")):
         st.write(sync(db_path))
@@ -312,7 +312,7 @@ def model_catalog(ctx):
         if save.button(t("set.catalog.save")):
             with database(db_path) as db:
                 schedule(db, planned)
-            st.success(t("set.catalog.saved_mac") if background_sync_supported() else t("set.catalog.saved_other"))
+            st.success(t("set.catalog.saved_scheduled") if background_sync_supported() else t("set.catalog.saved_other"))
         if check.button(t("set.catalog.check")):
             with database(db_path) as db:
                 st.write(check_catalog(db))
