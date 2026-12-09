@@ -26,7 +26,7 @@ def command_line(pid):
                                   f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine"],
                                  capture_output=True, text=True, timeout=15)
         else:
-            out = subprocess.run(["ps", "-p", str(int(pid)), "-o", "command="], capture_output=True, text=True,
+            out = subprocess.run(["ps", "-ww", "-p", str(int(pid)), "-o", "command="], capture_output=True, text=True,
                                  timeout=15)
         return out.stdout.strip()
     except (OSError, ValueError, subprocess.TimeoutExpired):
