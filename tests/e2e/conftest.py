@@ -55,7 +55,8 @@ def running_app(tmp_path, **extra_env):
     bridge, discoverable = bridge_port()
     data = tmp_path / "data"
     env = {**os.environ, "ROUTER_DATA_DIR": str(data), "ROUTER_BRIDGE_PORT": str(bridge),
-           "ROUTER_HISTORY_PATH": str(data / "personal_history.sqlite"), **extra_env}
+           "ROUTER_HISTORY_PATH": str(data / "personal_history.sqlite"),
+           "ROUTER_CATALOG_DIR": str(tmp_path / "catalog"), **extra_env}
     for name in ("ROUTER_LANG", "ROUTER_DEMO", "ROUTER_HOSTED"):
         env.pop(name, None)
     server = subprocess.Popen([sys.executable, "-m", "streamlit", "run", "app.py", "--server.headless", "true",

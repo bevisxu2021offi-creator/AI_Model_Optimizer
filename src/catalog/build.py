@@ -33,10 +33,11 @@ def parse_vendor(key, pages, manifest, config=None):
     return module.parse(pages, config, checked_on, _urls(key, manifest))
 
 
-def parse_snapshot(folder, only=None):
-    """(records, failures): every configured model once; failures maps vendor → why it could not be parsed."""
+def parse_snapshot(folder, only=None, config=None):
+    """(records, failures): every configured model once; failures maps vendor → why it could not be parsed.
+    config: a sources.json dict (default: data/catalog/sources.json)."""
     pages, manifest = load(folder)
-    vendors = fetch.sources()["vendors"]
+    vendors = (config or fetch.sources())["vendors"]
     records, failures = [], {}
     for key in VENDORS:
         if only and key not in only:

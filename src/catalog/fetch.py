@@ -51,22 +51,22 @@ def _check(url, agent):
         raise Disallowed(url)
 
 
-def _http_get(url, agent):
+def _http_get(url, agent, limit=LIMIT):
     with requests.get(url, headers={"User-Agent": agent, "Accept": "text/markdown, text/plain;q=0.9, text/html;q=0.5"},
                       timeout=30, stream=True) as response:
         response.raise_for_status()
         final = response.url
         if urlsplit(final).netloc != urlsplit(url).netloc:
             _check(final, agent)  # a redirect to another site is checked against that site's rules too
-        body = response.raw.read(LIMIT + 1, decode_content=True)
-        if len(body) > LIMIT:
-            raise ValueError(f"{url} is larger than {LIMIT} bytes")
+        body = response.raw.read(limit + 1, decode_content=True)
+        if len(body) > limit:
+            raise ValueError(f"{url} is larger than {limit} bytes")
         return body.decode(response.encoding or "utf-8", errors="replace"), response.headers.get("Content-Type", "")
 
 
-def get(url, agent):
+def get(url, agent, limit=LIMIT):
     _check(url, agent)
-    return _http_get(url, agent)
+    return _http_get(url, agent, limit)
 
 
 def render(urls, agent):
@@ -79,8 +79,12 @@ def render(urls, agent):
         browser = playwright.chromium.launch(channel="chromium")
         page = browser.new_page(user_agent=agent)
         for url in urls:
-            page.goto(url, wait_until="networkidle", timeout=60000)
-            page.wait_for_timeout(1500)
+            page.goto(url, wait_until="load", timeout=60000)
+            try:  # some pages keep a connection open forever; their tables are there once loading settles
+                page.wait_for_load_state("networkidle", timeout=20000)
+            except Exception:  # noqa: BLE001 - playwright's TimeoutError
+                pass
+            page.wait_for_timeout(2500)
             texts[url] = page.locator("body").inner_text()
         browser.close()
     return texts

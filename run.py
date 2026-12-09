@@ -6,6 +6,7 @@
     python run.py demo [--foreground] [--no-open]
     python run.py stop [--demo]
     python run.py sync enable|disable
+    python run.py catalog update|apply|rollback|status
     python run.py uninstall --keep-data|--delete-data
 
 Only the standard library is used, so this runs under any Python 3.9+ before .venv exists.
@@ -261,7 +262,7 @@ UPDATE_URL = os.environ.get("ROUTER_UPDATE_URL",
                             "https://github.com/bevisxu2021offi-creator/AI_Model_Optimizer/archive/refs/heads/main.zip")
 # Never overwritten by an update: your environment, data, keys and downloaded models.
 KEEP = (".venv", ".runtime", ".git", "keys", "models/embeddings", "experiments/v3_3/cache", "data/raw",
-        "data/processed")
+        "data/processed", "data/catalog/pending", "data/catalog/applied", "data/catalog/active.json")
 KEEP_SUFFIXES = (".sqlite", ".sqlite-wal", ".sqlite-shm", ".pem")
 
 
@@ -432,6 +433,15 @@ def sync(action):
     return 0
 
 
+def catalog_command(arguments):
+    """Runs src/catalog/update.py inside .venv (it needs the installed dependencies)."""
+    python = venv_python()
+    if not python.exists():
+        say("Run `python run.py install` first.")
+        return 1
+    return subprocess.call([str(python), "-m", "src.catalog.update", *(arguments or ["status"])], cwd=ROOT)
+
+
 def uninstall(delete_data):
     stop(False)
     stop(True)
@@ -463,6 +473,8 @@ def main(argv=None):
     upgrade.add_argument("--no-start", action="store_true")
     upgrade.add_argument("--no-open", action="store_true")
     commands.add_parser("sync", help="macOS background log sync").add_argument("action", choices=["enable", "disable"])
+    catalog = commands.add_parser("catalog", help="model catalog: update, apply, rollback, status")
+    catalog.add_argument("action", nargs=argparse.REMAINDER)
     remove = commands.add_parser("uninstall", help="remove .venv and runtime files")
     choice = remove.add_mutually_exclusive_group(required=True)
     choice.add_argument("--keep-data", action="store_true")
@@ -480,6 +492,8 @@ def main(argv=None):
         return update(start=not args.no_start, open_browser=not args.no_open)
     if args.command == "sync":
         return sync(args.action)
+    if args.command == "catalog":
+        return catalog_command(args.action)
     return uninstall(args.delete_data)
 
 

@@ -13,7 +13,7 @@ from src.collectors.discover import discover, enable
 from src.collectors.exports import import_any
 from src.hosting import background_sync_supported, sync_instructions
 from src.i18n import error, label, t
-from src.model_updates.catalog import check_all as check_catalog, schedule
+from src.catalog import store as catalog_store, update as catalog_update
 from src.plan import PLANS, get_plan, save_plan
 from src.privacy import delete_usage
 from src.product_ui import connect_browser
@@ -174,14 +174,123 @@ def official_exports(db_path):
             st.success(t("set.exports.done", n=count, source=source))
 
 
+def _price_note(row):
+    """Promotion end dates and shutdown dates next to the price, so neither surprises anyone."""
+    notes = []
+    if row.get("price_kind") == "promotional" and isinstance(row.get("price_until"), str):
+        notes.append(t("set.models.promo", date=row["price_until"]))
+    if str(row.get("availability", "")).startswith("Shuts down "):
+        notes.append(t("set.models.shuts", date=row["availability"].removeprefix("Shuts down ")))
+    elif row.get("availability") == "Legacy API":
+        notes.append(t("set.models.legacy"))
+    return " · ".join(notes)
+
+
+def _money(pair):
+    return f"${pair[0]:g} / ${pair[1]:g}" if pair else "—"
+
+
+DIFF_SECTIONS = ("added", "price_up", "price_down", "deprecating", "retired", "removed", "conflicts", "needs_review",
+                 "carried_over", "discovered")
+
+
+def _diff_rows(key, items):
+    model, price, detail = t("col.model"), t("set.catver.col.price"), t("set.catver.col.detail")
+    if key == "added":
+        return [{model: x["display_name"], "ID": x["model_id"], price: _money(x["price"])} for x in items]
+    if key in ("price_up", "price_down"):
+        return [{model: x["display_name"], price: f"{_money(x['old'])} → {_money(x['new'])}"} for x in items]
+    if key in ("deprecating", "retired"):
+        return [{model: x["display_name"], t("set.catver.col.date"): x["date"],
+                 t("set.catver.col.replacement"): x.get("replacement") or ""} for x in items]
+    if key == "removed":
+        return [{model: x["display_name"], "ID": x["model_id"]} for x in items]
+    if key == "conflicts":
+        return [{model: x["display_name"], t("set.catver.col.field"): t(f"set.catver.field.{x['field']}"),
+                 t("set.catver.col.official"): f"${x['official']:g}",
+                 t("set.catver.col.aggregator"): f"{x['source']} ${x['aggregator']:g}",
+                 detail: x["url"]} for x in items]
+    if key == "needs_review":
+        return [{model: x["display_name"], t("set.catver.col.reason"): "; ".join(x["reasons"])} for x in items]
+    if key == "carried_over":
+        return [{"ID": x} for x in items]
+    return [{model: x["name"], t("set.catver.col.listed"): x["listed_on"], detail: x["url"]} for x in items]
+
+
+def _diff_tables(report):
+    """The diff report as one small table per kind of change (prices are USD per million tokens)."""
+    st.caption(t("set.catver.units"))
+    for key in DIFF_SECTIONS:
+        items = report.get(key) or []
+        if items:
+            st.markdown(f"**{t(f'set.catver.sec.{key}', n=len(items))}**")
+            st.dataframe(pd.DataFrame(_diff_rows(key, items)), hide_index=True)
+
+
+def catalog_version(ctx):
+    """Which catalog is in use, updates waiting for the user, apply / ignore / roll back (spec 2.5)."""
+    info = catalog_store.summary()
+    if info["active"] == catalog_store.LEGACY:
+        st.caption(t("set.catver.legacy", n=info["models"]))
+    else:
+        st.caption(t("set.catver.active", date=(info["fetched_at"] or "")[:10], n=info["verified"]))
+    if info["candidates"]:
+        ref = info["candidates"][0]
+        report, _ = catalog_update.report_for(ref)
+        counts = {key: len(report.get(key) or []) for key in
+                  ("added", "price_up", "price_down", "deprecating", "retired", "removed", "conflicts", "needs_review")}
+        with st.container(border=True, key="catalog-update"):
+            st.markdown(f"**{t('set.catver.waiting', n=report['changes'])}**")
+            st.caption(t("set.catver.source", date=(report.get("fetched_at") or "")[:10]) + " · "
+                       + " · ".join(t(f"set.catver.count.{key}", n=n) for key, n in counts.items() if n))
+            with st.expander(t("set.catver.details")):
+                _diff_tables(report)
+            apply, ignore = st.columns(2)
+            if apply.button(t("set.catver.apply"), type="primary", key="catalog-apply"):
+                catalog_store.apply(ref)
+                st.session_state.catalog_notice = "applied"
+                st.rerun()
+            if ignore.button(t("set.catver.ignore"), key="catalog-ignore"):
+                catalog_store.dismiss(ref)
+                st.rerun()
+    notice = st.session_state.pop("catalog_notice", None)
+    if notice:
+        st.success(t(f"set.catver.{notice}"))
+    if info["can_rollback"] and st.button(t("set.catver.rollback"), key="catalog-rollback"):
+        catalog_store.rollback()
+        st.session_state.catalog_notice = "rolled_back"
+        st.rerun()
+    if not ctx.hosted:  # reading the official pages is a local-only feature
+        with database(ctx.db_path) as db:
+            weekly = catalog_update.cadence(db) == "Weekly"
+        chosen = st.toggle(t("set.catver.weekly"), value=weekly, key="catalog-weekly",
+                           help=t("set.catver.weekly.help"))
+        if chosen != weekly:
+            with database(ctx.db_path) as db:
+                catalog_update.cadence(db, "Weekly" if chosen else "Off")
+        if st.button(t("set.catver.check"), key="catalog-check"):
+            with st.spinner(t("set.catver.checking")):
+                result = catalog_update.run()
+            if result["status"] == "offline":
+                st.warning(t("set.catver.offline", date=result["bundled_date"] or "—"))
+            elif result["status"] == "no_changes":
+                st.success(t("set.catver.none"))
+            else:
+                st.rerun()
+
+
 def models_and_prices(ctx):
+    catalog_version(ctx)
     registry = ctx.state.registry
-    table = registry.reset_index()[["display_name", "provider", "input_usd_per_million", "output_usd_per_million",
-                                    "source", "checked_on"]]
+    table = registry.reset_index()
+    table["note"] = [_price_note(row) for row in table.to_dict("records")]
+    table = table[["display_name", "provider", "input_usd_per_million", "output_usd_per_million", "note",
+                   "source", "checked_on"]]
     st.dataframe(table, hide_index=True, column_config={
         "display_name": t("col.model"), "provider": t("col.provider"),
         "input_usd_per_million": st.column_config.NumberColumn(t("set.models.input"), format="$%.2f"),
         "output_usd_per_million": st.column_config.NumberColumn(t("set.models.output"), format="$%.2f"),
+        "note": t("set.models.note"),
         "source": st.column_config.LinkColumn(t("set.models.source")), "checked_on": t("set.models.checked")})
     with st.expander(t("set.models.more")):
         model_catalog(ctx)
@@ -301,28 +410,6 @@ def data_management(db_path, usage):
 
 def model_catalog(ctx):
     db_path, registry, public_rows = ctx.db_path, ctx.state.registry, ctx.state.public_rows
-    if not ctx.hosted:  # network checks of provider pages are a local-only feature
-        st.caption(t("set.catalog.caption"))
-        with database(db_path) as db:
-            cadence = schedule(db)
-        options = ["Off", "Daily", "Weekly"]
-        planned = st.selectbox(t("set.catalog.schedule"), options, index=options.index(cadence),
-                               format_func=lambda value: label("sched", value))
-        save, check = st.columns(2)
-        if save.button(t("set.catalog.save")):
-            with database(db_path) as db:
-                schedule(db, planned)
-            st.success(t("set.catalog.saved_scheduled") if background_sync_supported() else t("set.catalog.saved_other"))
-        if check.button(t("set.catalog.check")):
-            with database(db_path) as db:
-                st.write(check_catalog(db))
-        with database(db_path) as db:
-            checks = pd.read_sql_query("SELECT checked_at, model_id, status FROM catalog_checks "
-                                       "ORDER BY id DESC LIMIT 10", db)
-        if not checks.empty:
-            st.caption(t("set.catalog.log"))
-            st.dataframe(checks, hide_index=True)
-        st.divider()
     evidence_guide(registry)
     st.divider()
     st.markdown(f"**{t('set.evidence')}**")

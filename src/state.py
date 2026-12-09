@@ -8,9 +8,11 @@ from uuid import uuid4
 
 import pandas as pd
 
+from src.catalog import store
 from src.collectors.base import database
 from src.config import CATEGORIES, REGISTRY_PATH, TRAINING_DATA_PATH, TRAINING_STATS_PATH
 from src.decisions import migrate_decisions
+from src.demo import demo_enabled
 from src.model_updates.catalog import apply_verified
 from src.performance_estimator import category_statistics
 from src.personalization import rating_evidence
@@ -20,8 +22,11 @@ FEEDBACK_COLUMNS = ["timestamp", "task_category", "model_used", "quality_score"]
 
 
 def load_registry():
-    """The API model catalog, indexed by model_id."""
-    return pd.read_csv(REGISTRY_PATH).set_index("model_id")
+    """The API model catalog in use, indexed by model_id: the version applied in Settings → Models and prices
+    (src/catalog/store.py), or the v3.3 list until one is applied. The demo always uses the v3.3 list."""
+    if demo_enabled():
+        return pd.read_csv(REGISTRY_PATH).set_index("model_id")
+    return store.active_registry()
 
 
 def load_training_stats(demo=False):

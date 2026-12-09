@@ -9,6 +9,7 @@ worse than the task type's mean (experiments/v3_3/prediction_compare.csv). The p
 whether it resembles anything in the benchmark; when it does not, confidence is low and the card says why.
 """
 from functools import lru_cache
+import json
 import math
 import re
 
@@ -105,6 +106,18 @@ def _personal(db, registry):
     return rating_evidence(pd.concat([personal, outcomes], ignore_index=True), 30)
 
 
+def tier_prices(entry, input_tokens):
+    """(input, output) per million tokens for a request of this many input tokens: the vendor's input-length
+    tier when the catalog has several (price_tiers), otherwise the row's single price."""
+    tiers = entry.get("price_tiers") if hasattr(entry, "get") else None
+    if isinstance(tiers, str) and tiers:
+        ordered = sorted(json.loads(tiers), key=lambda t: t["up_to_input_tokens"] is None)
+        chosen = next((t for t in ordered if t["up_to_input_tokens"] is None or input_tokens <= t["up_to_input_tokens"]),
+                      ordered[-1])
+        return float(chosen["input"]), float(chosen["output"])
+    return float(entry.input_usd_per_million), float(entry.output_usd_per_million)
+
+
 def _eligible(registry, task, tools, output_upper=OUTPUT_TOKENS):
     """Catalog rows that support the needed tools and fit the task, with the estimated cost per task and its
     upper bound (output_upper output tokens instead of OUTPUT_TOKENS)."""
@@ -112,12 +125,16 @@ def _eligible(registry, task, tools, output_upper=OUTPUT_TOKENS):
     rows = []
     for model, entry in registry.iterrows():
         offered = set(str(entry.tools).split("|"))
-        if (not set(tools) <= offered or pd.isna(entry.max_output_tokens) or entry.max_output_tokens < OUTPUT_TOKENS
-                or tokens + OUTPUT_TOKENS > entry.context_tokens
+        # An unknown limit (the official page does not state it) does not exclude a model; a known one that is
+        # too small does.
+        if (not set(tools) <= offered
+                or (pd.notna(entry.max_output_tokens) and entry.max_output_tokens < OUTPUT_TOKENS)
+                or (pd.notna(entry.context_tokens) and tokens + OUTPUT_TOKENS > entry.context_tokens)
                 or (pd.notna(entry.price_max_input_tokens) and tokens > entry.price_max_input_tokens)):
             continue
-        cost = (tokens * entry.input_usd_per_million + OUTPUT_TOKENS * entry.output_usd_per_million) / 1e6
-        upper = cost + (output_upper - OUTPUT_TOKENS) * entry.output_usd_per_million / 1e6
+        price_in, price_out = tier_prices(entry, tokens)
+        cost = (tokens * price_in + OUTPUT_TOKENS * price_out) / 1e6
+        upper = cost + (output_upper - OUTPUT_TOKENS) * price_out / 1e6
         site, destination = SITES.get(entry.provider, (entry.provider, None))
         rows.append(dict(model=model, label=re.sub(r" \(.*\)$", "", entry.display_name), provider=entry.provider, site=site,
                          destination=destination, cost=float(cost), cost_upper=float(upper), environment=entry.environment,

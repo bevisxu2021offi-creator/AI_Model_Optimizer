@@ -1,0 +1,10 @@
+{
+  "1_before": "正在使用 v3.3 的模型列表（8 个模型，人工核对）。新版目录需要你点「应用」才会生效。",
+  "1_waiting": "有 46 项更新",
+  "3_after_apply": "模型目录：官方页面 2026-12-09 读取，51 个模型已核实。",
+  "4_fixture_status": "pending",
+  "4_waiting": "有 7 项更新",
+  "5_registry_has_new_model": true,
+  "6_after_rollback_active": "bundled/2026-12-09",
+  "6_new_model_after_rollback": false
+}

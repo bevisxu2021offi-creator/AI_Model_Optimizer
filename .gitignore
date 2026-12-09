@@ -18,3 +18,9 @@ keys/
 # Downloaded embedding model (stage 6).
 models/embeddings/
 experiments/v3_3/cache/
+
+# Catalog updates prepared on this computer and the choice of version (V3.4 stage 2); bundled versions are committed.
+data/catalog/pending/
+data/catalog/applied/
+data/catalog/active.json
+data/catalog/active.tmp

@@ -102,8 +102,9 @@ def test_default_floor_is_not_shown_on_alternative_cards(home):
 
 
 def test_a_floor_the_user_moved_is_called_theirs(home):
-    home.slider(key="quick_floor").set_value(0.5)
-    recommend(home, SUMS)
+    # 0.65 on a translation: two models clear it and the cheaper alternatives do not (v3.3 list, prior only).
+    home.slider(key="quick_floor").set_value(0.65)
+    recommend(home, "Translate this paragraph into French.")
     assert "低于你设的效果下限" in captions(home)
 
 

@@ -82,6 +82,11 @@ def check_all(db):
 
 
 def apply_verified(db, frame):
+    """Newer verified values from these per-model checks, for the v3.3 list only: a V3.4 catalog version
+    (src/catalog/) is read from the official pages as a whole and is not patched model by model."""
+    from src.catalog import store
+    if store.active_ref() != store.LEGACY:
+        return frame
     schema(db)
     for record in db.execute(
         "SELECT c.* FROM catalog_checks c JOIN (SELECT MAX(id) AS id FROM catalog_checks "

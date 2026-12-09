@@ -14,3 +14,5 @@ def pytest_configure(config):
     os.environ["PYTHON_KEYRING_BACKEND"] = "keyring.backends.fail.Keyring"
     # Tests look widgets up by their English labels; test_pages checks the Chinese default separately.
     os.environ["ROUTER_LANG"] = "en"
+    # Catalog versions applied on this computer (data/catalog/active.json) must not change test results.
+    os.environ["ROUTER_CATALOG_DIR"] = tempfile.mkdtemp(prefix="ai-optimizer-catalog-")
