@@ -10,5 +10,7 @@ def pytest_configure(config):
     os.environ.pop("ROUTER_HOSTED", None)
     # No 240 MB model download inside tests; tests that need embeddings install a fake encoder.
     os.environ["ROUTER_EMBEDDINGS"] = "0"
+    # Never touch the real system keychain from tests; tests that need one install an in-memory stand-in.
+    os.environ["PYTHON_KEYRING_BACKEND"] = "keyring.backends.fail.Keyring"
     # Tests look widgets up by their English labels; test_pages checks the Chinese default separately.
     os.environ["ROUTER_LANG"] = "en"

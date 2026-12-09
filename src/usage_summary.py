@@ -41,10 +41,25 @@ def cost_text(row, registry):
     return "—" if value is None else f"≈ ${value:.4f}"
 
 
+API_SOURCES = {"OpenAI API", "Anthropic API"}
+
+
+def _day_model(row):
+    day = pd.to_datetime(row.get("timestamp"), utc=True, format="mixed", errors="coerce")
+    return (None if pd.isna(day) else day.date(), str(row.get("model_id") or "").lower())
+
+
 def spend(data, registry):
+    """Billed and estimated spend. Organization API records are authoritative for their (day, model): local log
+    records of the same day and model are not estimated again (counted in `reconciled`)."""
     actual = estimated = 0.0
-    unpriced = 0
-    for row in data.to_dict("records"):
+    unpriced = reconciled = 0
+    records = data.to_dict("records")
+    covered = {_day_model(row) for row in records if row.get("source") in API_SOURCES}
+    for row in records:
+        if row.get("source") not in API_SOURCES and covered and _day_model(row) in covered:
+            reconciled += 1
+            continue
         if pd.notna(row.get("actual_cost")):
             actual += float(row["actual_cost"])
             continue
@@ -53,7 +68,8 @@ def spend(data, registry):
             unpriced += 1
         else:
             estimated += value
-    return {"actual": actual, "estimated": estimated, "total": actual + estimated, "unpriced": unpriced}
+    return {"actual": actual, "estimated": estimated, "total": actual + estimated, "unpriced": unpriced,
+            "reconciled": reconciled}
 
 
 def month_pace(spent, now):

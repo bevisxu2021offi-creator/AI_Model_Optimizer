@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from src.browser_pairing import clear_pairing
+from src.collectors import api_usage
 from src.collectors.__main__ import PARSERS, sync
 from src.collectors.base import database, files_for
 from src.collectors.discover import discover, enable
@@ -42,8 +43,7 @@ def render(ctx, learning_preferences):
             st.divider()
             official_exports(db_path)
             st.divider()
-            st.markdown(f"**{t('set.api')}**")
-            st.caption(t("set.api.later"))
+            api_keys(db_path)
             with st.expander(t("set.advanced.logs")):
                 local_logs(db_path)
     with _group(t("set.g.models"), "set-models"):
@@ -66,6 +66,49 @@ def render(ctx, learning_preferences):
     if focus:
         st.html(f"<script>setTimeout(() => document.querySelector('.st-key-set-{focus}')"
                 "?.scrollIntoView({block: 'start'}), 100)</script>", unsafe_allow_javascript=True)
+
+
+def _save_api_key(provider):
+    field = f"api-key-{provider}"
+    try:
+        api_usage.save_key(provider, st.session_state.get(field))
+        st.session_state["api-message"] = ("success", t("set.api.saved"))
+    except ValueError:
+        st.session_state["api-message"] = ("error", t("set.api.empty"))
+    except Exception:  # no keychain backend on this system
+        st.session_state["api-message"] = ("error", t("set.api.nokeychain"))
+    st.session_state[field] = ""  # the key never stays in the page
+
+
+def api_keys(db_path):
+    """7.3: admin keys go straight into the system keychain; only "saved" or "not saved" is ever shown."""
+    st.markdown(f"**{t('set.api')}**")
+    st.caption(t("set.api.help"))
+    for provider, name in (("openai", "OpenAI"), ("anthropic", "Anthropic")):
+        try:
+            saved = api_usage.has_key(provider)
+        except Exception:
+            saved = False
+        if saved:
+            st.caption(t("set.api.stored", name=name))
+            sync, remove = st.columns(2)
+            if sync.button(t("set.api.sync", name=name), key=f"api-sync-{provider}"):
+                try:
+                    added = api_usage.sync(db_path, provider)
+                    st.success(t("set.api.synced", n=added))
+                except api_usage.ApiError as problem:
+                    st.error(t("set.api.failed", reason=str(problem)))
+            if remove.button(t("set.api.remove"), key=f"api-remove-{provider}"):
+                api_usage.delete_key(provider)
+                st.rerun()
+        else:
+            field, button = st.columns([3, 1], vertical_alignment="bottom")
+            field.text_input(t("set.api.key", name=name), type="password", key=f"api-key-{provider}",
+                             autocomplete="off")
+            button.button(t("set.api.save"), key=f"api-save-{provider}", on_click=_save_api_key, args=(provider,))
+    message = st.session_state.pop("api-message", None)
+    if message:
+        (st.success if message[0] == "success" else st.error)(message[1])
 
 
 def plan_and_budget(db_path, registry):

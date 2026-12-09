@@ -40,6 +40,8 @@ def cards(chosen, period, registry, plan):
         st.caption(t("use.spent.split", actual=_money(money["actual"]), estimated=_money(money["estimated"])))
         if money["unpriced"]:
             st.caption(t("use.unpriced", n=money["unpriced"]))
+        if money.get("reconciled"):
+            st.caption(t("use.reconciled", n=money["reconciled"]))
     with second.container(border=True):
         if budget:
             st.metric(t("use.budget"), _money(budget - spent))
