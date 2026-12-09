@@ -445,5 +445,13 @@
   },
   "draftTierLighter": {
     "message": "For this difficulty a lighter model in your plan clears the bar, which saves your plan's allowance. Based on public benchmark priors and API price class; the web product may be configured differently."
+  },
+  "draftSwitchSuggested": {
+    "message": "$item1$ fits this one better",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
   }
 }

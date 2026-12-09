@@ -26,12 +26,13 @@ def test_plan_tier_follows_demand(tmp_path, task, level, family, tier):
     assert (pick["family"], pick["tier"]) == (family, tier)
 
 
-def test_current_model_still_comes_first(tmp_path):
+def test_the_current_model_is_compared_not_ranked_first(tmp_path):
+    """V3.6 U10 replaces the V3.5 rule "current model first", which kept the tag quiet on every task."""
     path = tmp_path / "d.sqlite"
     access(path, subs=("claude-pro",))
-    pick = recommend_entry(path, "Summarize this memo in 5 bullet points.", level="low", host="claude.ai",
-                           current_model="Opus", api=False)["recommendation"]
-    assert pick["family"] == "Opus", "without clear evidence the tag stays quiet on the user's current model"
+    result = recommend_entry(path, "Summarize this memo in 5 bullet points.", level="low", host="claude.ai",
+                             current_model="Opus", api=False)
+    assert (result["recommendation"]["family"], result["vs_current"]) == ("Haiku", "switch")
 
 
 def test_three_page_text_pdf_prefers_the_lighter_entry(tmp_path):

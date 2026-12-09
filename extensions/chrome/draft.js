@@ -139,6 +139,11 @@
       toggle.textContent = msg("draftUnsupported");
       highlighted = true;
     }
+    if (!highlighted && pick && result.vs_current === "switch") {
+      toggle.classList.add("attention");
+      toggle.textContent = msg("draftSwitchSuggested", [pick.family || pick.label]);
+      highlighted = true;
+    }
     button(wrapper, "draftDismiss", () => { hidden = true; clear(); });
     const details = document.createElement("section");
     details.hidden = true;

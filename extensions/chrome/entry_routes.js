@@ -35,6 +35,14 @@
     return null;
   }
 
+  // Same as entry_recommend.vs_current (U10): ranking ignores the current model; it is only compared afterwards.
+  function vsCurrent(pick, rows, host, current) {
+    const match = row => [String(row.model).toLowerCase(), String(row.family).toLowerCase()].includes(current.toLowerCase());
+    if (!pick || !current || pick.host !== host) return "unknown";
+    if (match(pick)) return "same";
+    return rows.some(row => row.host === host && match(row)) ? "switch" : "unknown";
+  }
+
   function route(input, snapshot) {
     const {task, host, attachments = [], level, intent, current_model} = input;
     const config = snapshot?.access_config ?? {configured:false, free_entries:[]};
@@ -85,14 +93,13 @@
       }
     }
     if (host && rows.some(row => row.host === host)) rows = rows.filter(row => row.host === host);
-    const different = row => current_model && row.host === host && current_model !== row.model && current_model !== row.family ? 1 : 0;
-    rows.sort((a, b) => different(a) - different(b) || Number(a.kind !== "subscription") - Number(b.kind !== "subscription"));
+    rows.sort((a, b) => Number(a.kind !== "subscription") - Number(b.kind !== "subscription"));
     if (attachments.some(item => item.kind === "unknown")) reject("attachment_unknown");
     const recommendation = rows[0] ?? null;
     const failed = Object.keys(excluded).sort((a, b) => excluded[b] - excluded[a])[0];
     const reason = !config.configured && !host ? "setup" :
       failed || (config.allow_api ? "api_budget_unknown" : "no_candidates");
-    return {...profile, recommendation,
+    return {...profile, recommendation, vs_current:vsCurrent(recommendation, rows, host, current_model),
       alternatives:rows.slice(1, 4).map(row => ({...row, quality_change:"unknown", cost_ratio:null})),
       excluded, reason_code:recommendation ? null : reason, mode:"offline", configured:config.configured,
       catalog_date:catalog.checked_on, catalog_version:catalog.version,

@@ -445,5 +445,13 @@
   },
   "draftTierLighter": {
     "message": "这个难度用套餐里较轻的模型就够了，可以节省套餐额度。依据是公开评测先验和 API 价格档次，网页版的配置可能不同。"
+  },
+  "draftSwitchSuggested": {
+    "message": "这题换成 $item1$ 更合适",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
   }
 }
