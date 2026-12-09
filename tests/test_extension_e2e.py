@@ -179,7 +179,7 @@ def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
     knn.save_snapshot(snapshot, np.eye(2, 4, dtype=np.float32), np.full((2, 2), .5), np.full((2, 2), 1e-4),
                       ["a", "b"], k=1, ood_threshold=.5)
     monkeypatch.setattr(quick_recommend, "knn_predictor", lambda: knn.KnnPredictor(snapshot))
-    monkeypatch.setattr(embedding, "encode", lambda texts, batch_size=64: np.array([[0, 0, 0, 1]] * len(texts),
+    monkeypatch.setattr(embedding, "encode_ready", lambda texts: np.array([[0, 0, 0, 1]] * len(texts),
                                                                                     dtype=np.float32))
     expect = sync_api.expect
     errors = []

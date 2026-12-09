@@ -121,7 +121,7 @@ def tiny_knn(tmp_path, monkeypatch):
     knn.save_snapshot(path, train, np.full((3, 2), 0.5), np.full((3, 2), 1e-4), ["a", "b"], k=2, ood_threshold=0.5)
     monkeypatch.setattr(quick_recommend, "knn_predictor", lambda: knn.KnnPredictor(path))
     state = {"vector": train[:1]}
-    monkeypatch.setattr(embedding, "encode", lambda texts, batch_size=64: (
+    monkeypatch.setattr(embedding, "encode_ready", lambda texts: (
         None if state["vector"] is None else np.repeat(state["vector"], len(texts), axis=0)))
     return state
 
@@ -267,3 +267,13 @@ def test_batch_page_offers_conformal_and_legacy_reserves(tmp_path, monkeypatch):
     next(s for s in at.selectbox if s.label == "Cost reserve").set_value("V3.2").run()
     next(b for b in at.button if b.label == "Optimize assignments").click().run()
     assert not at.exception
+
+
+def test_a_recommendation_never_waits_for_the_model_to_load(monkeypatch):
+    calls = []
+    monkeypatch.setenv("ROUTER_EMBEDDINGS", "1")
+    monkeypatch.setattr(embedding, "ready", lambda: False)
+    monkeypatch.setattr(embedding, "warm", lambda: calls.append("warm"))
+    monkeypatch.setattr(embedding, "encode", lambda texts, batch_size=64: pytest.fail("must not block"))
+    assert embedding.encode_ready(["你好"]) is None
+    assert calls == ["warm"]

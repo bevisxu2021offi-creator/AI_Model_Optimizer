@@ -40,7 +40,7 @@ def test_every_page_opens(app):
     for page in MAIN + MORE:
         open_page(app, page)
         assert app.session_state["current_page"] == page
-        assert page == "Recommend" or app.subheader
+        assert page == "Recommend" or app.header
 
 
 def test_chinese_is_the_default_language(tmp_path, monkeypatch):

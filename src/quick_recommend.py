@@ -54,7 +54,7 @@ def knn_predictor():
 
 def evidence_status(task):
     """(status, nearest similarity): matched, out_of_distribution, or embeddings_off (hosted, off, missing)."""
-    vector = embedding.encode([task])
+    vector = embedding.encode_ready([task])
     neighbours = knn_predictor() if vector is not None else None
     if neighbours is None:
         return "embeddings_off", None

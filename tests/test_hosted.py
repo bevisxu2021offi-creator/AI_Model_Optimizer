@@ -60,7 +60,7 @@ def test_hosted_hides_local_machine_features(tmp_path, monkeypatch):
     at = run(AppTest.from_file(APP, default_timeout=120))
     assert any("Trial version" in w.value for w in at.warning)
     open_page(at, "Settings")
-    text = " ".join([*(e.label for e in at.expander), *(s.value for s in at.subheader),
+    text = " ".join([*(e.label for e in at.expander), *(s.value for s in [*at.header, *at.subheader]),
                      *(b.label for b in at.button), *(c.label for c in at.checkbox), *(t.label for t in at.text_input)])
     for hidden in ("Connect tools", "Create pairing code", "Authorized log path", "Check public catalog now",
                    "Delete usage metadata", "Confirm deletion and pause of all usage sources"):

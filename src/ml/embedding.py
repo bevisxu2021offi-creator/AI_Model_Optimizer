@@ -53,3 +53,30 @@ def encode(texts, batch_size=64):
         return None
     vectors = np.asarray(list(model.embed([str(text) for text in texts], batch_size=batch_size)), dtype=np.float32)
     return vectors / np.maximum(np.linalg.norm(vectors, axis=1, keepdims=True), 1e-12)
+
+
+_warming = {"thread": None}
+
+
+def ready():
+    """True once the model is loaded in this process (loading or a first download never blocks a request)."""
+    return encoder.cache_info().currsize > 0 and encoder() is not None
+
+
+def warm():
+    """Load (and on first use download) the model in a background thread. Safe to call repeatedly."""
+    import threading
+    if not enabled() or ready() or (_warming["thread"] and _warming["thread"].is_alive()):
+        return
+    _warming["thread"] = threading.Thread(target=encoder, name="embedding-warmup", daemon=True)
+    _warming["thread"].start()
+
+
+def encode_ready(texts):
+    """encode() when the model is already loaded; otherwise start warming it and return None right away."""
+    if not enabled():
+        return None
+    if not ready():
+        warm()
+        return None
+    return encode(texts)

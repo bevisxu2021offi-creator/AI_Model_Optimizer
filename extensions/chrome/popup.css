@@ -24,7 +24,7 @@ button { min-height: 32px; border: 1px solid var(--control-border); border-radiu
   padding: 4px 12px; cursor: pointer; }
 button.primary { min-height: 40px; background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
 button.primary:disabled { opacity: .7; cursor: default; }
-button.text { border: none; background: none; color: var(--brand); text-decoration: underline; padding: 4px; }
+button.text { border: none; background: none; color: var(--brand); text-decoration: underline; padding: 4px; min-height: 24px; }
 #connect, #ask { width: 100%; margin-top: 12px; }
 label { display: block; margin: 12px 0 4px; font-weight: 600; }
 textarea, input[type=number] { box-sizing: border-box; width: 100%; padding: 8px; border: 1px solid var(--control-border);

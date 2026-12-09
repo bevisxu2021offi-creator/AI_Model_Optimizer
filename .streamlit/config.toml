@@ -12,8 +12,8 @@ showWidgetBorder = true
 baseRadius = "8px"
 baseFontSize = 16
 font = "IBM Plex Sans, PingFang SC, Noto Sans SC, Microsoft YaHei, sans-serif"
-headingFontSizes = ["28px", "20px", "16px"]
-headingFontWeights = [600, 600, 600]
+headingFontSizes = ["28px", "24px", "18px", "16px", "14px", "14px"]  # h2 page titles, h3 sections, h4 setting groups
+headingFontWeights = [600, 600, 600, 600, 600, 600]
 
 [[theme.fontFaces]]
 family = "IBM Plex Sans"

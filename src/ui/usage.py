@@ -78,7 +78,7 @@ def details(chosen, registry):
 def page(ctx):
     usage, registry = ctx.state.usage, ctx.state.registry
     heading, choice = st.columns([3, 1], vertical_alignment="bottom")
-    heading.subheader(t("page.My Usage"), anchor=False)
+    heading.header(t("page.My Usage"), anchor=False)
     period = choice.selectbox(t("use.period"), PERIODS, format_func=lambda value: t("use.period." + value),
                               label_visibility="collapsed", key="usage_period")
     if usage.empty:

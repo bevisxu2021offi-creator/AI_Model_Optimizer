@@ -55,6 +55,8 @@ if not DEMO:
     if legacy:
         st.info(t("migrated", legacy=legacy, target=DB_PATH))
     if not HOSTED:  # hosted: never open the local bridge port
+        from src.ml import embedding
+        embedding.warm()  # multilingual matching loads in the background; recommendations never wait for it
         # The bridge runs paired or not, so the extension can ask to connect (one-click pairing).
         try:
             cached_bridge(DB_PATH).start(app_port=st.get_option("server.port"))

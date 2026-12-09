@@ -94,7 +94,7 @@ def enter(key, heading=True):
     """Called first by every page file: remembers which page is open and shows its heading."""
     st.session_state["current_page"] = key
     if heading:
-        st.subheader(page_title(key), anchor=False)
+        st.header(page_title(key), anchor=False)
     return shared()
 
 
