@@ -133,6 +133,9 @@
   "confLow": {
     "message": "low"
   },
+  "evidenceLow": {
+    "message": "Insufficient evidence: this task is unlike the public test questions, so confidence is low."
+  },
   "relaxed": {
     "message": "Your budget or minimum quality could not be met, so this is the closest choice."
   },

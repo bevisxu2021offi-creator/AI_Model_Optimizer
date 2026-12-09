@@ -133,6 +133,9 @@
   "confLow": {
     "message": "低"
   },
+  "evidenceLow": {
+    "message": "证据不足：这条提问和公开测试题都不太像，把握低。"
+  },
   "relaxed": {
     "message": "你设的预算或效果下限没法同时满足，这是最接近的选择。"
   },

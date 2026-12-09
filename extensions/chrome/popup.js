@@ -216,6 +216,7 @@ function showResult(task, response) {
   get("model").textContent = pick.label;
   get("reason").textContent = reasonText(response);
   get("relaxed").hidden = !response.relaxed;
+  get("evidence-low").hidden = response.evidence_status !== "out_of_distribution";
   const level = pick.confidence;
   get("confidence").className = "chip " + level;
   get("confidence").textContent = msg("confidence", msg("conf" + level[0].toUpperCase() + level.slice(1)));

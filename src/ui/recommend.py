@@ -275,10 +275,15 @@ def why(result, pick):
         lines = [t("why.compared", n=facts["catalog_size"]),
                  t("why.prior", models=facts["reference_models"], r=facts["price_correlation"]),
                  t("why.updates", ratings=pick["ratings"]),
-                 t("why.conf"),
+                 t("why.conf", width=pick["half_width"], pct=1 - facts["alpha"]),
                  t("why.limits", budget=_money(facts["budget"]), floor=facts["floor"]),
                  t("why.cost_basis"),
+                 (t("why.reserve", tokens=facts["reserve"]["output_tokens"], records=facts["reserve"]["records"],
+                    pct=1 - facts["reserve"]["alpha"], upper=_money(pick["cost_upper"]))
+                  if facts.get("reserve") else t("why.reserve.none")),
                  t("why.price", source=pick["price_source"], date=pick["price_checked"])]
         if pick["public_samples"]:
             lines.insert(3, t("why.public", n=pick["public_samples"]))
+        if result.get("nearest_similarity") is not None:
+            lines.insert(2, t("why.similar", similarity=result["nearest_similarity"]))
         st.markdown("\n".join(f"- {line}" for line in lines))

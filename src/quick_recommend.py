@@ -3,7 +3,13 @@
 The pick is always a model from today's catalog (data/model_registry.csv). Its quality estimate starts from
 the price prior in src/catalog_estimates.py and is updated by your ratings and by reviewed public results.
 Single tasks need no optimizer: the choice is a ranking. Integer programming stays on the Batch page.
+
+Per-prompt predictors (Ridge, multilingual kNN) are not used for the ranking: over 5 seeds they ranked models
+worse than the task type's mean (experiments/v3_3/prediction_compare.csv). The prompt's embedding only says
+whether it resembles anything in the benchmark; when it does not, confidence is low and the card says why.
 """
+from functools import lru_cache
+import math
 import re
 
 import pandas as pd
@@ -11,7 +17,10 @@ import pandas as pd
 from src.catalog_estimates import combine, confidence, price_fit, price_prior
 from src.classifier import classify
 from src.collectors.base import database
-from src.config import CATEGORIES, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
+from src.config import CATEGORIES, CONFORMAL_ALPHA, DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR
+from src.ml import embedding
+from src.ml.conformal import margin
+from src.ml.knn import SNAPSHOT as KNN_SNAPSHOT, KnnPredictor
 from src.model_updates.catalog import apply_verified
 from src.personalization import rating_evidence
 from src.public_evidence import current_rows
@@ -35,6 +44,43 @@ def mostly_ascii(task):
     return bool(letters) and sum(ord(c) < 128 for c in letters) / len(letters) >= 0.8
 
 
+@lru_cache(maxsize=1)
+def knn_predictor():
+    return KnnPredictor() if KNN_SNAPSHOT.exists() else None
+
+
+def evidence_status(task):
+    """(status, nearest similarity): matched, out_of_distribution, or embeddings_off (hosted, off, missing)."""
+    vector = embedding.encode([task])
+    neighbours = knn_predictor() if vector is not None else None
+    if neighbours is None:
+        return "embeddings_off", None
+    _, _, nearest = neighbours.predict_embeddings(vector)
+    similarity = float(nearest[0])
+    return ("matched" if similarity >= neighbours.ood_threshold else "out_of_distribution"), similarity
+
+
+RESERVE_RECORDS = 50  # the most recent measured records used for the reserve
+
+
+def output_reserve(db, alpha=CONFORMAL_ALPHA):
+    """Conformal upper bound on output tokens from your own measured records, or None with too few of them.
+
+    Residual = measured output − OUTPUT_TOKENS; the bound is OUTPUT_TOKENS + margin(), the same function as the
+    prior's width. With fewer than ⌈1/α⌉ − 1 records the rank does not exist and there is no reserve.
+    """
+    rows = pd.read_sql_query(
+        """SELECT output_tokens FROM usage_events WHERE token_measurement='measured' AND output_tokens > 0
+           ORDER BY timestamp DESC LIMIT ?""", db, params=(RESERVE_RECORDS,))
+    if rows.empty:
+        return None
+    residual = pd.DataFrame({"r": rows.output_tokens.astype(float) - OUTPUT_TOKENS})
+    extra = float(margin(0.0 * residual, residual, alpha)["r"])
+    if not math.isfinite(extra):
+        return None
+    return {"records": len(rows), "alpha": alpha, "output_tokens": int(OUTPUT_TOKENS + extra)}
+
+
 def _personal(db, registry):
     outcomes = pd.read_sql_query(
         """SELECT timestamp, task_category, model_id AS model_used, model_version, quality_score
@@ -46,8 +92,9 @@ def _personal(db, registry):
     return rating_evidence(pd.concat([personal, outcomes], ignore_index=True), 30)
 
 
-def _eligible(registry, task, tools):
-    """Catalog rows that support the needed tools and fit the task, with the estimated cost per task."""
+def _eligible(registry, task, tools, output_upper=OUTPUT_TOKENS):
+    """Catalog rows that support the needed tools and fit the task, with the estimated cost per task and its
+    upper bound (output_upper output tokens instead of OUTPUT_TOKENS)."""
     tokens = estimate_tokens(task) or 1
     rows = []
     for model, entry in registry.iterrows():
@@ -57,17 +104,19 @@ def _eligible(registry, task, tools):
                 or (pd.notna(entry.price_max_input_tokens) and tokens > entry.price_max_input_tokens)):
             continue
         cost = (tokens * entry.input_usd_per_million + OUTPUT_TOKENS * entry.output_usd_per_million) / 1e6
+        upper = cost + (output_upper - OUTPUT_TOKENS) * entry.output_usd_per_million / 1e6
         site, destination = SITES.get(entry.provider, (entry.provider, None))
         rows.append(dict(model=model, label=re.sub(r" \(.*\)$", "", entry.display_name), provider=entry.provider, site=site,
-                         destination=destination, cost=float(cost), environment=entry.environment,
+                         destination=destination, cost=float(cost), cost_upper=float(upper), environment=entry.environment,
                          price_source=entry.source, price_checked=entry.checked_on, historical=False))
     return rows
 
 
-def _estimate(rows, category, evidence, published, english):
+def _estimate(rows, category, evidence, published, unsure):
+    """unsure: None, or why the prompt's evidence is weak (out_of_distribution / embeddings_off)."""
     costs = [row["cost"] for row in rows]
     for row in rows:
-        prior, sd = price_prior(category, row["cost"], costs)
+        prior, prior_width = price_prior(category, row["cost"], costs)
         weight = total = 0.0
         ratings = public = 0
         key = (category, row["model"])
@@ -79,9 +128,10 @@ def _estimate(rows, category, evidence, published, english):
             public = int(published[key]["samples"])
             weight += public
             total += public * float(published[key]["lower_score"])
-        quality, width = combine(prior, sd, weight, total)
-        level = confidence(width) if ratings or public else "low"
-        reason = "ratings" if ratings else "public" if public else "prior_only" if english else "non_english"
+        quality, width = combine(prior, prior_width, weight, total)
+        level = confidence(width) if (ratings or public) and unsure != "out_of_distribution" else "low"
+        reason = ("out_of_distribution" if unsure == "out_of_distribution" else "ratings" if ratings
+                  else "public" if public else unsure or "prior_only")
         row.update(quality=quality, prior=prior, half_width=width, confidence=level, confidence_reason=reason,
                    ratings=ratings, public_samples=public)
 
@@ -131,14 +181,19 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
             registry = apply_verified(db, registry)
         published = current_rows(db, registry) if not demo else {}
         evidence = _personal(db, registry)
-    rows = _eligible(registry, task, tools)
+        reserve = output_reserve(db)
+    status, similarity = evidence_status(task)
+    unsure = ("out_of_distribution" if status == "out_of_distribution"
+              else "embeddings_off" if status == "embeddings_off" and not mostly_ascii(task) else None)
+    rows = _eligible(registry, task, tools, reserve["output_tokens"] if reserve else OUTPUT_TOKENS)
     base = {"category": category, "category_uncertain": uncertain, "tools": tools, "difficulty": difficulty(task),
-            "length": len(task)}
+            "length": len(task), "evidence_status": status, "nearest_similarity": similarity}
     if not rows:
         return {**base, "recommendation": None, "alternatives": [], "relaxed": None,
                 "reason_code": "needs_tools" if tools else "no_model"}
-    _estimate(rows, category, evidence, published, mostly_ascii(task))
-    cheap = [r for r in rows if r["cost"] <= budget]
+    _estimate(rows, category, evidence, published, unsure)
+    # The budget is checked against the cost upper bound (the reserve), so a long answer rarely overspends.
+    cheap = [r for r in rows if r["cost_upper"] <= budget]
     good = [r for r in rows if r["quality"] >= floor]
     pool = [r for r in cheap if r in good]
     relaxed = None
@@ -154,4 +209,5 @@ def recommendation(db_path, task, priority="Balanced", budget=DEFAULT_BUDGET, fl
             "reason": reason, "reason_values": values,
             "alternatives": [compare(r, choice) for r in ranked if r is not choice][:3],
             "why": {"catalog_size": len(rows), "reference_models": models, "price_correlation": correlation,
-                    "budget": budget, "floor": floor}}
+                    "budget": budget, "floor": floor, "reserve": reserve, "alpha": CONFORMAL_ALPHA,
+                    "prior_margin": choice["half_width"] if not (choice["ratings"] or choice["public_samples"]) else None}}

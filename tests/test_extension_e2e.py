@@ -166,3 +166,42 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
                 "shared_data.js", "classify.js", "adapters.js", "content.js"]
         finally:
             context.close()
+
+
+def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
+    """A task unlike any benchmark prompt: the popup still recommends, and says the evidence is insufficient."""
+    import numpy as np
+    from src import quick_recommend
+    from src.collectors.browser_bridge import handler_for
+    from src.ml import embedding, knn
+
+    snapshot = tmp_path / "knn.npz"
+    knn.save_snapshot(snapshot, np.eye(2, 4, dtype=np.float32), np.full((2, 2), .5), np.full((2, 2), 1e-4),
+                      ["a", "b"], k=1, ood_threshold=.5)
+    monkeypatch.setattr(quick_recommend, "knn_predictor", lambda: knn.KnnPredictor(snapshot))
+    monkeypatch.setattr(embedding, "encode", lambda texts, batch_size=64: np.array([[0, 0, 0, 1]] * len(texts),
+                                                                                    dtype=np.float32))
+    expect = sync_api.expect
+    errors = []
+    token = "e2e-evidence-code"
+    with sync_api.sync_playwright() as playwright:
+        context = _chromium(playwright, EXTENSION, tmp_path / "profile")
+        loaded = _loaded_id(context)
+        with HTTPServer(("127.0.0.1", 0), handler_for(tmp_path / "bridge.sqlite", loaded, token, product=True)) \
+                as bridge, ThreadPoolExecutor(1) as thread:
+            thread.submit(bridge.serve_forever)
+            try:
+                popup = _paired_popup(context, loaded, bridge.server_port, token)
+                popup.on("pageerror", lambda error: errors.append(str(error)))
+                popup.locator("#task").fill("帮我给奶奶写一首关于院子里柿子树的生日小诗。")
+                popup.locator("#ask").click()
+                expect(popup.locator("#evidence-low")).to_be_visible(timeout=20000)
+                expect(popup.locator("#evidence-low")).to_contain_text(re.compile("Insufficient evidence|证据不足"))
+                expect(popup.locator("#model")).not_to_be_empty()
+                popup.set_viewport_size({"width": 360, "height": 620})
+                popup.wait_for_timeout(600)  # let the card's fade-in finish
+                popup.screenshot(path=ROOT / "QA/screenshots/v3_3/popup-insufficient-evidence.png")
+            finally:
+                bridge.shutdown()
+                context.close()
+    assert errors == []

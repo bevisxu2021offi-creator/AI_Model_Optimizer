@@ -1,0 +1,7 @@
+{
+  "rule": "kNN default only if validation quality-MAE CI(kNN − Ridge) < 0 in all 5 seeds and quality-Spearman CI(kNN − Ridge) is never entirely below 0",
+  "seeds": 5,
+  "mae_significantly_better_seeds": 2,
+  "spearman_significantly_worse_seeds": 5,
+  "default": "Text ridge"
+}

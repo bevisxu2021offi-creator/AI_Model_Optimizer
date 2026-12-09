@@ -35,7 +35,7 @@ def test_first_recommendation_is_a_current_catalog_model(tmp_path, registry):
     assert pick["historical"] is False
     assert pick["destination"].startswith("https://") and pick["site"]
     assert pick["confidence"] == "low", "no ratings and no public results: confidence must say so"
-    assert pick["confidence_reason"] == "non_english"
+    assert pick["confidence_reason"] == "embeddings_off"  # tests run with embeddings off; the task is Chinese
     assert all(alt["model"] in registry.index for alt in result["alternatives"])
 
 
@@ -56,8 +56,8 @@ def test_priorities_order_by_price_position_when_nothing_is_rated(tmp_path, regi
 def test_prior_rises_with_price_inside_a_task_type():
     from src.catalog_estimates import price_prior
     low, _ = price_prior("math", 0.0001, [0.0001, 0.001, 0.01])
-    high, sd = price_prior("math", 0.01, [0.0001, 0.001, 0.01])
-    assert high > low and 0 < sd < 0.2
+    high, width = price_prior("math", 0.01, [0.0001, 0.001, 0.01])
+    assert high > low and 0 < width < 0.25
 
 
 def test_personal_ratings_move_the_estimate_and_raise_confidence(tmp_path, registry):
