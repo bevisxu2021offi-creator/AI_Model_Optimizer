@@ -35,6 +35,6 @@
 | [stage5/run16](stage5/run16/README.md)、[run17](stage5/run17/README.md) | 全量检查点 |
 | [stage5/run18](stage5/run18/README.md) | 用 V3.4 代码自己写出的数据做原地升级，并验证可退回 V3.4 |
 | [stage5/run19](stage5/run19/pytest.txt)、[run20](stage5/run20/pytest.txt) | 全量检查点：525 项通过，选择器修复后 526 项通过 |
-| [stage5/run21](stage5/run21/README.md) | GitHub CI 首次在 Linux 跑到 pytest：修复测试里多余的导入，以及基线已有的 Linux 缺少 lsof 时找不到旧进程的问题 |
+| [stage5/run21](stage5/run21/README.md) | GitHub CI 首次在 Linux 跑到 pytest：修复测试里多余的导入，以及两个基线已有问题：Linux 缺少 lsof 时找不到旧进程；DNS 慢时启动桥接卡住首页 |
 
 提交前，日志里的本机绝对路径已替换为占位符：仓库目录写作 `<repo>`，系统临时目录写作 `<tmp>`，用户主目录写作 `~`，用户名写作 `<user>`。其余输出未改动。

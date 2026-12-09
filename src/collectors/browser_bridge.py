@@ -6,7 +6,8 @@ import re
 import secrets
 from datetime import datetime, timezone
 from uuid import uuid4
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+import socketserver
 
 from src.collectors.base import database, store
 from src.collectors.history_import import records
@@ -14,6 +15,23 @@ from src.config import BRIDGE_PORT, CATEGORIES, RATING_SCORES
 from src.paths import history_path
 
 LIMIT = 8192
+
+
+class _NoNameLookup:
+    """http.server looks up the bound address's host name (socket.getfqdn), which can hang for many seconds when
+    DNS is slow or broken (seen on GitHub's macOS runners) and froze the first page. A loopback server needs no name."""
+
+    def server_bind(self):
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+class LoopbackServer(_NoNameLookup, HTTPServer):
+    pass
+
+
+class ThreadingLoopbackServer(_NoNameLookup, ThreadingHTTPServer):
+    pass
 PROVIDERS = {"ChatGPT", "Claude", "Gemini"}
 
 ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input_tokens",
@@ -215,7 +233,7 @@ def main():
         parser.error("Enter the 32-letter ID displayed by Chrome after loading the extension.")
     path = history_path()
     token = secrets.token_urlsafe(32)
-    with HTTPServer(("127.0.0.1", args.port), handler_for(path, args.extension_id, token)) as server:
+    with LoopbackServer(("127.0.0.1", args.port), handler_for(path, args.extension_id, token)) as server:
         print(f"Listening at http://127.0.0.1:{args.port}. Paste this pairing code in the extension: {token}", flush=True)
         server.serve_forever()
 

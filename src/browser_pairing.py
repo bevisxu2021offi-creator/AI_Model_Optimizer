@@ -6,7 +6,6 @@ connect?"; on "Allow" the token is created here and handed to the extension once
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
-from http.server import ThreadingHTTPServer
 import sys
 from threading import Thread
 from uuid import uuid4
@@ -124,7 +123,7 @@ class BrowserBridge:
         * Anything else is left alone and the next port is used. OSError when all ten are taken.
         """
         from src import instances
-        from src.collectors.browser_bridge import handler_for
+        from src.collectors.browser_bridge import ThreadingLoopbackServer, handler_for
         from src.extension_id import EXTENSION_ID
 
         if self.identity == (app_port, port):
@@ -138,14 +137,14 @@ class BrowserBridge:
         handler = handler_for(self.path, EXTENSION_ID, None, product=True, app_port=app_port)
         for candidate in range(port, port + 10):
             try:
-                self.server = ThreadingHTTPServer(("127.0.0.1", candidate), handler)
+                self.server = ThreadingLoopbackServer(("127.0.0.1", candidate), handler)
             except OSError:
                 if candidate != port:
                     continue
                 replaced = instances.stop_older(candidate)
                 if not replaced:
                     continue
-                self.server = ThreadingHTTPServer(("127.0.0.1", candidate), handler)
+                self.server = ThreadingLoopbackServer(("127.0.0.1", candidate), handler)
             self.port = candidate
             running[candidate] = self
             self.identity = app_port, port

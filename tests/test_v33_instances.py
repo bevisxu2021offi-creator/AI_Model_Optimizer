@@ -34,6 +34,13 @@ def hold(port, script_path=None):
     return process
 
 
+def why(port, process):
+    """What the detection saw, so a failure on another system explains itself."""
+    pid = instances.pid_on_port(port)
+    return (f"holder pid {process.pid}; pid_on_port {pid}; /proc {instances.proc_listener(port)}; "
+            f"command line {instances.command_line(pid or process.pid)!r}")
+
+
 def old_install(tmp_path):
     folder = tmp_path / "AI_Model_Optimizer-old"
     (folder / "src/collectors").mkdir(parents=True)
@@ -78,8 +85,9 @@ def test_an_older_install_in_another_folder_is_stopped(bridges, tmp_path):
     folder = old_install(tmp_path)
     process = hold(port, folder / "app.py")
     try:
+        seen = why(port, process)
         result = bridges().start(app_port=1, port=port)
-        assert result == {"port": port, "replaced": str(folder)}
+        assert result == {"port": port, "replaced": str(folder)}, seen
         process.wait(timeout=10)
     finally:
         process.kill()
@@ -123,7 +131,8 @@ def test_start_replaces_an_older_install_holding_the_app_port(tmp_path, monkeypa
     folder = old_install(tmp_path)
     process = hold(port, folder / "app.py")
     try:
-        assert run.replace_older(port) == str(folder)
+        seen = why(port, process)
+        assert run.replace_older(port) == str(folder), seen
         process.wait(timeout=10)
         deadline = time.time() + 5
         while run.port_in_use(port) and time.time() < deadline:
@@ -168,3 +177,14 @@ def test_linux_without_lsof_reads_the_listener_from_proc(tmp_path, monkeypatch):
     monkeypatch.setattr(instances.subprocess, "run", no_lsof)
     monkeypatch.setattr(instances, "proc_listener", lambda port: ("fallback", port))
     assert instances.pid_on_port(5) == ("fallback", 5)
+
+
+def test_the_bridge_starts_without_a_host_name_lookup(bridges, monkeypatch):
+    """http.server's socket.getfqdn() hung on GitHub's macOS runners and froze the first page."""
+    import socket as socket_module
+
+    def no_dns(*args):
+        raise AssertionError("host name lookup")
+    monkeypatch.setattr(socket_module, "getfqdn", no_dns)
+    port = free_port()
+    assert bridges().start(app_port=1, port=port) == {"port": port, "replaced": None}

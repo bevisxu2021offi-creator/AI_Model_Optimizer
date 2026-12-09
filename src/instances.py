@@ -12,6 +12,7 @@ import re
 import signal
 import socket
 import subprocess
+import sys
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +43,10 @@ def pid_on_port(port):
                 if len(fields) >= 5 and fields[3].upper() == "LISTENING" and fields[1].endswith(f":{port}"):
                     return int(fields[4])
             return None
+        if sys.platform.startswith("linux"):  # /proc always answers for our own processes; lsof may be missing
+            found = proc_listener(port)
+            if found:
+                return found
         out = subprocess.run(["lsof", "-nP", f"-iTCP:{port}", "-sTCP:LISTEN", "-t"], capture_output=True, text=True,
                              timeout=15).stdout.split()
         return int(out[0]) if out else None
