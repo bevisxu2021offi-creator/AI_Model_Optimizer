@@ -1,10 +1,18 @@
 {
-  "version": 1,
+  "version": 2,
   "tools": {
-    "web": "browse|search the web|search online|current price|live data|联网|最新(消息|新闻)|今天的新闻|实时|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price",
+    "web": "browse|search the web|search online|look (it|this|that) up online|live data|联网|上网查|搜索一下|实时",
     "file editing": "(edit|modify|create|generate).*\\b(pdf|pptx|spreadsheet|docx|file)\\b|编辑文件"
   },
-  "high_demand": "证明|求证|\\b(prove|proof)\\b|死锁|多线程|并发|无锁|竞态|lock-free|memory ordering|\\b(deadlock|concurren\\w+|multithread\\w*|race conditions?)\\b|分布式|一致性协议|高可用|高并发|\\b(distributed|consensus|high[- ]availability)\\b|架构|系统设计|system design|\\barchitecture\\b|推导|逐步演算|\\b(deriv(?:e|ation)|derive step by step)\\b",
+  "web_implied": "current price|最新(消息|新闻)|今天的新闻|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price",
+  "material_action": "翻译|润色|改写|改得|改成|缩写|校对|总结|概括|语气|\\b(translate|rewrite|rephrase|proofread|polish|summari[sz]e)\\b",
+  "transform_action": "翻译|润色|改写|改得|改成|缩写|校对|语气|\\b(translate|rewrite|rephrase|proofread|polish)\\b",
+  "quoted": "“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|\"[^\"]*\"",
+  "high_demand": "死锁|多线程|并发|无锁|竞态|lock-free|memory ordering|\\b(deadlock|concurren\\w+|multithread\\w*|race conditions?)\\b|分布式|一致性协议|高可用|高并发|\\b(distributed|consensus|high[- ]availability)\\b|架构|系统设计|system design|\\barchitecture\\b|推导|逐步演算|\\b(deriv(?:e|ation)|derive step by step)\\b",
+  "proof": "证明|求证|\\b(prove|proof)\\b",
+  "classic_proof": "根号\\s*2|√\\s*2|sqrt\\s*\\(?\\s*2|square root of 2|无理数|\\birrational\\b|(素数|质数)有无穷|infinitely many primes|勾股定理|pythagor|三角形内角和|angles of a triangle",
+  "custom_conditions": "设|假设|已知|若|给定|如果|\\b(let|suppose|given|assume|if)\\b",
+  "classic_proof_max_size": 20,
   "short_rewrite": "翻译|translate|润色|改写|改得|礼貌|\\b(rewrite|rephrase|proofread|polite\\w*|friendl\\w+)\\b",
   "rich_rewrite": "营销|语气|文学|\\b(marketing|literary|tone of voice)\\b",
   "short_verse": "俳句|短诗|\\b(haiku|limerick)\\b",

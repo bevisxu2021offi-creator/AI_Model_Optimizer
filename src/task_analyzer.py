@@ -11,8 +11,22 @@ PATTERNS = {key: re.compile(value, re.I | re.ASCII | re.M) for key, value in RUL
             if isinstance(value, str)}
 
 
+def instruction(task):
+    """The user's own request, without the material it works on: quoted text is dropped, and when the part before
+    the first colon or line break asks to translate, rewrite or summarize, only that part is kept (U11)."""
+    text = PATTERNS["quoted"].sub(" ", task)
+    parts = re.split(r"[:：\n]", text, maxsplit=1)
+    return parts[0] if len(parts) == 2 and PATTERNS["material_action"].search(parts[0]) else text
+
+
 def required_tools(task):
-    return [name for name, pattern in TOOLS.items() if pattern.search(task)]
+    """Tools named in the request. Words like "today's weather" only count when the task is not a translation or
+    rewrite of that text; explicit asks ("search the web", "联网") always count."""
+    text = instruction(task)
+    found = {name for name, pattern in TOOLS.items() if pattern.search(text)}
+    if PATTERNS["web_implied"].search(text) and not PATTERNS["transform_action"].search(text):
+        found.add("web")
+    return sorted(found)
 
 
 def difficulty(task):
@@ -34,6 +48,10 @@ def demand(task, category):
             or len(PATTERNS["step"].findall(task)) >= 5
             or category == "code" and len(task.splitlines()) >= 25):
         return "high"
+    if PATTERNS["proof"].search(task):  # a short textbook proof without the user's own conditions is normal (U15)
+        textbook = (PATTERNS["classic_proof"].search(task) and size <= RULES["classic_proof_max_size"]
+                    and not PATTERNS["custom_conditions"].search(task))
+        return "normal" if textbook else "high"
     if PATTERNS["short_verse"].search(task) and size <= 20:
         return "low"
     if PATTERNS["short_rewrite"].search(task) and not PATTERNS["rich_rewrite"].search(task) and size <= 30:
