@@ -128,7 +128,7 @@ def tiny_knn(tmp_path, monkeypatch):
 
 def test_chinese_prompt_near_the_benchmark_is_in_distribution(tmp_path, tiny_knn):
     from src.quick_recommend import recommendation
-    result = recommendation(tmp_path / "zh.sqlite", ZH_TASK)
+    result = recommendation(tmp_path / "zh.sqlite", ZH_TASK, prior_source="price")
     assert result["evidence_status"] == "matched"
     assert result["nearest_similarity"] == pytest.approx(1.0, abs=0.01)
     assert result["recommendation"]["confidence_reason"] == "prior_only"
@@ -136,9 +136,9 @@ def test_chinese_prompt_near_the_benchmark_is_in_distribution(tmp_path, tiny_knn
 
 def test_prompt_far_from_the_benchmark_says_evidence_is_insufficient(tmp_path, tiny_knn):
     from src.quick_recommend import recommendation
-    near = recommendation(tmp_path / "far.sqlite", ZH_TASK)
+    near = recommendation(tmp_path / "far.sqlite", ZH_TASK, prior_source="price")
     tiny_knn["vector"] = unit([[0, 0, 0, 0, 0, 0, 0, 1]])
-    far = recommendation(tmp_path / "far.sqlite", ZH_TASK)
+    far = recommendation(tmp_path / "far.sqlite", ZH_TASK, prior_source="price")
     assert far["evidence_status"] == "out_of_distribution" and far["nearest_similarity"] < 0.5
     assert far["recommendation"]["confidence"] == "low"
     assert far["recommendation"]["confidence_reason"] == "out_of_distribution"
@@ -149,10 +149,10 @@ def test_prompt_far_from_the_benchmark_says_evidence_is_insufficient(tmp_path, t
 def test_without_embeddings_only_non_english_prompts_are_flagged(tmp_path, tiny_knn):
     from src.quick_recommend import recommendation
     tiny_knn["vector"] = None
-    chinese = recommendation(tmp_path / "off.sqlite", ZH_TASK)
+    chinese = recommendation(tmp_path / "off.sqlite", ZH_TASK, prior_source="price")
     assert chinese["evidence_status"] == "embeddings_off"
     assert chinese["recommendation"]["confidence_reason"] == "embeddings_off"
-    english = recommendation(tmp_path / "off.sqlite", EN_TASK)
+    english = recommendation(tmp_path / "off.sqlite", EN_TASK, prior_source="price")
     assert english["recommendation"]["confidence_reason"] == "prior_only"
 
 

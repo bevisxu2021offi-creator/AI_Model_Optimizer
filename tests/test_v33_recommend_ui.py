@@ -81,7 +81,8 @@ def test_result_names_a_current_model_without_jargon(home):
     pick = home.session_state["quick_result"][1]["recommendation"]
     assert pick["model"] in load_registry().index
     card = html_of(home)
-    assert pick["label"] in card and "把握：低" in card and "推荐使用" in card
+    assert pick["label"] in card and "把握：" in card and "推荐使用" in card
+    assert "依据" in card or "公开评测" in card or "价格档次" in card, "the card says what the estimate rests on"
     everything = text_of(home) + card
     for word in BANNED:
         assert word not in everything, word

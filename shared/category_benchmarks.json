@@ -1,0 +1,44 @@
+{
+  "about": "Which public benchmark stands for each task type, and with what weight (V3.4 spec 3.2). Scores are turned into percentiles within today's catalog before they are combined, so the weights mix ranks, not raw scales. Artificial Analysis's free tier only has the composite Intelligence Index (no coding, math or multilingual sub-index); LMArena has per-category human-preference ratings. certain=false: no benchmark measures this task type directly, the composite is used and confidence drops one level. The reasons are in docs/DATA_SOURCES.md.",
+  "sources": {
+    "lmarena": {"name": "LMArena", "attribution": "LMArena (lmarena.ai), CC-BY-4.0"},
+    "artificial_analysis": {"name": "Artificial Analysis", "attribution": "Artificial Analysis (artificialanalysis.ai)"}
+  },
+  "categories": {
+    "code": {
+      "metrics": [{"source": "lmarena", "metric": "coding", "weight": 0.5},
+                  {"source": "artificial_analysis", "metric": "artificial_analysis_intelligence_index", "weight": 0.5}],
+      "certain": true,
+      "why": "LMArena's coding category is rated on coding prompts; the Intelligence Index includes coding evaluations (Terminal-Bench, FrontierCode)."
+    },
+    "math": {
+      "metrics": [{"source": "lmarena", "metric": "math", "weight": 0.5},
+                  {"source": "artificial_analysis", "metric": "artificial_analysis_intelligence_index", "weight": 0.5}],
+      "certain": true,
+      "why": "LMArena's math category is rated on math prompts; the Intelligence Index includes math and science reasoning evaluations."
+    },
+    "reasoning": {
+      "metrics": [{"source": "lmarena", "metric": "hard_prompts", "weight": 0.5},
+                  {"source": "artificial_analysis", "metric": "artificial_analysis_intelligence_index", "weight": 0.5}],
+      "certain": true,
+      "why": "LMArena's hard-prompts category selects prompts that need multi-step reasoning; the Intelligence Index is mostly reasoning-heavy evaluations."
+    },
+    "knowledge": {
+      "metrics": [{"source": "artificial_analysis", "metric": "artificial_analysis_intelligence_index", "weight": 0.5},
+                  {"source": "lmarena", "metric": "overall", "weight": 0.5}],
+      "certain": false,
+      "why": "Factual question answering has no direct measure in either free source; the composites are used."
+    },
+    "general": {
+      "metrics": [{"source": "lmarena", "metric": "overall", "weight": 0.5},
+                  {"source": "artificial_analysis", "metric": "artificial_analysis_intelligence_index", "weight": 0.5}],
+      "certain": true,
+      "why": "General requests (writing, summaries, advice) are what LMArena's overall rating is voted on."
+    }
+  },
+  "chinese": {
+    "metric": {"source": "lmarena", "metric": "chinese"},
+    "weight": 0.5,
+    "why": "For a mostly Chinese prompt, LMArena's Chinese-prompt rating takes half the weight from the task type's metrics. A model without a Chinese rating keeps the task type's metrics, with confidence one level lower."
+  }
+}

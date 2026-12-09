@@ -279,8 +279,57 @@ def catalog_version(ctx):
                 st.rerun()
 
 
+def _save_benchmark_key():
+    from src.benchmarks import artificial_analysis
+    try:
+        artificial_analysis.save_key(st.session_state.pop("aa-key", ""))
+        st.session_state["bench-message"] = ("success", t("set.bench.saved"))
+    except Exception as problem:  # noqa: BLE001 - a bad value or no keychain: say so, never show the value
+        st.session_state["bench-message"] = ("error", t("set.bench.failed", reason=type(problem).__name__))
+
+
+def benchmark_data(ctx):
+    """Where quality estimates come from (spec 3): snapshot dates, the Artificial Analysis key, refresh."""
+    from src.benchmarks import artificial_analysis, lmarena, prior
+    snapshots = prior.sources()
+    aa = snapshots["artificial_analysis"]
+    st.markdown(f"**{t('set.bench')}**")
+    st.caption(t("set.bench.dates", lmarena=snapshots["lmarena"]["publish_date"],
+                 aa=(aa or {}).get("fetched_at", "—")[:10]))
+    if ctx.hosted:
+        return
+    try:
+        saved = artificial_analysis.has_key()
+    except Exception:  # noqa: BLE001 - no keychain on this system
+        saved = False
+    if saved:
+        st.caption(t("set.bench.stored"))
+        refresh, remove = st.columns(2)
+        if refresh.button(t("set.bench.refresh"), key="bench-refresh"):
+            try:
+                with st.spinner(t("set.bench.refreshing")):
+                    artificial_analysis.snapshot(artificial_analysis.download())
+                    lmarena.snapshot(lmarena.download())
+                prior.sources.cache_clear()
+                st.session_state["bench-message"] = ("success", t("set.bench.refreshed"))
+            except Exception as problem:  # noqa: BLE001
+                st.session_state["bench-message"] = ("error", t("set.bench.failed", reason=str(problem)[:200]))
+            st.rerun()
+        if remove.button(t("set.bench.remove"), key="bench-remove"):
+            artificial_analysis.delete_key()
+            st.rerun()
+    else:
+        field, button = st.columns([3, 1], vertical_alignment="bottom")
+        field.text_input(t("set.bench.key"), type="password", key="aa-key", autocomplete="off", help=t("set.bench.key.help"))
+        button.button(t("set.api.save"), key="aa-save", on_click=_save_benchmark_key)
+    message = st.session_state.pop("bench-message", None)
+    if message:
+        (st.success if message[0] == "success" else st.error)(message[1])
+
+
 def models_and_prices(ctx):
     catalog_version(ctx)
+    benchmark_data(ctx)
     registry = ctx.state.registry
     table = registry.reset_index()
     table["note"] = [_price_note(row) for row in table.to_dict("records")]

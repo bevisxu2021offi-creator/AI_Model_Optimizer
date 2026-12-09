@@ -1,0 +1,14 @@
+{
+  "1-card-en-code": {
+    "chip": "把握：中",
+    "explain": "还没有你对它的评价，初始估计来自公开评测：LMArena 编程类评分（2026-11-22）。"
+  },
+  "2-card-zh": {
+    "chip": "把握：中",
+    "explain": "还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和总评分（2026-11-22）。"
+  },
+  "why_prior_line": "初始估计：LMArena 中文提问评分和总评分（2026-11-22）。分数在今天的目录里排名次，再换算到 RouterBench 的得分范围。在 RouterBench 能对上的 8 个模型上，这样估计和按价格估计的误差相当，排序更准（实验见 experiments/v3_4/）。",
+  "footer": "效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）、Artificial Analysis（artificialanalysis.ai）。",
+  "settings_dates": "LMArena 排行榜 2026-11-22 发布；Artificial Analysis 数据 2026-12-09 获取。推荐的初始估计来自这两份公开评测。",
+  "key_field_type": "password"
+}

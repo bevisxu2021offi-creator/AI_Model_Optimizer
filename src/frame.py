@@ -141,3 +141,5 @@ def footer(hosted, demo):
         else:
             columns[2].caption(t("demo.unsupported_hosted") if hosted else t("demo.unsupported_missing"))
     columns[3].caption(t("footer.version", version="v3.4"))
+    # Required by both sources' terms wherever their data is shown (Artificial Analysis free API; LMArena CC-BY-4.0).
+    st.caption(t("footer.benchmarks"))

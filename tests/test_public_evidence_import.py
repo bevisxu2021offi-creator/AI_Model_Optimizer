@@ -119,11 +119,11 @@ def test_settings_catalog_shows_the_guide_and_bulk_import(settings):
 def test_imported_evidence_raises_confidence_for_a_current_model(tmp_path):
     from src.quick_recommend import recommendation
     path, task = tmp_path / "h.sqlite", "Fix the bug in this Python function"
-    assert recommendation(path, task)["recommendation"]["confidence"] == "low", "cold start: price-tier estimate"
+    assert recommendation(path, task, prior_source="price")["recommendation"]["confidence"] == "low", "cold start: price-tier estimate"
     rows = [row(model=m, version=str(REGISTRY.at[m, "version"]), environment=str(REGISTRY.at[m, "environment"]),
                 successes=45) for m in REGISTRY.index[:3]]
     with database(path) as db:
         assert import_csv(db, REGISTRY, evidence_csv(*rows)) == (3, [])
-    after = recommendation(path, task)["recommendation"]
+    after = recommendation(path, task, prior_source="price")["recommendation"]
     assert after["model"] in REGISTRY.index[:3]
     assert after["confidence_reason"] == "public" and after["public_samples"] > 0

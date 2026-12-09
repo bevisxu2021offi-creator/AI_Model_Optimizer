@@ -16,6 +16,7 @@ import re
 import numpy as np
 import pandas as pd
 
+from src.benchmarks.prior import benchmark_prior, catalog_key
 from src.catalog_estimates import PRIOR_WEIGHT, combine, confidence, price_fit, price_prior
 from src import bandit, pacing
 from src.classifier import classify
@@ -33,6 +34,7 @@ from src.task_analyzer import analyze, difficulty
 from src.tokens import estimate_tokens
 
 PRIORITIES = ("Balanced", "Best Quality", "Lowest Cost")
+PRIOR_SOURCE = "benchmark"  # experiments/v3_4/prior_compare_summary.json: decision under the pre-set rule
 OUTPUT_TOKENS = 500
 SIMILAR = 0.03  # quality differences smaller than this are shown as "similar"
 # Where each provider's own chat site is: the button opens it, the user picks the model there.
@@ -142,11 +144,24 @@ def _eligible(registry, task, tools, output_upper=OUTPUT_TOKENS):
     return rows
 
 
-def _estimate(rows, category, evidence, published, unsure):
-    """unsure: None, or why the prompt's evidence is weak (out_of_distribution / embeddings_off)."""
+def _estimate(rows, category, evidence, published, unsure, prior_source="price", chinese=False):
+    """unsure: None, or why the prompt's evidence is weak (out_of_distribution / embeddings_off).
+    prior_source: "benchmark" (public benchmarks, src/benchmarks/prior.py; the price prior only for models no
+    benchmark lists) or "price" (the v3.3 price prior for every model)."""
     costs = [row["cost"] for row in rows]
+    bench = {}
+    if prior_source == "benchmark":
+        keys = {row["model"]: catalog_key(row["model"]) for row in rows}
+        found = benchmark_prior(category, tuple(sorted({k for k in keys.values() if k})), chinese)
+        bench = {model: found.get(key) for model, key in keys.items() if key}
     for row in rows:
-        prior, prior_width = price_prior(category, row["cost"], costs)
+        known = bench.get(row["model"])
+        if known:
+            prior, prior_width = known["prior"], known["width"]
+            row.update(prior_basis=known["basis"], prior_reasons=known["reasons"], prior_level=known["level"])
+        else:
+            prior, prior_width = price_prior(category, row["cost"], costs)
+            row.update(prior_basis=[{"source": "price"}], prior_reasons=[], prior_level="low")
         weight = total = 0.0
         ratings = public = 0
         key = (category, row["model"])
@@ -159,9 +174,13 @@ def _estimate(rows, category, evidence, published, unsure):
             weight += public
             total += public * float(published[key]["lower_score"])
         quality, width = combine(prior, prior_width, weight, total)
-        level = confidence(width) if (ratings or public) and unsure != "out_of_distribution" else "low"
-        reason = ("out_of_distribution" if unsure == "out_of_distribution" else "ratings" if ratings
-                  else "public" if public else unsure or "prior_only")
+        if known and not (ratings or public):
+            # A benchmark prior is about the model, not about how close the prompt is to RouterBench.
+            level, reason = known["level"], "benchmark"
+        else:
+            level = confidence(width) if (ratings or public) and unsure != "out_of_distribution" else "low"
+            reason = ("out_of_distribution" if unsure == "out_of_distribution" else "ratings" if ratings
+                      else "public" if public else unsure or "prior_only")
         row.update(quality=quality, prior=prior, half_width=width, weight=weight, confidence=level, confidence_reason=reason,
                    ratings=ratings, public_samples=public)
 
@@ -200,7 +219,7 @@ def compare(alternative, choice):
 
 
 def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
-                   demo=False, category=None, choose=None):
+                   demo=False, category=None, choose=None, prior_source=None, registry=None):
     """Recommend one catalog model. category overrides the detected task type; choose swaps in an alternative.
 
     budget: the most one task may cost. None means: the per-task share of the monthly budget when one is set in
@@ -216,7 +235,8 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
     uncertain = category is None and method == "default"
     category = category or detected
     tools = analyze(task)[1]
-    registry = load_registry()
+    prior_source = prior_source or PRIOR_SOURCE
+    registry = load_registry() if registry is None else registry
     with database(db_path) as db:
         if not demo:
             registry = apply_verified(db, registry)
@@ -239,7 +259,7 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
     if not rows:
         return {**base, "recommendation": None, "alternatives": [], "relaxed": None, "exploring": False,
                 "reason_code": "needs_tools" if tools else "no_model"}
-    _estimate(rows, category, evidence, published, unsure)
+    _estimate(rows, category, evidence, published, unsure, prior_source, chinese=not mostly_ascii(task))
     # The budget is checked against the cost upper bound (the reserve), so a long answer rarely overspends.
     cheap = rows if budget is None else [r for r in rows if r["cost_upper"] <= budget]
     good = [r for r in rows if r["quality"] >= floor]

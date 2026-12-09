@@ -240,10 +240,31 @@ def _money(value):
     return f"${value:.4f}" if value >= 0.0001 else "< $0.0001"
 
 
+def basis_text(basis):
+    """'LMArena coding rating (2026-11-22), Artificial Analysis Intelligence Index (2026-12-09)'."""
+    parts = []
+    for item in basis or []:
+        if item["source"] == "price":
+            continue
+        metrics = t("basis.and").join(t(f"basis.metric.{m}") for m in item["metrics"])
+        parts.append(t("basis.item", source=t(f"basis.source.{item['source']}"), metrics=metrics, date=item["date"]))
+    return t("basis.join").join(parts)
+
+
+def _explain(pick):
+    if pick["confidence_reason"] == "benchmark":
+        reasons = "".join(t(f"basis.lower.{r}") for r in pick.get("prior_reasons", []))
+        return t("result.conf.benchmark", basis=basis_text(pick["prior_basis"])) + reasons
+    text = t(f"result.conf.{pick['confidence_reason']}", n=pick["ratings"] or pick["public_samples"])
+    if pick.get("prior_basis") == [{"source": "price"}] and pick["confidence_reason"] in ("prior_only", "embeddings_off"):
+        text += t("basis.no_benchmark")
+    return text
+
+
 def card(pick, result):
     level = pick["confidence"]
     reason = t(f"result.reason.{result['reason']}", **result["reason_values"])
-    explain = t(f"result.conf.{pick['confidence_reason']}", n=pick["ratings"] or pick["public_samples"])
+    explain = _explain(pick)
     notes = []
     if result.get("exploring"):
         notes.append(t("result.exploring"))
@@ -300,7 +321,9 @@ def why(result, pick):
         if result.get("category_uncertain") and "quick_category_override" not in st.session_state:
             st.caption(t("why.category.unsure"))
         lines = [t("why.compared", n=facts["catalog_size"]),
-                 t("why.prior", models=facts["reference_models"], r=facts["price_correlation"]),
+                 (t("why.prior.benchmark", basis=basis_text(pick["prior_basis"]))
+                  if pick.get("prior_basis") and pick["prior_basis"][0]["source"] != "price"
+                  else t("why.prior", models=facts["reference_models"], r=facts["price_correlation"])),
                  t("why.updates", ratings=pick["ratings"]),
                  t("why.conf", width=pick["half_width"], pct=1 - facts["alpha"]),
                  _cap_line(facts),

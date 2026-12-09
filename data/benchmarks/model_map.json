@@ -1,0 +1,395 @@
+{
+ "about": "Which benchmark entry stands for each catalog model, checked by hand against both sources' names. match: exact (same model, default settings), variant (a named reasoning-effort or snapshot variant of the same model), preview (rated as a preview build). Missing = the source does not list it; such a model gets no prior from that source.",
+ "lmarena_publish": "2026-11-22",
+ "artificial_analysis_fetched": "2026-12-09",
+ "catalog": {
+  "gpt-6.2-astra": {
+   "lmarena": "GPT-6.2 Astra (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-6-2-astra",
+   "artificial_analysis_match": "variant",
+   "note": "both sources list it at Max effort"
+  },
+  "gpt-6.2-sol": {
+   "lmarena": "GPT-6.2 Sol (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-6-2-sol",
+   "artificial_analysis_match": "variant",
+   "note": "Max effort"
+  },
+  "gpt-6.1-sol": {
+   "lmarena": "GPT-6.1 Sol (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-6-1-sol",
+   "artificial_analysis_match": "variant",
+   "note": "Max effort"
+  },
+  "gpt-6.1-terra": {
+   "lmarena": "GPT-6.1 Terra (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-6-1-terra",
+   "artificial_analysis_match": "variant",
+   "note": "Max effort"
+  },
+  "gpt-6-astra": {
+   "lmarena": "GPT-6 Astra (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-6-astra",
+   "artificial_analysis_match": "variant",
+   "note": "Max effort"
+  },
+  "gpt-6-sol": {
+   "lmarena": "GPT-6 Sol (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-6-sol",
+   "artificial_analysis_match": "variant",
+   "note": "Max effort"
+  },
+  "gpt-6-luna": {
+   "lmarena": "GPT-6 Luna (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-6-luna",
+   "artificial_analysis_match": "variant",
+   "note": "Max effort"
+  },
+  "gpt-5.6-sol": {
+   "lmarena": "GPT-5.6 Sol (xHigh)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": "not in AA's scored list"
+  },
+  "gpt-5.6-terra": {
+   "lmarena": "GPT-5.6 Terra (xHigh)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-5-6-terra",
+   "artificial_analysis_match": "variant",
+   "note": "LMArena xHigh, AA Max"
+  },
+  "gpt-5.6-luna": {
+   "lmarena": "GPT-5.6 Luna (xHigh)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gpt-5-6-luna",
+   "artificial_analysis_match": "variant",
+   "note": "LMArena xHigh, AA Max"
+  },
+  "gpt-5.5": {
+   "lmarena": "GPT-5.5",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": "LMArena also lists a High variant; the default one is used"
+  },
+  "gpt-5.4": {
+   "lmarena": "GPT-5.4",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": "LMArena default entry"
+  },
+  "gpt-5.4-mini": {
+   "lmarena": "GPT-5.4 mini (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "gpt-5.4-nano": {
+   "lmarena": "GPT-5.4 nano (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "gpt-5": {
+   "lmarena": "GPT-5 (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "gpt-5-mini": {
+   "lmarena": "GPT-5 mini (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "gpt-5-nano": {
+   "lmarena": "GPT-5 nano (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "claude-fable-5-2": {
+   "lmarena": "Claude Fable 5.2 (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "claude-fable-5-2",
+   "artificial_analysis_match": "variant",
+   "note": "Max effort"
+  },
+  "claude-opus-5-5": {
+   "lmarena": "Claude Opus 5.5 (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "claude-opus-5-5",
+   "artificial_analysis_match": "variant",
+   "note": "LMArena High, AA Max"
+  },
+  "claude-sonnet-5-5": {
+   "lmarena": "Claude Sonnet 5.5 (xHigh)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "claude-sonnet-5-5",
+   "artificial_analysis_match": "variant",
+   "note": "LMArena xHigh, AA Max"
+  },
+  "claude-haiku-5-5": {
+   "lmarena": "Claude Haiku 5.5 (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "claude-haiku-5-5",
+   "artificial_analysis_match": "variant",
+   "note": "LMArena High, AA Max"
+  },
+  "claude-opus-5": {
+   "lmarena": "Claude Opus 5 (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "claude-opus-5",
+   "artificial_analysis_match": "variant",
+   "note": "LMArena also has Max; High has more votes"
+  },
+  "claude-sonnet-5": {
+   "lmarena": "Claude Sonnet 5 (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "claude-opus-4-5-20251101": {
+   "lmarena": "Claude Opus 4.5 (20251101)",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "claude-haiku-4-5-20251001": {
+   "lmarena": "Claude Haiku 4.5 (20251001)",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "gemini-4-carbon": {
+   "lmarena": "Gemini 4 Carbon (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gemini-4-carbon",
+   "artificial_analysis_match": "variant",
+   "note": ""
+  },
+  "gemini-4-neon": {
+   "lmarena": "Gemini 4 Neon (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gemini-4-neon",
+   "artificial_analysis_match": "variant",
+   "note": "AA default entry is Xhigh"
+  },
+  "gemini-4-hydrogen": {
+   "lmarena": "Gemini 4 Hydrogen (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gemini-4-hydrogen",
+   "artificial_analysis_match": "variant",
+   "note": "AA default entry is Xhigh"
+  },
+  "gemini-4-argon": {
+   "lmarena": "Gemini 4 Argon (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gemini-4-argon",
+   "artificial_analysis_match": "variant",
+   "note": ""
+  },
+  "gemini-3.8-flash": {
+   "lmarena": "Gemini 3.8 Flash (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "gemini-3-8-flash",
+   "artificial_analysis_match": "variant",
+   "note": ""
+  },
+  "gemini-3.6-flash": {
+   "lmarena": "Gemini 3.6 Flash (High)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "gemini-3.5-flash-lite": {
+   "lmarena": "Gemini 3.5 Flash-Lite",
+   "lmarena_match": "exact",
+   "artificial_analysis": "gemini-3-5-flash-lite",
+   "artificial_analysis_match": "exact",
+   "note": ""
+  },
+  "gemini-3.1-flash-lite": {
+   "lmarena": "Gemini 3.1 Flash-Lite Preview",
+   "lmarena_match": "preview",
+   "artificial_analysis": "gemini-3-1-flash-lite-preview",
+   "artificial_analysis_match": "preview",
+   "note": "both sources rated the preview build"
+  },
+  "gemini-3.1-pro-preview": {
+   "lmarena": "Gemini 3.1 Pro Preview",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "deepseek-v4-pro": {
+   "lmarena": "DeepSeek-V4-Pro",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": "API serves DeepSeek-V4-Pro-0813; LMArena's default entry"
+  },
+  "deepseek-flash": {
+   "lmarena": null,
+   "lmarena_match": null,
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": "API serves DeepSeek-V4.1-Flash-1017; LMArena only rates the 20260910 build"
+  },
+  "qwen4-max": {
+   "lmarena": null,
+   "lmarena_match": null,
+   "artificial_analysis": "qwen4-max",
+   "artificial_analysis_match": "exact",
+   "note": ""
+  },
+  "qwen3.8-max": {
+   "lmarena": "Qwen3.8-Max",
+   "lmarena_match": "exact",
+   "artificial_analysis": "qwen3-8-max",
+   "artificial_analysis_match": "variant",
+   "note": "AA rates the 0902 snapshot"
+  },
+  "qwen3.7-plus": {
+   "lmarena": "Qwen3.7-Plus",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "kimi-k3.1-pro": {
+   "lmarena": "Kimi K3.1 Pro (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "kimi-k3-1-pro",
+   "artificial_analysis_match": "exact",
+   "note": ""
+  },
+  "kimi-k3": {
+   "lmarena": "Kimi K3 (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "kimi-k3-low",
+   "artificial_analysis_match": "variant",
+   "note": "AA only scores the Low effort setting"
+  },
+  "glm-5.4": {
+   "lmarena": null,
+   "lmarena_match": null,
+   "artificial_analysis": "glm-5-4",
+   "artificial_analysis_match": "variant",
+   "note": "AA Max effort"
+  },
+  "glm-5.3": {
+   "lmarena": "GLM-5.3 (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "glm-5-3",
+   "artificial_analysis_match": "variant",
+   "note": ""
+  },
+  "glm-5.2": {
+   "lmarena": "GLM-5.2 (Max)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "MiniMax-M4": {
+   "lmarena": null,
+   "lmarena_match": null,
+   "artificial_analysis": "minimax-m4",
+   "artificial_analysis_match": "variant",
+   "note": "AA Max effort"
+  },
+  "MiniMax-M3.1-Flash": {
+   "lmarena": null,
+   "lmarena_match": null,
+   "artificial_analysis": "minimax-m3-1-flash",
+   "artificial_analysis_match": "exact",
+   "note": ""
+  },
+  "grok-4.7": {
+   "lmarena": "Grok 4.7 (xHigh)",
+   "lmarena_match": "variant",
+   "artificial_analysis": "grok-4-7",
+   "artificial_analysis_match": "variant",
+   "note": ""
+  },
+  "grok-4.3": {
+   "lmarena": "Grok 4.3",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": ""
+  },
+  "grok-4.20-0309-reasoning": {
+   "lmarena": "Grok 4.20 Beta (Reasoning, 0309)",
+   "lmarena_match": "exact",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": "the catalog lists grok-4.20-beta-0309-reasoning as an alias"
+  },
+  "mistral-large-4": {
+   "lmarena": "Mistral Large 4",
+   "lmarena_match": "exact",
+   "artificial_analysis": "mistral-large-4",
+   "artificial_analysis_match": "variant",
+   "note": ""
+  },
+  "mistral-medium-3.5": {
+   "lmarena": "Mistral Medium 3.5",
+   "lmarena_match": "exact",
+   "artificial_analysis": "mistral-medium-3-5",
+   "artificial_analysis_match": "exact",
+   "note": ""
+  },
+  "mistral-small-4": {
+   "lmarena": null,
+   "lmarena_match": null,
+   "artificial_analysis": "mistral-small-4",
+   "artificial_analysis_match": "variant",
+   "note": "AA rates the reasoning mode"
+  },
+  "magistral-medium": {
+   "lmarena": "Magistral Medium (2506)",
+   "lmarena_match": "variant",
+   "artificial_analysis": null,
+   "artificial_analysis_match": null,
+   "note": "the catalog does not say which snapshot the API serves"
+  }
+ },
+ "routerbench": {
+  "lmarena_publish": "2026-10-15",
+  "models": {
+   "gpt-4-1106-preview": "gpt-4-1106-preview",
+   "gpt-3.5-turbo-1106": "gpt-3.5-turbo-1106",
+   "meta/llama-2-70b-chat": "llama-2-70b-chat",
+   "mistralai/mixtral-8x7b-chat": "mixtral-8x7b-instruct-v0.1",
+   "mistralai/mistral-7b-chat": "mistral-7b-instruct",
+   "meta/code-llama-instruct-34b-chat": "codellama-34b-instruct",
+   "zero-one-ai/Yi-34B-Chat": "yi-34b-chat",
+   "WizardLM/WizardLM-13B-V1.2": "wizardlm-13b",
+   "claude-instant-v1": null,
+   "claude-v1": null,
+   "claude-v2": null
+  },
+  "note": "mistral-7b-chat in RouterBench does not say which Instruct version; the v0.1 entry (mistral-7b-instruct) is used. LMArena has no Claude 1, 2 or Instant entries."
+ }
+}

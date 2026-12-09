@@ -1,0 +1,54 @@
+model_id,tier,basis
+gpt-6.2-astra,strong,OpenAI: 'Our most capable model for your hardest projects'
+gpt-6-astra,strong,OpenAI Astra family (6.2 Astra page: most capable)
+gpt-5.6-sol,strong,OpenAI: 'GPT-5.6 flagship model for complex professional work'
+gpt-5.5,strong,"OpenAI flagship of the GPT-5.5 generation (single model, no mini/nano split)"
+gpt-5.4,strong,OpenAI flagship of GPT-5.4 (mini and nano are the smaller ones)
+gpt-5,strong,OpenAI flagship of GPT-5 (mini and nano are the smaller ones)
+claude-fable-5-2,strong,Anthropic Fable: above Opus in Anthropic's lineup
+claude-opus-5-5,strong,Anthropic Opus: the most capable of Opus/Sonnet/Haiku
+claude-opus-5,strong,Anthropic Opus family
+claude-opus-4-5-20251101,strong,Anthropic Opus family
+gemini-4-carbon,strong,Google: 'our most capable reasoning model'
+gemini-4-neon,strong,Google: 'frontier-level intelligence'
+gemini-4-argon,strong,Google: 'a deprecated Gemini 4 frontier reasoning model'
+gemini-3.1-pro-preview,strong,Google Pro family (above Flash and Flash-Lite)
+deepseek-v4-pro,strong,DeepSeek Pro (Flash is the light one)
+qwen4-max,strong,Alibaba Max family (above Plus and Flash)
+qwen3.8-max,strong,Alibaba Max family
+kimi-k3.1-pro,strong,Moonshot K3.1 Pro: top of the K3 line
+kimi-k3,strong,Moonshot flagship K3
+glm-5.4,strong,Z.AI flagship GLM
+glm-5.3,strong,Z.AI flagship GLM (earlier)
+glm-5.2,strong,Z.AI flagship GLM (earlier)
+MiniMax-M4,strong,MiniMax flagship (M3.1-Flash is the light one)
+grok-4.7,strong,xAI newest flagship Grok
+mistral-large-4,strong,Mistral Large: top of Small/Medium/Large
+gpt-6.2-sol,balanced,OpenAI: 'Price-performance balance'
+gpt-6.1-sol,balanced,OpenAI Sol family (6.2 Sol: price-performance balance)
+gpt-6-sol,balanced,OpenAI Sol family
+gpt-6.1-terra,balanced,"OpenAI: 'A fast, efficient model' (between Sol and Luna)"
+gpt-5.6-terra,balanced,OpenAI: 'balances intelligence and cost'
+claude-sonnet-5-5,balanced,Anthropic Sonnet: middle of Opus/Sonnet/Haiku
+claude-sonnet-5,balanced,Anthropic Sonnet family
+gemini-4-hydrogen,balanced,Google: 'speed and efficiency for everyday coding'
+gemini-3.8-flash,balanced,Google: 'our most intelligent Flash model' (Flash: middle tier)
+gemini-3.6-flash,balanced,Google Flash family
+qwen3.7-plus,balanced,Alibaba Plus: between Max and Flash
+grok-4.3,balanced,xAI earlier Grok generation
+grok-4.20-0309-reasoning,balanced,xAI earlier Grok generation
+mistral-medium-3.5,balanced,Mistral Medium: middle of Small/Medium/Large
+magistral-medium,balanced,"Mistral reasoning model, Medium size"
+gpt-5.4-mini,balanced,OpenAI mini: middle of full/mini/nano
+gpt-5-mini,balanced,OpenAI mini
+gpt-6-luna,light,"OpenAI: 'Our most efficient model for focused, high-volume tasks'"
+gpt-5.6-luna,light,OpenAI Luna family
+gpt-5.4-nano,light,OpenAI nano: smallest
+gpt-5-nano,light,OpenAI nano
+claude-haiku-5-5,light,Anthropic Haiku: smallest of the three
+claude-haiku-4-5-20251001,light,Anthropic Haiku
+gemini-3.5-flash-lite,light,"Google: 'low-latency, cost-effective'"
+gemini-3.1-flash-lite,light,"Google: 'optimized for high-frequency, lightweight tasks'"
+deepseek-flash,light,DeepSeek Flash (Pro is the strong one)
+MiniMax-M3.1-Flash,light,MiniMax Flash
+mistral-small-4,light,Mistral Small

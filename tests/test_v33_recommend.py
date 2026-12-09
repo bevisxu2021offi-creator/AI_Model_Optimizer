@@ -16,6 +16,7 @@ def registry():
 
 def recommend(tmp_path, task=W1_TASK, **options):
     from src.quick_recommend import recommendation
+    options.setdefault("prior_source", "price")  # the v3.3 behaviour these tests pin down; v3.4: test_v34_prior.py
     return recommendation(tmp_path / "fresh.sqlite", task, **options)
 
 
