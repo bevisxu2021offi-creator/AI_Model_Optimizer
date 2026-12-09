@@ -1,0 +1,21 @@
+id,language,task,acceptable_tiers,reason
+h01,zh,证明：任意有限群中，元素的阶整除群的阶,strong|balanced,拉格朗日定理的推论，需要规范证明
+h02,en,Prove that the square root of 2 is irrational.,balanced|strong|light,a classic short proof that small models also know
+h03,zh,我的 Go 服务在高并发下偶发数据竞争，怎么定位和修复？,strong,并发数据竞争的排查需要强推理
+h04,en,"Design the sharding and replication scheme for a globally distributed key-value store with strong consistency, and justify the trade-offs.",strong,distributed-systems design with consistency trade-offs
+h05,zh,帮我把这段英文邮件改得更礼貌,light|balanced,短邮件润色
+h06,en,Make this message sound more friendly: Send me the report today.,light,one-line rewrite
+h07,zh,把“谢谢您的耐心等待”翻译成英文,light,一句话翻译
+h08,en,What year did the Berlin Wall fall?,light,a single fact
+h09,zh,珠穆朗玛峰有多高？,light,单一事实
+h10,en,What is 15 times 24?,light,arithmetic
+h11,zh,一件衣服原价 200 元，打八折后再减 20 元，最后多少钱？,light,简单计算
+h12,en,Write a Python function that checks whether a string is a palindrome.,light|balanced,a basic function
+h13,zh,用 SQL 查出每个部门工资最高的员工,light|balanced,常见 SQL 写法
+h14,en,Find and fix the race condition in this multithreaded C++ producer-consumer code.,strong,concurrency bug
+h15,zh,分析一下这家公司三年财报里现金流和利润背离的原因,balanced|strong,需要财务分析判断
+h16,en,Write a limerick about a cat who loves coffee.,light,a very short creative task
+h17,zh,给我讲讲黑洞是怎么形成的，要通俗,light|balanced,科普解释
+h18,en,"Explain the difference between TCP and UDP, with examples.",light|balanced,standard explanation
+h19,zh,求极限：当 x 趋于 0 时，(sin x - x) / x^3 的值，并给出推导,balanced|strong,需要泰勒展开的推导
+h20,en,Draft a polite reminder email to a client about an overdue invoice.,light|balanced,routine business email

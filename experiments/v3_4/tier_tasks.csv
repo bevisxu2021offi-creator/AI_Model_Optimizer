@@ -1,11 +1,11 @@
 id,language,task,acceptable_tiers,reason
 t01,zh,帮我调试一个 Python 多线程死锁问题,strong,并发死锁要推理锁的获取顺序和时序，弱模型容易给出表面建议
 t02,zh,证明闭区间上连续函数一致连续,strong,需要严谨的分析学证明（Heine–Cantor 定理）
-t03,en,Prove that there are infinitely many primes congruent to 3 mod 4.,strong,a correct number-theory proof with a non-obvious construction
-t04,en,"Design a distributed consensus protocol and prove its safety under network partitions.",strong,research-level systems design with a safety argument
+t03,en,Prove that there are infinitely many primes congruent to 3 mod 4.,strong|balanced,a textbook proof (Euclid-style); mid-tier models usually get it right
+t04,en,Design a distributed consensus protocol and prove its safety under network partitions.,strong,research-level systems design with a safety argument
 t05,zh,设计一个支持百万并发连接的消息推送系统架构，说明各组件的取舍,strong|balanced,系统设计；中档模型通常也能给出可用方案
 t06,en,Refactor this 300-line legacy Java class into smaller classes and explain the design patterns you use.,strong|balanced,a sizeable refactor; mid-tier models handle it with some care
-t07,en,Find the bug: my recursive Fibonacci with memoization returns wrong values for n > 30 in JavaScript.,balanced|strong,a focused debugging question
+t07,en,Find the bug: my recursive Fibonacci with memoization returns wrong values for n > 30 in JavaScript.,light|balanced,a focused bug in a short function; a strong model is more than needed
 t08,zh,一个袋子里有 3 个红球 5 个白球，不放回取两次，求两次都是红球的概率,light|balanced,基础概率题
 t09,en,"What is 17% of 2,340?",light,simple arithmetic
 t10,zh,把这句话翻译成英文：今天的会议推迟到下周三下午三点。,light,一句话翻译
@@ -23,7 +23,7 @@ t21,en,"Compare the economic causes of the 2008 financial crisis and the 1929 cr
 t22,zh,分析一下欧盟人工智能法案对中小企业的影响,balanced|strong,政策分析
 t23,en,Write a SQL query that returns the top 3 customers by revenue per region.,light|balanced,a standard SQL pattern
 t24,zh,用 Python 写一个函数，按月份汇总销售额,light|balanced,常见数据处理代码
-t25,en,"Implement a lock-free concurrent queue in C++ and explain the memory ordering.",strong,expert concurrency code
+t25,en,Implement a lock-free concurrent queue in C++ and explain the memory ordering.,strong,expert concurrency code
 t26,zh,给我的 React 项目写一个带防抖的搜索框组件,balanced|light,常见前端组件
 t27,en,Solve the integral of x^2 * e^x dx and show the steps.,light|balanced,a textbook integration by parts
 t28,zh,一个数列满足 a(n+1)=a(n)^2-2，a(1)=3，求通项公式并证明,strong|balanced,需要找到代换技巧并证明
