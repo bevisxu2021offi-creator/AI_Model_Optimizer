@@ -94,7 +94,7 @@ Artificial Analysis 的使用条款禁止抓取网页，数据只从接口取，
 ## 阶段 4：让任务难度进入排序（run 3–6 与留出集）
 
 **改了什么**
-- `task_analyzer.demand()` 把任务分成 high / normal / low。规则只用了 30 条训练任务和通用词汇；20 条留出任务（`tier_tasks_holdout.csv`）在写规则之前就已提交（a0a3e31）。
+- `task_analyzer.demand()` 把任务分成 high / normal / low。规则只用了 30 条训练任务和通用词汇；20 条留出任务（`tier_tasks_holdout.csv`）在写规则之前就已提交（3010c10；合并前为删除 Artificial Analysis 快照改写过历史，原哈希 a0a3e31，提交时间和留出文件都不变）。
 - 均衡模式里"效果"的权重随难度变化，默认效果下限也随之变化（用户自己设的下限不变）。
 - 分类器加了两条数学规则，"证明……"类题目不再被分到 code。
 - 阶段 4 中途又做了三处改动，每次都重跑并保留结果：
