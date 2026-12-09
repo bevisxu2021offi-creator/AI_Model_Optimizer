@@ -230,7 +230,9 @@ def run_server(demo, foreground=False, open_browser=True):
                 raise SystemExit(f"Port {port} is in use. Set ROUTER_PORT to a free port.")
         env = dict(os.environ, ROUTER_DEMO="1" if demo else os.environ.get("ROUTER_DEMO", "0"))
         command = [str(python), "-m", "streamlit", "run", str(ROOT / "app.py"), "--server.address", "127.0.0.1",
-                   "--server.port", str(port), "--server.headless", "true", "--browser.gatherUsageStats", "false"]
+                   "--server.port", str(port), "--server.headless", "true", "--browser.gatherUsageStats", "false",
+                   # No hot reload for users: the polling watcher's threads held up shutdown by 20 s or more.
+                   "--server.fileWatcherType", "none"]
         detach = ({"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | subprocess.DETACHED_PROCESS}
                   if WINDOWS else {"start_new_session": True})
         log = (runtime / "server.log").open("wb")

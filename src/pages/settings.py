@@ -9,6 +9,7 @@ from src.browser_pairing import clear_pairing
 from src.collectors import api_usage
 from src.collectors.__main__ import PARSERS, sync
 from src.collectors.base import database, files_for
+from src.config import ROOT
 from src.collectors.discover import discover, enable
 from src.collectors.exports import import_any
 from src.hosting import background_sync_supported, sync_instructions
@@ -170,7 +171,12 @@ def matching_model():
     """P6: the multilingual matching model: whether it is installed, where it downloads from, one-click install."""
     st.markdown(f"**{t('set.match.title')}**")
     state = embedding.status()
-    st.caption(t(f"set.match.{state}", folder=embedding_install.folder()))
+    folder = embedding_install.folder()
+    try:  # a path inside the project reads shorter and leaves the home folder out of screenshots
+        folder = folder.resolve().relative_to(ROOT)
+    except ValueError:
+        pass
+    st.caption(t(f"set.match.{state}", folder=folder))
     st.selectbox(t("set.match.source"), embedding_install.CHOICES, key="matching-source",
                  index=embedding_install.CHOICES.index(embedding_install.source()),
                  format_func=lambda name: t(f"set.match.src.{name}"), help=t("set.match.source.help"))
@@ -287,7 +293,9 @@ def catalog_version(ctx):
         counts = {key: len(report.get(key) or []) for key in
                   ("added", "price_up", "price_down", "deprecating", "retired", "removed", "conflicts", "needs_review")}
         with st.container(border=True, key="catalog-update"):
-            st.markdown(f"**{t('set.catver.waiting', n=report['changes'])}**")
+            # Aggregator conflicts and review items are things to look at, not updates: count only real changes.
+            real = sum(counts[key] for key in ("added", "price_up", "price_down", "deprecating", "retired", "removed"))
+            st.markdown(f"**{t('set.catver.waiting', n=real) if real else t('set.catver.nothing_new')}**")
             st.caption(t("set.catver.source", date=(report.get("fetched_at") or "")[:10]) + " · "
                        + " · ".join(t(f"set.catver.count.{key}", n=n) for key, n in counts.items() if n))
             with st.expander(t("set.catver.details")):

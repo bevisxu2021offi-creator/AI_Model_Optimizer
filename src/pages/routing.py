@@ -5,7 +5,7 @@ import pandas as pd
 import streamlit as st
 
 from src.collectors.base import database
-from src.config import DEFAULT_BUDGET, DEFAULT_QUALITY_FLOOR, DEMO_QUALITY_FLOOR, RESEARCH_V3_DIR
+from src.config import DEFAULT_QUALITY_FLOOR, DEMO_QUALITY_FLOOR, RESEARCH_V3_DIR
 from src.decision_constraints import eligible_history, latency_estimate, quotas, similar_tasks
 from src.decisions import save_recommendation
 from src.optimizer import solve_assignment
@@ -65,14 +65,16 @@ def render(ctx):
         st.info(t("route.catalog.info"))
         local_only = st.checkbox(t("route.local_only"))
         environments = st.multiselect(t("route.envs"), registry["environment"].unique(),
-                                      default=list(registry["environment"].unique()))
+                                      default=list(registry["environment"].unique()),
+                                      placeholder=t("set.plan.choose"))
         reasoning_required = st.checkbox(t("route.reasoning_required"))
         exact_effort = st.selectbox(t("route.effort"),
                                     ["Any", "none", "low", "medium", "high", "xhigh", "thinking", "non-thinking"],
                                     format_func=lambda value: t("route.any") if value == "Any" else value)
         deadline = st.number_input(t("route.deadline"), min_value=0.0, help=t("route.deadline.help"))
         with st.expander(t("route.quotas")):
-            quota_models = st.multiselect(t("route.quota_models"), registry.index)
+            quota_models = st.multiselect(t("route.quota_models"), registry.index,
+                                          placeholder=t("set.plan.choose"))
             quota_limits = {model: st.number_input(t("route.quota_one", model=model), min_value=0,
                                                   value=1, key=f"quota-{model}") for model in quota_models}
         if local_only:
@@ -150,9 +152,11 @@ def render(ctx):
                                             index=CATEGORIES.index(category), key=f"category-{i}-{category}")
             needs_tools[i] = set(right.multiselect(t("route.task_tools", i=i), ["web", "file editing"],
                                                  format_func=lambda tool: label("tool", tool),
-                                                 default=tools, key=f"tools-{i}-{tuple(tools)}"))
+                                                 default=tools, key=f"tools-{i}-{tuple(tools)}",
+                                                 placeholder=t("set.plan.choose")))
         left, middle, right = st.columns(3)
-        budget = left.number_input(t("route.budget"), min_value=0.0, value=DEFAULT_BUDGET, format="%.6f")
+        budget = left.number_input(t("route.budget"), min_value=0.0, value=None, format="%.6f",
+                                 placeholder=t("home.budget.empty"))
         threshold = middle.slider(t("route.threshold"), 0.0, 1.0, DEMO_QUALITY_FLOOR if demo else DEFAULT_QUALITY_FLOOR, 0.01)
         objective = right.selectbox(t("route.objective"), ["Minimize cost", "Maximize quality"], format_func=lambda o: label("obj", o))
         capacity = right.number_input(t("route.capacity"), min_value=1, value=len(tasks), key=f"cap-{len(tasks)}")
@@ -164,7 +168,8 @@ def render(ctx):
             & (not local_only)
             & (registry["reasoning"].notna() if reasoning_required else True)
         ].tolist()
-        unavailable = st.multiselect(t("route.exclude"), choices, key=f"excluded-{mode}")
+        unavailable = st.multiselect(t("route.exclude"), choices, key=f"excluded-{mode}",
+                                     placeholder=t("set.plan.choose"))
         enabled = [model for model in choices if model not in unavailable]
         robust = replay and not use_ml and st.checkbox(t("route.robust"))
         reserve, alpha, quality_bound = "None", 0.10, False
@@ -274,7 +279,7 @@ def render(ctx):
                         scores = lower if robust else quality
                         alternatives = pd.DataFrame({"Cost (USD)": costs.loc[1], t("route.score"): scores.loc[1]})
                         alternatives = alternatives[
-                            (alternatives["Cost (USD)"] <= budget)
+                            (alternatives["Cost (USD)"] <= (float("inf") if budget is None else budget))
                             & (alternatives[t("route.score")] >= threshold)
                         ].drop(index=result.assignments[1])
                         st.write(t("route.others"))

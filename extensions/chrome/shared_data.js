@@ -22,7 +22,7 @@ globalThis.optimizerSharedData = {
      "weight": 3
     },
     {
-     "pattern": "\\b(async|await|callbacks?|promises?|binary search|linked list|hash ?map|recursion|recursive|off-by-one|null pointer|frontend|front-end|backend|back-end|database|server|deploy\\w*|console|terminal|command line|cli|framework|library|package|variable|loop|array)\\b|\\b[a-z]+_[a-z_]+\\b",
+     "pattern": "\\b(async|await|callbacks?|promises?|binary search|linked list|hash ?map|recursion|recursive|off-by-one|null pointer|frontend|front-end|backend|back-end|database|server|deploy\\w*|console|terminal|command line|cli|framework|library|package|variable|loop|array|race conditions?|deadlocks?|mutex\\w*|thread pool|worker pool|multithread\\w*|lock-free|pull requests?|code review)\\b|\\b[a-z]+_[a-z_]+\\b",
      "weight": 2
     },
     {
@@ -44,7 +44,7 @@ globalThis.optimizerSharedData = {
      "weight": 2
     },
     {
-     "pattern": "正则|控制台|数据库|索引|服务器|部署|容器|镜像|构建失败|编译失败|依赖|命令行|终端|网页|页面|字段|变量|循环|数组",
+     "pattern": "正则|控制台|数据库|索引|服务器|部署|容器|镜像|构建失败|编译失败|依赖|命令行|终端|网页|页面|字段|变量|循环|数组|死锁|多线程|并发编程|无锁|线程池|竞态",
      "weight": 2
     }
    ],
@@ -109,7 +109,7 @@ globalThis.optimizerSharedData = {
      "weight": 1
     },
     {
-     "pattern": "\\b(poem|story|essay|slogan|caption|itinerary|birthday|names? for|suggest|recommend|casual|formal|polite(ly)?|reply|respond|brainstorm|ideas? for|plan a|trip|travel)\\b",
+     "pattern": "\\b(poems?|haikus?|limericks?|sonnets?|lyrics|story|essay|slogan|caption|itinerary|birthday|names? for|suggest|recommend|casual|formal|polite(ly)?|reply|respond|brainstorm|ideas? for|plan a|trip|travel)\\b",
      "weight": 2
     },
     {

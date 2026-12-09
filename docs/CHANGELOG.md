@@ -11,6 +11,7 @@ Details, evidence and limits: [V3_4_REPORT.md](V3_4_REPORT.md); sources: [DATA_S
 - Settings → Models I can use: subscriptions and API vendors (yes / no only, never a key).
 - Multilingual matching model installed up front, from Hugging Face, ModelScope or hf-mirror (pinned SHA-256), or offline from a bundle.
 - Alternative cards show quality and cost on two lines; no default $0.01 per-task cap; footer and sync text fixes.
+- Pre-merge regression (`QA/v3_4_regression.py`, screenshots in `QA/screenshots/v3_4/regression/`): Lab budget empty by default and Chinese multiselect placeholders; budget-limited picks say so; the catalog check no longer calls aggregator conflicts "updates"; Settings shows the matching model's folder relative to the project; a few generic task words (race condition, 无锁, 高可用, haiku, pull request; weather questions need the web); `run.py` starts Streamlit without the file watcher, which delayed shutdown by 20 s or more. Extension 0.5.2.
 
 ## V3.2 — cleanup, simpler interface, runs anywhere
 

@@ -215,11 +215,14 @@ def _rank(pool, priority, pace=None, weight=.75):
                                        r["cost"], -r["quality"]))
 
 
-def _reason(choice, pool, priority):
+def _reason(choice, pool, priority, budget=None, rows=()):
     """A code and values for the one-line reason under the model name."""
     best = max(pool, key=lambda r: (r["quality"], -r["cost"]))
     if priority == "Lowest Cost" or choice["cost"] == min(r["cost"] for r in pool) and choice is not best:
         return "cheapest", {"count": len(pool)}
+    if choice is best and budget is not None and any(r["quality"] > best["quality"] for r in rows):
+        # The best the budget allows is not the best there is: say so instead of calling it the strong tier.
+        return "best_in_budget", {"budget": budget}
     if choice is best:
         return ("best_rated" if choice["ratings"] or choice["public_samples"] else "best_prior"), {}
     return "balanced", {"other": best["label"], "share": choice["cost"] / best["cost"]}
@@ -324,7 +327,7 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
                 lambda q: weight * q + (1 - weight) * (1 - costs / top) - penalty * costs)
             _since_explore(db, advance=exploring)
         choice = ranked[index]
-    reason, values = _reason(choice, pool, priority)
+    reason, values = _reason(choice, pool, priority, budget, rows)
     mean, slope, sd, correlation, models = price_fit()[category]
     return {**base, "recommendation": choice, "relaxed": relaxed, "reason_code": None, "exploring": exploring,
             "reason": reason, "reason_values": values,

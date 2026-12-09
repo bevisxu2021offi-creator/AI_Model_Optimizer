@@ -13,7 +13,10 @@ def analyze(task):
     category = next((name for name, pattern in rules.items()
                      if re.search(pattern, task, re.IGNORECASE)), "general")
     tools = []
-    if re.search(r"browse|search the web|search online|current price|live data|联网", task, re.I):
+    if re.search((r"browse|search the web|search online|current price|live data|联网|最新(消息|新闻)|今天的新闻|实时"
+                  r"|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)"
+                  r"|\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather"
+                  r"|\b(latest|today's) news\b|stock price"), task, re.I):
         tools.append("web")
     if re.search(r"(edit|modify|create|generate).*\b(pdf|pptx|spreadsheet|docx|file)\b|编辑文件", task, re.I):
         tools.append("file editing")
@@ -32,8 +35,8 @@ def difficulty(task):
 # are used once, to check them. "high": proofs, concurrency, distributed or architecture design.
 # "low": short translations, short rewrites, short factual questions, plain arithmetic, very short verse.
 HIGH_DEMAND = re.compile(
-    r"证明|求证|\b(prove|proof)\b|死锁|多线程|并发|lock-free|memory ordering|\b(deadlock|concurren\w+|multithread\w*)\b"
-    r"|分布式|一致性协议|\b(distributed|consensus)\b|架构|system design|\barchitecture\b", re.I)
+    r"证明|求证|\b(prove|proof)\b|死锁|多线程|并发|无锁|竞态|lock-free|memory ordering|\b(deadlock|concurren\w+|multithread\w*|race conditions?)\b"
+    r"|分布式|一致性协议|高可用|高并发|\b(distributed|consensus|high[- ]availability)\b|架构|系统设计|system design|\barchitecture\b", re.I)
 SHORT_REWRITE = re.compile(r"翻译|translate|润色|改写|改得|礼貌|\b(rewrite|rephrase|proofread|polite\w*|friendl\w+)\b", re.I)
 RICH_REWRITE = re.compile(r"营销|语气|文学|\b(marketing|literary|tone of voice)\b", re.I)
 SHORT_VERSE = re.compile(r"俳句|短诗|\b(haiku|limerick)\b", re.I)

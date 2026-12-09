@@ -1,0 +1,48 @@
+{
+ "notes": [],
+ "facts": {
+  "recommend": {
+   "example-写邮件": "Gemini 3.6 Flash",
+   "example-改代码": "Gemini 4 Hydrogen",
+   "example-讲数学题": "Claude Haiku 5.5",
+   "example-总结长文": "Gemini 3.6 Flash",
+   "empty": "on\n\n效果：略好\n\n花费：4.0 倍\n\n选它\n\nGemini 4 Hydrogen\n\n效果：相近\n\n花费：2.0 倍\n\n选它\n\nGemini 3.8 Flash\n\n效果：相近\n\n花费：1.0 倍\n\n选它\n\nkeyboard_arrow_right\n\n为什么这样推荐\n\n想让推荐越来越准？连接浏览器后，我们会记录你实际用了哪个模型（只记录元数据）。\n\n连接浏览器\n\n关闭\n\n实验室\n\n隐私说明\n\n启动离线 Demo\n\n版本 v3.4\n\n效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）、Artificial Analysis（artificialanalysis.ai）。",
+   "long_len": 6018,
+   "long": "推荐使用\n\nGemini 3.6 Flash\n\n效果和花费比较平衡：花费约为 Gemini 4 Carbon 的 19%。\n\n把握：中\n预计花费：约 $0.0055 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和总评分（2026-11-22）。",
+   "priority-均衡": "推荐使用\n\nGemini 4 Hydrogen\n\n效果和花费比较平衡：花费约为 Gemini 4 Carbon 的 38%。\n\n把握：低\n预计花费：约 $0.0038 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和编程类评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。两个来源对它的排名差得比较多，误差范围更宽，所以把握低。",
+   "priority-效果优先": "推荐使用\n\nGemini 4 Carbon\n\n它属于目录里效果较好的一档，适合要求高的任务。\n\n把握：中\n预计花费：约 $0.0101 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和编程类评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。",
+   "priority-省钱优先": "推荐使用\n\nQwen 3.7 Plus\n\n在能做这件事的 23 个模型里，它花费最少。\n\n把握：中\n预计花费：约 $0.0008 / 次\n来自 Alibaba Cloud\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和编程类评分（2026-11-22）。",
+   "more_options": "keyboard_arrow_down\n\n更多选项（预算、效果下限）\n\n每次最多花多少（美元，可不填）\n\n效果至少达到\n\n0.55\n\n0.00\n\n1.00\n\n需要设置推理模式、额度或一次比较多个任务？去「实验室」。",
+   "more_options_inputs": 1,
+   "budget-0.001": "推荐使用\n\nQwen 3.7 Plus\n\n在每次 $0.001 的预算内，它的效果最好；不限预算时有效果更好的模型。\n\n把握：中\n预计花费：约 $0.0008 / 次\n来自 Alibaba Cloud\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 中文提问评分和数学类评分（2026-11-22）。",
+   "choose": [
+    "Gemini 3.6 Flash",
+    "Gemini 4 Hydrogen"
+   ],
+   "why": "keyboard_arrow_down\n\n为什么这样推荐\n\n任务类型\n\n比较了目录里能做这件事的 47 个模型。\n初始估计：LMArena 编程类评分（2026-11-22）、Artificial Analysis 综合指数（2026-12-09）。分数在今天的目录里排名次，再换算到 RouterBench 的得分范围。在 RouterBench 能对上的 8 个模型上，这样估计和按价格估计的误差相当，排序更准（实验见 experiments/v3_4/）。\n和公开测试集里最像的题目相似度 0.61（本机多语言模型计算，提问不离开本机）。\n你对这个模型在这类任务上的评价：0 次。每评价一次，估计就会更新。\n这个估计的误差范围是 ±20%。范围来自留出验证（conformal）：把每个参考模型轮流拿出来，用其余模型预测它，在 90% 的情况下误差不超过这个数；每多一次评价，范围就缩小一些。不超过 ±10% 为把握高，不超过 ±20% 为中；只按价格估计时一律为低，公开评测的估计还会因为缺少直接指标等原因降档。\n没有设每次花费上限，只显示预计花费。可以在「设置」里填月预算，或在「更多选项」里填每次上限。\n效果默认至少 55%，可在「更多选项」里改。\n花费按提问长度和 500 个输出 token 估算。\n实测记录还不够（至少要 9 条），预算按估算值检查，没有预留。\n价格来自 https://aistudio.google.com/docs/pricing.md（核对于 2026-12-09）。",
+   "category-math": "推荐使用\n\nGemini 3.6 Flash\n\n效果和花费比较平衡：花费约为 Gemini 4 Neon 的 25%。\n\n把握：中\n预计花费：约 $0.0019 / 次\n来自 Google\n\n还没有你对它的评价，初始估计来自公开评测：LMArena 数学类评分（2026-11-22）。",
+   "copy_button": 0,
+   "hint_goes_to": "http://127.0.0.1:60478/settings",
+   "next_visit": "AI Optimizer\n\n上次用 Gemini 3.6 Flash 处理「数学」任务，效果怎么样？\n\n好\n\n一般\n\n不好\n\n没用\n\n帮你挑一个合适又不浪费的 AI 模型\n\n描述要做的事，我们推荐今天能用的模型，并说明理由。\n\n你想让 AI 帮你做什么？\n\n0/6000\n\n试试\n\n写邮件\n\n改代码\n\n讲数学题\n\n总结长文\n\n更看重\n\n均衡\n\n效果优先\n\n省钱优先\n\n推荐模型\n\nkeyboard_arrow_right\n\n更多选项（预算、效果下限）\n\n实验室\n\n隐私说明\n\n启动离线 Demo\n\n版本 v3.4\n\n效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）、Artificial Analysis（artificialanalysis.ai）。"
+  },
+  "settings": {
+   "groups": [
+    "连接我的浏览器（推荐）",
+    "我的方案与预算",
+    "连接其他来源（可选）",
+    "模型与价格",
+    "数据与隐私"
+   ],
+   "plan_saved": "我的方案与预算\n\n我能用的模型\n\n我有的订阅\n\nClaude Pro\n\n我有 API key 的厂商\n\nDeepSeek\n\n你怎么为 AI 付费？\n\n按量付费 API\n\n订阅\n\n两者都有\n\n本月预算（美元，0 表示不设）\n\n偶尔尝试新模型（实验）\n\n保存方案\n\n已保存。",
+   "models_group": "模型与价格\n\n模型目录：官方页面 2026-12-09 读取，51 个模型已核实。\n\n回滚到上一个目录版本\n\n每周自动检查官方价格页\n\n立即检查官方价格页\n\n效果评估数据\n\nLMArena 排行榜 2026-11-22 发布；Artificial Analysis 数据 2026-12-09 获取。推荐的初始估计来自这两份公开评测。\n\nArtificial Analysis API key（可选）\n\nvisibility\n\n存进钥匙串\n\nkeyboard_arrow_right\n\n录入公开评测结果\n\nkeyboard_arrow_right\n\n参考：RouterBench（2023–24）各类任务的表现\n\n中文匹配模型\n\n已装好，全程在本机运行：models/embeddings/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q\n\n下载来源\n\n没有网络时：把发布页的 embedding-model.zip 放到 models/ 文件夹，或运行 python run.py embeddings install --from 文件路径。",
+   "catalog_check_seconds": 24,
+   "catalog_check_result": "模型与价格\n\n模型目录：官方页面 2026-12-09 读取，51 个模型已核实。\n\n模型和价格没有变化，有几处需要你看一下\n\n官方页面读取于 2026-12-09 · 与聚合平台不一致 24 · 待人工核对 2\n\nkeyboard_arrow_right\n\n查看变化明细\n\n应用\n\n忽略这次更新\n\n回滚到上一个目录版本\n\n每周自动检查官方价格页\n\n立即检查官方价格页\n\n效果评估数据\n\nLMArena 排行榜 2026-11-22 发布；Artificial Analysis 数据 2026-12-09 获取。推荐的初始估计来自这两份公开评测。\n\nArtificial Analysis API key（可选）\n\nvisibility\n\n存进钥匙串\n\nkeyboard_arrow_right\n\n录入公开评测结果\n\nkeyboard_arrow_right\n\n参考：RouterBench（2023–24）各类任务的表现\n\n中文匹配模型\n\n已装好，全程在本机运行：models/embeddings/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q\n\n下载来源\n\n没有网络时：把发布页的 embedding-model.zip 放到 models/ 文件夹，或运行 python run.py embeddings install --from 文件路径。",
+   "matching": 1,
+   "after_plan": {
+    "帮我调试一个 Python 多线程死锁问题": "Claude Opus 5.5",
+    "帮我把这段英文邮件改得更礼貌": "Claude Haiku 5.5",
+    "总结一下这篇文章的三个要点": "DeepSeek V4 Pro"
+   }
+  }
+ }
+}
