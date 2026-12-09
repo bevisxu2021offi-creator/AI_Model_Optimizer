@@ -111,8 +111,8 @@ def test_models_and_prices_live_in_settings(app):
     at = run(app)
     at.switch_page(frame.FILES["Settings"])
     run(at)
-    headings = [s.value for s in at.subheader]
-    assert "Models and prices" in headings
+    headings = [m.value for m in at.markdown]
+    assert "#### Models and prices" in headings
     assert any(len(d.value) >= 8 for d in at.dataframe), "the catalog table is shown"
 
 

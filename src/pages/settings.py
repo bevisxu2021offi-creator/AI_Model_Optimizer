@@ -1,4 +1,4 @@
-"""Settings, grouped: Connect tools · Data management · Model catalog · Personalization · Danger zone."""
+"""Settings (spec 4.4): browser · plan and budget · other sources · models and prices · data and privacy."""
 from datetime import date
 from pathlib import Path
 
@@ -8,42 +8,175 @@ import streamlit as st
 from src.browser_pairing import clear_pairing
 from src.collectors.__main__ import PARSERS, sync
 from src.collectors.base import database, files_for
+from src.collectors.discover import discover, enable
+from src.collectors.exports import import_any
 from src.hosting import background_sync_supported
 from src.i18n import error, label, t
 from src.model_updates.catalog import check_all as check_catalog, schedule
+from src.plan import PLANS, get_plan, save_plan
 from src.privacy import delete_usage
-from src.product_ui import cached_bridge, connect_browser
+from src.product_ui import connect_browser
 from src.public_evidence import evaluation_guide, import_csv, save as save_public_evidence, template_csv
 from src.task_analyzer import CATEGORIES
 
 
+def _group(title, key):
+    box = st.container(border=True, key=key)
+    box.markdown(f"#### {title}")
+    return box
+
+
 def render(ctx, learning_preferences):
+    """Five groups in a fixed order (spec 4.4). Paths, cursors and ports live under Advanced."""
     db_path, usage, hosted = ctx.db_path, ctx.state.usage, ctx.hosted
-    if not hosted:  # browser pairing and server-side log paths only make sense on your own computer
-        with st.expander(t("set.connect"), expanded=True):
-            st.markdown(f"**{t('set.chrome')}**")
+    focus = st.session_state.pop("settings_focus", None)
+    if not hosted:  # browser pairing and local logs only make sense on your own computer
+        with _group(t("set.g.browser"), "set-browser"):
             connect_browser(db_path)
-            st.divider()
-            st.markdown(f"**{t('set.logs')}**")
-            local_logs(db_path)
-    with st.expander(t("set.data")):
-        data_management(db_path, usage)
-    with st.expander(t("set.catalog"), expanded=st.session_state.pop("open_catalog", False)):
-        model_catalog(ctx)
-    with st.expander(t("set.personal")):
-        st.caption(t("set.personal.caption"))
-        learning_preferences()
+            st.caption(t("set.chrome.install"))
+    with _group(t("set.g.plan"), "set-plan"):
+        plan_and_budget(db_path, ctx.state.registry)
     if not hosted:
-        st.markdown(f"#### {t('set.danger')}")
-        if st.checkbox(t("set.danger.confirm")):
-            if st.button(t("set.danger.delete"), type="primary"):
-                cached_bridge(db_path).stop()
-                clear_pairing(db_path)
-                with database(db_path) as db:
-                    db.execute("UPDATE data_sources SET enabled=0, last_sync=NULL, status=NULL")
-                    db.execute("DELETE FROM usage_events")
-                    db.execute("DELETE FROM browser_feedback")
-                st.rerun()
+        with _group(t("set.g.sources"), "set-sources"):
+            discovered(db_path)
+            st.divider()
+            official_exports(db_path)
+            st.divider()
+            st.markdown(f"**{t('set.api')}**")
+            st.caption(t("set.api.later"))
+            with st.expander(t("set.advanced.logs")):
+                local_logs(db_path)
+    with _group(t("set.g.models"), "set-models"):
+        models_and_prices(ctx)
+    with _group(t("set.g.data"), "set-data"):
+        st.caption(t("set.data.what"))
+        if not hosted:
+            st.caption(t("set.data.where", path=db_path))
+        if not usage.empty:
+            st.download_button(t("set.data.export"), usage.to_csv(index=False), "ai-usage.csv", "text/csv")
+        with st.expander(t("set.personal")):
+            st.caption(t("set.personal.caption"))
+            learning_preferences()
+        with st.expander(t("set.data.some")):
+            data_management(db_path, usage)
+        if not hosted:
+            st.button(t("set.delete.open"), on_click=_ask_delete, key="delete-open")
+            if st.session_state.get("delete_asked"):
+                delete_dialog(db_path)
+    if focus:
+        st.html(f"<script>setTimeout(() => document.querySelector('.st-key-set-{focus}')"
+                "?.scrollIntoView({block: 'start'}), 100)</script>", unsafe_allow_javascript=True)
+
+
+def plan_and_budget(db_path, registry):
+    current = get_plan(db_path)
+    st.radio(t("set.plan.kind"), PLANS, index=PLANS.index(current["plan"]), key="plan-kind", horizontal=True,
+             format_func=lambda value: t("set.plan." + value))
+    st.number_input(t("set.plan.budget"), min_value=0.0, step=5.0, format="%.2f", key="plan-budget",
+                    value=float(current["monthly_budget"] or 0), help=t("set.plan.budget.help"))
+    quotas = None
+    if st.session_state["plan-kind"] != "api":
+        st.caption(t("set.plan.quotas.caption"))
+        rows = pd.DataFrame(current["quotas"].get("rows", []), columns=["model", "messages", "hours"])
+        quotas = st.data_editor(rows, num_rows="dynamic", hide_index=True, key="plan-quotas", column_config={
+            "model": st.column_config.SelectboxColumn(t("col.model"), options=list(registry.display_name)),
+            "messages": st.column_config.NumberColumn(t("set.plan.messages"), min_value=1, step=1),
+            "hours": st.column_config.NumberColumn(t("set.plan.hours"), min_value=1, step=1)})
+    if st.button(t("set.plan.save")):
+        values = {"plan": st.session_state["plan-kind"],
+                  "monthly_budget": float(st.session_state["plan-budget"]) or None}
+        if quotas is not None:
+            values["quotas"] = {"rows": quotas.dropna().to_dict("records")}
+        save_plan(db_path, **values)
+        st.success(t("set.plan.saved"))
+
+
+def discovered(db_path):
+    """Claude Code, Codex and Gemini CLI found on this computer, each enabled (and synced) in one click."""
+    st.markdown(f"**{t('set.discover')}**")
+    with database(db_path) as db:
+        enabled = {row["source"] for row in db.execute("SELECT source FROM data_sources WHERE enabled=1")}
+    for item in discover():
+        name, info, action = st.columns([2, 4, 2], vertical_alignment="center")
+        name.write(item["source"])
+        info.caption(t("set.discover.found", n=item["files"], path=item["path"]) if item["exists"]
+                     else t("set.discover.missing", path=item["path"]))
+        on = item["source"] in enabled
+        if action.button(t("set.discover.on") if on else t("set.discover.enable"), key="discover-" + item["source"].lower().replace(" ", "-"),
+                         disabled=on or not item["exists"]):
+            with database(db_path) as db:
+                enable(db, item["source"], item["path"])
+            st.session_state.discover_result = (item["source"], sync(db_path).get(item["source"], 0))
+            st.rerun()
+    if "discover_result" in st.session_state:
+        source, count = st.session_state.pop("discover_result")
+        st.success(t("set.discover.synced", source=source, n=count))
+    if enabled and st.button(t("set.logs.sync"), key="sync-enabled"):
+        st.success(t("set.discover.synced_all", n=sum(sync(db_path).values())))
+    st.caption(t("set.logs.background") if background_sync_supported() else t("set.logs.no_background"))
+
+
+def official_exports(db_path):
+    st.markdown(f"**{t('set.exports')}**")
+    st.markdown(t("set.exports.steps"))
+    upload = st.file_uploader(t("set.exports.file"), type=["zip", "json"], key="export-file")
+    if st.button(t("set.exports.import"), disabled=upload is None, key="export-import"):
+        try:
+            with database(db_path) as db:
+                source, count = import_any(db, upload.getvalue(), upload.name)
+        except (ValueError, OSError) as problem:
+            st.error(error(problem))
+        else:
+            st.success(t("set.exports.done", n=count, source=source))
+
+
+def models_and_prices(ctx):
+    registry = ctx.state.registry
+    table = registry.reset_index()[["display_name", "provider", "input_usd_per_million", "output_usd_per_million",
+                                    "source", "checked_on"]]
+    st.dataframe(table, hide_index=True, column_config={
+        "display_name": t("col.model"), "provider": t("col.provider"),
+        "input_usd_per_million": st.column_config.NumberColumn(t("set.models.input"), format="$%.2f"),
+        "output_usd_per_million": st.column_config.NumberColumn(t("set.models.output"), format="$%.2f"),
+        "source": st.column_config.LinkColumn(t("set.models.source")), "checked_on": t("set.models.checked")})
+    with st.expander(t("set.models.more")):
+        model_catalog(ctx)
+    with st.expander(t("set.models.reference")):
+        st.caption(t("models.training"))
+        st.dataframe(ctx.state.stats.reset_index(), hide_index=True)
+
+
+def _ask_delete():
+    st.session_state.delete_asked = True
+
+
+def _forget_delete():
+    st.session_state.delete_asked = False
+
+
+def delete_dialog(db_path):
+    @st.dialog(t("set.delete.title"), on_dismiss=_forget_delete)
+    def dialog():
+        st.write(t("set.delete.body"))
+        word = st.text_input(t("set.delete.type", word=t("set.delete.word")), key="delete-word")
+        if st.button(t("set.delete.confirm"), type="primary", disabled=word.strip() != t("set.delete.word")):
+            delete_everything(db_path)
+            st.session_state.delete_asked = False
+            st.session_state.pop("delete-word", None)
+            st.rerun()
+    dialog()
+
+
+def delete_everything(db_path):
+    """Usage, ratings, recommendations, plan, pairing and preferences. Deleted usage is not imported again."""
+    clear_pairing(db_path)
+    with database(db_path) as db:
+        db.execute("UPDATE data_sources SET enabled=0, last_sync=NULL, status=NULL")
+        existing = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        for table in ("usage_events", "browser_feedback", "history", "recommendations", "tasks", "plan_settings",
+                      "ux_preferences", "pair_requests"):
+            if table in existing:
+                db.execute(f"DELETE FROM {table}")
 
 
 def local_logs(db_path):
@@ -100,7 +233,6 @@ def data_management(db_path, usage):
     if usage.empty:
         st.caption(t("set.data.empty"))
         return
-    st.download_button(t("set.data.export"), usage.to_csv(index=False), "ai-usage.csv", "text/csv")
     with st.form("delete-usage-slice"):
         selected_source = st.selectbox(t("set.data.source"), ["All", *sorted(usage.source.unique())],
                                        format_func=lambda value: t("set.data.all") if value == "All" else value)

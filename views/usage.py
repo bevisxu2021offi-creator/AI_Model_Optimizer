@@ -1,6 +1,8 @@
-"""Usage (V3.2 "My Usage")."""
-from src import frame
-from src.product_ui import usage_page
+"""Usage (spec 4.3)."""
+from types import SimpleNamespace
 
-value = frame.enter("My Usage")
-usage_page(value["state"].usage, hosted=value["hosted"])
+from src import frame
+from src.ui import usage
+
+value = frame.enter("My Usage", heading=False)
+usage.page(SimpleNamespace(db_path=value["db_path"], demo=value["demo"], hosted=value["hosted"], state=value["state"]))

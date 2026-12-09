@@ -1,0 +1,125 @@
+[
+ {
+  "id": "conv-1",
+  "title": "Email",
+  "create_time": 1796700000.0,
+  "update_time": 1796700100.0,
+  "mapping": {
+   "root": {
+    "id": "root",
+    "message": null,
+    "parent": null,
+    "children": [
+     "u1"
+    ]
+   },
+   "u1": {
+    "id": "u1",
+    "parent": "root",
+    "children": [
+     "a1"
+    ],
+    "message": {
+     "id": "u1",
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1796700000.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Write a polite email to my professor asking for a two-day extension."
+      ]
+     },
+     "metadata": {}
+    }
+   },
+   "a1": {
+    "id": "a1",
+    "parent": "u1",
+    "children": [
+     "u2"
+    ],
+    "message": {
+     "id": "a1",
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1796700010.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "Dear Professor, I am writing to ask whether I could have two more days for the assignment."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-5-4-mini"
+     }
+    }
+   },
+   "u2": {
+    "id": "u2",
+    "parent": "a1",
+    "children": [
+     "t1"
+    ],
+    "message": {
+     "id": "u2",
+     "author": {
+      "role": "user"
+     },
+     "create_time": 1796700050.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "写一个 Python 函数，按月份汇总销售额"
+      ]
+     },
+     "metadata": {}
+    }
+   },
+   "t1": {
+    "id": "t1",
+    "parent": "u2",
+    "children": [
+     "a2"
+    ],
+    "message": {
+     "id": "t1",
+     "author": {
+      "role": "tool"
+     },
+     "create_time": 1796700055.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "tool output"
+      ]
+     },
+     "metadata": {}
+    }
+   },
+   "a2": {
+    "id": "a2",
+    "parent": "t1",
+    "children": [],
+    "message": {
+     "id": "a2",
+     "author": {
+      "role": "assistant"
+     },
+     "create_time": 1796700060.0,
+     "content": {
+      "content_type": "text",
+      "parts": [
+       "def monthly_totals(rows):\n    ..."
+      ]
+     },
+     "metadata": {
+      "model_slug": "gpt-5-4"
+     }
+    }
+   }
+  }
+ }
+]

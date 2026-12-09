@@ -58,4 +58,5 @@ def demo_launch_supported(is_hosted):
 
 
 def background_sync_supported():
-    return sys.platform == "darwin"
+    """macOS launch agent, Windows Task Scheduler, Linux systemd timer or cron (python run.py sync enable)."""
+    return sys.platform in {"darwin", "win32"} or sys.platform.startswith("linux")

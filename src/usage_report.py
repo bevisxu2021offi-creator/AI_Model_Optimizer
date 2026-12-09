@@ -11,7 +11,7 @@ def window(usage, period, now=None):
         return usage.copy()
     current = datetime.now().astimezone() if now is None else pd.Timestamp(now).to_pydatetime()
     tomorrow = current.date() + timedelta(days=1)
-    day = tomorrow - timedelta(days=PERIODS[period])
+    day = current.date().replace(day=1) if period == "This month" else tomorrow - timedelta(days=PERIODS[period])
     if now is None or current.tzinfo is None:
         start = datetime.combine(day, time.min).astimezone()
         end = datetime.combine(tomorrow, time.min).astimezone()

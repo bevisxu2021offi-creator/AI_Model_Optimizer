@@ -272,10 +272,81 @@ def sync_job(python, root, database):
             "EnvironmentVariables": {"ROUTER_HISTORY_PATH": str(database)}}
 
 
+CRON_MARK = "# ai-optimizer-sync"
+SYSTEMD_UNIT = "ai-optimizer-sync"
+WINDOWS_TASK = "AI Optimizer sync"
+
+
+def sync_plan(platform, python, root, database, runtime, systemd=None, home=None):
+    """Files to write and commands to run for background sync on Windows (Task Scheduler) and Linux
+    (systemd user timer, or cron when there is no systemd). Every 5 minutes, like the macOS launch agent.
+    Built here and tested on macOS; not run on a real Windows or Linux machine (未验证)."""
+    home = Path(home) if home else Path.home()
+    if platform == "win32":
+        script = Path(runtime) / "sync.cmd"
+        text = (f'@echo off\r\ncd /d "{root}"\r\nset "ROUTER_HISTORY_PATH={database}"\r\n'
+                f'"{python}" -m src.collectors\r\n')
+        return {"files": [(script, text)], "cron": None,
+                "enable": [["schtasks", "/Create", "/SC", "MINUTE", "/MO", "5", "/TN", WINDOWS_TASK,
+                            "/TR", f'"{script}"', "/F"]],
+                "disable": [["schtasks", "/Delete", "/TN", WINDOWS_TASK, "/F"]]}
+    if not platform.startswith("linux"):
+        raise ValueError(platform)
+    if systemd is None:
+        systemd = shutil.which("systemctl") is not None
+    if not systemd:
+        return {"files": [], "enable": [], "disable": [],
+                "cron": f'*/5 * * * * cd "{root}" && ROUTER_HISTORY_PATH="{database}" "{python}" -m src.collectors '
+                        f"{CRON_MARK}"}
+    folder = home / ".config/systemd/user"
+    service = ("[Unit]\nDescription=AI Optimizer: sync enabled local sources\n\n[Service]\nType=oneshot\n"
+               f"WorkingDirectory={root}\nEnvironment=ROUTER_HISTORY_PATH={database}\n"
+               f"ExecStart={python} -m src.collectors\n")
+    timer = ("[Unit]\nDescription=Run AI Optimizer sync every 5 minutes\n\n[Timer]\nOnBootSec=1min\n"
+             "OnUnitActiveSec=5min\n\n[Install]\nWantedBy=timers.target\n")
+    return {"files": [(folder / f"{SYSTEMD_UNIT}.service", service), (folder / f"{SYSTEMD_UNIT}.timer", timer)],
+            "cron": None,
+            "enable": [["systemctl", "--user", "daemon-reload"],
+                       ["systemctl", "--user", "enable", "--now", f"{SYSTEMD_UNIT}.timer"]],
+            "disable": [["systemctl", "--user", "disable", "--now", f"{SYSTEMD_UNIT}.timer"]]}
+
+
+def with_cron_line(table, line):
+    """The crontab without our old line, plus line (None removes it)."""
+    kept = [row for row in table.splitlines() if CRON_MARK not in row]
+    return "\n".join(kept + ([line] if line else [])) + "\n" if kept or line else ""
+
+
+def _crontab(line):
+    current = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+    table = current.stdout if current.returncode == 0 else ""
+    subprocess.run(["crontab", "-"], input=with_cron_line(table, line), text=True, check=True)
+
+
 def sync(action):
-    if sys.platform != "darwin":
+    if sys.platform not in {"darwin", "win32"} and not sys.platform.startswith("linux"):
         if action == "enable":
-            raise SystemExit("Background sync is only available on macOS. Use Settings → Sync enabled sources instead.")
+            raise SystemExit("Background sync is not available on this system. Use Settings → Sync instead.")
+        return 0
+    if sys.platform != "darwin":
+        if action == "enable" and not venv_healthy():
+            raise SystemExit("Install first: python run.py install")
+        plan = sync_plan(sys.platform, venv_python(), ROOT, history_path().resolve(), ROOT / ".runtime")
+        if action == "enable":
+            for path, text in plan["files"]:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text)
+            for command in plan["enable"]:
+                subprocess.run(command, check=True, capture_output=True)
+            if plan["cron"]:
+                _crontab(plan["cron"])
+        else:
+            for command in plan["disable"]:
+                subprocess.run(command, capture_output=True)
+            for path, _ in plan["files"]:
+                path.unlink(missing_ok=True)
+            if plan["cron"] is not None or (sys.platform.startswith("linux") and shutil.which("crontab")):
+                _crontab(None)
         return 0
     uid = os.getuid()
     if action == "enable":

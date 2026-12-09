@@ -5,6 +5,7 @@ import subprocess
 import sys
 import time
 import urllib.request
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -45,14 +46,14 @@ class App:
         self.port = int(url.rsplit(":", 1)[1])
 
 
-@pytest.fixture
-def app(tmp_path):
+@contextmanager
+def running_app(tmp_path, **extra_env):
     """A fresh app: empty data folder, no language override (the browser's language decides)."""
     port = free_port()
     bridge, discoverable = bridge_port()
     data = tmp_path / "data"
     env = {**os.environ, "ROUTER_DATA_DIR": str(data), "ROUTER_BRIDGE_PORT": str(bridge),
-           "ROUTER_HISTORY_PATH": str(data / "personal_history.sqlite")}
+           "ROUTER_HISTORY_PATH": str(data / "personal_history.sqlite"), **extra_env}
     for name in ("ROUTER_LANG", "ROUTER_DEMO", "ROUTER_HOSTED"):
         env.pop(name, None)
     server = subprocess.Popen([sys.executable, "-m", "streamlit", "run", "app.py", "--server.headless", "true",
@@ -75,6 +76,12 @@ def app(tmp_path):
 
 
 @pytest.fixture
+def app(tmp_path):
+    with running_app(tmp_path) as started:
+        yield started
+
+
+@pytest.fixture
 def chromium():
     with sync_api.sync_playwright() as playwright:
         try:
@@ -85,3 +92,14 @@ def chromium():
             raise
         yield browser
         browser.close()
+
+
+@pytest.fixture
+def app_with_cli_logs(tmp_path):
+    """A fresh app whose home folder holds only the Gemini CLI log fixture, so discovery finds the fixture."""
+    import shutil
+
+    home = tmp_path / "home"
+    shutil.copytree(ROOT / "tests/fixtures/gemini_cli", home / ".gemini/tmp/project")
+    with running_app(tmp_path, HOME=str(home)) as started:
+        yield started
