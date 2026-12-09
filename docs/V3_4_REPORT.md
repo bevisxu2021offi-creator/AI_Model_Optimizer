@@ -194,7 +194,7 @@
 
 **局限。**
 
-- **离线包还没有发布。** 它应该作为发布页附件，是否发布由你决定。
+- **离线包放在发布页 v3.4.0**（https://github.com/bevisxu2021offi-creator/AI_Model_Optimizer/releases/tag/v3.4.0），文件 `embedding-model.zip`，SHA-256 `8df330d3561772377c247fe8596ed4cb8dcbedb14821635e476275ed49a367f2`，内含 Apache-2.0 全文（LICENSE.txt）和来源说明（NOTICE.txt）。
 - **主卡上很少出现这句提示。** 大多数模型的把握已经来自公开评测，所以匹配模型没装好时，主卡通常不会显示这句话，原因和按钮只在"为什么"里。
 
 ## 6. 备选卡没用（P7）
@@ -257,4 +257,4 @@
 - **e2e 用的浏览器不全是系统 Chrome。** 品牌版 Chrome 不能加载未打包的插件，所以插件相关的 e2e 自动改用 Playwright 自带的 Chromium，其余 e2e 用系统 Chrome。
 - **Artificial Analysis 快照已删除。** 再分发未核实，所以合并前从仓库删掉了，默认只用 LMArena。只用 LMArena 的重跑（run 7：训练 28/30，holdout_run7：留出 19/20）和带 Artificial Analysis 的 run 6 / holdout_run6 档次合理数相同，"低"把握变少（训练 3 条、留出 4 条；原来 10 条、13 条），因为没有第二个来源和它分歧。见 [DATA_SOURCES.md](DATA_SOURCES.md) 3.2。
 - **Windows 和 Linux 没有在真机上验证。**
-- **合并到 main 由你决定，本分支还没有推送。**
+- **2026-12-09 已合并到 main 并推送**；离线包随发布页 v3.4.0 发布。

@@ -43,6 +43,7 @@ def test_offline_install_from_a_bundle(fake, monkeypatch):
     result = files.install(bundle=_bundle(fake / "embedding-model.zip"))
     assert result == {"ok": True, "source": "bundle", "errors": {}} and files.installed()
     assert "Apache License" in (files.folder() / "NOTICE.txt").read_text()
+    assert "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION" in (files.folder() / "LICENSE.txt").read_text()
 
 
 def test_a_bundle_next_to_run_py_is_picked_up(fake, monkeypatch):

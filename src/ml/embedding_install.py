@@ -49,6 +49,7 @@ SOURCES = {
 CHOICES = ("auto", *SOURCES)
 ORDER = {"auto": ("huggingface", "modelscope", "hf-mirror")}
 BUNDLE = ROOT / "models/embedding-model.zip"
+LICENSE = ROOT / "data/licenses/Apache-2.0.txt"
 NOTICE = ("paraphrase-multilingual-MiniLM-L12-v2 (sentence-transformers), ONNX build by Qdrant\n"
           f"https://huggingface.co/{REPO} (revision {REVISION})\n"
           "Licensed under the Apache License, Version 2.0: https://www.apache.org/licenses/LICENSE-2.0\n"
@@ -130,6 +131,7 @@ def _place(files):
             shutil.copyfile(path, part)
         part.replace(target / name)
     (target / "NOTICE.txt").write_text(NOTICE)
+    shutil.copyfile(LICENSE, target / "LICENSE.txt")
 
 
 def _verified(path, name):
@@ -223,6 +225,7 @@ def pack(out=None):
         for name in FILES:
             bundle.write(folder() / name, name)
         bundle.writestr("NOTICE.txt", NOTICE)
+        bundle.write(LICENSE, "LICENSE.txt")  # Apache-2.0 4(a): recipients get a copy of the licence
     return out
 
 

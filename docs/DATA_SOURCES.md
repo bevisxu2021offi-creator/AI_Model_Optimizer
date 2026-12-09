@@ -124,7 +124,7 @@
 - **模型**：Qdrant/paraphrase-multilingual-MiniLM-L12-v2-onnx-Q
   - 这是 sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2 的 ONNX 量化版。
   - 版本固定在 `faf4aa4225822f3bc6376869cb1164e8e3feedd0`，5 个文件都按 SHA-256 固定。
-- **许可**：**Apache-2.0**，允许再分发，但要附许可声明。安装目录和离线包里都有 `NOTICE.txt`。
+- **许可**：**Apache-2.0**，允许再分发，但要附许可声明。安装目录和离线包里都有 `NOTICE.txt`（来源与版本）和 `LICENSE.txt`（Apache-2.0 全文，`data/licenses/Apache-2.0.txt`）。
 - **下载来源**：
   - Hugging Face，或 `HF_ENDPOINT` 指定的镜像。
   - ModelScope：同名仓库，2026-12-09 核对过，每个文件的 SHA-256 都和 Hugging Face 一致。
@@ -132,7 +132,7 @@
   - 任何来源的文件，SHA-256 对不上就不用。
 - **离线包**：
   - `python run.py embeddings pack` 生成 `embedding-model.zip`，约 250 MB。
-  - 适合作为发布页附件，不进仓库（`.gitignore` 已排除）。
+  - 作为发布页附件发布：https://github.com/bevisxu2021offi-creator/AI_Model_Optimizer/releases/tag/v3.4.0；不进仓库（`.gitignore` 已排除）。
 - **用途**：提问在本机转成向量，判断它和公开测试题、和你过去的提问像不像。提问原文不离开本机。
 
 ## 6. 不使用的来源
