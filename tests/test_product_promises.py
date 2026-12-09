@@ -1,0 +1,106 @@
+"""Product promises (D10). Each test is one sentence we tell users; if it fails, the product broke that promise.
+
+Promises that a later V3.6 stage delivers are marked xfail(strict=True): they must fail today, and the marker has to
+be removed in the commit that makes them true.
+"""
+from datetime import date
+
+import pytest
+
+from src.entry_recommend import recommend_entry
+from tests.v35_fixtures import access
+
+TODAY = date.today().isoformat()
+
+
+@pytest.fixture(autouse=True)
+def newest_catalog(tmp_path, monkeypatch):
+    """Promises hold for what a new user gets: the newest bundled catalog, not the 8-model list older tests pin."""
+    (tmp_path / "catalog").mkdir()
+    monkeypatch.setenv("ROUTER_CATALOG_DIR", str(tmp_path / "catalog"))
+
+
+def api_user(path, vendors, monthly=20.):
+    return access(path, allowed=vendors, allow_api=True, api_monthly=monthly, api_billed=0.,
+                  api_billed_on=TODAY, api_per_task=None)
+
+
+def test_a_simple_task_on_the_current_site_suggests_a_lighter_model(tmp_path):
+    """U10: on chatgpt.com with the strongest model open, a one-line translation points to a lighter model."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("chatgpt-plus",))
+    result = recommend_entry(path, "把“你好”翻译成英文", host="chatgpt.com", current_model="gpt-6.2-sol", api=False)
+    assert result["vs_current"] == "switch" and result["recommendation"]["model"] != "gpt-6.2-sol"
+
+
+def test_a_hard_task_keeps_the_tag_quiet_when_the_current_model_fits(tmp_path):
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("claude-pro",))
+    result = recommend_entry(path, "帮我调试一个 Python 多线程死锁问题", host="claude.ai", current_model="Opus",
+                             api=False)
+    assert result["vs_current"] == "same"
+
+
+def test_translating_a_sentence_about_today_does_not_need_the_web(tmp_path):
+    """U11: Claude and Gemini stay available for "translate: 今天天气很好"."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("claude-pro",), free=("google-ai-free",))
+    result = recommend_entry(path, "把这句话翻译成英文：今天天气很好", api=False)
+    assert result["tools"] == [] and result["recommendation"]["host"] == "claude.ai"
+
+
+def test_an_api_only_user_with_anthropic_or_deepseek_gets_a_text_recommendation(tmp_path):
+    """U13: plain text is priced from the catalog; it does not need verified attachment billing."""
+    path = tmp_path / "d.sqlite"
+    api_user(path, ("Anthropic", "DeepSeek"))
+    for task in ("帮我写一封请假邮件", "Explain recursion with a short Python example", "证明根号 2 是无理数"):
+        pick = recommend_entry(path, task)["recommendation"]
+        assert pick and pick["kind"] == "api" and pick["provider"] in {"Anthropic", "DeepSeek"}, task
+
+
+def test_an_attachment_without_verified_api_billing_is_excluded_with_a_reason(tmp_path):
+    path = tmp_path / "d.sqlite"
+    api_user(path, ("Anthropic",))
+    image = [dict(kind="image", size=120_000, width=800, height=600)]
+    result = recommend_entry(path, "这个报错是什么意思？", attachments=image)
+    assert result["recommendation"] is None and result["reason_code"] == "api_attachment_rules_unknown"
+
+
+def test_a_web_task_keeps_api_models_that_can_search_and_prices_the_search(tmp_path):
+    """U14: models whose catalog entry lists web search stay; the search fee is inside the cost range."""
+    path = tmp_path / "d.sqlite"
+    api_user(path, ("OpenAI",))
+    result = recommend_entry(path, "今天旧金山天气怎么样")
+    pick = result["recommendation"]
+    assert pick and pick["kind"] == "api"
+    search = pick["estimate"]["web_search"]
+    assert max(search["usd_per_call"]) > 0 and search["source"].startswith("https://")
+    assert pick["cost_upper"] >= search["fees"][1] > 0
+
+
+def test_a_short_textbook_proof_does_not_use_the_strongest_model(tmp_path):
+    """U15."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("claude-pro",))
+    assert recommend_entry(path, "证明根号 2 是无理数", api=False)["recommendation"]["family"] != "Opus"
+
+
+@pytest.mark.xfail(strict=True, reason="U1, stage 2: no settings yet")
+def test_a_new_user_gets_a_recommendation_without_settings(tmp_path):
+    result = recommend_entry(tmp_path / "d.sqlite", "帮我写一封请假邮件", api=False)
+    assert result["recommendation"] is not None
+
+
+@pytest.mark.xfail(strict=True, reason="U4, stage 2: regions other than the US")
+@pytest.mark.parametrize("region", ["other", "CN"])
+def test_every_region_gets_a_recommendation(tmp_path, region):
+    path = tmp_path / "d.sqlite"
+    access(path, free=("chatgpt-free", "google-ai-free"), region=region)
+    assert recommend_entry(path, "帮我写一封请假邮件", api=False)["recommendation"] is not None
+
+
+@pytest.mark.xfail(strict=True, reason="U5, stage 2: Kimi and Qwen web plans")
+def test_a_chosen_subscription_is_used(tmp_path):
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("kimi-pro",))
+    assert recommend_entry(path, "帮我写一封请假邮件", api=False)["recommendation"] is not None
