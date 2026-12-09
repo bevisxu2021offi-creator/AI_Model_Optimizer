@@ -22,9 +22,16 @@ def bridge_busy():
     return t("bridge.busy", port=BRIDGE_PORT, port_end=BRIDGE_PORT + 9)
 
 
-@st.cache_resource
 def cached_bridge(path):
+    return _cached_bridge(path, BrowserBridge.API)
+
+
+@st.cache_resource
+def _cached_bridge(path, api):
     return BrowserBridge(path)
+
+
+cached_bridge.clear = _cached_bridge.clear
 
 
 def connect_browser(path):

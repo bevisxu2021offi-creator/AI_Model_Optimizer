@@ -131,3 +131,15 @@ def test_start_replaces_an_older_install_holding_the_app_port(tmp_path, monkeypa
         assert not run.port_in_use(port)
     finally:
         process.kill()
+
+
+def test_a_bridge_cached_by_older_code_is_not_reused(tmp_path, monkeypatch):
+    """A long-running app whose code was updated underneath must not get the old cached bridge object back
+    (its start() may not accept today's arguments)."""
+    from src import browser_pairing, product_ui
+    product_ui.cached_bridge.clear()
+    first = product_ui.cached_bridge(tmp_path / "h.sqlite")
+    monkeypatch.setattr(browser_pairing.BrowserBridge, "API", browser_pairing.BrowserBridge.API + 1)
+    second = product_ui.cached_bridge(tmp_path / "h.sqlite")
+    assert second is not first
+    product_ui.cached_bridge.clear()

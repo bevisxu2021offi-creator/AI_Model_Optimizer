@@ -106,6 +106,10 @@ def pair_status(path, request_id, extension, now=None):
 class BrowserBridge:
     """The loopback bridge. It runs whenever the local app runs, paired or not, so the extension can ask."""
 
+    # Raise when start()/stop() change. It is part of the app's cache key, so an app that keeps running while
+    # its code is updated builds a new bridge instead of reusing one made by the old code.
+    API = 2
+
     def __init__(self, path):
         self.path = path
         self.server = None
