@@ -1,0 +1,148 @@
+{
+  "about": "Official pages the catalog is built from (spec 2.1). Prices, context lengths and retirement dates come only from these pages. robots.txt is checked before every fetch; render=true pages only show their tables after JavaScript runs, so they are opened in a headless browser.",
+  "user_agent": "AI-Optimizer-catalog-check/0.1 (local install; respects robots.txt)",
+  "vendors": {
+    "openai": {
+      "provider": "OpenAI",
+      "pages": {
+        "pricing": {"url": "https://developers.openai.com/api/docs/pricing.md"},
+        "deprecations": {"url": "https://developers.openai.com/api/docs/deprecations.md"}
+      },
+      "model_page": "https://developers.openai.com/api/docs/models/{id}.md",
+      "models": [
+        {"id": "gpt-6.2-astra", "name": "GPT-6.2 Astra"},
+        {"id": "gpt-6.2-sol", "name": "GPT-6.2 Sol"},
+        {"id": "gpt-6.1-sol", "name": "GPT-6.1 Sol"},
+        {"id": "gpt-6.1-terra", "name": "GPT-6.1 Terra"},
+        {"id": "gpt-6-astra", "name": "GPT-6 Astra"},
+        {"id": "gpt-6-sol", "name": "GPT-6 Sol"},
+        {"id": "gpt-6-luna", "name": "GPT-6 Luna"},
+        {"id": "gpt-5.6-sol", "name": "GPT-5.6 Sol"},
+        {"id": "gpt-5.6-terra", "name": "GPT-5.6 Terra"},
+        {"id": "gpt-5.6-luna", "name": "GPT-5.6 Luna"},
+        {"id": "gpt-5.5", "name": "GPT-5.5"},
+        {"id": "gpt-5.4", "name": "GPT-5.4"},
+        {"id": "gpt-5.4-mini", "name": "GPT-5.4 mini", "aliases": ["gpt-5.4-mini-2026-03-17"]},
+        {"id": "gpt-5.4-nano", "name": "GPT-5.4 nano"},
+        {"id": "gpt-5", "name": "GPT-5"},
+        {"id": "gpt-5-mini", "name": "GPT-5 mini"},
+        {"id": "gpt-5-nano", "name": "GPT-5 nano"}
+      ]
+    },
+    "anthropic": {
+      "provider": "Anthropic",
+      "pages": {
+        "pricing": {"url": "https://platform.claude.com/docs/en/about-claude/pricing.md"},
+        "models": {"url": "https://platform.claude.com/docs/en/about-claude/models/overview.md"},
+        "deprecations": {"url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md"},
+        "haiku-4-5": {"url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview.md"}
+      },
+      "models": [
+        {"id": "claude-fable-5-2", "name": "Claude Fable 5.2"},
+        {"id": "claude-opus-5-5", "name": "Claude Opus 5.5"},
+        {"id": "claude-sonnet-5-5", "name": "Claude Sonnet 5.5"},
+        {"id": "claude-haiku-5-5", "name": "Claude Haiku 5.5"},
+        {"id": "claude-opus-5", "name": "Claude Opus 5"},
+        {"id": "claude-sonnet-5", "name": "Claude Sonnet 5"},
+        {"id": "claude-opus-4-5-20251101", "name": "Claude Opus 4.5", "aliases": ["claude-opus-4-5"]},
+        {"id": "claude-haiku-4-5-20251001", "name": "Claude Haiku 4.5", "aliases": ["claude-haiku-4-5"]}
+      ]
+    },
+    "google": {
+      "provider": "Google",
+      "pages": {
+        "pricing": {"url": "https://aistudio.google.com/docs/pricing.md"},
+        "models": {"url": "https://aistudio.google.com/docs/models.md"},
+        "deprecations": {"url": "https://aistudio.google.com/docs/deprecations.md"}
+      },
+      "model_page": "https://aistudio.google.com/docs/models/{id}.md",
+      "models": [
+        {"id": "gemini-4-carbon", "name": "Gemini 4 Carbon"},
+        {"id": "gemini-4-neon", "name": "Gemini 4 Neon"},
+        {"id": "gemini-4-hydrogen", "name": "Gemini 4 Hydrogen"},
+        {"id": "gemini-4-argon", "name": "Gemini 4 Argon"},
+        {"id": "gemini-3.8-flash", "name": "Gemini 3.8 Flash"},
+        {"id": "gemini-3.6-flash", "name": "Gemini 3.6 Flash"},
+        {"id": "gemini-3.5-flash-lite", "name": "Gemini 3.5 Flash-Lite"},
+        {"id": "gemini-3.1-flash-lite", "name": "Gemini 3.1 Flash-Lite"},
+        {"id": "gemini-3.1-pro-preview", "name": "Gemini 3.1 Pro (preview)"}
+      ]
+    },
+    "deepseek": {
+      "provider": "DeepSeek",
+      "pages": {"pricing": {"url": "https://api-docs.deepseek.com/quick_start/pricing.md"}},
+      "models": [
+        {"id": "deepseek-v4-pro", "name": "DeepSeek V4 Pro"},
+        {"id": "deepseek-flash", "name": "DeepSeek Flash", "aliases": ["deepseek-v4-flash"]}
+      ]
+    },
+    "alibaba": {
+      "provider": "Alibaba Cloud",
+      "pages": {
+        "pricing": {"url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing.md"},
+        "models": {"url": "https://www.alibabacloud.com/help/en/model-studio/models.md"}
+      },
+      "models": [
+        {"id": "qwen4-max", "name": "Qwen4 Max"},
+        {"id": "qwen3.8-max", "name": "Qwen 3.8 Max"},
+        {"id": "qwen3.7-plus", "name": "Qwen 3.7 Plus", "aliases": ["qwen3.7-plus-2026-05-26"]}
+      ]
+    },
+    "moonshot": {
+      "provider": "Moonshot AI",
+      "pages": {
+        "pricing": {"url": "https://platform.kimi.ai/docs/pricing/chat", "render": true},
+        "models": {"url": "https://platform.kimi.ai/docs/models.md"}
+      },
+      "models": [
+        {"id": "kimi-k3.1-pro", "name": "Kimi K3.1 Pro"},
+        {"id": "kimi-k3", "name": "Kimi K3"}
+      ]
+    },
+    "zhipu": {
+      "provider": "Z.AI",
+      "pages": {"pricing": {"url": "https://docs.z.ai/guides/overview/pricing.md"}},
+      "model_page": "https://docs.z.ai/guides/llm/{page}.md",
+      "models": [
+        {"id": "glm-5.4", "name": "GLM-5.4", "label": "GLM-5.4"},
+        {"id": "glm-5.3", "name": "GLM-5.3", "label": "GLM-5.3"},
+        {"id": "glm-5.2", "name": "GLM-5.2", "label": "GLM-5.2"}
+      ]
+    },
+    "minimax": {
+      "provider": "MiniMax",
+      "pages": {
+        "pricing": {"url": "https://platform.minimax.io/docs/pricing/overview.md"},
+        "pricing_cn": {"url": "https://platform.minimaxi.com/docs/pricing/overview.md"},
+        "models": {"url": "https://platform.minimax.io/docs/guides/models-intro.md"}
+      },
+      "models": [
+        {"id": "MiniMax-M4", "name": "MiniMax M4"},
+        {"id": "MiniMax-M3.1-Flash", "name": "MiniMax M3.1 Flash"}
+      ]
+    },
+    "xai": {
+      "provider": "xAI",
+      "pages": {"pricing": {"url": "https://docs.grok.com/developers/models.md"}},
+      "model_page": "https://docs.grok.com/developers/models/{id}.md",
+      "models": [
+        {"id": "grok-4.7", "name": "Grok 4.7"},
+        {"id": "grok-4.3", "name": "Grok 4.3"},
+        {"id": "grok-4.20-0309-reasoning", "name": "Grok 4.20 (reasoning)"}
+      ]
+    },
+    "mistral": {
+      "provider": "Mistral",
+      "pages": {
+        "pricing": {"url": "https://docs.mistral.ai/inference/pricing", "render": true},
+        "pricing_site": {"url": "https://mistral.ai/pricing", "render": true}
+      },
+      "models": [
+        {"id": "mistral-large-4", "name": "Mistral Large 4", "label": "Mistral Large 4", "site_name": "Mistral Large"},
+        {"id": "mistral-medium-3.5", "name": "Mistral Medium 3.5", "label": "Mistral Medium 3.5"},
+        {"id": "mistral-small-4", "name": "Mistral Small 4", "label": "Mistral Small 4"},
+        {"id": "magistral-medium", "name": "Magistral Medium", "label": "Magistral Medium"}
+      ]
+    }
+  }
+}

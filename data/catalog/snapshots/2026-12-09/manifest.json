@@ -1,0 +1,378 @@
+{
+  "fetched_at": "2026-12-09T04:35:10+00:00",
+  "user_agent": "AI-Optimizer-catalog-check/0.1 (local install; respects robots.txt)",
+  "pages": {
+    "openai/pricing": {
+      "url": "https://developers.openai.com/api/docs/pricing.md",
+      "file": "openai/pricing.md",
+      "method": "http",
+      "sha256": "c78ae71a88b175dad7559ac2afe9a6eddf60f3ef320c51db43527d22303a6aca",
+      "bytes": 25604
+    },
+    "openai/deprecations": {
+      "url": "https://developers.openai.com/api/docs/deprecations.md",
+      "file": "openai/deprecations.md",
+      "method": "http",
+      "sha256": "aefad6149ce4cafcedbede5d016a48b8be7252cac5e9a44321a80390d19ceeed",
+      "bytes": 64811
+    },
+    "openai/model-gpt-6.2-astra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-astra.md",
+      "file": "openai/model-gpt-6.2-astra.md",
+      "method": "http",
+      "sha256": "f0f582c96eabcf9a61e25972ef45651ef16eb4b117902436f0ea49fc559fdf8b",
+      "bytes": 3694
+    },
+    "openai/model-gpt-6.2-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.2-sol.md",
+      "file": "openai/model-gpt-6.2-sol.md",
+      "method": "http",
+      "sha256": "c23c02dfce6462202760f8438813fccac22171a9cfa22ea9eeaf5238dbebd5a0",
+      "bytes": 3673
+    },
+    "openai/model-gpt-6.1-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.1-sol.md",
+      "file": "openai/model-gpt-6.1-sol.md",
+      "method": "http",
+      "sha256": "02dff9ef937bbc97fb24ba7c936269a549563cfb8a49b91a6ba1c1575d2b77c0",
+      "bytes": 4335
+    },
+    "openai/model-gpt-6.1-terra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6.1-terra.md",
+      "file": "openai/model-gpt-6.1-terra.md",
+      "method": "http",
+      "sha256": "a45d279e6b3cd7855f777030f80f093c9131671a36d682f132fdfff6363c4566",
+      "bytes": 4618
+    },
+    "openai/model-gpt-6-astra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-astra.md",
+      "file": "openai/model-gpt-6-astra.md",
+      "method": "http",
+      "sha256": "31d55873985379d2b4e129fd41f974e8511b9de1a5105dc4e0692b53b504a8cb",
+      "bytes": 3910
+    },
+    "openai/model-gpt-6-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-sol.md",
+      "file": "openai/model-gpt-6-sol.md",
+      "method": "http",
+      "sha256": "8e3cd3378f0686313dd489ed37347d481d24d4b791e7bd28b1538c4df7762fc4",
+      "bytes": 4300
+    },
+    "openai/model-gpt-6-luna": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-6-luna.md",
+      "file": "openai/model-gpt-6-luna.md",
+      "method": "http",
+      "sha256": "b8ae32391b54f60c1c14026959908bcf7ec0776b53d2f9cf6b1cdcb01da85df8",
+      "bytes": 4551
+    },
+    "openai/model-gpt-5.6-sol": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-sol.md",
+      "file": "openai/model-gpt-5.6-sol.md",
+      "method": "http",
+      "sha256": "811be9b4d82372f7b16e2bfbcc8e27467f2e24dc33297d67e189f5d45832ab64",
+      "bytes": 3962
+    },
+    "openai/model-gpt-5.6-terra": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-terra.md",
+      "file": "openai/model-gpt-5.6-terra.md",
+      "method": "http",
+      "sha256": "67ec2f88f9cd8118e4ee5ecf619953df7270357785ddbe81fda7065350612be7",
+      "bytes": 3867
+    },
+    "openai/model-gpt-5.6-luna": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.6-luna.md",
+      "file": "openai/model-gpt-5.6-luna.md",
+      "method": "http",
+      "sha256": "8e4c2cc03c86804b4f5a0bf73ebb9508666ab712db32b6e2b4723a67d053ede4",
+      "bytes": 4045
+    },
+    "openai/model-gpt-5.5": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.5.md",
+      "file": "openai/model-gpt-5.5.md",
+      "method": "http",
+      "sha256": "5c508a781addc036a8d03475e7b7e22587258fe298a8fe95d59631c3b142d0f6",
+      "bytes": 4126
+    },
+    "openai/model-gpt-5.4": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.4.md",
+      "file": "openai/model-gpt-5.4.md",
+      "method": "http",
+      "sha256": "e9b36be0b1f4b1c3c74dbafdee288cd73767af4befd8895850e8cc3571d75b2d",
+      "bytes": 4190
+    },
+    "openai/model-gpt-5.4-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini.md",
+      "file": "openai/model-gpt-5.4-mini.md",
+      "method": "http",
+      "sha256": "f0573705cc885a9de21bbc13c9d504eae364f65834ac7a48b8686a1ef7988e85",
+      "bytes": 3695
+    },
+    "openai/model-gpt-5.4-nano": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.4-nano.md",
+      "file": "openai/model-gpt-5.4-nano.md",
+      "method": "http",
+      "sha256": "ca1b92347ef4214704551ffcb2ad023b13eb11736bd47fa4101b1cf635731331",
+      "bytes": 3715
+    },
+    "openai/model-gpt-5": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5.md",
+      "file": "openai/model-gpt-5.md",
+      "method": "http",
+      "sha256": "cea2ae28c4e96eca9f3d66afc0f7fc3a022a1824ae17cf03e15e0c730e115636",
+      "bytes": 3592
+    },
+    "openai/model-gpt-5-mini": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5-mini.md",
+      "file": "openai/model-gpt-5-mini.md",
+      "method": "http",
+      "sha256": "39231d4b441d7cc000ccb11e1c18baa41e41418f0cc31870cf74f85ef8c55152",
+      "bytes": 3515
+    },
+    "openai/model-gpt-5-nano": {
+      "url": "https://developers.openai.com/api/docs/models/gpt-5-nano.md",
+      "file": "openai/model-gpt-5-nano.md",
+      "method": "http",
+      "sha256": "b517bb0722deb01b96004021a45420d32e999771fd57354fd20f32e56e33f18b",
+      "bytes": 3553
+    },
+    "anthropic/pricing": {
+      "url": "https://platform.claude.com/docs/en/about-claude/pricing.md",
+      "file": "anthropic/pricing.md",
+      "method": "http",
+      "sha256": "2ec9b952fd042b0036ff7201eda3d6276a5c963cdf828d335824aa65b6d7ee95",
+      "bytes": 41537
+    },
+    "anthropic/models": {
+      "url": "https://platform.claude.com/docs/en/about-claude/models/overview.md",
+      "file": "anthropic/models.md",
+      "method": "http",
+      "sha256": "62d3894188fde287da26970411392b07a8581c45804dc36c7a732bd60c6c9615",
+      "bytes": 19617
+    },
+    "anthropic/deprecations": {
+      "url": "https://platform.claude.com/docs/en/about-claude/model-deprecations.md",
+      "file": "anthropic/deprecations.md",
+      "method": "http",
+      "sha256": "352de7be83c9cbd4b8bc36bbc8ef49fbd4529e205a0b08351170160320575307",
+      "bytes": 14471
+    },
+    "anthropic/haiku-4-5": {
+      "url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview.md",
+      "file": "anthropic/haiku-4-5.md",
+      "method": "http",
+      "sha256": "50bb2ccbfd34a0c17ca4186d1d3df68923f2b02a90f5d33e8c84b9a822a008e5",
+      "bytes": 8772
+    },
+    "google/pricing": {
+      "url": "https://aistudio.google.com/docs/pricing.md",
+      "file": "google/pricing.md",
+      "method": "http",
+      "sha256": "605dc03e461f46188a0fe534397826a9435663159dbdffffbec4c2767d0b7347",
+      "bytes": 115201
+    },
+    "google/models": {
+      "url": "https://aistudio.google.com/docs/models.md",
+      "file": "google/models.md",
+      "method": "http",
+      "sha256": "e3129f2e9a81ccf09d45b3199cede0ef49840318b54b08a7cec7777f0daf80e9",
+      "bytes": 28897
+    },
+    "google/deprecations": {
+      "url": "https://aistudio.google.com/docs/deprecations.md",
+      "file": "google/deprecations.md",
+      "method": "http",
+      "sha256": "9b2e816a28c8e919f2ac4a473dc4a58e71da5df15b0c9ae33e759f3d99d069c1",
+      "bytes": 21373
+    },
+    "google/model-gemini-4-carbon": {
+      "url": "https://aistudio.google.com/docs/models/gemini-4-carbon.md",
+      "file": "google/model-gemini-4-carbon.md",
+      "method": "http",
+      "sha256": "61e2ccb63a420c34c48bfd0b49294f4abef5cb32a9f3f5764a98b6687882976e",
+      "bytes": 9190
+    },
+    "google/model-gemini-4-neon": {
+      "url": "https://aistudio.google.com/docs/models/gemini-4-neon.md",
+      "file": "google/model-gemini-4-neon.md",
+      "method": "http",
+      "sha256": "e302597b2698b97f09a263d83fbcdfe2aff72b310be8dd18aa410d747f08d43c",
+      "bytes": 9178
+    },
+    "google/model-gemini-4-hydrogen": {
+      "url": "https://aistudio.google.com/docs/models/gemini-4-hydrogen.md",
+      "file": "google/model-gemini-4-hydrogen.md",
+      "method": "http",
+      "sha256": "e910d7c10b185a85404f6a6a39da36dc300930f2898f15aacfd8822e87fb439b",
+      "bytes": 10143
+    },
+    "google/model-gemini-4-argon": {
+      "url": "https://aistudio.google.com/docs/models/gemini-4-argon.md",
+      "file": "google/model-gemini-4-argon.md",
+      "method": "http",
+      "sha256": "2dd99db294f832735ee57fbab343c26907d3688c73595eefe7b6866fc7890e6a",
+      "bytes": 10710
+    },
+    "google/model-gemini-3.8-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.8-flash.md",
+      "file": "google/model-gemini-3.8-flash.md",
+      "method": "http",
+      "sha256": "ee7d84b6c9b9f25e61fb78a72b33f7193f857939d82da759960c1fb30e78f811",
+      "bytes": 9455
+    },
+    "google/model-gemini-3.6-flash": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.6-flash.md",
+      "file": "google/model-gemini-3.6-flash.md",
+      "method": "http",
+      "sha256": "d40723fade4cfcea702f8c2dfc82d9b1cc7b389a7a4f66a4e4ef086e7cad1a6a",
+      "bytes": 10430
+    },
+    "google/model-gemini-3.5-flash-lite": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.5-flash-lite.md",
+      "file": "google/model-gemini-3.5-flash-lite.md",
+      "method": "http",
+      "sha256": "5a4c7ee333639d3f885204f421a1ec91ea6572231d9c6672b005c5ebac0de882",
+      "bytes": 9803
+    },
+    "google/model-gemini-3.1-flash-lite": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite.md",
+      "file": "google/model-gemini-3.1-flash-lite.md",
+      "method": "http",
+      "sha256": "9e11dbfc85e749abb654cf1dd8531a9536973ab49b6ca8309fc830c669149223",
+      "bytes": 15349
+    },
+    "google/model-gemini-3.1-pro-preview": {
+      "url": "https://aistudio.google.com/docs/models/gemini-3.1-pro-preview.md",
+      "file": "google/model-gemini-3.1-pro-preview.md",
+      "method": "http",
+      "sha256": "1f8e52ccb74e9b7e7ef3b9a864ad61d8680059ac5df31ea8ead143a0ed8ea40f",
+      "bytes": 10944
+    },
+    "deepseek/pricing": {
+      "url": "https://api-docs.deepseek.com/quick_start/pricing.md",
+      "file": "deepseek/pricing.md",
+      "method": "http",
+      "sha256": "d4b1ee6901fac9285311cd23ad70626eaddbfc84b51aaf181a3659c35a8e44f6",
+      "bytes": 15524
+    },
+    "alibaba/pricing": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing.md",
+      "file": "alibaba/pricing.md",
+      "method": "http",
+      "sha256": "3e031d69d0d812d7309a40d9cd1753b340e506321e06643f699f15821576955d",
+      "bytes": 660160
+    },
+    "alibaba/models": {
+      "url": "https://www.alibabacloud.com/help/en/model-studio/models.md",
+      "file": "alibaba/models.md",
+      "method": "http",
+      "sha256": "b9021fb1aa32a7e468f042453ba613ac7c1dd30c872e28cd1051f218ad869372",
+      "bytes": 31335
+    },
+    "moonshot/models": {
+      "url": "https://platform.kimi.ai/docs/models.md",
+      "file": "moonshot/models.md",
+      "method": "http",
+      "sha256": "ea4ea54487c283ae304e7da20660efe21e7b9b45c38fdfc14168fe5f1e16e194",
+      "bytes": 2429
+    },
+    "moonshot/pricing": {
+      "url": "https://platform.kimi.ai/docs/pricing/chat",
+      "file": "moonshot/pricing.txt",
+      "method": "rendered",
+      "sha256": "d904321d79056fa5cb3cbe086e5b98bb5e59addc7d238d2fa7c3ba774a42b3f1",
+      "bytes": 3829
+    },
+    "zhipu/pricing": {
+      "url": "https://docs.z.ai/guides/overview/pricing.md",
+      "file": "zhipu/pricing.md",
+      "method": "http",
+      "sha256": "47d99134e4ff677af65c5a24cbf2f0d86f726ab7d25df098e9866269e3972c6f",
+      "bytes": 3075
+    },
+    "zhipu/model-glm-5.4": {
+      "url": "https://docs.z.ai/guides/llm/glm-5.4.md",
+      "file": "zhipu/model-glm-5.4.md",
+      "method": "http",
+      "sha256": "d19837b8ef26d4d2af53981163ac41fe74fb433e4b18c09b779ef96f3c01a39f",
+      "bytes": 11813
+    },
+    "zhipu/model-glm-5.3": {
+      "url": "https://docs.z.ai/guides/llm/glm-5.3.md",
+      "file": "zhipu/model-glm-5.3.md",
+      "method": "http",
+      "sha256": "ce058439a94ece8f6a01351326777ece08b5316d276adc4b858af01762f2a3d1",
+      "bytes": 22609
+    },
+    "zhipu/model-glm-5.2": {
+      "url": "https://docs.z.ai/guides/llm/glm-5.2.md",
+      "file": "zhipu/model-glm-5.2.md",
+      "method": "http",
+      "sha256": "cf678110cbce3a488de00968f3526ee43932e83806553c1a9ace901afecf2df8",
+      "bytes": 23862
+    },
+    "minimax/pricing": {
+      "url": "https://platform.minimax.io/docs/pricing/overview.md",
+      "file": "minimax/pricing.md",
+      "method": "http",
+      "sha256": "d78af5929dde68de71b0005c8a667e423f93f9c781b7b5e65cb4acc2c036200a",
+      "bytes": 25687
+    },
+    "minimax/pricing_cn": {
+      "url": "https://platform.minimaxi.com/docs/pricing/overview.md",
+      "file": "minimax/pricing_cn.md",
+      "method": "http",
+      "sha256": "0ec492d2b3a12ce78c4b2045fbe19449df00216bbe577b977300b95058be4b3a",
+      "bytes": 23889
+    },
+    "minimax/models": {
+      "url": "https://platform.minimax.io/docs/guides/models-intro.md",
+      "file": "minimax/models.md",
+      "method": "http",
+      "sha256": "72560fa1fe3f3ad5b6f118d3946008b5580ae89e7773778d86e33f6a8bff36f1",
+      "bytes": 5532
+    },
+    "xai/pricing": {
+      "url": "https://docs.grok.com/developers/models.md",
+      "file": "xai/pricing.md",
+      "method": "http",
+      "sha256": "184fb6ff5c93ce32d358c5bccd9e1334ba87835347a16553aca694a3f46b6af4",
+      "bytes": 5082
+    },
+    "xai/model-grok-4.7": {
+      "url": "https://docs.grok.com/developers/models/grok-4.7.md",
+      "file": "xai/model-grok-4.7.md",
+      "method": "http",
+      "sha256": "d2da2a7c85d8f163c0276d3e1f0939347a2f59e12c93f16b921e3d9ac682978c",
+      "bytes": 1077
+    },
+    "xai/model-grok-4.3": {
+      "url": "https://docs.grok.com/developers/models/grok-4.3.md",
+      "file": "xai/model-grok-4.3.md",
+      "method": "http",
+      "sha256": "9bcd456b37a6fa5bb1b1fed6acd53a2d8128e8f1b60d3eea76f44e3badc4ebc2",
+      "bytes": 1094
+    },
+    "xai/model-grok-4.20-0309-reasoning": {
+      "url": "https://docs.grok.com/developers/models/grok-4.20-0309-reasoning.md",
+      "file": "xai/model-grok-4.20-0309-reasoning.md",
+      "method": "http",
+      "sha256": "99057608aeb1a4e6ace5d87bf6c4b27b3bff4af5248babad475500da31fdc2e3",
+      "bytes": 1564
+    },
+    "mistral/pricing": {
+      "url": "https://docs.mistral.ai/inference/pricing",
+      "file": "mistral/pricing.txt",
+      "method": "rendered",
+      "sha256": "11f9ffcc69cd433ed72b19f3c4ab0e0715715c584c7a3f036eab86d2cefb4a5c",
+      "bytes": 5240
+    },
+    "mistral/pricing_site": {
+      "url": "https://mistral.ai/pricing",
+      "file": "mistral/pricing_site.txt",
+      "method": "rendered",
+      "sha256": "c577da64958809329988d0648812aacb504be2566a8c193c6fd60c1cbfd8979a",
+      "bytes": 5776
+    }
+  },
+  "failed": {}
+}

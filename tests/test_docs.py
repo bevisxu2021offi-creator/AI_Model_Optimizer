@@ -15,7 +15,8 @@ CODE = re.compile(r"```.*?```|`[^`\n]*`", re.S)
 def markdown_files():
     tracked = subprocess.run(["git", "ls-files", "-co", "--exclude-standard", "*.md"], cwd=ROOT,
                              capture_output=True, text=True, check=True).stdout.split()
-    return [ROOT / name for name in tracked if (ROOT / name).exists()]
+    # Official-page snapshots are the vendors' own Markdown: their relative links point into the vendors' sites.
+    return [ROOT / name for name in tracked if (ROOT / name).exists() and not name.startswith("data/catalog/snapshots/")]
 
 
 def slug(heading):
