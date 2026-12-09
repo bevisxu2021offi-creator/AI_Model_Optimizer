@@ -1,0 +1,118 @@
+{
+  "embedding_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "train_tasks": 25486,
+  "k": 5,
+  "validation_quality_mae_by_k": {
+    "5": 0.3198,
+    "10": 0.3223,
+    "20": 0.3243,
+    "50": 0.3274,
+    "100": 0.3293,
+    "200": 0.3325
+  },
+  "ood_threshold": 0.5265,
+  "test_share_below_threshold": 0.0086,
+  "calibration_tasks": 2709,
+  "shared_sample_similarity": [
+    {
+      "text": "帮我写一封邮件给导师，说明我下周三要去开会，组会需要请假一次。",
+      "nearest_similarity": 0.5298,
+      "out_of_distribution": false
+    },
+    {
+      "text": "用 Python 写一个函数，读取 CSV 文件并按月份汇总销售额，最后画一张折线图。",
+      "nearest_similarity": 0.5455,
+      "out_of_distribution": false
+    },
+    {
+      "text": "一个袋子里有 3 个红球和 5 个蓝球，不放回地抽两次，两次都是红球的概率是多少？",
+      "nearest_similarity": 0.6905,
+      "out_of_distribution": false
+    },
+    {
+      "text": "伯克利大学是哪一年建校的？",
+      "nearest_similarity": 0.4667,
+      "out_of_distribution": true
+    },
+    {
+      "text": "甲说乙在说谎，乙说丙在说谎，丙说甲和乙都在说谎。请问谁说的是真话？",
+      "nearest_similarity": 0.6127,
+      "out_of_distribution": false
+    },
+    {
+      "text": "把下面这段话翻译成英文：我们的产品下个月上线，欢迎大家试用并提出意见。",
+      "nearest_similarity": 0.4813,
+      "out_of_distribution": true
+    },
+    {
+      "text": "Dockerfile 构建的时候 pip install 一直超时，怎么换成国内镜像源？",
+      "nearest_similarity": 0.331,
+      "out_of_distribution": true
+    },
+    {
+      "text": "请总结一下这篇文章的三个主要观点，每个观点不超过二十个字。",
+      "nearest_similarity": 0.5245,
+      "out_of_distribution": true
+    },
+    {
+      "text": "Write a polite email to my landlord asking to fix the heating before the weekend.",
+      "nearest_similarity": 0.5483,
+      "out_of_distribution": false
+    },
+    {
+      "text": "Why does my React component re-render every time the parent state changes?",
+      "nearest_similarity": 0.4663,
+      "out_of_distribution": true
+    },
+    {
+      "text": "Solve for x: 3x^2 - 12x + 9 = 0, and explain each step.",
+      "nearest_similarity": 0.6825,
+      "out_of_distribution": false
+    },
+    {
+      "text": "Who wrote One Hundred Years of Solitude, and when was it published?",
+      "nearest_similarity": 0.562,
+      "out_of_distribution": false
+    },
+    {
+      "text": "If all bloops are razzies and some razzies are lazzies, must some bloops be lazzies?",
+      "nearest_similarity": 0.5043,
+      "out_of_distribution": true
+    },
+    {
+      "text": "Summarize the main trade-offs between SQL and NoSQL databases for a startup in five bullet points.",
+      "nearest_similarity": 0.4677,
+      "out_of_distribution": true
+    },
+    {
+      "text": "Plan a three-day itinerary for Kyoto with temples, food markets and one day trip.",
+      "nearest_similarity": 0.4309,
+      "out_of_distribution": true
+    },
+    {
+      "text": "Compute the monthly payment on a $350,000 mortgage at 6.5% interest over 30 years.",
+      "nearest_similarity": 0.5771,
+      "out_of_distribution": false
+    },
+    {
+      "text": "帮我 debug 这段 JavaScript：fetch 返回的 JSON 里 user_id 总是 undefined。",
+      "nearest_similarity": 0.3224,
+      "out_of_distribution": true
+    },
+    {
+      "text": "用 SQL 查询每个部门工资最高的员工，并说明 window function 的用法。",
+      "nearest_similarity": 0.4602,
+      "out_of_distribution": true
+    },
+    {
+      "text": "解释一下 transformer 里的 attention 机制，用通俗的中文讲。",
+      "nearest_similarity": 0.5289,
+      "out_of_distribution": false
+    },
+    {
+      "text": "这段 regex 为什么匹配不到 email 地址里的加号？pattern 是 ^[a-z0-9.]+@[a-z]+\\.com$",
+      "nearest_similarity": 0.4947,
+      "out_of_distribution": true
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+seed 0: 48s
+seed 1: 84s
+seed 2: 139s
+seed 3: 193s
+seed 4: 232s
+                              nominal_coverage  coverage       gap
+method         alpha target                                       
+Conformal      0.05  cost                 0.95  0.952774  0.002774
+                     quality              0.95  0.949755 -0.000245
+               0.10  cost                 0.90  0.904349  0.004349
+                     quality              0.90  0.900502  0.000502
+               0.20  cost                 0.80  0.805167  0.005167
+                     quality              0.80  0.809852  0.009852
+V3.2 empirical NaN   cost                 0.90  0.903741  0.003741
+                     quality              0.65  0.676204  0.026204
+                                  plans  ...  mean_quality
+method                                   ...              
+Conformal cost (α=0.1)              696  ...      0.551579
+Conformal cost + quality (α=0.1)    696  ...           NaN
+No margin                           696  ...      0.545630
+V3.2 empirical cost                 696  ...      0.552124
+V3.2 empirical cost + quality       696  ...      0.574563
+
+[5 rows x 4 columns]
+Finished in 232s
