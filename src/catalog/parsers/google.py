@@ -126,7 +126,7 @@ def _details(page, model_id):
         raise ParseError("token limits missing")
     inputs = re.search(r"\*\*Inputs\*\* ([^\n]+)", page)
     outputs = re.search(r"\*\*Output\*\* ([^\n]+)", page)
-    split = lambda text: [w.lower() for w in re.findall(r"Text|Image|Video|Audio|PDF|Documents", text)]  # noqa: E731
+    split = lambda text: [w.lower() for w in re.findall(r"Text|Image|Video|Audio|PDF", text)]  # noqa: E731
     thinking = re.search(r'\[\*\*Thinking\*\*\]\(/docs/thinking\)\s*\{% badge[^%]*type="([a-z-]+)"', page)
     return {"context_tokens": context or max_input, "max_input_tokens": max_input, "max_output_tokens": output,
             "modalities": {"input": split(inputs[1]) if inputs else [], "output": split(outputs[1]) if outputs else []},

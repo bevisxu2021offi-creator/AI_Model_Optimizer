@@ -1,0 +1,34 @@
+{
+  "version": "0.6.7",
+  "sites": {
+    "chatgpt.com": {
+      "fixture": true,
+      "draft_unchanged": true,
+      "rapid_edit": true,
+      "file_metadata": true,
+      "navigation": true,
+      "consent_revocation": true
+    },
+    "claude.ai": {
+      "fixture": true,
+      "draft_unchanged": true,
+      "rapid_edit": true,
+      "file_metadata": true,
+      "navigation": true,
+      "consent_revocation": true
+    },
+    "gemini.google.com": {
+      "fixture": true,
+      "draft_unchanged": true,
+      "rapid_edit": true,
+      "file_metadata": true,
+      "navigation": true,
+      "consent_revocation": true
+    }
+  },
+  "network": [
+    "https://chatgpt.com/qa",
+    "https://claude.ai/qa",
+    "https://gemini.google.com/qa"
+  ]
+}

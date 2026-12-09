@@ -9,6 +9,11 @@
   <p id="connection" role="status"></p>
 </header>
 <main>
+  <div id="draft-site" class="banner" hidden>
+    <p data-i18n="draftIntro"></p>
+    <button id="draft-toggle" data-i18n="draftEnable"></button>
+    <label class="check" id="enhance-label" hidden><input type="checkbox" id="enhance"><span data-i18n="draftEnhance"></span></label>
+  </div>
   <!-- State A: not connected -->
   <section id="view-a" hidden>
     <p data-i18n="connectIntro"></p>
@@ -18,6 +23,7 @@
     <p><a id="install" href="install.html" target="_blank" data-i18n="installHelp"></a></p>
   </section>
 
+  <button class="text" id="offline-ask" data-i18n="draftManual" hidden></button>
   <!-- State B: connected, ask -->
   <section id="view-b" hidden>
     <div id="feedback" class="banner" hidden>
@@ -68,6 +74,8 @@
 
   <details id="advanced" hidden>
     <summary data-i18n="advanced"></summary>
+    <p id="settings-source" class="note"></p>
+    <p id="catalog-version" class="note"></p>
     <label for="port" data-i18n="port"></label>
     <div class="row"><input id="port" type="number" min="1024" max="65535"><button id="save-port" data-i18n="savePort"></button></div>
     <fieldset>
@@ -80,5 +88,9 @@
   </details>
 </main>
 <footer><a id="open-app" href="http://127.0.0.1:8512/" target="_blank" rel="noopener noreferrer" data-i18n="openApp"></a></footer>
+<script src="shared_data.js"></script>
+<script src="classify.js"></script>
+<script src="entry_routes.js"></script>
+<script src="draft_sites.js"></script>
 <script src="popup.js"></script>
 </html>

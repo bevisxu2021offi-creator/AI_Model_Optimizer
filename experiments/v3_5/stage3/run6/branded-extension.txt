@@ -1,0 +1,2 @@
+Brand registered with command-line loading: False
+Management page opened the native folder picker; it exposes no Playwright file chooser event.

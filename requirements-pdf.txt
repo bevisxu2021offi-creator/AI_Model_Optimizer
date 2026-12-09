@@ -1,0 +1,2 @@
+# Optional local PDF text-layer inspection. The metadata-only path needs no extra dependency.
+pypdf==7.3.1

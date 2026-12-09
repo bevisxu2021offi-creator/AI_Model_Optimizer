@@ -1,0 +1,19 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_old_access_is_retained_and_new_zero_budget_is_explicit __________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-304/test_old_access_is_retained_an0')
+
+    def test_old_access_is_retained_and_new_zero_budget_is_explicit(tmp_path):
+        path = tmp_path / "existing.sqlite"
+        save_plan(path, subscriptions=["claude-pro"], api_vendors=["OpenAI"])
+        old = get_plan(path)
+        assert old["subscriptions"] == ["claude-pro"]
+>       assert old["access_config"]["version"] == 1
+               ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'access_config'
+
+tests/test_v35_entrypoints.py:9: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_v35_entrypoints.py::test_old_access_is_retained_and_new_zero_budget_is_explicit
+1 failed in 0.23s

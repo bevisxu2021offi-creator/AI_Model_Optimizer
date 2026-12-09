@@ -1910,7 +1910,6 @@
      "image",
      "video",
      "audio",
-     "documents",
      "pdf"
     ],
     "output": [
@@ -1977,7 +1976,6 @@
      "image",
      "video",
      "audio",
-     "documents",
      "pdf"
     ],
     "output": [
@@ -2044,7 +2042,6 @@
      "image",
      "video",
      "audio",
-     "documents",
      "pdf"
     ],
     "output": [
@@ -2111,7 +2108,6 @@
      "image",
      "video",
      "audio",
-     "documents",
      "pdf"
     ],
     "output": [

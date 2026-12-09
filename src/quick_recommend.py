@@ -31,13 +31,12 @@ from src.plan import get_plan
 from src.public_evidence import current_rows
 from src.state import browser_feedback, load_registry
 from src.access import usable
-from src.task_analyzer import analyze, demand, difficulty
+from src.task_analyzer import required_tools, demand, difficulty
 from src.tokens import estimate_tokens
 
 PRIORITIES = ("Balanced", "Best Quality", "Lowest Cost")
 PRIOR_SOURCE = "benchmark"  # experiments/v3_4/prior_compare_summary.json: decision under the pre-set rule
 OUTPUT_TOKENS = 500
-SIMILAR = 0.03  # quality differences smaller than this are shown as "similar"
 # Where each provider's own chat site is: the button opens it, the user picks the model there.
 SITES = {"OpenAI": ("ChatGPT", "https://chatgpt.com/"), "Anthropic": ("Claude", "https://claude.ai/"),
          "Google": ("Gemini", "https://gemini.google.com/"), "DeepSeek": ("DeepSeek", "https://chat.deepseek.com/"),
@@ -228,19 +227,31 @@ def _reason(choice, pool, priority, budget=None, rows=()):
     return "balanced", {"other": best["label"], "share": choice["cost"] / best["cost"]}
 
 
-def _measured(row):
-    """Whether a quality estimate rests on something measured: ratings, reviewed public results or benchmarks."""
-    return bool(row["ratings"] or row["public_samples"]
-                or any(b["source"] != "price" for b in row.get("prior_basis") or []))
+def _signals(row):
+    """Evidence comparable within the same task category and operating mode."""
+    signals = set()
+    if row.get("comparison_available") is False:
+        return signals
+    if row.get("ratings"):
+        signals.add(("ratings",))
+    if row.get("public_samples"):
+        signals.add(("public",))
+    for basis in row.get("prior_basis", ()):
+        if basis["source"] != "price":
+            signals.update((basis["source"], metric, basis.get("date")) for metric in basis.get("metrics", ()))
+    return signals
 
 
 def compare(alternative, choice):
-    if not (_measured(alternative) and _measured(choice)):
-        change = "unknown"  # one side is only a price-based guess: no real comparison (P7)
-    else:
-        diff = alternative["quality"] - choice["quality"]
-        change = "similar" if abs(diff) < SIMILAR else "better" if diff > 0 else "worse"
-    return dict(alternative, quality_change=change, cost_ratio=alternative["cost"] / choice["cost"])
+    change = "unknown"
+    if (_signals(alternative) & _signals(choice)
+            and all(math.isfinite(r.get("half_width", math.inf)) and r["half_width"] >= 0
+                    for r in (alternative, choice))):
+        gap = alternative["quality"] - choice["quality"]
+        width = alternative["half_width"] + choice["half_width"]
+        change = "better" if gap > width else "worse" if gap < -width else "similar"
+    ratio = alternative["cost"] / choice["cost"] if choice["cost"] and alternative["cost"] else None
+    return dict(alternative, quality_change=change, cost_ratio=ratio)
 
 
 def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
@@ -261,7 +272,7 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
     need = demand(task, category)
     weight = DEMAND_WEIGHT[need]
     floor = DEMAND_FLOOR[need] if floor is None else floor
-    tools = analyze(task)[1]
+    tools = required_tools(task)
     prior_source = prior_source or PRIOR_SOURCE
     registry = load_registry() if registry is None else registry
     with database(db_path) as db:

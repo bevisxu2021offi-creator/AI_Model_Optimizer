@@ -5,11 +5,12 @@ Top to bottom: last time's question (if any) → title → task field → exampl
 """
 import html
 import sqlite3
+import time
 from datetime import datetime, timezone
 
 import streamlit as st
 
-from src import browser_pairing
+from src import browser_pairing, entry_feedback
 from src.collectors.base import database
 from src.config import CATEGORIES, DEFAULT_QUALITY_FLOOR, RATING_SCORES
 from src.decisions import migrate_decisions, save_recommendation
@@ -17,6 +18,9 @@ from src.frame import go
 from src.access import plans
 from src.i18n import error, label, lang, t
 from src.quick_recommend import PRIORITIES, recommendation
+from src.entry_recommend import recommend_entry
+from src.plan import get_plan
+from src.ui import entry_result
 from src.ui.copy_open import copy_and_open
 
 EXAMPLES = ("email", "code", "math", "summary")
@@ -33,7 +37,7 @@ CHIP = {"high": "aio-chip-high", "medium": "aio-chip-mid", "low": "aio-chip-low"
 
 def _defaults():
     for key, value in (("quick_task", ""), ("quick_priority", PRIORITIES[0]),
-                       ("quick_floor", DEFAULT_QUALITY_FLOOR), ("quick_session_tasks", [])):
+                       ("quick_floor", DEFAULT_QUALITY_FLOOR), ("quick_session_tasks", []), ("quick_entry_ids", [])):
         st.session_state.setdefault(key, value)
 
 
@@ -44,7 +48,7 @@ def _example():
 
 
 def _submit():
-    if not st.session_state.quick_task.strip():
+    if not st.session_state.quick_task.strip() and not st.session_state.get("quick_has_attachments"):
         st.session_state.quick_empty = True
         return
     st.session_state.quick_empty = False
@@ -120,20 +124,59 @@ def feedback_question(path, registry_labels):
 
 # ---------------------------------------------------------------------------- page
 
+def _answer_entry(path, pending, answer):
+    entry_feedback.feedback(path, pending["id"], pending["entry_id"], answer.lower())
+    st.session_state.feedback_done = True
+    st.toast(t("fb.thanks"))
+
+
+def _entry_question(path):
+    if st.session_state.get("feedback_done"):
+        return
+    pending = entry_feedback.pending(path, st.session_state.quick_entry_ids)
+    if pending:
+        with st.container(border=True, key="entry-feedback-box"):
+            st.markdown(t("fb.ask", model=pending["entry_id"].rsplit(":", 1)[-1],
+                          category=label("cat", pending["category"])))
+            for column, answer in zip(st.columns(len(ANSWERS)), ANSWERS, strict=True):
+                column.button(t(f"fb.{answer}"), key=f"entry-fb-{answer}",
+                              on_click=_answer_entry, args=(path, pending, answer))
+
+
 def page(path, demo=False, hosted=False):
     _defaults()
     from src.state import load_registry
     feedback_question(path, load_registry().display_name.to_dict())
+    if not demo and not hosted:
+        _entry_question(path)
     st.title(t("home.title"), anchor=False)
     st.caption(t("home.subtitle"))
+    if demo:
+        entry_result.demo(path)
+    elif not hosted:
+        with st.expander(t("v35.samples")):
+            entry_result.sample_downloads()
     # Only the button is disabled while recommending: a disabled input loses its value in the browser.
     running = st.session_state.get("quick_running", False)
-    st.text_area(t("home.input.label"), key="quick_task", placeholder=t("home.placeholder"), max_chars=6000,
-                 height=120)
+    if not hosted:
+        st.text_area(t("home.input.label"), key="quick_task", placeholder=t("home.placeholder"), max_chars=6000,
+                     height=120)
+    if not demo:
+        try:
+            attachments, intent = entry_result.inputs(hosted)
+        except ValueError:
+            st.error(t("v35.bad_attachment"))
+            st.session_state.pop("quick_result", None)
+            st.session_state.quick_running = False
+            return
+        st.session_state.quick_metadata = attachments
+        st.session_state.quick_intent = intent
+        st.session_state.quick_has_attachments = bool(attachments)
+
     if st.session_state.get("quick_empty"):
         st.error(t("home.empty_error"))
         _focus_task()
-    elif not st.session_state.quick_task and "quick_result" not in st.session_state:
+    elif not hosted and not st.session_state.quick_task and "quick_result" not in st.session_state:
         _focus_task()  # the field gets focus on arrival
     st.pills(t("home.examples"), EXAMPLES, key="quick_example", on_change=_example,
              format_func=lambda name: t(f"home.ex.{name}"))
@@ -146,10 +189,20 @@ def page(path, demo=False, hosted=False):
                         value=None, placeholder=t("home.budget.empty"), help=t("home.budget.help"))
         st.slider(t("home.floor"), 0., 1., step=.05, key="quick_floor", help=t("home.floor.help"))
         st.caption(t("home.lab_hint"))
+    if not demo:
+        level = st.selectbox(t("v35.demand"), (None, "low", "normal", "high"), key="quick_level",
+                             format_func=lambda value: t("v35.demand." + (value or "auto")))
+        signature = (st.session_state.quick_task, st.session_state.quick_metadata, st.session_state.quick_intent, level)
+        old = st.session_state.get("quick_signature")
+        if old != signature and "quick_result" in st.session_state and not running:
+            st.session_state.pop("quick_result", None)
+            if old and old[0] == signature[0]:
+                st.session_state.quick_refresh = True
+        st.session_state.quick_signature = signature
     if running:
-        _run(path, demo)
+        _run(path, demo, hosted)
     elif st.session_state.pop("quick_refresh", False):
-        _compute(path, demo)
+        _run(path, demo, hosted)
     if st.session_state.get("quick_error"):
         st.error(st.session_state.pop("quick_error"))
     if "quick_result" in st.session_state:
@@ -161,9 +214,38 @@ def _focus_task():
             unsafe_allow_javascript=True)
 
 
-def _compute(path, demo):
+def _compute(path, demo, hosted=False):
     task = st.session_state.quick_task
     budget, floor = st.session_state.get("quick_budget"), float(st.session_state.quick_floor)
+    if not demo:
+        settings = None
+        if hosted:
+            settings = get_plan(path)
+            settings["api_vendors"] = []
+            settings["subscriptions"] = []
+            settings["access_config"].update(configured=True, region="US", free_entries=["claude-free"])
+        started = time.perf_counter()
+        result = recommend_entry(path, task, st.session_state.quick_priority or PRIORITIES[0], budget,
+                                 None if abs(floor - DEFAULT_QUALITY_FLOOR) < 1e-9 else floor,
+                                 attachments=st.session_state.quick_metadata, intent=st.session_state.quick_intent,
+                                 category=st.session_state.get("quick_category_override"),
+                                 level=st.session_state.get("quick_level"), choose=st.session_state.get("quick_choose"),
+                                 settings=settings, api=not hosted)
+        if not hosted:
+            entry_feedback.note_gap(path, result)
+            # Actions: this request plus earlier ones for the same draft (corrections, alternatives, retries).
+            same = st.session_state.get("quick_attempt_task") == task
+            actions = st.session_state.get("quick_attempt_actions", 0) + 1 if same else 1
+            st.session_state.quick_attempt_task, st.session_state.quick_attempt_actions = task, actions
+            entry_feedback.attempt(path, result, (time.perf_counter() - started) * 1000, actions)
+        if result["recommendation"] and not hosted:
+            result["feedback_id"] = entry_feedback.record(path, result)
+            st.session_state.quick_entry_ids = [*st.session_state.quick_entry_ids, result["feedback_id"]]
+            st.session_state.quick_scroll = True
+        st.session_state.quick_result = (task, result)
+        st.session_state.quick_category = result["category"]
+        return result
+
     # An empty budget field means "no cap of my own"; the default floor is passed as None so the page can call it
     # a default requirement rather than the user's limit.
     result = recommendation(path, task, st.session_state.quick_priority or PRIORITIES[0],
@@ -185,12 +267,12 @@ def _compute(path, demo):
     return result
 
 
-def _run(path, demo):
+def _run(path, demo, hosted=False):
     try:
         with st.status(t("status.understand"), expanded=False) as status:
             from src.state import load_registry
             status.update(label=t("status.compare", n=len(load_registry())))
-            _compute(path, demo)
+            _compute(path, demo, hosted)
             status.update(label=t("status.done"), state="complete")
     except (ValueError, OSError, sqlite3.Error) as problem:
         st.session_state.pop("quick_result", None)
@@ -202,18 +284,19 @@ def _run(path, demo):
 
 def _result(path, demo, hosted):
     task, result = st.session_state.quick_result
+    if not demo:
+        entry_result.render(path, task, result, _choose, _category, hosted)
+        _scroll()
+        if result["recommendation"]:
+            _connect_tip(path, demo, hosted)
+        return
     pick = result["recommendation"]
     if pick is None:
         st.warning(t(f"none.{result['reason_code']}", tools=", ".join(result["tools"])))
         st.button(t("retry.models"), on_click=go, args=("Settings",))
         return
     card(pick, result)
-    if st.session_state.pop("quick_scroll", False):
-        # Bring the new result to the top of the screen; no smooth scrolling for people who turned motion off.
-        st.html("""<script>setTimeout(() => {
-          const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-          document.querySelector('.aio-result')?.scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'start'});
-        }, 100)</script>""", unsafe_allow_javascript=True)
+    _scroll()
     copy_and_open(task, pick["destination"], {
         "cta": t("result.cta", site=pick["site"]), "copied": t("result.copied", site=pick["site"]),
         "copy_only": t("result.copy_only"), "copied_only": t("result.copied_only"), "failed": t("result.copy_failed")})
@@ -222,6 +305,19 @@ def _result(path, demo, hosted):
     access_hint(result, demo)
     alternatives(result)
     why(result, pick)
+    _connect_tip(path, demo, hosted)
+
+
+def _scroll():
+    if st.session_state.pop("quick_scroll", False):
+        # Bring the new result to the top of the screen; no smooth scrolling for people who turned motion off.
+        st.html("""<script>setTimeout(() => {
+          const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+          document.querySelector('.aio-result')?.scrollIntoView({behavior: smooth ? 'smooth' : 'auto', block: 'start'});
+        }, 100)</script>""", unsafe_allow_javascript=True)
+
+
+def _connect_tip(path, demo, hosted):
     if not hosted and not demo and not browser_pairing.pairing(path) and not _tip_dismissed(path):
         with st.container(border=True, key="connect-tip"):
             st.write(t("tip.connect"))
@@ -334,7 +430,8 @@ def alternatives(result):
         with column.container(border=True):
             st.markdown(f"**{alt['label']}**")
             st.caption(t("alt.quality." + alt["quality_change"]))  # two lines, no middle dot (P7)
-            st.caption(_cost_change(alt["cost_ratio"]))
+            if alt["cost_ratio"] is not None:
+                st.caption(_cost_change(alt["cost_ratio"]))
             if alt.get("below_floor") and result["why"]["floor_set"]:  # quiet while the floor is the default
                 st.caption(t("alt.below_floor"))
             st.button(t("alt.choose"), key=f"choose-{alt['model']}", on_click=_choose, args=(alt["model"],))

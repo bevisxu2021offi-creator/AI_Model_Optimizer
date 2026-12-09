@@ -37,11 +37,29 @@ def _day(value):
     return date.fromisoformat(value)
 
 
+MODALITIES = frozenset({"text", "image", "pdf", "audio", "video", "file"})
+
+
+def normalized_modalities(value):
+    """Read old catalog records without turning an ambiguous format into a specific file capability."""
+    if value is None:
+        return None
+    return {direction: list(dict.fromkeys(kind for kind in value.get(direction, ()) if kind in MODALITIES))
+            for direction in ("input", "output")}
+
+
+
 def validate(record):
     """Problems with one record, as plain sentences; [] when it is complete."""
     problems = [f"missing field {name}" for name in FIELDS if name not in record]
     if problems:
         return problems
+    modalities = record["modalities"]
+    if modalities is not None and (not isinstance(modalities, dict)
+            or set(modalities) != {"input", "output"}
+            or any(not isinstance(values, list) or any(kind not in MODALITIES for kind in values)
+                   for values in modalities.values())):
+        problems.append("modalities must list verified input and output formats, or be unknown")
     if not record["source_url"] or not str(record["source_url"]).startswith("https://"):
         problems.append("source_url must be an https address of the official page")
     try:
@@ -127,6 +145,7 @@ def new_record(model_id, provider, display_name, source_url, checked_on, **value
                   aliases=[], tools=[], consumer_access=[], benchmarks=[], price_schedule=[], sources={}, notes=[],
                   lifecycle="active", source_url=source_url, checked_on=str(checked_on), verification="verified")
     record.update(values)
+    record["modalities"] = normalized_modalities(record["modalities"])
     return record
 
 

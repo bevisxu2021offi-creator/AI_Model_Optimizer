@@ -1,0 +1,26 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+________________________ test_quality_intervals_overlap ________________________
+
+    def test_quality_intervals_overlap():
+>       assert compare(evidence(.7, .15), evidence(.6, .15))["quality_change"] == "similar"
+E       AssertionError: assert 'better' == 'similar'
+E         
+E         - similar
+E         + better
+
+tests/test_v35_evidence.py:11: AssertionError
+___________________ test_derivation_is_not_simple_arithmetic ___________________
+
+    def test_derivation_is_not_simple_arithmetic():
+>       assert demand("求极限 x→0 时 (sin x − x) / x³，并给出推导", "math") == "high"
+E       AssertionError: assert 'low' == 'high'
+E         
+E         - high
+E         + low
+
+tests/test_v35_evidence.py:16: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v35_evidence.py::test_quality_intervals_overlap - Assertion...
+FAILED tests/test_v35_evidence.py::test_derivation_is_not_simple_arithmetic
+2 failed in 0.22s

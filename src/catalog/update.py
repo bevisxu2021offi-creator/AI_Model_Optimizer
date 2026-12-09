@@ -14,6 +14,7 @@ Without a network the update stops before writing anything and says which bundle
 """
 import json
 import shutil
+from tempfile import TemporaryDirectory
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -64,14 +65,20 @@ def latest_bundled():
     return f"bundled/{folders[-1].name}", (payload.get("fetched_at") or "")[:10]
 
 
-def run(from_snapshot=None, sources=None, lists=None, on=None):
+def run(from_snapshot=None, sources=None, lists=None, on=None, *, read_only=False):
     """Prepare a pending update. Returns a summary dict; status is "pending", "no_changes" or "offline".
 
     sources: a sources.json dict (default: the shipped one). lists: aggregator lists as fetched by
     discovery.fetch_lists() (default: fetch them; pass {} to skip). on: the day prices are compared on."""
     config = sources or fetch.sources()
     on = on or datetime.now(timezone.utc).date()
-    scratch = store.state_dir() / "pending" / ".incoming"
+    if read_only:
+        with TemporaryDirectory(prefix="optimizer-catalog-check-") as scratch:
+            return _run(Path(scratch) / "incoming", from_snapshot, config, lists, on, read_only=True)
+    return _run(store.state_dir() / "pending" / ".incoming", from_snapshot, config, lists, on, read_only=False)
+
+
+def _run(scratch, from_snapshot, config, lists, on, *, read_only):
     if scratch.exists():
         shutil.rmtree(scratch)
     scratch.parent.mkdir(parents=True, exist_ok=True)
@@ -100,13 +107,17 @@ def run(from_snapshot=None, sources=None, lists=None, on=None):
     records, carried = _carry_over(records, manifest, config, active, active_ref)
     lists = discovery.fetch_lists(config.get("user_agent")) if lists is None else lists
     conflicts, discovered = discovery.cross_check(records, lists, _vendor_keys(config), on)
-    folder = _pending_folder(manifest["fetched_at"][:10])
-    payload = {"version": folder.name, "snapshot": "snapshot", "fetched_at": manifest["fetched_at"],
+    version = manifest["fetched_at"][:10]
+    payload = {"version": version, "snapshot": "snapshot", "fetched_at": manifest["fetched_at"],
                "schema": list(schema.FIELDS), "models": records}
     report = store.diff(active, payload, on, conflicts)
     report.update(discovered=discovered, carried_over=carried, parser_failures=failures,
                   fetch_failures=manifest.get("failed", {}), aggregator_errors=(lists or {}).get("errors", {}),
                   base=active_ref, compared_on=on.isoformat(), fetched_at=manifest["fetched_at"])
+    if read_only:
+        return {"status": "checked", "diff": report}
+    folder = _pending_folder(version)
+    payload["version"] = folder.name
     scratch.rename(folder)
     (folder / "catalog.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
     (folder / "review.json").write_text(json.dumps({"version": folder.name, "parser_failures": failures,
@@ -212,6 +223,7 @@ def main(argv):
     parser = argparse.ArgumentParser(prog="run.py catalog")
     commands = parser.add_subparsers(dest="action", required=True)
     update = commands.add_parser("update", help="read the official pages and prepare an update to review")
+    update.add_argument("--check", action="store_true", help="check without writing to the local catalog")
     update.add_argument("--from-snapshot", help="use a snapshot folder instead of the network")
     update.add_argument("--sources", help="a sources.json to use instead of data/catalog/sources.json")
     update.add_argument("--aggregators", help="a JSON file {openrouter: ..., litellm: ...} instead of fetching")
@@ -225,7 +237,21 @@ def main(argv):
     if args.action == "update":
         lists = {} if args.no_aggregators else json.loads(Path(args.aggregators).read_text()) if args.aggregators else None
         result = run(args.from_snapshot, json.loads(Path(args.sources).read_text()) if args.sources else None, lists,
-                     datetime.fromisoformat(args.on).date() if args.on else None)
+                     datetime.fromisoformat(args.on).date() if args.on else None, read_only=args.check)
+        if args.check:
+            from src.catalog.entry_audit import check_web_entries
+
+            output = check_web_entries(from_snapshot=args.from_snapshot,
+                                       on=datetime.fromisoformat(args.on).date() if args.on else None)
+            report = result.get("diff", {})
+            errors = {**result.get("errors", {}), **report.get("fetch_failures", {}),
+                      **report.get("parser_failures", {}), **report.get("aggregator_errors", {}), **output}
+            for row in report.get("needs_review", ()):
+                errors.setdefault(row["model_id"], {"error": "official API price or capability needs review"})
+            print(json.dumps({"status": "review" if errors else "ok", "errors": errors,
+                              "compared_on": report.get("compared_on"), "diff": report},
+                             ensure_ascii=False, indent=2))
+            return int(bool(errors))
         if result["status"] == "offline":
             print(f"Could not reach the official pages. Still using {result['active']}; the bundled snapshot is "
                   f"{result['bundled']} ({result['bundled_date']}).")

@@ -7,13 +7,14 @@ The app runs with HOME pointing at a scratch folder holding only the Gemini CLI 
 fixture and never the tester's own logs.
 """
 import json
+import os
 import zipfile
 from pathlib import Path
 
 from playwright.sync_api import expect
 
 ROOT = Path(__file__).resolve().parents[2]
-SHOTS = ROOT / "QA/screenshots/v3_3/after"
+SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or (ROOT / "QA/screenshots/v3_5/regression"))
 EXPORT = ROOT / "tests/fixtures/exports/chatgpt_conversations.json"
 
 

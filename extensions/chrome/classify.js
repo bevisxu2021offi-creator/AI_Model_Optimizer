@@ -44,5 +44,26 @@
     return Math.max(1, Math.ceil(total));
   }
 
-  globalThis.optimizerClassify = {classifyRules, estimateTokens, tokenMethod: tokens.method};
+  const rules = globalThis.optimizerSharedData.task_rules;
+  const toolPatterns = Object.entries(rules.tools).map(([name, pattern]) => [name, new RegExp(pattern, "i")]);
+  const taskPatterns = Object.fromEntries(Object.entries(rules).filter(([, value]) => typeof value === "string")
+    .map(([name, pattern]) => [name, new RegExp(pattern, "im")]));
+
+  function demand(text, category) {
+    const matches = (name) => text.match(new RegExp(taskPatterns[name].source, "gim"))?.length ?? 0;
+    const size = (text.trim().match(/\S+/g)?.length ?? 0) + (text.match(/[一-鿿]/g)?.length ?? 0) / 2;
+    if (matches("high_demand") || matches("formula") >= 5 || matches("step") >= 5 ||
+        category === "code" && text.trimEnd().split(/\r?\n/).length >= 25) return "high";
+    if (matches("short_verse") && size <= 20) return "low";
+    if (matches("short_rewrite") && !matches("rich_rewrite") && size <= 30) return "low";
+    if (category === "knowledge" && size <= 16) return "low";
+    if (category === "math" && size <= 20 && /[0-9]/.test(text)) return "low";
+    return "normal";
+  }
+
+  function requiredTools(text) {
+    return toolPatterns.filter(([, pattern]) => pattern.test(text)).map(([name]) => name).sort();
+  }
+
+  globalThis.optimizerClassify = {classifyRules, estimateTokens, demand, requiredTools, tokenMethod: tokens.method};
 })();

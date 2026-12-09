@@ -12,7 +12,8 @@ from src.collectors.base import database, files_for
 from src.config import ROOT
 from src.collectors.discover import discover, enable
 from src.collectors.exports import import_any
-from src.hosting import background_sync_supported, sync_instructions
+from src.hosting import sync_instructions
+from src.entry_recommend import WEB, free_name
 from src.i18n import error, label, lang, t
 from src.catalog import store as catalog_store, update as catalog_update
 from src.ml import embedding, embedding_install
@@ -120,6 +121,8 @@ def api_keys(db_path):
 def plan_and_budget(db_path, registry):
     current = get_plan(db_path)
     my_models(current, registry)
+    config = access_questions({**current["access_config"], "free_entries": list(dict.fromkeys(
+        [*current["access_config"]["free_entries"], *(p for p in current["subscriptions"] if p in FREE_ENTRIES)]))})
     st.radio(t("set.plan.kind"), PLANS, index=PLANS.index(current["plan"]), key="plan-kind", horizontal=True,
              format_func=lambda value: t("set.plan." + value))
     st.number_input(t("set.plan.budget"), min_value=0.0, step=5.0, format="%.2f", key="plan-budget",
@@ -136,7 +139,8 @@ def plan_and_budget(db_path, registry):
     if st.button(t("set.plan.save")):
         values = {"plan": st.session_state["plan-kind"], "explore": bool(st.session_state["plan-explore"]),
                   "monthly_budget": float(st.session_state["plan-budget"]) or None,
-                  "subscriptions": list(st.session_state["plan-subs"]),
+                  "subscriptions": list(dict.fromkeys([*st.session_state["plan-subs"], *(p for p in config["free_entries"] if p in plans())])),
+                  "access_config": config,
                   "api_vendors": list(st.session_state["plan-vendors"])}
         if quotas is not None:
             values["quotas"] = {"rows": quotas.dropna().to_dict("records")}
@@ -144,11 +148,39 @@ def plan_and_budget(db_path, registry):
         st.success(t("set.plan.saved"))
 
 
+FREE_ENTRIES = tuple(site["free"] for site in WEB["sites"].values())
+
+
+def access_questions(config):
+    today = date.today().isoformat()
+    st.multiselect(t("v35.free"), FREE_ENTRIES, default=config["free_entries"],
+                   format_func=lambda key: free_name(key, lang()), key="v35-free")
+    region = st.radio(t("v35.region"), ["None", "US", "other"], key="v35-region", horizontal=True,
+                      index=["None", "US", "other"].index(str(config["region"])),
+                      format_func=lambda value: t("v35.region." + value))
+    st.caption(t("v35.local_authority"))
+    api = st.checkbox(t("v35.api"), value=config["allow_api"])
+    subscribe = st.checkbox(t("v35.subscribe"), value=config["consider_subscription"])
+    updated = dict(config, configured=True, region=None if region == "None" else region, free_entries=st.session_state["v35-free"],
+                   allow_api=api, consider_subscription=subscribe)
+    if api:
+        for key in ("api_monthly", "api_per_task", "api_billed"):
+            updated[key] = st.number_input(t("v35." + key), min_value=0., step=.01, format="%.4f",
+                                           value=config[key], key="v35-" + key)
+        st.caption(t("v35.billing_note"))
+        updated["api_billed_on"] = today if updated["api_billed"] is not None else None
+    if subscribe:
+        updated["subscription_monthly"] = st.number_input(t("v35.subscription_monthly"), min_value=0.,
+                                                          value=config["subscription_monthly"])
+    return updated
+
+
 def my_models(current, registry):
     """Spec 2.4: the subscriptions and API vendors the user has. Yes / no only; no key is asked for here."""
     every = plans()
     st.markdown(f"**{t('set.plan.mine')}**")
-    st.multiselect(t("set.plan.subs"), list(every), default=[p for p in current["subscriptions"] if p in every],
+    st.multiselect(t("set.plan.subs"), [p for p in every if p not in FREE_ENTRIES],
+                   default=[p for p in current["subscriptions"] if p in every and p not in FREE_ENTRIES],
                    key="plan-subs", format_func=lambda plan: every[plan]["name"][lang()],
                    help=t("set.plan.subs.help", date=access_data()["checked_on"]),
                    placeholder=t("set.plan.choose"))
@@ -431,7 +463,7 @@ def delete_everything(db_path):
         db.execute("UPDATE data_sources SET enabled=0, last_sync=NULL, status=NULL")
         existing = {row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         for table in ("usage_events", "browser_feedback", "history", "recommendations", "tasks", "plan_settings",
-                      "ux_preferences", "pair_requests"):
+                      "ux_preferences", "pair_requests", "entry_feedback", "entry_recommendations", "entry_gaps"):
             if table in existing:
                 db.execute(f"DELETE FROM {table}")
 

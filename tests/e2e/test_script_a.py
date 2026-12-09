@@ -8,15 +8,16 @@
 Writes the measurements to QA/screenshots/v3_3/after/script_a.json and screenshots beside it.
 """
 import json
+import os
 import re
 import time
 from pathlib import Path
 
 from playwright.sync_api import expect
 
-from tests.e2e.conftest import fresh_install_registry
+from tests.v35_fixtures import access
 
-SHOTS = Path(__file__).resolve().parents[2] / "QA/screenshots/v3_3/after"
+SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or (Path(__file__).resolve().parents[2] / "QA/screenshots/v3_5/regression"))
 
 TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
 BANNED = ("历史基准", "证据", "游标")
@@ -34,6 +35,7 @@ def copy_component(page, seconds=20):
 
 
 def test_script_a(app, chromium):
+    access(app.history, free=("chatgpt-free",))
     context = chromium.new_context(locale="zh-CN", viewport={"width": 1280, "height": 900})
     context.grant_permissions(["clipboard-read", "clipboard-write"], origin=app.url)
     # The chat sites are outside the test: answer them locally instead of going online.
@@ -68,9 +70,8 @@ def test_script_a(app, chromium):
     page.screenshot(path=SHOTS / "a-02-result.png")
     box = model.bounding_box()
     assert box and 0 <= box["y"] < 900, "the result is scrolled into view"
-    names = {re.sub(r" \(.*\)$", "", name) for name in fresh_install_registry().display_name}
     recommended = model.inner_text().strip()
-    assert recommended in names, recommended
+    assert recommended == "ChatGPT"
     shown = page.locator("body").inner_text()
     for word in BANNED + DEAD_ENDS:
         assert word not in shown, word
@@ -108,6 +109,7 @@ def test_script_a(app, chromium):
 
 
 def test_copy_refused_falls_back_to_manual_copy(app, chromium):
+    access(app.history, free=("chatgpt-free",))
     context = chromium.new_context(locale="zh-CN", viewport={"width": 1280, "height": 900})
     context.add_init_script("navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))")
     context.route(re.compile(r"https://(?!127\.0\.0\.1).*"), lambda route: route.fulfill(status=200, body="ok"))

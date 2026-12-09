@@ -108,13 +108,13 @@ def _recommend(at, task):
 
 def test_recommend_page_asks_for_the_plan_until_it_is_given(tmp_path, monkeypatch):
     at = _recommend(_app(tmp_path, monkeypatch), "帮我把这段英文邮件改得更礼貌")
-    assert "告诉我你有哪些订阅，推荐会更准" in [c.value for c in at.caption]
-    assert any(b.label == "填写我的方案" for b in at.button)
-    save_plan(tmp_path / "history.sqlite", subscriptions=["claude-pro"])
+    from tests.v35_fixtures import access as configure_access
+    assert any("请先在设置里选择" in row.value for row in at.warning)
+    assert at.session_state["quick_result"][1]["recommendation"] is None
+    configure_access(tmp_path / "history.sqlite", subs=("claude-pro",))
     at = _recommend(at, "帮我调试一个 Python 多线程死锁问题")
-    assert "告诉我你有哪些订阅，推荐会更准" not in [c.value for c in at.caption]
-    html = "\n".join(str(node.proto.body) for node in at.get("html"))
-    assert "在你的 Claude Pro 里可用" in html
+    assert at.session_state["quick_result"][1]["recommendation"]["plan"] == "claude-pro"
+    assert any("套餐内，无额外费用" in row.value for row in at.markdown)
 
 
 def test_settings_records_subscriptions_and_vendors_without_keys(tmp_path, monkeypatch):

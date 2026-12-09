@@ -231,5 +231,219 @@
   },
   "install3": {
     "message": "应用打开后，回到这个插件点「连接 AI Optimizer」。"
+  },
+  "draftIntro": {
+    "message": "发送前查看模型建议。站内建议与用量记录分别授权。"
+  },
+  "draftEnable": {
+    "message": "开启本站建议"
+  },
+  "draftDisable": {
+    "message": "关闭本站建议"
+  },
+  "draftEnhance": {
+    "message": "允许发送到已配对的本机服务"
+  },
+  "draftManual": {
+    "message": "手工选择入口"
+  },
+  "draftStay": {
+    "message": "AI Optimizer · 留在当前网站"
+  },
+  "draftAlternative": {
+    "message": "AI Optimizer · 可用入口"
+  },
+  "draftCheck": {
+    "message": "AI Optimizer · 检查入口"
+  },
+  "draftDismiss": {
+    "message": "本轮关闭"
+  },
+  "draftPick": {
+    "message": "$item1$ · $item2$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      },
+      "item2": {
+        "content": "$2"
+      }
+    }
+  },
+  "draftSwitch": {
+    "message": "需要时，可在模型菜单手动选择 $item1$。",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftCurrent": {
+    "message": "可继续使用当前网站。"
+  },
+  "draftOpen": {
+    "message": "复制问题并打开网站"
+  },
+  "draftReattach": {
+    "message": "请在目标网站手动添加附件。"
+  },
+  "draftUseful": {
+    "message": "有用"
+  },
+  "draftNotUseful": {
+    "message": "没用"
+  },
+  "draftUsed": {
+    "message": "我用了这个入口"
+  },
+  "draftLocal": {
+    "message": "本机已配对 · 目录 $item1$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffline": {
+    "message": "离线规则 · 目录 $item1$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftStale": {
+    "message": "目录待复核"
+  },
+  "draftAttachments": {
+    "message": "$item1$ 个附件",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftAttachmentType": {
+    "message": "确认附件类型"
+  },
+  "draftImage": {
+    "message": "图片"
+  },
+  "draftPdf": {
+    "message": "PDF"
+  },
+  "entryFree": {
+    "message": "免费，剩余额度未知"
+  },
+  "entrySubscription": {
+    "message": "套餐内，无额外费用"
+  },
+  "entryApi": {
+    "message": "API 按量付费"
+  },
+  "draftApiRange": {
+    "message": "API 估计 $$$item1$–$$$item2$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      },
+      "item2": {
+        "content": "$2"
+      }
+    }
+  },
+  "entry_setup": {
+    "message": "请先在设置里选择可用入口。"
+  },
+  "entry_no_candidates": {
+    "message": "已保存的设置没有留下可用入口。"
+  },
+  "entry_region_unknown": {
+    "message": "当前目录无法核实该入口在你的地区可用。"
+  },
+  "entry_needs_tools": {
+    "message": "没有已核实所需工具的入口。"
+  },
+  "entry_attachment_limit": {
+    "message": "超过已知的附件限制。"
+  },
+  "entry_attachment_unknown": {
+    "message": "附件类型、大小或页数有缺失。可手工确认。"
+  },
+  "entry_attachment_unsupported": {
+    "message": "可用入口缺少已核实的附件能力。"
+  },
+  "entry_quota_exhausted": {
+    "message": "配置的额度已用完。"
+  },
+  "entry_api_account": {
+    "message": "请确认有权使用的 API 厂商。"
+  },
+  "entry_api_budget_unknown": {
+    "message": "无法确认 API 剩余预算。请核对本月已发生的费用。"
+  },
+  "entry_api_budget": {
+    "message": "没有通过硬预算的 API 入口。"
+  },
+  "entry_api_capability_unknown": {
+    "message": "无法确认 API 的能力或费用上界。"
+  },
+  "entry_context_limit": {
+    "message": "超过入口上下文、输入或回答限制。"
+  },
+  "draftUnsupported": {
+    "message": "本站套餐的 PDF 图像处理受限"
+  },
+  "draftSize": {
+    "message": "大小（MB）"
+  },
+  "draftPages": {
+    "message": "PDF 页数"
+  },
+  "draftWidth": {
+    "message": "图片宽度（像素）"
+  },
+  "draftHeight": {
+    "message": "图片高度（像素）"
+  },
+  "draftTextLayer": {
+    "message": "PDF 有可读文字层"
+  },
+  "draftAttachmentConfirm": {
+    "message": "按这些特征重新判断"
+  },
+  "draftAttachmentRemoved": {
+    "message": "附件已移除"
+  },
+  "entry_quality_floor": {
+    "message": "API 候选未通过效果门槛。"
+  },
+  "apiCatalog": {
+    "message": "API 目录 $ref$ · $day$ · $count$ 个有报价的模型",
+    "placeholders": {
+      "ref": {
+        "content": "$1"
+      },
+      "day": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      }
+    }
+  },
+  "settingsSource": {
+    "message": "方案、免费入口和预算以 AI Optimizer 主程序保存的设置为准（上次同步 $day$）。请在主程序里修改，下次同步会替换插件里的副本。",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotSynced": {
+    "message": "还没有从 AI Optimizer 主程序同步方案。同步前只按本站已核实的免费入口给出建议。"
+  },
+  "draftTierLighter": {
+    "message": "这个难度用套餐里较轻的模型就够了，可以节省套餐额度。依据是公开评测先验和 API 价格档次，网页版的配置可能不同。"
   }
 }

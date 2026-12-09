@@ -15,7 +15,7 @@
 
 ## Chrome 和 VS Code
 
-在 Chrome 打开 `chrome://extensions`，打开开发者模式并加载 `extensions/chrome`。从插件弹窗复制 ID，在项目目录运行 `.venv/bin/python -m src.collectors.browser_bridge 插件ID`。将终端显示的配对码粘贴到插件，再分别授权 ChatGPT、Claude 或 Gemini 并重载页面。结束时关闭已授权站点或在桥接终端按 Ctrl-C。网站布局可能变化，先用一条可公开的任务确认数据。更多说明在插件 README。
+在 Chrome 打开 chrome://extensions，开启开发者模式并加载 extensions/chrome。启动主程序，在插件点「连接 AI Optimizer」，回到网页点「允许」。打开聊天站点后，在弹窗分别选择本站建议和用量记录。使用公开样例验证。见[插件说明](../extensions/chrome/README.md)。
 
 VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 在开发宿主中打开 `extensions/vscode`。在命令面板用 **AI Optimizer: Export Usage Entry** 导出，再从 **History** 导入。这个版本需要手工输入型号或类别。
 
@@ -49,7 +49,7 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 ## V3.2 界面变化
 
 - 左侧只有四个主入口：推荐、我的用量、模型、设置；其余工具（高级路由、批量优化、历史记录、洞察、研究结果）收在“更多工具”里。
-- 推荐页提供三个示例任务，点示例再点“推荐”即可得到结果。结果卡片显示在输入框上方，第一屏就能看到推荐的模型；拿到结果后引导提示条和示例会收起（示例在「示例任务」里）。识别出的类别可以在结果下方的下拉框中改正，改后自动重新推荐。没有可行结果时会说明原因，并提供“预算提高到 $0.05 重试”“质量要求降到 0.40 重试”“用历史基准看看”按钮。
+- 先在设置中选择已订阅与可用的免费入口，确认地区及额外费用选择。推荐页支持纯文本、文字加附件和仅附件。结果里可以改任务类型，输入区可调整难度或更正 PDF 特征。没有可行结果时会显示预算、额度、能力或设置原因。
 - 历史基准推荐会标明“历史”，并列出当前目录中可替代的模型；“去设置里补充评测证据”会打开设置 → 模型目录。那里列出每个当前模型的官方模型页和提供商发布评测的官方页面，可以单条录入，也可以下载模板、按 `model, version, environment, category, url, successes, samples` 填好后用 CSV 批量导入；任何一行不合格时整份文件都不会导入。应用不会自动生成分数。
 - 设置分为：连接工具、数据管理、模型目录、个性化，以及最下方的危险操作区。
 - 界面默认中文，左上角可切换 English。

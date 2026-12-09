@@ -119,7 +119,7 @@ def test_models_and_prices_live_in_settings(app):
 def test_footer_links_lab_demo_privacy_and_version(app):
     at = run(app)
     footer = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
-    assert "v3.4" in footer
+    assert "v3.5" in footer
     links = [element.proto.label for element in at.get("page_link")]
     assert {"Lab", "Privacy"} <= set(links)
 

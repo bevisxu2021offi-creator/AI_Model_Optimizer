@@ -10,7 +10,7 @@ from src.decision_constraints import eligible_history, latency_estimate, quotas,
 from src.decisions import save_recommendation
 from src.optimizer import solve_assignment
 from src.performance_estimator import matrices
-from src.task_analyzer import CATEGORIES, analyze, difficulty
+from src.task_analyzer import CATEGORIES, difficulty, required_tools
 from src.token_learning import learn_output
 from src.demo import demo_tasks
 from src.i18n import error, label, lang, routing_mode, t
@@ -58,11 +58,19 @@ def render(ctx):
             if st.button(t("route.load_task")):
                 st.session_state[key] = presets[preset]
     st.session_state.setdefault(key, t("route.default_task"))
-    task_text = st.text_area(t("route.tasks") if batch else t("route.task"), key=key)
+    if ctx.hosted:
+        presets = demo_tasks(lang())
+        st.caption(t("v35.hosted"))
+        selected = "Batch" if batch else st.selectbox(t("route.demo_task"), list(presets)[:-1],
+                                                       format_func=lambda p: label("preset", p))
+        task_text = presets[selected]
+    else:
+        task_text = st.text_area(t("route.tasks") if batch else t("route.task"), key=key)
     if replay:
         st.info(t("route.replay.info"))
     else:
         st.info(t("route.catalog.info"))
+        st.caption(t("v35.analysis"))
         local_only = st.checkbox(t("route.local_only"))
         environments = st.multiselect(t("route.envs"), registry["environment"].unique(),
                                       default=list(registry["environment"].unique()),
@@ -144,7 +152,7 @@ def render(ctx):
         _, ml_quality, ml_cost = predictor.predict(tasks) if use_ml else (None, None, None)
         for i, task in enumerate(tasks, start=1):
             # classify() decides the task type; the ML model only supplies quality and cost estimates.
-            category, tools = classify(task)[0], analyze(task)[1]
+            category, tools = classify(task)[0], required_tools(task)
             left, right = st.columns([2, 1])
             left.write(task)
             left.caption(t("route.difficulty", value=label("diff", difficulty(task))))

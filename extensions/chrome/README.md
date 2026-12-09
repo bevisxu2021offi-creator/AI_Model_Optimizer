@@ -9,10 +9,11 @@ The extension ID is fixed: **`hnhomgmlgdcnbehhmifcoedahhcdgbfa`**. `manifest.jso
 1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select this `chrome` folder. Check that Chrome shows the ID above.
 2. Start AI Optimizer (`python run.py start`; keep its page open).
 3. Click the extension and **Connect AI Optimizer**. The extension finds the app on this computer, opens it, and the app asks **Allow this browser to connect?** Click **Allow**. The extension now says **Connected**. Nothing is copied or pasted.
-4. Type a task and click **Recommend a model**. The result has **Copy prompt** and **Open <site>**.
-5. To record usage on chatgpt.com, claude.ai or gemini.google.com, open that site and click the extension: it asks **Record usage on this site?** Click **Allow**. The sites can also be switched on and off under **Advanced**.
+4. On a supported chat site, open the extension popup and click **Enable on this site**. Pause typing for about one second to see the suggestion near the composer. Use **Choose an entry manually** if the composer cannot be recognized.
+5. Enable **Allow paired local enhancement** to use the main app for draft suggestions. The popup also accepts a manually pasted task.
+6. To record usage on chatgpt.com, claude.ai or gemini.google.com, open that site and click the extension: it asks **Record usage on this site?** Click **Allow**. The sites can also be switched on and off under **Advanced**.
 
-The extension's language follows Chrome's (Chinese or English, from `_locales`). The app runs the local bridge on a port between 8515 and 8524 (8515 unless `ROUTER_BRIDGE_PORT` says otherwise); the extension searches that range itself, and **Advanced** can set the port by hand. When the app is closed the extension says *The app isn't running. Open it* and keeps a queue: *N records will sync when the app opens*. The pairing is kept when the app restarts. To unpair, use **Disconnect** in the extension's Advanced section or in the app's Settings.
+The extension's language follows Chrome's (Chinese or English, from `_locales`). The app runs the local bridge on a port between 8515 and 8524 (8515 unless `ROUTER_BRIDGE_PORT` says otherwise); the extension searches that range itself, and **Advanced** can set the port by hand. When the app is closed the extension says *The app isn't running. Open it* and keeps a queue: *N records will sync when the app opens*. The pairing is kept when the app restarts. To unpair, use **Disconnect** in the extension's Advanced section or in the app's Settings. Plan, free entries and budget are edited only in the app; **Advanced** says so and shows when they last synced, and the next sync replaces the extension's copy. The in-page tag only listens to typing; it never intercepts Enter or the send button and never sends for you.
 
 ## Signing key
 
@@ -24,7 +25,9 @@ The bridge only listens on 127.0.0.1. It checks the request origin (only this ex
 
 ## Limitations
 
-The selectors depend on each provider's page layout and are tested with fixtures. Layout changes, long pauses while a reply streams, regenerations with identical output and ambiguous layouts can cause missed or extra observations. The extension is not published on the Chrome Web Store.
+Draft suggestions leave the text and send controls intact. Attached file bytes and names stay outside the recommendation request. Provider terms apply when you submit or upload on its page.
+
+The selectors depend on each provider's page layout. See the site matrix and measured limits in the [V3.5 report](../../docs/V3_5_REPORT.md). Layout changes, long pauses while a reply streams, regenerations with identical output and ambiguous layouts can cause missed or extra observations. The extension is not published on the Chrome Web Store.
 
 ## Advanced: run the bridge by hand
 
@@ -45,7 +48,8 @@ The command prints a pairing code that lasts for that process; in this mode one-
 1. 在 Chrome 打开 `chrome://extensions`，开启开发者模式，点「加载已解压的扩展程序」，选择这个 `chrome` 文件夹。
 2. 启动 AI Optimizer（`python run.py start`，保持网页打开）。
 3. 点插件里的「连接 AI Optimizer」。插件会自己找到本机的应用并打开它，网页弹出「允许这个浏览器连接吗？」，点「允许」，插件显示「已连接」。全程不需要复制粘贴。
-4. 输入任务，点「推荐模型」，结果里有「复制提问」和「打开 网站」。
-5. 想记录 chatgpt.com、claude.ai、gemini.google.com 的用量：在这个网站上点开插件，回答「要在这个网站记录用量吗？」→「允许」。也可以在「高级」里开关。
+4. 在聊天页面点开插件，选择「开启本站建议」。停输约一秒后查看输入区旁的建议。找不到输入区时，可在弹窗手工选择入口。
+5. 「允许发送到已配对的本机服务」可单独开启。扩展只在内存和 127.0.0.1 之间传递本轮草稿，附件只传可用的类型、大小和页数等元数据。关闭主程序时可使用插件里的规则和最近的设置快照。方案、免费入口和预算只在主程序里修改；「高级」会注明这一点和上次同步日期，下次同步会替换插件里的副本。原地提示只监听输入，不拦截回车或发送按钮，也不代替你发送。
+6. 想记录 chatgpt.com、claude.ai、gemini.google.com 的用量：在这个网站上点开插件，回答「要在这个网站记录用量吗？」→「允许」。也可以在「高级」里开关。
 
 连接状态只有三种说法：「已连接」「应用没有打开，点击打开」「有 N 条记录等待同步，应用打开后会自动补上」。本地桥接端口在 8515–8524 之间，插件自动查找，「高级」里可以手动改。要断开，在插件「高级」或应用「设置」里点「断开连接」。私钥 `keys/chrome-extension.pem` 只在打包 `.crx` 时需要，已写进 `.gitignore`，不能提交。隐私和局限见上面的 [Privacy](#privacy) 和 [Limitations](#limitations)。

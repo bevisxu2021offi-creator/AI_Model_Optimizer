@@ -140,7 +140,7 @@ def footer(hosted, demo):
                 st.link_button(t("demo.open"), f"http://127.0.0.1:{DEMO_PORT}/")
         else:
             columns[2].caption(t("demo.unsupported_hosted") if hosted else t("demo.unsupported_missing"))
-    columns[3].caption(t("footer.version", version="v3.4"))
+    columns[3].caption(t("footer.version", version="v3.5"))
     # Required by both sources' terms wherever their data is shown (LMArena CC-BY-4.0; Artificial Analysis free API,
     # credited only when this computer has downloaded its data).
     from src.benchmarks.prior import sources

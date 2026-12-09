@@ -8,6 +8,7 @@
 As in real use (python run.py start opens the app), the app page is opened once first; that starts the bridge.
 """
 import json
+import os
 import re
 import shutil
 import sys
@@ -17,13 +18,13 @@ import pytest
 from playwright.sync_api import expect
 
 from src.extension_id import EXTENSION_ID
-from tests.e2e.conftest import fresh_install_registry
+from tests.v35_fixtures import access
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from tests.playwright_browser import EXTENSION_SKIP_REASON, extension_launch_options, missing  # noqa: E402
 EXTENSION = ROOT / "extensions/chrome"
-SHOTS = ROOT / "QA/screenshots/v3_3/after"
+SHOTS = Path(os.environ.get("ROUTER_QA_SCREENSHOTS") or (ROOT / "QA/screenshots/v3_5/regression"))
 TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
 
 
@@ -55,6 +56,7 @@ def popup(context, extension_id):
 
 
 def test_script_b(app, tmp_path):
+    access(app.history, free=("chatgpt-free",))
     from playwright.sync_api import sync_playwright
 
     SHOTS.mkdir(parents=True, exist_ok=True)
@@ -102,8 +104,7 @@ def test_script_b(app, tmp_path):
             page.get_by_role("button", name="推荐模型").click()
             model = page.locator("#model")
             expect(model).to_be_visible(timeout=30000)
-            names = {re.sub(r" \(.*\)$", "", name) for name in fresh_install_registry().display_name}
-            assert model.inner_text() in names
+            assert model.inner_text() == "ChatGPT"
             expect(page.locator("#confidence")).to_contain_text("把握：")
             page.wait_for_timeout(300)
             page.screenshot(path=SHOTS / "b-04-state-c.png")

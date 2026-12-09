@@ -72,6 +72,14 @@ def test_same_id_from_two_folders(tmp_path):
     assert ids == [EXTENSION_ID, EXTENSION_ID]
 
 
+def _until(page, expression, timeout=10):
+    """Poll an expression that returns a promise. Playwright's wait_for_function treats a pending promise as truthy."""
+    deadline = time.time() + timeout
+    while not page.evaluate(expression):
+        assert time.time() < deadline, f"timed out waiting for {expression}"
+        page.wait_for_timeout(100)
+
+
 def _paired_popup(context, loaded, port, token):
     """Open the popup already paired (pairing is script B's subject), with Advanced open."""
     popup = context.new_page()
@@ -109,8 +117,7 @@ def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
                     popup = _paired_popup(context, loaded, bridge.server_port, token)
                     popup.get_by_role("checkbox", name="ChatGPT").check()
                     sync_api.expect(popup.get_by_role("checkbox", name="ChatGPT")).to_be_checked()
-                    popup.wait_for_function(
-                        "chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'] === true)")
+                    _until(popup, "chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'] === true)")
                     chat = context.new_page()
                     errors = []
                     chat.on("pageerror", lambda error: errors.append(str(error)))
@@ -157,7 +164,7 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
             loaded = _loaded_id(context)
             popup = _paired_popup(context, loaded, 8599, "stale-test")
             popup.get_by_role("checkbox", name="ChatGPT").check()
-            popup.wait_for_function("chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'])")
+            _until(popup, "chrome.storage.local.get('enabled').then(s => Boolean(s.enabled?.['chatgpt.com']))")
             popup.evaluate("""async () => {   // what an older version left behind
                 await chrome.scripting.unregisterContentScripts({ids: ["chatgpt"]});
                 await chrome.scripting.registerContentScripts([{id: "chatgpt", matches: ["https://chatgpt.com/*"],
@@ -165,7 +172,7 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
             }""")
             assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == ["adapters.js", "content.js"]
             popup.locator("#sync").click()
-            popup.wait_for_function(registered + ".then(files => files?.length === 4)")
+            _until(popup, registered + ".then(files => files?.length === 4)")
             assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == [
                 "shared_data.js", "classify.js", "adapters.js", "content.js"]
         finally:
@@ -188,6 +195,8 @@ def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
     expect = sync_api.expect
     errors = []
     token = "e2e-evidence-code"
+    from tests.v35_fixtures import access
+    access(tmp_path / "bridge.sqlite", free=("chatgpt-free",))
     with sync_api.sync_playwright() as playwright:
         context = _chromium(playwright, EXTENSION, tmp_path / "profile")
         loaded = _loaded_id(context)
@@ -204,7 +213,7 @@ def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
                 expect(popup.locator("#model")).not_to_be_empty()
                 popup.set_viewport_size({"width": 360, "height": 620})
                 popup.wait_for_timeout(600)  # let the card's fade-in finish
-                popup.screenshot(path=ROOT / "QA/screenshots/v3_3/popup-insufficient-evidence.png")
+                popup.screenshot(path=tmp_path / "popup-insufficient-evidence.png")
             finally:
                 bridge.shutdown()
                 context.close()
@@ -251,3 +260,34 @@ def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
             assert token == "kept-token"
         finally:
             context.close()
+
+
+def test_popup_names_the_app_as_the_settings_source_and_follows_app_changes(tmp_path):
+    """Spec 2.1: one versioned configuration. The extension never edits it; the app's saved copy wins on sync."""
+    from src.collectors.browser_bridge import handler_for
+    from tests.v35_fixtures import access
+
+    expect = sync_api.expect
+    token = "e2e-settings-source"
+    db = tmp_path / "bridge.sqlite"
+    access(db, free=("chatgpt-free",))
+    with sync_api.sync_playwright() as playwright:
+        context = _chromium(playwright, EXTENSION, tmp_path / "profile")
+        loaded = _loaded_id(context)
+        with HTTPServer(("127.0.0.1", 0), handler_for(db, loaded, token, product=True)) as bridge, \
+                ThreadPoolExecutor(1) as thread:
+            thread.submit(bridge.serve_forever)
+            try:
+                popup = _paired_popup(context, loaded, bridge.server_port, token)
+                source = popup.locator("#settings-source")
+                expect(source).to_contain_text(re.compile(r"\d{4}-\d{2}-\d{2}"), timeout=10000)
+                expect(source).to_contain_text(re.compile("AI Optimizer"))
+                # The user changes the plan in the app; the next sync replaces the extension's snapshot.
+                access(db, free=("chatgpt-free", "google-ai-free"))
+                popup.evaluate("chrome.runtime.sendMessage({type:'settings'})")
+                stored = popup.evaluate("chrome.storage.local.get(['entrySnapshot','entrySyncedAt'])")
+                assert stored["entrySnapshot"]["access_config"]["free_entries"] == ["chatgpt-free", "google-ai-free"]
+                assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T.+", stored["entrySyncedAt"])
+            finally:
+                bridge.shutdown()
+                context.close()

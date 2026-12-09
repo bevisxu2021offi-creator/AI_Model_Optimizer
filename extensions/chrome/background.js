@@ -1,3 +1,5 @@
+importScripts("draft_sites.js");
+const draftHosts = Object.keys(globalThis.optimizerDraftSites);
 const hosts = ["chatgpt.com", "claude.ai", "gemini.google.com"];
 // The app's bridge port is found automatically: the saved one first, then the usual range. "Advanced" can set it.
 const PORTS = [8515, 8516, 8517, 8518, 8519, 8520, 8521, 8522, 8523, 8524];
@@ -29,7 +31,10 @@ async function configure(host, enabled) {
   const queue = enabled ? state.queue ?? [] : (state.queue ?? []).filter(event =>
     event.provider !== {"chatgpt.com":"ChatGPT","claude.ai":"Claude","gemini.google.com":"Gemini"}[host]);
   await chrome.storage.local.set({enabled:next, queue});
-  if (!enabled) await chrome.permissions.remove({origins:[origin]}).catch(() => false);
+  if (!enabled) {
+    const {draftEnabled} = await chrome.storage.local.get("draftEnabled");
+    if (!draftEnabled?.[host]) await chrome.permissions.remove({origins:[origin]}).catch(() => false);
+  }
   return true;
 }
 
@@ -120,6 +125,7 @@ async function pair() {
     if (answer.status === "approved") {
       await chrome.storage.local.set({token:answer.token, pairState:null, requestId:null});
       await sequential(flush);
+      await refreshSettings();
       return;
     }
     if (answer.status !== "pending") {
@@ -133,20 +139,75 @@ async function pair() {
 // Registered content scripts survive extension updates with their old file list. Re-register every enabled site
 // so an update that adds files (e.g. shared_data.js, classify.js) takes effect without re-granting permission.
 // Runs on install/update and on "Retry sync".
+async function configureDraft(host, enabled) {
+  if (!draftHosts.includes(host)) return false;
+  const origin = "https://" + host + "/*";
+  const id = "draft-" + host.replaceAll(".", "-");
+  const files = ["shared_data.js", "classify.js", "entry_routes.js", "draft_sites.js", "draft.js"];
+  const {draftEnabled, enabled: usage} = await chrome.storage.local.get(["draftEnabled", "enabled"]);
+  if (enabled && !await chrome.permissions.contains({origins:[origin]})) return false;
+  await chrome.scripting.unregisterContentScripts({ids:[id]}).catch(() => {});
+  if (enabled) await chrome.scripting.registerContentScripts([{id, matches:[origin], js:files, runAt:"document_idle"}]);
+  await chrome.storage.local.set({draftEnabled:{...draftEnabled, [host]:enabled}});
+  if (!enabled && !usage?.[host]) await chrome.permissions.remove({origins:[origin]}).catch(() => false);
+  return true;
+}
+
+async function authenticated(endpoint, body) {
+  const state = await chrome.storage.local.get(["token", "port"]);
+  if (!state.token) return null;
+  try {
+    const response = await fetch("http://127.0.0.1:" + (state.port || 8515) + "/" + endpoint, {
+      method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + state.token},
+      body:JSON.stringify(body), signal:AbortSignal.timeout(4000)
+    });
+    if (response.status === 403) {
+      const current = await chrome.storage.local.get("token");
+      if (current.token === state.token) await chrome.storage.local.remove(["token", "entrySnapshot"]);
+    }
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshSettings() {
+  const snapshot = await authenticated("entry-settings", {});
+  const catalog = snapshot?.api_catalog;
+  const validCatalog = catalog?.schema === 1 && typeof catalog.ref === "string" &&
+    (!catalog.checked_on || /^\d{4}-\d{2}-\d{2}$/.test(catalog.checked_on)) &&
+    Array.isArray(catalog.models) && catalog.models.length <= 1000 && catalog.models.every(model =>
+      typeof model.model_id === "string" && typeof model.provider === "string" && Array.isArray(model.price_schedule));
+  if (snapshot?.access_config?.version === 1 && validCatalog) {
+    const {entrySnapshot} = await chrome.storage.local.get("entrySnapshot");
+    // The app's saved settings are the only editable copy; the extension keeps a read-only snapshot.
+    const update = {entrySyncedAt:new Date().toISOString()};
+    if (JSON.stringify(snapshot) !== JSON.stringify(entrySnapshot)) update.entrySnapshot = snapshot;
+    await chrome.storage.local.set(update);
+  }
+  return snapshot;
+}
+
 async function refreshRegistrations() {
-  const {enabled} = await chrome.storage.local.get("enabled");
+  const {enabled, draftEnabled} = await chrome.storage.local.get(["enabled","draftEnabled"]);
+  for (const host of draftHosts) if (draftEnabled?.[host]) await configureDraft(host, true);
   for (const host of hosts) if (enabled?.[host]) await configure(host, true);
 }
 chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations));
 chrome.alarms.create("optimizer-sync", {periodInMinutes: 1});
-chrome.alarms.onAlarm.addListener(() => sequential(flush));
+chrome.alarms.onAlarm.addListener(() => sequential(async () => {
+  await flush();
+  await refreshSettings();
+}));
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const senderHost = sender.url && new URL(sender.url).hostname;
   const localPopup = sender.url === chrome.runtime.getURL("popup.html");
   const action = async () => {
+    if (localPopup && message.type === "configure-draft") return configureDraft(message.host, message.enabled);
+    if (localPopup && message.type === "settings") return refreshSettings();
     if (localPopup && message.type === "configure") return configure(message.host, message.enabled);
     if (localPopup && message.type === "disconnect") {
-      await chrome.storage.local.remove(["token", "pairState", "requestId"]);
+      await chrome.storage.local.remove(["token", "pairState", "requestId", "entrySnapshot", "entrySyncedAt"]);
       return true;
     }
     if (localPopup && message.type === "clear") {
@@ -175,8 +236,26 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     respond(true);
     return false;
   }
+  if (draftHosts.includes(senderHost) && ["draft-recommend", "draft-feedback"].includes(message.type)) {
+    const draftAction = async () => {
+      const {draftEnabled, localEnhancement} = await chrome.storage.local.get(["draftEnabled", "localEnhancement"]);
+      if (!draftEnabled?.[senderHost] || !localEnhancement ||
+          !await chrome.permissions.contains({origins:["https://" + senderHost + "/*"]})) return null;
+      const endpoint = message.type === "draft-recommend" ? "entry-recommend" : "entry-feedback";
+      const payload = message.type === "draft-recommend" ? {...message.payload, host:senderHost} : message.payload;
+      return authenticated(endpoint, payload);
+    };
+    draftAction().then(respond, () => respond(null));
+    return true;
+  }
   sequential(action).then(respond, () => respond(false));
   return true;
+});
+
+chrome.permissions.onRemoved.addListener(({origins = []}) => {
+  for (const host of draftHosts) {
+    if (origins.includes(`https://${host}/*`)) sequential(() => configureDraft(host, false));
+  }
 });
 
 // Also check when the browser starts, so an update applies even before the popup is opened.

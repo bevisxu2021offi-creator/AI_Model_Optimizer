@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "tools": {
+    "web": "browse|search the web|search online|current price|live data|联网|最新(消息|新闻)|今天的新闻|实时|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price",
+    "file editing": "(edit|modify|create|generate).*\\b(pdf|pptx|spreadsheet|docx|file)\\b|编辑文件"
+  },
+  "high_demand": "证明|求证|\\b(prove|proof)\\b|死锁|多线程|并发|无锁|竞态|lock-free|memory ordering|\\b(deadlock|concurren\\w+|multithread\\w*|race conditions?)\\b|分布式|一致性协议|高可用|高并发|\\b(distributed|consensus|high[- ]availability)\\b|架构|系统设计|system design|\\barchitecture\\b|推导|逐步演算|\\b(deriv(?:e|ation)|derive step by step)\\b",
+  "short_rewrite": "翻译|translate|润色|改写|改得|礼貌|\\b(rewrite|rephrase|proofread|polite\\w*|friendl\\w+)\\b",
+  "rich_rewrite": "营销|语气|文学|\\b(marketing|literary|tone of voice)\\b",
+  "short_verse": "俳句|短诗|\\b(haiku|limerick)\\b",
+  "formula": "[=∫∑√→∞^²³]|\\\\(?:frac|lim|sqrt)\\b",
+  "step": "^\\s*(?:[0-9]+[.)、]|[-*])\\s*\\S",
+  "attachment_visual": "扫描|手写|图表|排版|按页|chart|graph|layout|scan|handwrit|page.by.page|\\bOCR\\b",
+  "long_visual_pages": 25
+}

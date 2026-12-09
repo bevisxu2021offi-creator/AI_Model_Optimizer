@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "checked_on": "2026-12-09",
+  "review_after_days": 30,
+  "note": "Only upgrade paths whose price and extra allowance are both stated on the vendor's page. Prices are list prices before tax for the US individual plan, billed monthly.",
+  "paths": [
+    {
+      "from": "claude-free", "to": "claude-pro", "region": "US", "monthly_usd": 20,
+      "resolves": "quota", "allowance": {"zh": "Pro 的用量额度高于免费版", "en": "Pro has a higher usage allowance than Free"},
+      "source": "https://claude.com/pricing", "snapshot": "subscriptions-2026-12-09/anthropic/claude-pricing.txt"
+    },
+    {
+      "from": "claude-pro", "to": "claude-max", "region": "US", "monthly_usd": 100,
+      "resolves": "quota", "allowance": {"zh": "厂商页面写明 Max 为 Pro 用量的 5 倍（每 5 小时和每周）", "en": "The vendor page lists Max at 5x Pro usage, every 5 hours and every week"},
+      "source": "https://claude.com/pricing", "snapshot": "subscriptions-2026-12-09/anthropic/claude-pricing.txt"
+    }
+  ],
+  "not_included": {
+    "chatgpt": "The stored ChatGPT pricing page renders no prices for Go, Plus or Pro, so no price is verified.",
+    "google": "The Google AI Free card names no model or allowance, so no capability gap can be tied to an upgrade."
+  }
+}

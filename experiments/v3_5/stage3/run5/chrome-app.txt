@@ -1,0 +1,7 @@
+{
+  "browser": "158.0.8127.108",
+  "clean_setup": true,
+  "image_route": true,
+  "feedback": true,
+  "remote_requests": []
+}

@@ -1,0 +1,48 @@
+{
+  "status": "review",
+  "errors": {
+    "mistral-large-4": {
+      "error": "official API price or capability needs review"
+    },
+    "mistral-medium-3.5": {
+      "error": "official API price or capability needs review"
+    }
+  },
+  "compared_on": "2026-12-09",
+  "diff": {
+    "added": [],
+    "removed": [],
+    "price_up": [],
+    "price_down": [],
+    "deprecating": [],
+    "retired": [],
+    "needs_review": [
+      {
+        "model_id": "mistral-large-4",
+        "display_name": "Mistral Large 4",
+        "reasons": [
+          "API model name not stated on the pricing page; the catalog key is ours",
+          "docs pricing says $0.7 / $2.1, mistral.ai/pricing says Mistral Large costs $0.5 / $1.5: official pages disagree"
+        ]
+      },
+      {
+        "model_id": "mistral-medium-3.5",
+        "display_name": "Mistral Medium 3.5",
+        "reasons": [
+          "API model name not stated on the pricing page; the catalog key is ours",
+          "Mistral Medium 3.5 has no price in the docs pricing table"
+        ]
+      }
+    ],
+    "conflicts": [],
+    "changes": 0,
+    "discovered": [],
+    "carried_over": [],
+    "parser_failures": {},
+    "fetch_failures": {},
+    "aggregator_errors": {},
+    "base": "bundled/2026-12-09",
+    "compared_on": "2026-12-09",
+    "fetched_at": "2026-12-09T04:35:10+00:00"
+  }
+}

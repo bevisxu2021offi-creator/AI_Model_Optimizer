@@ -1,0 +1,997 @@
+FFF.F................................................................... [ 15%]
+......................F................................FFFF............. [ 30%]
+........................................................................ [ 46%]
+..................................................FF.FF.FF.............. [ 61%]
+...........................F............................................ [ 77%]
+...............................................F........................ [ 92%]
+.............FF.F..................                                      [100%]
+=================================== FAILURES ===================================
+________________________________ test_script_a _________________________________
+
+app = <conftest.App object at 0x11f6796a0>
+chromium = <Browser type=<BrowserType name=chromium executable_path=~/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=158.0.8127.108>
+
+    def test_script_a(app, chromium):
+        context = chromium.new_context(locale="zh-CN", viewport={"width": 1280, "height": 900})
+        context.grant_permissions(["clipboard-read", "clipboard-write"], origin=app.url)
+        # The chat sites are outside the test: answer them locally instead of going online.
+        context.route(re.compile(r"https://(?!127\.0\.0\.1).*"), lambda route: route.fulfill(status=200, body="ok"))
+        page = context.new_page()
+        errors, clicks = [], 0
+        page.on("pageerror", lambda problem: errors.append(str(problem)))
+        SHOTS.mkdir(parents=True, exist_ok=True)
+    
+        # 1. First screen
+        start = time.perf_counter()
+        page.goto(app.url)
+        expect(page.get_by_text("AI Optimizer", exact=True).first).to_be_visible(timeout=15000)
+        first_content = time.perf_counter() - start
+        field = page.get_by_label("你想让 AI 帮你做什么？")
+        expect(field).to_be_visible(timeout=30000)
+        page.wait_for_timeout(300)
+        page.screenshot(path=SHOTS / "a-01-home.png")
+        primary = page.locator('[data-testid="stBaseButton-primary"]:visible')
+        assert primary.count() == 1 and primary.inner_text() == "推荐模型"
+        assert first_content <= 1.0, f"first content after {first_content:.2f}s"
+    
+        # 2. Describe the task and recommend
+        field.click()
+        clicks += 1
+        field.fill(TASK)
+        page.get_by_role("button", name="推荐模型").click()
+        clicks += 1
+        model = page.locator(".aio-model")
+>       expect(model).to_be_visible(timeout=30000)
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" locator(".aio-model") with timeout 30000ms
+E         - waiting for locator(".aio-model")
+E       
+E       Aria snapshot:
+E       - link "Skip to main content":
+E         - /url: "#stMain"
+E       - banner:
+E         - navigation "App pages":
+E           - link "推荐":
+E             - /url: http://127.0.0.1:62244/
+E             - paragraph: 推荐
+E           - link "用量":
+E             - /url: http://127.0.0.1:62244/usage
+E             - paragraph: 用量
+E           - link "设置":
+E             - /url: http://127.0.0.1:62244/settings
+E             - paragraph: 设置
+E           - button "实验室":
+E             - paragraph: 实验室
+E       - main:
+E         - paragraph:
+E           - strong: AI Optimizer
+E         - group:
+E           - combobox "语言 / Language": 中文
+E           - button "Open"
+E         - heading "帮你挑一个合适又不浪费的 AI 模型" [level=1]
+E         - paragraph: 描述要做的事，我们推荐今天能用的模型，并说明理由。
+E         - textbox "你想让 AI 帮你做什么？":
+E           - /placeholder: 例如：把这封英文邮件改得更礼貌，并翻译成中文…
+E           - text: 帮我把这段英文邮件改得更礼貌，并翻译成中文
+E         - region "本机附件（PNG、JPEG、PDF，每个最多 12 MB）":
+E           - button "file upload"
+E           - button "Upload":
+E             - paragraph: Upload
+E           - text: 12MB per file • PNG, JPG, PDF
+E         - radiogroup "试试":
+E           - radio "写邮件":
+E             - paragraph: 写邮件
+E           - radio "改代码":
+E             - paragraph: 改代码
+E           - radio "讲数学题":
+E             - paragraph: 讲数学题
+E           - radio "总结长文":
+E             - paragraph: 总结长文
+E         - radiogroup "更看重":
+E           - radio "均衡" [checked]:
+E             - paragraph: 均衡
+E           - radio "效果优先":
+E             - paragraph: 效果优先
+E           - radio "省钱优先":
+E             - paragraph: 省钱优先
+E         - button "推荐模型":
+E           - paragraph: 推荐模型
+E         - group:
+E           - paragraph: 更多选项（预算、效果下限）
+E         - group:
+E           - combobox "任务难度": 自动
+E           - button "Clear value"
+E           - button "Open"
+E         - paragraph: 入口目录 2026-12-09
+E         - alert:
+E           - paragraph: 请先在设置里选择可用入口。
+E         - button "查看各模型支持的工具（设置 → 模型与价格）":
+E           - paragraph: 查看各模型支持的工具（设置 → 模型与价格）
+E         - group:
+E           - paragraph: 为什么这样推荐
+E         - separator
+E         - link "实验室":
+E           - /url: lab
+E           - paragraph: 实验室
+E         - link "隐私说明":
+E           - /url: privacy
+E           - paragraph: 隐私说明
+E         - button "启动离线 Demo":
+E           - paragraph: 启动离线 Demo
+E         - paragraph: 版本 v3.4
+E         - paragraph: 效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。
+
+tests/e2e/test_script_a.py:66: AssertionError
+_________________ test_copy_refused_falls_back_to_manual_copy __________________
+
+app = <conftest.App object at 0x11f586fd0>
+chromium = <Browser type=<BrowserType name=chromium executable_path=~/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=158.0.8127.108>
+
+    def test_copy_refused_falls_back_to_manual_copy(app, chromium):
+        context = chromium.new_context(locale="zh-CN", viewport={"width": 1280, "height": 900})
+        context.add_init_script("navigator.clipboard.writeText = () => Promise.reject(new Error('denied'))")
+        context.route(re.compile(r"https://(?!127\.0\.0\.1).*"), lambda route: route.fulfill(status=200, body="ok"))
+        page = context.new_page()
+        page.goto(app.url)
+        field = page.get_by_label("你想让 AI 帮你做什么？")
+        field.fill(TASK)
+        page.get_by_role("button", name="推荐模型").click()
+>       expect(page.locator(".aio-model")).to_be_visible(timeout=30000)
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" locator(".aio-model") with timeout 30000ms
+E         - waiting for locator(".aio-model")
+E       
+E       Aria snapshot:
+E       - link "Skip to main content":
+E         - /url: "#stMain"
+E       - banner:
+E         - navigation "App pages":
+E           - link "推荐":
+E             - /url: http://127.0.0.1:62263/
+E             - paragraph: 推荐
+E           - link "用量":
+E             - /url: http://127.0.0.1:62263/usage
+E             - paragraph: 用量
+E           - link "设置":
+E             - /url: http://127.0.0.1:62263/settings
+E             - paragraph: 设置
+E           - button "实验室":
+E             - paragraph: 实验室
+E       - main:
+E         - paragraph:
+E           - strong: AI Optimizer
+E         - group:
+E           - combobox "语言 / Language": 中文
+E           - button "Open"
+E         - heading "帮你挑一个合适又不浪费的 AI 模型" [level=1]
+E         - paragraph: 描述要做的事，我们推荐今天能用的模型，并说明理由。
+E         - textbox "你想让 AI 帮你做什么？":
+E           - /placeholder: 例如：把这封英文邮件改得更礼貌，并翻译成中文…
+E           - text: 帮我把这段英文邮件改得更礼貌，并翻译成中文
+E         - region "本机附件（PNG、JPEG、PDF，每个最多 12 MB）":
+E           - button "file upload"
+E           - button "Upload":
+E             - paragraph: Upload
+E           - text: 12MB per file • PNG, JPG, PDF
+E         - radiogroup "试试":
+E           - radio "写邮件":
+E             - paragraph: 写邮件
+E           - radio "改代码":
+E             - paragraph: 改代码
+E           - radio "讲数学题":
+E             - paragraph: 讲数学题
+E           - radio "总结长文":
+E             - paragraph: 总结长文
+E         - radiogroup "更看重":
+E           - radio "均衡" [checked]:
+E             - paragraph: 均衡
+E           - radio "效果优先":
+E             - paragraph: 效果优先
+E           - radio "省钱优先":
+E             - paragraph: 省钱优先
+E         - button "推荐模型":
+E           - paragraph: 推荐模型
+E         - group:
+E           - paragraph: 更多选项（预算、效果下限）
+E         - group:
+E           - combobox "任务难度": 自动
+E           - button "Clear value"
+E           - button "Open"
+E         - paragraph: 入口目录 2026-12-09
+E         - alert:
+E           - paragraph: 请先在设置里选择可用入口。
+E         - button "查看各模型支持的工具（设置 → 模型与价格）":
+E           - paragraph: 查看各模型支持的工具（设置 → 模型与价格）
+E         - group:
+E           - paragraph: 为什么这样推荐
+E         - separator
+E         - link "实验室":
+E           - /url: lab
+E           - paragraph: 实验室
+E         - link "隐私说明":
+E           - /url: privacy
+E           - paragraph: 隐私说明
+E         - button "启动离线 Demo":
+E           - paragraph: 启动离线 Demo
+E         - paragraph: 版本 v3.4
+E         - paragraph: 效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。
+
+tests/e2e/test_script_a.py:119: AssertionError
+________________________________ test_script_b _________________________________
+
+app = <conftest.App object at 0x11fa99450>
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-307/test_script_b0')
+
+    def test_script_b(app, tmp_path):
+        from playwright.sync_api import sync_playwright
+    
+        SHOTS.mkdir(parents=True, exist_ok=True)
+        first, moved, profile = tmp_path / "Downloads/chrome", tmp_path / "Somewhere else/AI Optimizer", tmp_path / "profile"
+        shutil.copytree(EXTENSION, first)
+        measurements = {}
+        with sync_playwright() as playwright:
+            context = chromium_with(playwright, first, profile)
+            try:
+                ids = [loaded_id(context)]
+                assert ids[0] == EXTENSION_ID
+                started = context.new_page()                       # what run.py start does: open the app
+                started.goto(app.url)
+                expect(started.get_by_label("你想让 AI 帮你做什么？")).to_be_visible(timeout=30000)  # fully loaded
+                started.close()
+    
+                # 1. State A in Chinese, one primary button
+                page = popup(context, ids[0])
+                errors = []
+                page.on("pageerror", lambda problem: errors.append(str(problem)))
+                connect = page.get_by_role("button", name="连接 AI Optimizer")
+                expect(connect).to_be_visible()
+                assert page.locator("button.primary:visible").count() == 1
+                assert "Pair in Settings" not in page.locator("body").inner_text()
+                page.screenshot(path=SHOTS / "b-01-state-a.png")
+                if not app.discoverable:  # another app holds a lower port in the range: point the extension here
+                    page.evaluate(f"chrome.storage.local.set({{port: {app.bridge_port}}})")
+    
+                # 2. One click; allow it in the web app
+                with context.expect_page(timeout=15000) as opened:
+                    connect.click()
+                web = opened.value
+                dialog = web.get_by_role("dialog")
+>               expect(dialog).to_contain_text("允许这个浏览器连接吗？", timeout=30000)
+E               AssertionError: Locator expected to contain text '允许这个浏览器连接吗？'
+E               Actual value: None
+E               Error: element(s) not found 
+E               Call log:
+E                 - Expect "to_contain_text" get_by_role("dialog") with timeout 30000ms
+E                 - waiting for get_by_role("dialog")
+E               
+E               Aria snapshot:
+E               - link "Skip to main content":
+E                 - /url: "#stMain"
+E               - region "Sidebar":
+E                 - navigation "App pages":
+E                   - list:
+E                     - listitem:
+E                       - link "推荐":
+E                         - /url: http://127.0.0.1:8512/
+E                         - paragraph: 推荐
+E                     - listitem:
+E                       - link "用量":
+E                         - /url: http://127.0.0.1:8512/usage
+E                         - paragraph: 用量
+E                     - listitem:
+E                       - link "设置":
+E                         - /url: http://127.0.0.1:8512/settings
+E                         - paragraph: 设置
+E                     - paragraph: 实验室
+E                     - listitem:
+E                       - link "实验室":
+E                         - /url: http://127.0.0.1:8512/lab
+E                         - paragraph: 实验室
+E                     - listitem:
+E                       - link "高级路由":
+E                         - /url: http://127.0.0.1:8512/new-task
+E                         - paragraph: 高级路由
+E                     - listitem:
+E                       - link "批量优化":
+E                         - /url: http://127.0.0.1:8512/batch
+E                         - paragraph: 批量优化
+E                     - listitem:
+E                       - link "历史记录":
+E                         - /url: http://127.0.0.1:8512/history
+E                         - paragraph: 历史记录
+E                     - listitem:
+E                       - link "洞察":
+E                         - /url: http://127.0.0.1:8512/insights
+E                         - paragraph: 洞察
+E                     - listitem:
+E                       - link "研究结果":
+E                         - /url: http://127.0.0.1:8512/research
+E                         - paragraph: 研究结果
+E               - banner:
+E                 - button "Expand sidebar"
+E               - main:
+E                 - paragraph:
+E                   - strong: AI Optimizer
+E                 - group:
+E                   - combobox "语言 / Language": 中文
+E                   - button "Open"
+E                 - heading "帮你挑一个合适又不浪费的 AI 模型" [level=1]
+E                 - paragraph: 描述要做的事，我们推荐今天能用的模型，并说明理由。
+E                 - textbox "你想让 AI 帮你做什么？":
+E                   - /placeholder: 例如：把这封英文邮件改得更礼貌，并翻译成中文…
+E                 - region "本机附件（PNG、JPEG、PDF，每个最多 12 MB）":
+E                   - button "file upload"
+E                   - button "Upload":
+E                     - paragraph: Upload
+E                   - text: 12MB per file • PNG, JPG, PDF
+E                 - radiogroup "试试":
+E                   - radio "写邮件":
+E                     - paragraph: 写邮件
+E                   - radio "改代码":
+E                     - paragraph: 改代码
+E                   - radio "讲数学题":
+E                     - paragraph: 讲数学题
+E                   - radio "总结长文":
+E                     - paragraph: 总结长文
+E                 - radiogroup "更看重":
+E                   - radio "均衡" [checked]:
+E                     - paragraph: 均衡
+E                   - radio "效果优先":
+E                     - paragraph: 效果优先
+E                   - radio "省钱优先":
+E                     - paragraph: 省钱优先
+E                 - button "推荐模型":
+E                   - paragraph: 推荐模型
+E                 - group:
+E                   - paragraph: 更多选项（预算、效果下限）
+E                 - group:
+E                   - combobox "任务难度": 自动
+E                   - button "Open"
+E                 - separator
+E                 - link "实验室":
+E                   - /url: lab
+E                   - paragraph: 实验室
+E                 - link "隐私说明":
+E                   - /url: privacy
+E                   - paragraph: 隐私说明
+E                 - button "启动离线 Demo":
+E                   - paragraph: 启动离线 Demo
+E                 - paragraph: 版本 v3.4
+E                 - paragraph: 效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。
+
+tests/e2e/test_script_b.py:91: AssertionError
+__________________________ test_footer_and_tip_layout __________________________
+
+app = <conftest.App object at 0x11faab820>
+chromium = <Browser type=<BrowserType name=chromium executable_path=~/Library/Caches/ms-playwright/chromium-1255/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing> version=158.0.8127.108>
+
+    def test_footer_and_tip_layout(app, chromium):
+        page = chromium.new_page(locale="zh-CN", viewport={"width": 1280, "height": 900})
+        page.goto(app.url)
+        field = page.get_by_label("你想让 AI 帮你做什么？")
+        expect(field).to_be_visible(timeout=30000)
+        field.fill("Write a Python function that sums sales by month.")
+        page.get_by_role("button", name="推荐模型").click()
+>       expect(page.locator(".aio-result")).to_be_visible(timeout=60000)
+E       AssertionError: Locator expected to be visible
+E       Actual value: None
+E       Error: element(s) not found 
+E       Call log:
+E         - Expect "to_be_visible" locator(".aio-result") with timeout 60000ms
+E         - waiting for locator(".aio-result")
+E       
+E       Aria snapshot:
+E       - link "Skip to main content":
+E         - /url: "#stMain"
+E       - banner:
+E         - navigation "App pages":
+E           - link "推荐":
+E             - /url: http://127.0.0.1:62439/
+E             - paragraph: 推荐
+E           - link "用量":
+E             - /url: http://127.0.0.1:62439/usage
+E             - paragraph: 用量
+E           - link "设置":
+E             - /url: http://127.0.0.1:62439/settings
+E             - paragraph: 设置
+E           - button "实验室":
+E             - paragraph: 实验室
+E       - main:
+E         - paragraph:
+E           - strong: AI Optimizer
+E         - group:
+E           - combobox "语言 / Language": 中文
+E           - button "Open"
+E         - heading "帮你挑一个合适又不浪费的 AI 模型" [level=1]
+E         - paragraph: 描述要做的事，我们推荐今天能用的模型，并说明理由。
+E         - textbox "你想让 AI 帮你做什么？":
+E           - /placeholder: 例如：把这封英文邮件改得更礼貌，并翻译成中文…
+E           - text: Write a Python function that sums sales by month.
+E         - region "本机附件（PNG、JPEG、PDF，每个最多 12 MB）":
+E           - button "file upload"
+E           - button "Upload":
+E             - paragraph: Upload
+E           - text: 12MB per file • PNG, JPG, PDF
+E         - radiogroup "试试":
+E           - radio "写邮件":
+E             - paragraph: 写邮件
+E           - radio "改代码":
+E             - paragraph: 改代码
+E           - radio "讲数学题":
+E             - paragraph: 讲数学题
+E           - radio "总结长文":
+E             - paragraph: 总结长文
+E         - radiogroup "更看重":
+E           - radio "均衡" [checked]:
+E             - paragraph: 均衡
+E           - radio "效果优先":
+E             - paragraph: 效果优先
+E           - radio "省钱优先":
+E             - paragraph: 省钱优先
+E         - button "推荐模型":
+E           - paragraph: 推荐模型
+E         - group:
+E           - paragraph: 更多选项（预算、效果下限）
+E         - group:
+E           - combobox "任务难度": 自动
+E           - button "Clear value"
+E           - button "Open"
+E         - paragraph: 入口目录 2026-12-09
+E         - alert:
+E           - paragraph: 请先在设置里选择可用入口。
+E         - button "查看各模型支持的工具（设置 → 模型与价格）":
+E           - paragraph: 查看各模型支持的工具（设置 → 模型与价格）
+E         - group:
+E           - paragraph: 为什么这样推荐
+E         - separator
+E         - link "实验室":
+E           - /url: lab
+E           - paragraph: 实验室
+E         - link "隐私说明":
+E           - /url: privacy
+E           - paragraph: 隐私说明
+E         - button "启动离线 Demo":
+E           - paragraph: 启动离线 Demo
+E         - paragraph: 版本 v3.4
+E         - paragraph: 效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。
+
+tests/e2e/test_v34_layout.py:17: AssertionError
+________________ test_popup_says_when_evidence_is_insufficient _________________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-307/test_popup_says_when_evidence_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x11faa95b0>
+
+    def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
+        """A task unlike any benchmark prompt: the popup still recommends, and says the evidence is insufficient."""
+        import numpy as np
+        from src import quick_recommend
+        from src.collectors.browser_bridge import handler_for
+        from src.ml import embedding, knn
+    
+        snapshot = tmp_path / "knn.npz"
+        knn.save_snapshot(snapshot, np.eye(2, 4, dtype=np.float32), np.full((2, 2), .5), np.full((2, 2), 1e-4),
+                          ["a", "b"], k=1, ood_threshold=.5)
+        monkeypatch.setattr(quick_recommend, "knn_predictor", lambda: knn.KnnPredictor(snapshot))
+        monkeypatch.setattr(embedding, "encode_ready", lambda texts: np.array([[0, 0, 0, 1]] * len(texts),
+                                                                                        dtype=np.float32))
+        expect = sync_api.expect
+        errors = []
+        token = "e2e-evidence-code"
+        with sync_api.sync_playwright() as playwright:
+            context = _chromium(playwright, EXTENSION, tmp_path / "profile")
+            loaded = _loaded_id(context)
+            with HTTPServer(("127.0.0.1", 0), handler_for(tmp_path / "bridge.sqlite", loaded, token, product=True)) \
+                    as bridge, ThreadPoolExecutor(1) as thread:
+                thread.submit(bridge.serve_forever)
+                try:
+                    popup = _paired_popup(context, loaded, bridge.server_port, token)
+                    popup.on("pageerror", lambda error: errors.append(str(error)))
+                    popup.locator("#task").fill("帮我给奶奶写一首关于院子里柿子树的生日小诗。")
+                    popup.locator("#ask").click()
+>                   expect(popup.locator("#evidence-low")).to_be_visible(timeout=20000)
+E                   AssertionError: Locator expected to be visible
+E                   Actual value: hidden 
+E                   Call log:
+E                     - Expect "to_be_visible" locator("#evidence-low") with timeout 20000ms
+E                     - waiting for locator("#evidence-low")
+E                       43 × locator resolved to <p hidden="" id="evidence-low" class="note caution" data-i18n="evidenceLow">证据不足：这条提问和公开测试题都不太像，把握低。</p>
+E                          - unexpected value "hidden"
+E                   
+E                   Aria snapshot:
+E                   - banner:
+E                     - heading "AI Optimizer" [level=1]
+E                     - status: 已连接
+E                   - main:
+E                     - text: 你想让 AI 帮你做什么？
+E                     - textbox "你想让 AI 帮你做什么？":
+E                       - /placeholder: 例如：把这封英文邮件改得更礼貌…
+E                       - text: 帮我给奶奶写一首关于院子里柿子树的生日小诗。
+E                     - group "更看重":
+E                       - text: 更看重
+E                       - radio "均衡" [checked]
+E                       - text: 均衡
+E                       - radio "效果"
+E                       - text: 效果
+E                       - radio "省钱"
+E                       - text: 省钱
+E                     - button "推荐模型"
+E                     - alert: 请先在设置里选择可用入口。
+E                     - group:
+E                       - text: 高级 连接端口（一般不用改）
+E                       - spinbutton "连接端口（一般不用改）": "62545"
+E                       - button "保存端口"
+E                       - group "记录这些网站的用量（只发送元数据）":
+E                         - text: 记录这些网站的用量（只发送元数据）
+E                         - checkbox "ChatGPT"
+E                         - text: ChatGPT
+E                         - checkbox "Claude"
+E                         - text: Claude
+E                         - checkbox "Gemini"
+E                         - text: Gemini
+E                       - button "立即同步"
+E                       - button "断开连接"
+E                   - contentinfo:
+E                     - link "打开 AI Optimizer":
+E                       - /url: http://127.0.0.1:8512/
+
+tests/test_extension_e2e.py:202: AssertionError
+_____________ test_first_visit_gets_a_current_model_in_two_clicks ______________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_first_visit_gets_a_curren0/history.sqlite')
+)
+
+    def test_first_visit_gets_a_current_model_in_two_clicks(home):
+        home.button_group(key="quick_example").set_value("email")   # click 1: example fills the task
+        run(home)
+        assert "professor" in home.text_area(key="quick_task").value
+        click(home, "Recommend a model")                             # click 2
+>       assert pick(home)["model"] in load_registry().index
+               ^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_recommend_ui.py:49: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:35:58.617 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:35:58.744 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:58.745 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:58.745 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:58.807 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:58.807 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_tight_budget_still_recommends_and_names_the_limit ____________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_tight_budget_still_recomm0/history.sqlite')
+)
+
+    def test_tight_budget_still_recommends_and_names_the_limit(home):
+        home.text_area(key="quick_task").set_value("Write an email to my professor")
+        home.number_input(key="quick_budget").set_value(0.0)
+        run(home)
+        click(home, "Recommend a model")
+>       assert pick(home) is not None
+E       AssertionError: assert None is not None
+E        +  where None = pick(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_tight_budget_still_recomm0/history.sqlite')\n))
+
+tests/test_recommend_ui.py:58: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:35:59.082 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:35:59.216 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.274 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________________ test_priority_changes_the_pick ________________________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_priority_changes_the_pick0/history.sqlite')
+)
+
+    def test_priority_changes_the_pick(home):
+        home.text_area(key="quick_task").set_value("Write an email to my professor")
+        home.button_group(key="quick_priority").set_value("Lowest Cost")
+        run(home)
+        click(home, "Recommend a model")
+        cheapest = pick(home)
+        home.button_group(key="quick_priority").set_value("Best Quality")
+        run(home)
+        click(home, "Recommend a model")
+>       assert pick(home)["cost"] > cheapest["cost"]
+               ^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_recommend_ui.py:71: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:35:59.465 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:35:59.599 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.599 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.657 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.828 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.828 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.828 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.828 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.885 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.886 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:35:59.886 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+__________________ test_chinese_examples_get_recommendations ___________________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-307/test_chinese_examples_get_reco0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1280443d0>
+
+    def test_chinese_examples_get_recommendations(tmp_path, monkeypatch):
+        monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "zh.sqlite"))
+        monkeypatch.delenv("ROUTER_LANG")
+        at = run(AppTest.from_file(APP, default_timeout=120))
+        for example, category in [("email", "general"), ("math", "math"), ("code", "code")]:
+            at.button_group(key="quick_example").set_value(example)
+            run(at)
+            click(at, "推荐模型")
+>           assert pick(at)["model"] in load_registry().index
+                   ^^^^^^^^^^^^^^^^^
+E           TypeError: 'NoneType' object is not subscriptable
+
+tests/test_recommend_ui.py:82: TypeError
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:00.063 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:00.193 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:00.193 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:00.193 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:00.251 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:00.252 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_______________ test_result_names_a_current_model_without_jargon _______________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_result_names_a_current_mo0/history.sqlite')
+)
+
+    def test_result_names_a_current_model_without_jargon(home):
+        recommend(home)
+        pick = home.session_state["quick_result"][1]["recommendation"]
+>       assert pick["model"] in load_registry().index
+               ^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_v33_recommend_ui.py:82: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:15.373 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:15.501 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:15.565 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________________ test_choose_an_alternative_replaces_the_pick _________________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_choose_an_alternative_rep0/history.sqlite')
+)
+
+    def test_choose_an_alternative_replaces_the_pick(home):
+        recommend(home)
+        first = home.session_state["quick_result"][1]
+>       other = first["alternatives"][0]
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests/test_v33_recommend_ui.py:95: IndexError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:15.752 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:15.879 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:15.938 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ test_connect_tip_appears_after_the_first_result_and_can_be_closed _______
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_connect_tip_appears_after0/history.sqlite')
+)
+
+    def test_connect_tip_appears_after_the_first_result_and_can_be_closed(home):
+        assert "连接浏览器" not in [b.label for b in home.button]
+        recommend(home)
+>       assert "连接浏览器" in [b.label for b in home.button]
+E       AssertionError: assert '连接浏览器' in ['推荐模型', '查看各模型支持的工具（设置 → 模型与价格）', '启动离线 Demo']
+
+tests/test_v33_recommend_ui.py:112: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:16.742 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:16.873 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:16.932 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_recommendation_is_saved_and_asked_about_next_visit ____________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_recommendation_is_saved_a0/history.sqlite')
+)
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-307/test_recommendation_is_saved_a0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x13a17a9e0>
+
+    def test_recommendation_is_saved_and_asked_about_next_visit(home, tmp_path, monkeypatch):
+        recommend(home)
+        pick = home.session_state["quick_result"][1]["recommendation"]
+        assert not any("效果怎么样" in m.value for m in home.markdown), "not asked in the same visit"
+        later = new_session(home.db_path, monkeypatch)
+>       assert any("效果怎么样" in m.value and pick["label"] in m.value for m in later.markdown)
+E       assert False
+E        +  where False = any(<generator object test_recommendation_is_saved_and_asked_about_next_visit.<locals>.<genexpr> at 0x12af6cd60>)
+
+tests/test_v33_recommend_ui.py:123: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:17.111 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:17.235 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:17.294 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:17.456 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________________ test_a_failed_recommendation_says_why _____________________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_a_failed_recommendation_s0/history.sqlite')
+)
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x13a0ad010>
+
+    def test_a_failed_recommendation_says_why(home, monkeypatch):
+        import src.ui.recommend as page
+    
+        def broken(*args, **kwargs):
+            raise ValueError("Enter one task, up to 6,000 characters.")
+        monkeypatch.setattr(page, "recommendation", broken)
+        recommend(home)
+>       assert len(home.error) == 1, "the error is shown, not swallowed"
+E       AssertionError: the error is shown, not swallowed
+E       assert 0 == 1
+E        +  where 0 = len(ElementList())
+E        +    where ElementList() = AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_a_failed_recommendation_s0/history.sqlite')\n).error
+
+tests/test_v33_recommend_ui.py:145: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:17.719 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:17.849 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:17.907 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_______ test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick _______
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_card_says_when_a_quota_or0/history.sqlite')
+)
+
+    def test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick(home):
+        from datetime import datetime, timedelta, timezone
+        from src.collectors.base import database, store
+        from src.plan import save_plan
+        recommend(home, "Write a Python function that sums sales by month.")
+>       first = home.session_state["quick_result"][1]["recommendation"]["model"]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+tests/test_v33_recommend_ui.py:154: TypeError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:18.096 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:18.231 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:18.294 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_recommend_page_asks_for_the_plan_until_it_is_given ____________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-307/test_recommend_page_asks_for_t0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x139d2ca60>
+
+    def test_recommend_page_asks_for_the_plan_until_it_is_given(tmp_path, monkeypatch):
+        at = _recommend(_app(tmp_path, monkeypatch), "帮我把这段英文邮件改得更礼貌")
+>       assert "告诉我你有哪些订阅，推荐会更准" in [c.value for c in at.caption]
+E       AssertionError: assert '告诉我你有哪些订阅，推荐会更准' in ['描述要做的事，我们推荐今天能用的模型，并说明理由。', '需要设置推理模式、额度或一次比较多个任务？去「实验室」。', '入口目录 2026-12-09', '任务难度 · 简单', '版本 v3.4', '效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。']
+
+tests/test_v34_access.py:111: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:20.077 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:20.205 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:20.262 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_alternative_card_has_two_lines_and_no_middle_dot _____________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-307/test_alternative_card_has_two_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x119a10280>
+
+    def test_alternative_card_has_two_lines_and_no_middle_dot(tmp_path, monkeypatch):
+        from streamlit.testing.v1 import AppTest
+        monkeypatch.setenv("ROUTER_CATALOG_DIR", str(tmp_path / "catalog"))  # a new install: the bundled catalog
+        store._cached_frame.cache_clear()
+        monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "history.sqlite"))
+        monkeypatch.setenv("ROUTER_LANG", "zh")
+        at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=120)
+        at.run()
+        at.text_area(key="quick_task").set_value("用 Python 写一个函数，按月份汇总销售额")
+        at.run()
+        next(b for b in at.button if b.label == "推荐模型").click()
+        at.run()
+        assert not at.exception
+        captions = [c.value for c in at.caption]
+        quality = [c for c in captions if c.startswith("效果：")]
+        cost = [c for c in captions if c.startswith("花费：")]
+>       assert len(quality) == len(cost) >= 1
+E       assert 0 >= 1
+E        +  where 0 = len([])
+
+tests/test_v34_demand.py:136: AssertionError
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:23.020 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:23.155 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:23.213 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________ test_budget_field_starts_empty_and_why_says_there_is_no_cap __________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_budget_field_starts_empty0/history.sqlite')
+)
+
+    def test_budget_field_starts_empty_and_why_says_there_is_no_cap(home):
+        assert home.number_input(key="quick_budget").value is None
+        recommend(home, HARD)
+>       assert "没有设每次花费上限" in why_text(home)
+E       AssertionError: assert '没有设每次花费上限' in '**AI Optimizer**'
+E        +  where '**AI Optimizer**' = why_text(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_budget_field_starts_empty0/history.sqlite')\n))
+
+tests/test_v34_quickfix.py:82: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:24.169 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:24.304 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:24.364 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_monthly_budget_is_shown_as_the_source_of_the_cap _____________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_monthly_budget_is_shown_a0/history.sqlite')
+)
+
+    def test_monthly_budget_is_shown_as_the_source_of_the_cap(home):
+        save_plan(home.db_path, plan="api", monthly_budget=3.0)
+        recommend(home, HARD)
+>       assert "按月预算 $3" in why_text(home)
+E       AssertionError: assert '按月预算 $3' in '**AI Optimizer**'
+E        +  where '**AI Optimizer**' = why_text(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_monthly_budget_is_shown_a0/history.sqlite')\n))
+
+tests/test_v34_quickfix.py:89: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:24.561 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:24.695 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:24.754 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________________ test_a_floor_the_user_moved_is_called_theirs _________________
+
+home = AppTest(
+    _script_path='<repo>/app.py',
+    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_a_floor_the_user_moved_is0/history.sqlite')
+)
+
+    def test_a_floor_the_user_moved_is_called_theirs(home):
+        # 0.65 on a translation: two models clear it and the cheaper alternatives do not (v3.3 list, prior only).
+        home.slider(key="quick_floor").set_value(0.65)
+        recommend(home, "Translate this paragraph into French.")
+>       assert "低于你设的效果下限" in captions(home)
+E       AssertionError: assert '低于你设的效果下限' in '描述要做的事，我们推荐今天能用的模型，并说明理由。\n需要设置推理模式、额度或一次比较多个任务？去「实验室」。\n入口目录 2026-12-09\n任务难度 · 简单\n版本 v3.4\n效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。'
+E        +  where '描述要做的事，我们推荐今天能用的模型，并说明理由。\n需要设置推理模式、额度或一次比较多个任务？去「实验室」。\n入口目录 2026-12-09\n任务难度 · 简单\n版本 v3.4\n效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。' = captions(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-307/test_a_floor_the_user_moved_is0/history.sqlite')\n))
+
+tests/test_v34_quickfix.py:108: AssertionError
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:36:25.298 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:36:25.427 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:36:25.489 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/e2e/test_script_a.py::test_script_a - AssertionError: Locator ex...
+FAILED tests/e2e/test_script_a.py::test_copy_refused_falls_back_to_manual_copy
+FAILED tests/e2e/test_script_b.py::test_script_b - AssertionError: Locator ex...
+FAILED tests/e2e/test_v34_layout.py::test_footer_and_tip_layout - AssertionEr...
+FAILED tests/test_extension_e2e.py::test_popup_says_when_evidence_is_insufficient
+FAILED tests/test_recommend_ui.py::test_first_visit_gets_a_current_model_in_two_clicks
+FAILED tests/test_recommend_ui.py::test_tight_budget_still_recommends_and_names_the_limit
+FAILED tests/test_recommend_ui.py::test_priority_changes_the_pick - TypeError...
+FAILED tests/test_recommend_ui.py::test_chinese_examples_get_recommendations
+FAILED tests/test_v33_recommend_ui.py::test_result_names_a_current_model_without_jargon
+FAILED tests/test_v33_recommend_ui.py::test_choose_an_alternative_replaces_the_pick
+FAILED tests/test_v33_recommend_ui.py::test_connect_tip_appears_after_the_first_result_and_can_be_closed
+FAILED tests/test_v33_recommend_ui.py::test_recommendation_is_saved_and_asked_about_next_visit
+FAILED tests/test_v33_recommend_ui.py::test_a_failed_recommendation_says_why
+FAILED tests/test_v33_recommend_ui.py::test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick
+FAILED tests/test_v34_access.py::test_recommend_page_asks_for_the_plan_until_it_is_given
+FAILED tests/test_v34_demand.py::test_alternative_card_has_two_lines_and_no_middle_dot
+FAILED tests/test_v34_quickfix.py::test_budget_field_starts_empty_and_why_says_there_is_no_cap
+FAILED tests/test_v34_quickfix.py::test_monthly_budget_is_shown_as_the_source_of_the_cap
+FAILED tests/test_v34_quickfix.py::test_a_floor_the_user_moved_is_called_theirs
+20 failed, 447 passed in 243.61s (0:04:03)

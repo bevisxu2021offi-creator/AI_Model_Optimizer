@@ -1,0 +1,45 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_catalog_check_flags_missing_plan_or_attachment_claim ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1033d89d0>
+
+    def test_catalog_check_flags_missing_plan_or_attachment_claim(monkeypatch):
+        from src.catalog.entry_audit import _page
+    
+        url = "https://example.test/help"
+        monkeypatch.setattr(entry_audit.fetch, "get", lambda *_: ("<h2>Chat Plan</h2><p>PDF only</p>", "text/html"))
+>       assert _page((url, (("PDF",), ("Chat Plan",)))) == {}
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_v35_catalog_watch.py:9: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/catalog/entry_audit.py:19: in _page
+    fetch._check(url, agent)
+src/catalog/fetch.py:50: in _check
+    if not allowed(url, robots_text(url, agent), agent):
+                        ^^^^^^^^^^^^^^^^^^^^^^^
+src/catalog/fetch.py:42: in robots_text
+    parts = urlsplit(url)
+            ^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/parse.py:496: in urlsplit
+    url, scheme, _coerce_result = _coerce_args(url, scheme)
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/parse.py:133: in _coerce_args
+    return _decode_args(args) + (_encode_result,)
+           ^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/parse.py:117: in _decode_args
+    return tuple(x.decode(encoding, errors) if x else '' for x in args)
+           ^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <tuple_iterator object at 0x1008b7c70>
+
+>   return tuple(x.decode(encoding, errors) if x else '' for x in args)
+                 ^^^^^^^^
+E   AttributeError: 'tuple' object has no attribute 'decode'
+
+/Library/Frameworks/Python.framework/Versions/3.14/lib/python3.14/urllib/parse.py:117: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_v35_catalog_watch.py::test_catalog_check_flags_missing_plan_or_attachment_claim
+1 failed in 0.06s

@@ -231,5 +231,219 @@
   },
   "install3": {
     "message": "When the app is open, come back to this extension and click “Connect AI Optimizer”."
+  },
+  "draftIntro": {
+    "message": "See an entry suggestion before sending. Draft suggestions and usage capture have separate permissions."
+  },
+  "draftEnable": {
+    "message": "Enable on this site"
+  },
+  "draftDisable": {
+    "message": "Disable on this site"
+  },
+  "draftEnhance": {
+    "message": "Allow paired local enhancement"
+  },
+  "draftManual": {
+    "message": "Choose an entry manually"
+  },
+  "draftStay": {
+    "message": "AI Optimizer · Stay on this site"
+  },
+  "draftAlternative": {
+    "message": "AI Optimizer · Available entry"
+  },
+  "draftCheck": {
+    "message": "AI Optimizer · Check entry"
+  },
+  "draftDismiss": {
+    "message": "Dismiss for this turn"
+  },
+  "draftPick": {
+    "message": "$item1$ · $item2$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      },
+      "item2": {
+        "content": "$2"
+      }
+    }
+  },
+  "draftSwitch": {
+    "message": "Use the model menu to select $item1$ if needed.",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftCurrent": {
+    "message": "You can continue on this site."
+  },
+  "draftOpen": {
+    "message": "Copy prompt and open site"
+  },
+  "draftReattach": {
+    "message": "Add your attachments manually at the destination."
+  },
+  "draftUseful": {
+    "message": "Useful"
+  },
+  "draftNotUseful": {
+    "message": "Not useful"
+  },
+  "draftUsed": {
+    "message": "I used this entry"
+  },
+  "draftLocal": {
+    "message": "Paired local · catalog $item1$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftOffline": {
+    "message": "Offline rules · catalog $item1$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftStale": {
+    "message": "Catalog review due"
+  },
+  "draftAttachments": {
+    "message": "Attachments: $item1$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      }
+    }
+  },
+  "draftAttachmentType": {
+    "message": "Confirm attachment type"
+  },
+  "draftImage": {
+    "message": "Image"
+  },
+  "draftPdf": {
+    "message": "PDF"
+  },
+  "entryFree": {
+    "message": "Free, with remaining quota unknown"
+  },
+  "entrySubscription": {
+    "message": "Included, no extra charge"
+  },
+  "entryApi": {
+    "message": "Metered API"
+  },
+  "draftApiRange": {
+    "message": "Estimated API cost $$$item1$–$$$item2$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      },
+      "item2": {
+        "content": "$2"
+      }
+    }
+  },
+  "entry_setup": {
+    "message": "Choose the entries you can use in Settings first."
+  },
+  "entry_no_candidates": {
+    "message": "Your saved settings leave no usable entry."
+  },
+  "entry_region_unknown": {
+    "message": "The catalog does not confirm this entry in your region."
+  },
+  "entry_needs_tools": {
+    "message": "No entry has the required verified tools."
+  },
+  "entry_attachment_limit": {
+    "message": "Exceeds a known attachment limit."
+  },
+  "entry_attachment_unknown": {
+    "message": "Attachment format, size or page count is missing. Confirm the details manually."
+  },
+  "entry_attachment_unsupported": {
+    "message": "Available entries lack verified attachment support."
+  },
+  "entry_quota_exhausted": {
+    "message": "The configured quota is exhausted."
+  },
+  "entry_api_account": {
+    "message": "Confirm which API vendors you can access."
+  },
+  "entry_api_budget_unknown": {
+    "message": "Remaining API budget is unconfirmed. Reconcile this month's charges."
+  },
+  "entry_api_budget": {
+    "message": "No API entry fits the hard budget."
+  },
+  "entry_api_capability_unknown": {
+    "message": "API capability or the cost ceiling could not be confirmed."
+  },
+  "entry_context_limit": {
+    "message": "Exceeds the entry's context, input or answer limit."
+  },
+  "draftUnsupported": {
+    "message": "This site has limited PDF visual processing"
+  },
+  "draftSize": {
+    "message": "Size in MB"
+  },
+  "draftPages": {
+    "message": "PDF pages"
+  },
+  "draftWidth": {
+    "message": "Image width in pixels"
+  },
+  "draftHeight": {
+    "message": "Image height in pixels"
+  },
+  "draftTextLayer": {
+    "message": "PDF has a readable text layer"
+  },
+  "draftAttachmentConfirm": {
+    "message": "Recheck with these features"
+  },
+  "draftAttachmentRemoved": {
+    "message": "Attachment removed"
+  },
+  "entry_quality_floor": {
+    "message": "API candidates did not meet the quality requirement."
+  },
+  "apiCatalog": {
+    "message": "API catalog $ref$ · $day$ · $count$ priced models",
+    "placeholders": {
+      "ref": {
+        "content": "$1"
+      },
+      "day": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      }
+    }
+  },
+  "settingsSource": {
+    "message": "Your plan, free entries and budget come from the settings saved in AI Optimizer (last synced $day$). Change them there; the next sync replaces this copy.",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotSynced": {
+    "message": "Plan settings have not synced from AI Optimizer yet. Until they do, suggestions use only this site's verified free entry."
+  },
+  "draftTierLighter": {
+    "message": "For this difficulty a lighter model in your plan clears the bar, which saves your plan's allowance. Based on public benchmark priors and API price class; the web product may be configured differently."
   }
 }

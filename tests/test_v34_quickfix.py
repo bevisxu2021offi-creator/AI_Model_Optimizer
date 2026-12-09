@@ -76,17 +76,20 @@ def test_a_cap_typed_by_the_user_wins(tmp_path):
     assert result["relaxed"] in {"budget", "budget_and_quality"}
 
 
-def test_budget_field_starts_empty_and_why_says_there_is_no_cap(home):
+def test_budget_field_starts_empty_and_web_cost_uses_the_plan(home):
+    from tests.v35_fixtures import access
+    access(home.db_path, free=("chatgpt-free",))
     assert home.number_input(key="quick_budget").value is None
     recommend(home, HARD)
-    assert "没有设每次花费上限" in why_text(home)
-    assert "预计花费" in "\n".join(str(n.proto.body) for n in home.get("html"))
+    assert "免费，剩余额度未知" in why_text(home)
+    assert home.session_state["quick_result"][1]["recommendation"]["cost"] == 0
 
 
 def test_monthly_budget_is_shown_as_the_source_of_the_cap(home):
-    save_plan(home.db_path, plan="api", monthly_budget=3.0)
+    from tests.v35_fixtures import api_access
+    api_access(home.db_path, monthly=3.)
     recommend(home, HARD)
-    assert "按月预算 $3" in why_text(home)
+    assert "API 月硬上限为 $3" in why_text(home)
 
 
 # ---------------------------------------------------------------- P5: the default floor is not "yours"
@@ -95,17 +98,23 @@ SUMS = "Write a Python function that sums sales by month."
 
 
 def test_default_floor_is_not_shown_on_alternative_cards(home):
+    from tests.v35_fixtures import access
+    access(home.db_path, subs=("claude-pro",))
     recommend(home, SUMS)
     text = captions(home)
     assert "你设的效果下限" not in text
     assert "低于默认效果要求" not in text, "alternative cards stay quiet while the floor is the default"
 
 
-def test_a_floor_the_user_moved_is_called_theirs(home):
-    # 0.65 on a translation: two models clear it and the cheaper alternatives do not (v3.3 list, prior only).
-    home.slider(key="quick_floor").set_value(0.65)
+def test_a_floor_the_user_moved_limits_paid_entries(home):
+    from tests.v35_fixtures import api_access
+    api_access(home.db_path)
+    home.slider(key="quick_floor").set_value(1.)
     recommend(home, "Translate this paragraph into French.")
-    assert "低于你设的效果下限" in captions(home)
+    result = home.session_state["quick_result"][1]
+    assert result["recommendation"] is None
+    assert result["excluded"]["quality_floor"] >= 1
+    assert "效果门槛" in captions(home)
 
 
 def test_default_floor_wording_in_the_main_card_points_to_more_options():
@@ -142,7 +151,7 @@ def test_unsupported_system_does_not_claim_macos_only(monkeypatch):
 # ---------------------------------------------------------------- P9: footer row and tip buttons
 
 def test_footer_is_one_centred_row_with_the_current_version(home):
-    assert "版本 v3.4" in captions(home)
+    assert "版本 v3.5" in captions(home)
     source = (ROOT / "src/frame.py").read_text()
     assert 'vertical_alignment="center"' in source.split("def footer")[1].split("\ndef ")[0]
 

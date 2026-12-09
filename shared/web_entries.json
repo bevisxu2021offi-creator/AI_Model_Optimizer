@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "checked_on": "2026-12-09",
+  "review_after_days": 90,
+  "sites": {
+    "chatgpt.com": {
+      "provider": "OpenAI",
+      "site": "ChatGPT",
+      "url": "https://chatgpt.com/",
+      "regions": [
+        "US"
+      ],
+      "region_source": "https://help.openai.com/en/articles/7947663-chatgpt-supported-countries",
+      "free": "chatgpt-free",
+      "free_source": "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq",
+      "plans": [
+        "chatgpt-free",
+        "chatgpt-go",
+        "chatgpt-plus",
+        "chatgpt-pro"
+      ],
+      "formats": {
+        "image": {
+          "max_bytes": 20000000
+        },
+        "pdf_text": {
+          "max_bytes": 512000000
+        }
+      },
+      "upload_source": "https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt",
+      "max_files_free": 3,
+      "free_tools": [
+        "web"
+      ],
+      "unsupported_formats": [
+        "pdf_visual"
+      ]
+    },
+    "claude.ai": {
+      "provider": "Anthropic",
+      "site": "Claude",
+      "url": "https://claude.ai/",
+      "regions": [
+        "US"
+      ],
+      "region_source": "https://www.anthropic.com/supported-countries",
+      "free": "claude-free",
+      "free_source": "https://claude.com/pricing",
+      "plans": [
+        "claude-free",
+        "claude-pro",
+        "claude-max",
+        "claude-ultra"
+      ],
+      "formats": {
+        "image": {
+          "max_bytes": 500000000,
+          "max_dimension": 8000
+        },
+        "pdf_text": {
+          "max_bytes": 500000000,
+          "max_pages": 1000
+        },
+        "pdf_visual": {
+          "max_bytes": 500000000,
+          "max_pages": 100
+        }
+      },
+      "upload_source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
+      "max_files": 20,
+      "free_tools": []
+    },
+    "gemini.google.com": {
+      "provider": "Google",
+      "site": "Gemini",
+      "url": "https://gemini.google.com/",
+      "regions": [
+        "US"
+      ],
+      "region_source": "https://support.google.com/gemini/answer/13575153",
+      "free": "google-ai-free",
+      "free_source": "https://gemini.google/us/subscriptions/",
+      "plans": [
+        "google-ai-free",
+        "google-ai-plus",
+        "google-ai-pro",
+        "google-ai-ultra"
+      ],
+      "formats": {
+        "image": {
+          "max_bytes": 100000000
+        },
+        "pdf_text": {
+          "max_bytes": 100000000
+        }
+      },
+      "upload_source": "https://support.google.com/gemini/answer/14903178",
+      "max_files": 10,
+      "free_tools": []
+    },
+    "grok.com": {
+      "provider": "xAI",
+      "site": "Grok",
+      "url": "https://grok.com/",
+      "regions": [
+        "US"
+      ],
+      "region_source": "https://x.ai/grok",
+      "free": "grok-free",
+      "free_source": "https://x.ai/pricing",
+      "plans": [
+        "grok-free"
+      ],
+      "formats": {},
+      "free_tools": [
+        "web"
+      ],
+      "name": {
+        "zh": "Grok 免费版",
+        "en": "Grok Free"
+      }
+    }
+  },
+  "source_checks": {
+    "https://help.openai.com/en/articles/9275245-chatgpt-free-tier-faq": [
+      [
+        "free tier",
+        "free plan"
+      ],
+      [
+        "upload"
+      ],
+      [
+        "limit"
+      ]
+    ],
+    "https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt": [
+      [
+        "PNG"
+      ],
+      [
+        "JPEG",
+        "JPG"
+      ],
+      [
+        "PDF"
+      ],
+      [
+        "20 MB"
+      ]
+    ],
+    "https://chatgpt.com/pricing": [
+      [
+        "Free"
+      ],
+      [
+        "Plus"
+      ],
+      [
+        "Pro"
+      ]
+    ],
+    "https://claude.com/pricing": [
+      [
+        "Free"
+      ],
+      [
+        "Pro"
+      ],
+      [
+        "Max"
+      ]
+    ],
+    "https://support.claude.com/en/articles/8241126-upload-files-to-claude": [
+      [
+        "PDF"
+      ],
+      [
+        "100 pages"
+      ],
+      [
+        "20 files"
+      ]
+    ],
+    "https://gemini.google/us/subscriptions/": [
+      [
+        "Google AI Plus"
+      ],
+      [
+        "Google AI Pro"
+      ],
+      [
+        "Google AI Ultra"
+      ]
+    ],
+    "https://support.google.com/gemini/answer/14903178": [
+      [
+        "10 files"
+      ],
+      [
+        "100 MB"
+      ]
+    ],
+    "https://x.ai/pricing": [
+      [
+        "Free"
+      ],
+      [
+        "search"
+      ]
+    ],
+    "https://developers.openai.com/api/docs/guides/images-vision?api-mode=responses": [
+      [
+        "2,500 patches"
+      ],
+      [
+        "32px"
+      ],
+      [
+        "1.2"
+      ]
+    ],
+    "https://aistudio.google.com/docs/document-processing#technical-details": [
+      [
+        "page_image"
+      ],
+      [
+        "1,000 pages"
+      ],
+      [
+        "1,120"
+      ]
+    ],
+    "https://aistudio.google.com/docs/media-resolution": [
+      [
+        "1120",
+        "1,120"
+      ],
+      [
+        "PDF"
+      ]
+    ]
+  }
+}

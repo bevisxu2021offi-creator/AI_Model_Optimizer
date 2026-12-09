@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from src.state import load_registry
+from tests.v35_fixtures import access, api_access
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 
@@ -41,25 +41,29 @@ def home(tmp_path, monkeypatch):
     return at
 
 
-def test_first_visit_gets_a_current_model_in_two_clicks(home):
+def test_configured_visit_gets_an_entry_in_two_clicks(home):
+    access(home.db_path, free=("chatgpt-free",))
     home.button_group(key="quick_example").set_value("email")   # click 1: example fills the task
     run(home)
     assert "professor" in home.text_area(key="quick_task").value
     click(home, "Recommend a model")                             # click 2
-    assert pick(home)["model"] in load_registry().index
+    assert pick(home)["plan"] == "chatgpt-free"
     assert cards(home) and "Recommended" in cards(home)[0]
 
 
-def test_tight_budget_still_recommends_and_names_the_limit(home):
+def test_tight_budget_keeps_eligible_free_entry(home):
+    access(home.db_path, free=("chatgpt-free",))
     home.text_area(key="quick_task").set_value("Write an email to my professor")
     home.number_input(key="quick_budget").set_value(0.0)
     run(home)
     click(home, "Recommend a model")
     assert pick(home) is not None
-    assert "No model fits" in cards(home)[0]
+    assert pick(home)["cost_upper"] == 0
+    assert any("Free" in row.value for row in home.markdown)
 
 
-def test_priority_changes_the_pick(home):
+def test_priority_respects_authorized_entries(home):
+    access(home.db_path, free=("chatgpt-free","google-ai-free"))
     home.text_area(key="quick_task").set_value("Write an email to my professor")
     home.button_group(key="quick_priority").set_value("Lowest Cost")
     run(home)
@@ -68,10 +72,12 @@ def test_priority_changes_the_pick(home):
     home.button_group(key="quick_priority").set_value("Best Quality")
     run(home)
     click(home, "Recommend a model")
-    assert pick(home)["cost"] > cheapest["cost"]
+    assert pick(home)["cost"] == cheapest["cost"] == 0
+    assert pick(home)["plan"] in {"chatgpt-free", "google-ai-free"}
 
 
 def test_chinese_examples_get_recommendations(tmp_path, monkeypatch):
+    access(tmp_path / "zh.sqlite", free=("chatgpt-free",))
     monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "zh.sqlite"))
     monkeypatch.delenv("ROUTER_LANG")
     at = run(AppTest.from_file(APP, default_timeout=120))
@@ -79,5 +85,15 @@ def test_chinese_examples_get_recommendations(tmp_path, monkeypatch):
         at.button_group(key="quick_example").set_value(example)
         run(at)
         click(at, "推荐模型")
-        assert pick(at)["model"] in load_registry().index
+        assert pick(at)["plan"] == "chatgpt-free"
         assert at.selectbox(key="quick_category").value == category
+
+
+def test_unconfigured_and_hard_zero_are_distinct(home):
+    home.text_area(key="quick_task").set_value("Write an email to my professor")
+    run(home)
+    click(home, "Recommend a model")
+    assert pick(home) is None and any("in Settings first" in w.value for w in home.warning)
+    api_access(home.db_path, monthly=0)
+    click(home, "Recommend a model")
+    assert pick(home) is None and any("hard budget" in w.value for w in home.warning)

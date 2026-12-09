@@ -2,6 +2,14 @@
 
 Release notes. The current instructions are in the [README](../README.md).
 
+## V3.5 — local entry and attachment routing (development)
+
+- Versioned entry settings, separate site consent for in-page drafts, cached offline web rules and paired local results.
+- Bounded local attachment metadata handling, explicit web incremental costs, and capped OpenAI text API scenarios.
+- Local entry feedback, source checks, and four self-contained offline attachment examples.
+- The [V3.5 report](V3_5_REPORT.md) records verification scope and open acceptance criteria.
+- Follow-up round: the V3.4 monthly pace note works again for paid picks; a separate API option appears beside an included entry only when intervals separate on a hard task; within a plan, simpler tasks use the lightest model that clears the floor (shared Python/extension data in `shared/plan_tiers.json`); verified-only upgrade suggestions (Claude Free → Pro, Pro → Max); usage outcomes (requests, executable entries, local time, actions, availability, redo rate, linked cost by basis); macOS PDF page pre-fill without parsing, used only after confirmation; the extension says settings come from the app and when they last synced; ChatGPT and Mistral composer selectors updated after a live public-page check. Extension 0.6.12.
+
 ## V3.4 — current models, benchmark estimates, models you can use
 
 Details, evidence and limits: [V3_4_REPORT.md](V3_4_REPORT.md); sources: [DATA_SOURCES.md](DATA_SOURCES.md).

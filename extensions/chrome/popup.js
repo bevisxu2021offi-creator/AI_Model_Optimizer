@@ -13,10 +13,12 @@ let reachable = null;      // null: not checked yet; true/false after /status
 let activeTab = null;
 let result = null;         // the current recommendation (state C)
 let checking = false;
+let offlineManual = false;
 
 async function stored() {
   return chrome.storage.local.get(["token", "port", "appPort", "pairState", "queue", "enabled", "later",
-                                   "lastRecommendation"]);
+                                   "lastRecommendation", "draftEnabled", "localEnhancement", "entrySnapshot",
+                                   "entrySyncedAt"]);
 }
 
 async function call(endpoint, body = {}) {
@@ -77,6 +79,10 @@ function connectionLine(state) {
 async function render() {
   const state = await stored();
   get("open-app").href = appUrl(state);
+  const catalog = state.entrySnapshot?.api_catalog || globalThis.optimizerSharedData.api_catalog;
+  get("settings-source").textContent = state.entrySnapshot && state.entrySyncedAt
+    ? msg("settingsSource", state.entrySyncedAt.slice(0, 10)) : msg("settingsNotSynced");
+  get("catalog-version").textContent = msg("apiCatalog", catalog.ref, catalog.checked_on || "–", catalog.models.length);
   if (document.activeElement !== get("port")) get("port").value = state.port || 8515;
   for (const box of document.querySelectorAll("[data-host]")) box.checked = Boolean(state.enabled?.[box.dataset.host]);
   if (!state.token) reachable = null;
@@ -85,8 +91,14 @@ async function render() {
     call("status").catch(() => {}).finally(() => { checking = false; render(); });
   }
   connectionLine(state);
+  const draft = draftHost();
+  get("draft-site").hidden = !draft;
+  get("draft-toggle").textContent = msg(state.draftEnabled?.[draft] ? "draftDisable" : "draftEnable");
+  get("enhance-label").hidden = !state.token;
+  get("enhance").checked = Boolean(state.localEnhancement);
+  get("offline-ask").hidden = Boolean(state.token || offlineManual || result);
   get("advanced").hidden = !state.token;
-  if (!state.token) {
+  if (!state.token && !offlineManual && !result) {
     show("a");
     const notes = {searching:"searching", waiting:"waiting", denied:"denied", expired:"expired"};
     get("a-note").textContent = notes[state.pairState] ? msg(notes[state.pairState]) : "";
@@ -112,6 +124,32 @@ get("connect").onclick = async () => {
 get("cancel").onclick = () => chrome.storage.local.set({pairState:null, requestId:null});
 
 // ------------------------------------------------------------------ state B
+function draftHost() {
+  const host = activeTab?.url && new URL(activeTab.url).hostname;
+  return Object.hasOwn(globalThis.optimizerDraftSites, host) ? host : null;
+}
+
+get("offline-ask").onclick = () => { offlineManual = true; render(); };
+get("enhance").onchange = async () => {
+  await chrome.storage.local.set({localEnhancement:get("enhance").checked});
+};
+get("draft-toggle").onclick = async () => {
+  const host = draftHost();
+  if (!host) return;
+  const {draftEnabled} = await stored();
+  const enabling = !draftEnabled?.[host];
+  if (enabling && !await chrome.permissions.request({origins:["https://" + host + "/*"]})) return;
+  if (!await chrome.runtime.sendMessage({type:"configure-draft", host, enabled:enabling})) return;
+  if (enabling) {
+    try {
+      await chrome.scripting.executeScript({target:{tabId:activeTab.id},
+        files:["shared_data.js", "classify.js", "entry_routes.js", "draft_sites.js", "draft.js"]});
+    } catch {
+      await chrome.tabs.reload(activeTab.id);
+    }
+  }
+  await render();
+};
 function siteHost() {
   try {
     const host = new URL(activeTab?.url || "").hostname;
@@ -161,9 +199,11 @@ function feedbackBanner(state) {
     button.textContent = msg(key);
     button.onclick = async () => {
       await chrome.storage.local.remove("lastRecommendation");
-      if (rating) {
+      if (rating || last.feedback_id) {
         try {
-          await call("feedback", {model:last.model, category:last.category, rating});
+          if (last.feedback_id) {
+            await call("entry-feedback", {identifier:last.feedback_id, entry_id:last.entry_id, value:(rating || "Unused").toLowerCase()});
+          } else if (last.model) await call("feedback", {model:last.model, category:last.category, rating});
         } catch {}
       }
       get("feedback").hidden = true;
@@ -188,8 +228,14 @@ get("ask").onclick = async () => {
   get("ask").textContent = msg("recommending");
   try {
     const priority = document.querySelector("[name=priority]:checked").value;
-    const response = await call("recommend", {task, priority});
-    if (!response.recommendation) throw new Error(msg("noModel"));
+    const state = await stored();
+    const payload = {task, priority, ...(draftHost() ? {host:draftHost()} : {})};
+    let response;
+    if (state.token) {
+      try { response = await call("entry-recommend", payload); } catch {}
+    }
+    response ||= globalThis.optimizerEntryRoutes.route(payload, state.entrySnapshot);
+    if (!response.recommendation) throw new Error(msg("entry_" + response.reason_code));
     showResult(task, response);
   } catch (error) {
     get("ask-error").textContent = error.message;
@@ -202,26 +248,19 @@ get("ask").onclick = async () => {
 };
 
 // ------------------------------------------------------------------ state C
-function reasonText(response) {
-  const values = response.reason_values || {};
-  if (response.reason === "cheapest") return msg("reasonCheapest", values.count);
-  if (response.reason === "best_rated") return msg("reasonBestRated");
-  if (response.reason === "best_prior") return msg("reasonBestPrior");
-  return msg("reasonBalanced", values.other, Math.round(values.share * 100) + "%");
-}
-
 function showResult(task, response) {
   const pick = response.recommendation;
   result = {task, pick};
   get("model").textContent = pick.label;
-  get("reason").textContent = reasonText(response);
+  get("reason").textContent = pick.kind === "free" ? msg("entryFree") : pick.kind === "subscription"
+    ? msg("entrySubscription") : msg("draftApiRange", pick.cost.toFixed(4), pick.cost_upper.toFixed(4));
   get("relaxed").hidden = !response.relaxed;
-  get("evidence-low").hidden = response.evidence_status !== "out_of_distribution";
+  get("evidence-low").hidden = response.evidence_status !== "out_of_distribution" && pick.confidence !== "low";
   const level = pick.confidence;
   get("confidence").className = "chip " + level;
   get("confidence").textContent = msg("confidence", msg("conf" + level[0].toUpperCase() + level.slice(1)));
-  get("open-site").textContent = msg("open", pick.site);
-  get("open-site").hidden = !pick.destination;
+  get("open-site").textContent = pick.kind === "api" ? msg("entryApi") : msg("open", pick.site);
+  get("open-site").hidden = !pick.destination && pick.kind !== "api";
   get("manual").hidden = true;
   get("copy-status").textContent = "";
   const destination = pick.destination && new URL(pick.destination).hostname;
@@ -229,7 +268,9 @@ function showResult(task, response) {
   get("on-site").hidden = !destination || destination !== here;
   get("on-site").textContent = msg("onSite", pick.site, pick.label);
   // Asked the next time the popup opens, not now.
-  chrome.storage.local.set({lastRecommendation:{model:pick.model, label:pick.label, category:response.category}});
+  if (response.feedback_id)
+    chrome.storage.local.set({lastRecommendation:{entry_id:pick.entry_id, feedback_id:response.feedback_id,
+      model:pick.model, label:pick.label, category:response.category}});
 }
 
 get("copy").onclick = async () => {
@@ -243,7 +284,7 @@ get("copy").onclick = async () => {
     get("copy-status").textContent = msg("copyFailed");
   }
 };
-get("open-site").onclick = () => chrome.tabs.create({url:result.pick.destination});
+get("open-site").onclick = () => chrome.tabs.create({url:result.pick.destination || result.pick.estimate.source});
 get("again").onclick = async () => {
   result = null;
   await render();
@@ -291,3 +332,5 @@ chrome.storage.onChanged.addListener(() => render());
   await render();
   if (!get("view-b").hidden) get("task").focus();
 })();
+
+chrome.runtime.sendMessage({type:"settings"}).catch(() => {});

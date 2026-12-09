@@ -6,7 +6,7 @@ conflict, and a model an aggregator lists that the catalog does not know is list
 the official page" — never added.
 """
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 from src.catalog import fetch, schema
 

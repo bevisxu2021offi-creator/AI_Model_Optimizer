@@ -22,7 +22,8 @@ ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input
 
 
 PAIRING_PATHS = {"/hello", "/pair-request", "/pair-status"}
-PRODUCT_PATHS = {"/status", "/recommend", "/usage", "/feedback"}
+PRODUCT_PATHS = {"/status", "/recommend", "/usage", "/feedback", "/entry-settings", "/entry-recommend",
+                 "/entry-feedback"}
 
 
 def handler_for(db_path, extension, token, product=False, app_port=None):
@@ -104,11 +105,50 @@ def handler_for(db_path, extension, token, product=False, app_port=None):
                     if self.path == "/status":
                         self.respond(200, {"connected": True})
                     elif self.path == "/recommend":
-                        from src.quick_recommend import recommendation
+                        from src.entry_recommend import recommend_entry
 
                         if not isinstance(payload, dict):
                             raise ValueError
-                        self.respond(200, recommendation(db_path, payload.get("task"), payload.get("priority", "Balanced")))
+                        result = recommend_entry(db_path, payload.get("task"), payload.get("priority", "Balanced"))
+                        result.update(reason="best_prior", reason_values={}, relaxed=None, exploring=False,
+                                      evidence_status="unconfirmed" if not result["recommendation"] else "local")
+                        self.respond(200, result)
+                    elif self.path == "/entry-settings":
+                        from src import pacing
+                        from src.catalog.extension_snapshot import active_snapshot
+                        from src.plan import get_plan
+                        from src.state import load_registry
+
+                        saved = get_plan(db_path)
+                        config = saved["access_config"]
+                        offline = {key: config[key] for key in ("version", "configured", "region", "free_entries", "allow_api")}
+                        registry = load_registry()
+                        quota = pacing.blocked(db_path, registry) if saved["quotas"].get("rows") else {}
+                        blocked = [registry.at[model, "catalog_model_id"] if "catalog_model_id" in registry else model
+                                   for model in quota]
+                        self.respond(200, {"access_config": offline, "subscriptions": saved["subscriptions"],
+                                           "blocked": blocked, "api_catalog": active_snapshot()})
+                    elif self.path == "/entry-recommend":
+                        from src import entry_feedback
+                        from src.entry_recommend import recommend_entry
+
+                        fields = {"task", "priority", "attachments", "host", "level", "intent", "output", "current_model"}
+                        if not isinstance(payload, dict) or payload.keys() - fields:
+                            raise ValueError
+                        if "task" not in payload:
+                            raise ValueError
+                        result = recommend_entry(db_path, **payload)
+                        entry_feedback.note_gap(db_path, result)
+                        if result["recommendation"]:
+                            result["feedback_id"] = entry_feedback.record(db_path, result)
+                        self.respond(200, result)
+                    elif self.path == "/entry-feedback":
+                        from src.entry_feedback import feedback
+
+                        if not isinstance(payload, dict) or set(payload) != {"identifier", "entry_id", "value"}:
+                            raise ValueError
+                        feedback(db_path, **payload)
+                        self.respond(200, {"saved": True})
                     elif self.path == "/feedback":
                         if not isinstance(payload, dict):
                             raise ValueError
