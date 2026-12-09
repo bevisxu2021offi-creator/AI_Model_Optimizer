@@ -49,10 +49,11 @@ STRINGS = {
                       "en": "Trial version: your data is kept only for this browser session. Do not enter sensitive information."},
     "migrated": {"zh": "你的历史数据已从 {legacy} 复制到 {target}，旧文件仍保留。",
                  "en": "Your history was copied from {legacy} to {target}. The old file was kept."},
-    "bridge.busy": {"zh": "浏览器桥接端口 {port} 已被占用，Chrome 插件暂时无法连接。请关闭单独运行的 "
-                          "`python -m src.collectors.browser_bridge` 窗口或另一个 AI Optimizer，然后刷新页面。",
-                    "en": "Browser bridge port {port} is already in use, so Chrome cannot connect. Close any "
-                          "`python -m src.collectors.browser_bridge` window or other copy of AI Optimizer, then reload."},
+    "bridge.replaced": {"zh": "已关闭仍在运行的旧版本（{folder}），插件现在连接的是这个新版本。",
+                        "en": "Closed the older version still running ({folder}); the extension now connects to this one."},
+    "bridge.busy": {"zh": "插件接口 {port}–{port_end} 都被其他程序占用，Chrome 插件暂时无法连接。关掉占用这些端口的程序后刷新页面。",
+                    "en": "Extension ports {port}–{port_end} are all used by other programs, so Chrome cannot connect. "
+                          "Close whatever uses them, then reload."},
     "demo.launch": {"zh": "启动离线 Demo", "en": "Launch offline Demo"},
     "demo.open": {"zh": "打开 Demo", "en": "Open Demo"},
     "demo.unsupported_hosted": {"zh": "离线 Demo 需要在你自己的电脑上运行，请在本地安装后使用。",

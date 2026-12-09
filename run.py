@@ -21,13 +21,16 @@ import subprocess
 import sys
 import time
 import urllib.request
+import tempfile
 import webbrowser
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
 from src.config import APP_PORT, DEMO_PORT  # noqa: E402
+from src.instances import command_line, stop_older  # noqa: E402
 from src.paths import data_dir, history_path  # noqa: E402
 
 VENV = ROOT / ".venv"
@@ -130,17 +133,9 @@ def healthy(port):
         return False
 
 
-def command_line(pid):
-    try:
-        if WINDOWS:
-            out = subprocess.run(["powershell", "-NoProfile", "-Command",
-                                  f"(Get-CimInstance Win32_Process -Filter 'ProcessId={int(pid)}').CommandLine"],
-                                 capture_output=True, text=True, timeout=15)
-        else:
-            out = subprocess.run(["ps", "-p", str(int(pid)), "-o", "command="], capture_output=True, text=True)
-        return out.stdout.strip()
-    except (OSError, ValueError, subprocess.TimeoutExpired):
-        return ""
+def replace_older(port):
+    """Stop an older AI Optimizer from another folder that holds port. Returns that folder, or None."""
+    return stop_older(port)
 
 
 def ours(pid):
@@ -222,7 +217,11 @@ def run_server(demo, foreground=False, open_browser=True):
                     webbrowser.open(url)
                 say(f"AI Optimizer is already running at {url}")
                 return 0
-            raise SystemExit(f"Port {port} is in use. Set ROUTER_PORT to a free port.")
+            older = replace_older(port)  # an older version left running from another folder
+            if older:
+                say(f"Stopped the older AI Optimizer running from {older}.")
+            if port_in_use(port):
+                raise SystemExit(f"Port {port} is in use. Set ROUTER_PORT to a free port.")
         env = dict(os.environ, ROUTER_DEMO="1" if demo else os.environ.get("ROUTER_DEMO", "0"))
         command = [str(python), "-m", "streamlit", "run", str(ROOT / "app.py"), "--server.address", "127.0.0.1",
                    "--server.port", str(port), "--server.headless", "true", "--browser.gatherUsageStats", "false"]
@@ -255,6 +254,76 @@ def run_server(demo, foreground=False, open_browser=True):
                 signal.signal(getattr(signal, name), stop_child)
         process.wait()
     return 0
+
+
+# ------------------------------------------------------------------------------------------------- update
+UPDATE_URL = os.environ.get("ROUTER_UPDATE_URL",
+                            "https://github.com/bevisxu2021offi-creator/AI_Model_Optimizer/archive/refs/heads/main.zip")
+# Never overwritten by an update: your environment, data, keys and downloaded models.
+KEEP = (".venv", ".runtime", ".git", "keys", "models/embeddings", "experiments/v3_3/cache", "data/raw",
+        "data/processed")
+KEEP_SUFFIXES = (".sqlite", ".sqlite-wal", ".sqlite-shm", ".pem")
+
+
+def _kept(relative):
+    text = relative.as_posix()
+    return text.endswith(KEEP_SUFFIXES) or any(text == keep or text.startswith(keep + "/") for keep in KEEP)
+
+
+def apply_archive(archive, root):
+    """Copy a GitHub source ZIP over root, file by file, skipping KEEP. Returns {"requirements": changed}."""
+    root = Path(root).resolve()
+    before = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
+    with zipfile.ZipFile(archive) as source:
+        for info in source.infolist():
+            parts = Path(info.filename).parts[1:]  # drop the "<repo>-<branch>/" folder
+            if not parts or info.is_dir():
+                continue
+            relative = Path(*parts)
+            target = (root / relative).resolve()
+            if root not in target.parents:
+                raise SystemExit(f"The update archive has an unsafe path: {info.filename}")
+            if _kept(relative):
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(source.read(info))
+    after = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
+    return {"requirements": before != after}
+
+
+def update_code(root):
+    """git pull --ff-only in a git checkout, otherwise download and apply UPDATE_URL."""
+    root = Path(root)
+    before = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
+    if (root / ".git").exists():
+        result = subprocess.run(["git", "pull", "--ff-only", "-q"], cwd=root, capture_output=True, text=True)
+        if result.returncode:
+            raise SystemExit("Could not update with git (local changes or a diverged branch?):\n"
+                             + result.stderr.strip())
+        after = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
+        return {"requirements": before != after}
+    with tempfile.TemporaryDirectory() as folder:
+        archive = Path(folder) / "update.zip"
+        say(f"Downloading {UPDATE_URL}")
+        try:
+            urllib.request.urlretrieve(UPDATE_URL, archive)
+        except OSError as error:
+            raise SystemExit(f"Could not download the update: {error}")
+        return apply_archive(archive, root)
+
+
+def update(start=True, open_browser=True):
+    """Update this folder in place: stop the app, update the code, reinstall packages only if they changed,
+    start again. The extension in extensions/chrome reloads itself when it sees the new version, keeping its
+    connection, so nothing has to be downloaded or paired again."""
+    stop(False)
+    changed = update_code(ROOT)
+    if changed["requirements"] and venv_healthy():
+        say("Package list changed: installing the new packages...")
+        subprocess.run([str(venv_python()), "-m", "pip", "install", "-q", "-r", str(ROOT / "requirements.txt")],
+                       check=True)
+    say("Updated. The Chrome extension reloads itself the next time you open it; no need to reinstall or reconnect.")
+    return run_server(False, False, open_browser) if start else 0
 
 
 def stop(demo):
@@ -390,6 +459,9 @@ def main(argv=None):
         command.add_argument("--foreground", action="store_true", help="keep running until Ctrl-C")
         command.add_argument("--no-open", action="store_true", help="do not open a browser tab")
     commands.add_parser("stop", help="stop the app").add_argument("--demo", action="store_true")
+    upgrade = commands.add_parser("update", help="update this folder in place (keeps your data and connection)")
+    upgrade.add_argument("--no-start", action="store_true")
+    upgrade.add_argument("--no-open", action="store_true")
     commands.add_parser("sync", help="macOS background log sync").add_argument("action", choices=["enable", "disable"])
     remove = commands.add_parser("uninstall", help="remove .venv and runtime files")
     choice = remove.add_mutually_exclusive_group(required=True)
@@ -404,6 +476,8 @@ def main(argv=None):
         return run_server(args.command == "demo", foreground, not args.no_open)
     if args.command == "stop":
         return stop(args.demo)
+    if args.command == "update":
+        return update(start=not args.no_start, open_browser=not args.no_open)
     if args.command == "sync":
         return sync(args.action)
     return uninstall(args.delete_data)

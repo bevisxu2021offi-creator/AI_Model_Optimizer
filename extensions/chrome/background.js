@@ -178,3 +178,13 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   sequential(action).then(respond, () => respond(false));
   return true;
 });
+
+// Also check when the browser starts, so an update applies even before the popup is opened.
+chrome.runtime.onStartup.addListener(async () => {
+  try {
+    const onDisk = await (await fetch(chrome.runtime.getURL("manifest.json"), {cache:"no-store"})).json();
+    if (onDisk.version && onDisk.version !== chrome.runtime.getManifest().version) chrome.runtime.reload();
+  } catch {
+    // keep running the current version
+  }
+});

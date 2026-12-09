@@ -6,6 +6,7 @@ when Playwright's Chromium is not installed; CI installs it.
 import json
 import re
 import shutil
+import time
 from concurrent.futures import ThreadPoolExecutor
 from http.server import HTTPServer
 from pathlib import Path
@@ -205,3 +206,45 @@ def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
                 bridge.shutdown()
                 context.close()
     assert errors == []
+
+
+def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
+    """`run.py update` rewrites extensions/chrome in place: the extension notices the new version on disk,
+    reloads itself and keeps its stored connection, so nothing is reinstalled or paired again."""
+    folder = tmp_path / "chrome"
+    shutil.copytree(EXTENSION, folder)
+    with sync_api.sync_playwright() as playwright:
+        context = _chromium(playwright, folder, tmp_path / "profile")
+        try:
+            loaded = _loaded_id(context)
+            # Unpacked extensions only run with Developer mode on (as for every real "Load unpacked" user);
+            # without it Chrome disables the extension on reload.
+            settings = context.new_page()
+            settings.goto("chrome://extensions")
+            developer = settings.locator("extensions-manager >> extensions-toolbar >> #devMode")
+            if not developer.is_checked():
+                developer.click()
+            popup = context.new_page()
+            popup.goto(f"chrome-extension://{loaded}/popup.html")
+            popup.evaluate("chrome.storage.local.set({port: 8599, token: 'kept-token'})")
+            before = popup.evaluate("chrome.runtime.getManifest().version")
+            manifest = json.loads((folder / "manifest.json").read_text())
+            manifest["version"] = "9.9.9"
+            (folder / "manifest.json").write_text(json.dumps(manifest))
+            popup.reload()  # opening the popup checks the version on disk
+            deadline = time.time() + 15
+            version = before
+            while time.time() < deadline and version == before:
+                time.sleep(0.5)
+                try:
+                    page = context.new_page()
+                    page.goto(f"chrome-extension://{loaded}/popup.html")
+                    version = page.evaluate("chrome.runtime.getManifest().version")
+                    token = page.evaluate("chrome.storage.local.get('token').then(v => v.token)")
+                    page.close()
+                except Exception:  # the extension is restarting
+                    continue
+            assert version == "9.9.9"
+            assert token == "kept-token"
+        finally:
+            context.close()

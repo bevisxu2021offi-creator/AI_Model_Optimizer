@@ -59,7 +59,9 @@ if not DEMO:
         embedding.warm()  # multilingual matching loads in the background; recommendations never wait for it
         # The bridge runs paired or not, so the extension can ask to connect (one-click pairing).
         try:
-            cached_bridge(DB_PATH).start(app_port=st.get_option("server.port"))
+            started = cached_bridge(DB_PATH).start(app_port=st.get_option("server.port"))
+            if started and started.get("replaced"):
+                st.toast(t("bridge.replaced", folder=started["replaced"]))
         except OSError:
             st.warning(bridge_busy())
         pairing_ui.ask(DB_PATH)

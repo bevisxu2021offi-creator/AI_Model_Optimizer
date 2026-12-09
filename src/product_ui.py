@@ -19,7 +19,7 @@ EXAMPLES = ["code", "email", "math"]
 
 
 def bridge_busy():
-    return t("bridge.busy", port=BRIDGE_PORT)
+    return t("bridge.busy", port=BRIDGE_PORT, port_end=BRIDGE_PORT + 9)
 
 
 @st.cache_resource

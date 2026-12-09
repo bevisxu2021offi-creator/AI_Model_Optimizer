@@ -1,0 +1,133 @@
+"""After an update in a new folder, the new version takes over from the old one instead of showing "port busy"."""
+import socket
+import subprocess
+import sys
+import textwrap
+import time
+
+import pytest
+
+from src import instances
+from src.browser_pairing import BrowserBridge
+
+
+def free_port():
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]
+
+
+def hold(port, script_path=None):
+    """A process listening on port; started as `python <script_path>` when given (looks like that install)."""
+    code = textwrap.dedent(f"""
+        import socket, time
+        s = socket.socket(); s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        s.bind(("127.0.0.1", {port})); s.listen(); print("ready", flush=True); time.sleep(60)
+    """)
+    if script_path:
+        script_path.write_text(code)
+        command = [sys.executable, str(script_path)]
+    else:
+        command = [sys.executable, "-c", code]
+    process = subprocess.Popen(command, stdout=subprocess.PIPE, text=True)
+    assert process.stdout.readline().strip() == "ready"
+    return process
+
+
+def old_install(tmp_path):
+    folder = tmp_path / "AI_Model_Optimizer-old"
+    (folder / "src/collectors").mkdir(parents=True)
+    (folder / "run.py").write_text("")
+    (folder / "src/collectors/browser_bridge.py").write_text("")
+    return folder
+
+
+@pytest.fixture
+def bridges(tmp_path):
+    made = []
+
+    def make():
+        bridge = BrowserBridge(tmp_path / "history.sqlite")
+        made.append(bridge)
+        return bridge
+    yield make
+    for bridge in made:
+        bridge.stop()
+
+
+def test_pid_on_port_finds_the_listener():
+    port = free_port()
+    process = hold(port)
+    try:
+        assert instances.pid_on_port(port) == process.pid
+    finally:
+        process.kill()
+
+
+def test_a_stale_bridge_in_the_same_process_is_replaced(bridges):
+    """Streamlit reloads changed modules: a new BrowserBridge must not find its own old server in the way."""
+    port = free_port()
+    old, new = bridges(), bridges()
+    old.start(app_port=1, port=port)
+    assert new.start(app_port=2, port=port) == {"port": port, "replaced": None}
+    assert old.server is None
+
+
+def test_an_older_install_in_another_folder_is_stopped(bridges, tmp_path):
+    port = free_port()
+    folder = old_install(tmp_path)
+    process = hold(port, folder / "app.py")
+    try:
+        result = bridges().start(app_port=1, port=port)
+        assert result == {"port": port, "replaced": str(folder)}
+        process.wait(timeout=10)
+    finally:
+        process.kill()
+
+
+def test_anything_else_on_the_port_is_left_alone_and_the_next_port_is_used(bridges):
+    port = free_port()
+    process = hold(port)
+    try:
+        result = bridges().start(app_port=1, port=port)
+        assert result["port"] != port and port < result["port"] <= port + 9
+        assert process.poll() is None, "not ours: never stopped"
+    finally:
+        process.kill()
+
+
+def test_another_copy_from_this_same_folder_is_not_stopped(bridges, tmp_path, monkeypatch):
+    port = free_port()
+    folder = old_install(tmp_path)
+    monkeypatch.setattr(instances, "ROOT", folder)  # pretend the holder is this very install (e.g. the demo)
+    process = hold(port, folder / "app.py")
+    try:
+        assert bridges().start(app_port=1, port=port)["port"] != port
+        assert process.poll() is None
+    finally:
+        process.kill()
+
+
+def test_older_install_is_recognised_from_its_command_line(tmp_path):
+    folder = old_install(tmp_path)
+    line = f"/usr/bin/python3 -m streamlit run {folder}/app.py --server.port 8512"
+    assert instances.install_folder(line) == folder
+    assert instances.install_folder("/usr/bin/python3 -m http.server 8515") is None
+    assert instances.install_folder(f"python {tmp_path}/somewhere/app.py") is None  # no run.py there
+
+
+def test_start_replaces_an_older_install_holding_the_app_port(tmp_path, monkeypatch):
+    sys.path.insert(0, str(instances.ROOT))
+    import run
+    port = free_port()
+    folder = old_install(tmp_path)
+    process = hold(port, folder / "app.py")
+    try:
+        assert run.replace_older(port) == str(folder)
+        process.wait(timeout=10)
+        deadline = time.time() + 5
+        while run.port_in_use(port) and time.time() < deadline:
+            time.sleep(0.1)
+        assert not run.port_in_use(port)
+    finally:
+        process.kill()

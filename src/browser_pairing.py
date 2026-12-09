@@ -7,6 +7,7 @@ import re
 import secrets
 from datetime import datetime, timedelta, timezone
 from http.server import ThreadingHTTPServer
+import sys
 from threading import Thread
 from uuid import uuid4
 
@@ -109,22 +110,51 @@ class BrowserBridge:
         self.path = path
         self.server = None
         self.identity = None
+        self.port = None
 
     def start(self, app_port=None, port=BRIDGE_PORT):
+        """Listen on port, or the next free one of the ten the extension scans. Returns {port, replaced}.
+
+        * A bridge left in this process (Streamlit reloads changed modules after an update) is closed first.
+        * An older AI Optimizer install in another folder holding the port is stopped (src/instances.py).
+        * Anything else is left alone and the next port is used. OSError when all ten are taken.
+        """
+        from src import instances
         from src.collectors.browser_bridge import handler_for
         from src.extension_id import EXTENSION_ID
 
         if self.identity == (app_port, port):
-            return
+            return {"port": self.port, "replaced": None}
         self.stop()
-        self.server = ThreadingHTTPServer(("127.0.0.1", port),
-                                          handler_for(self.path, EXTENSION_ID, None, product=True, app_port=app_port))
-        self.identity = app_port, port
-        Thread(target=self.server.serve_forever, daemon=True).start()
+        running = sys.__dict__.setdefault("_ai_optimizer_bridges", {})  # survives module reloads
+        stale = running.get(port)
+        if stale is not None and stale is not self:
+            stale.stop()
+        replaced = None
+        handler = handler_for(self.path, EXTENSION_ID, None, product=True, app_port=app_port)
+        for candidate in range(port, port + 10):
+            try:
+                self.server = ThreadingHTTPServer(("127.0.0.1", candidate), handler)
+            except OSError:
+                if candidate != port:
+                    continue
+                replaced = instances.stop_older(candidate)
+                if not replaced:
+                    continue
+                self.server = ThreadingHTTPServer(("127.0.0.1", candidate), handler)
+            self.port = candidate
+            running[candidate] = self
+            self.identity = app_port, port
+            Thread(target=self.server.serve_forever, daemon=True).start()
+            return {"port": candidate, "replaced": replaced}
+        raise OSError(f"Ports {port}–{port + 9} are all in use.")
 
     def stop(self):
         if self.server:
             self.server.shutdown()
             self.server.server_close()
             self.server = None
+            running = sys.__dict__.get("_ai_optimizer_bridges", {})
+            if running.get(self.port) is self:
+                del running[self.port]
         self.identity = None

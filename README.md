@@ -16,6 +16,7 @@ Describe a task and AI Optimizer recommends the AI model that best fits your bud
 3. **推荐**：在首页输入你想让 AI 做的事，或点一个示例，再点「推荐模型」。卡片会显示推荐的模型（都是今天能用的）、一句理由、把握高 / 中 / 低和预计花费。点「复制提问并打开 …」，会复制你的提问并打开对应网站。
 4. **反馈**：下次打开时会问上次用得怎么样（好 / 一般 / 不好 / 没用），一次点击；每次评价都会让以后的推荐更准。任务类型不对时，在「为什么这样推荐」里改。
 5. **连接与查看**：在 Chrome 里加载 `extensions/chrome`，点插件里的「连接 AI Optimizer」，再在网页上点「允许」即可（见[插件说明](extensions/chrome/README.md#中文说明)）。在「设置 → 连接其他来源」里可以一键启用本机的 Claude Code / Codex / Gemini CLI、导入 ChatGPT / Claude 官方导出、连接 API 用量；在「用量」查看本月花费和月底预测。右上角可以切换中文 / English。
+6. **更新**：Mac 双击 `Update.command`，Windows 双击 `Update.bat`，或运行 `python3 run.py update`。它在原文件夹里更新代码，你的数据、已装好的依赖和插件连接都保留；还开着的旧版本会被自动关掉。插件下次打开时会自己载入新版本，**不要移除插件、也不要重新加载另一个文件夹**（移除插件会清掉它保存的连接，需要再点一次「连接」）。
 
 推荐永远来自当前模型目录。还没有你的评价时，估计按价格档次给出，把握标为「低」并写明原因；提问和公开测试题都不像时会写「证据不足」。任务需要联网或编辑文件时，工具限制不会被放宽。V3.3 的设计说明见 [docs/UX_V3_3.md](docs/UX_V3_3.md)，算法和数据改动的证据与局限见 [docs/V3_3_REPORT.md](docs/V3_3_REPORT.md)，更详细的使用说明见[使用手册](docs/USER_GUIDE.md)。
 

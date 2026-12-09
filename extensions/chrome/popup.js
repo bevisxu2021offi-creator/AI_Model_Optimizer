@@ -269,8 +269,24 @@ get("sync").onclick = () => chrome.runtime.sendMessage({type:"sync"});
 get("disconnect").onclick = () => chrome.runtime.sendMessage({type:"disconnect"});
 
 // ------------------------------------------------------------------ start
+// `run.py update` rewrites this folder in place. If the files on disk are a newer version than the one
+// running, reload: Chrome keeps chrome.storage (the connection), so nothing is reinstalled or paired again.
+async function reloadIfUpdated() {
+  try {
+    const onDisk = await (await fetch(chrome.runtime.getURL("manifest.json"), {cache:"no-store"})).json();
+    if (onDisk.version && onDisk.version !== chrome.runtime.getManifest().version) {
+      chrome.runtime.reload();
+      return true;
+    }
+  } catch {
+    // a half-written manifest during an update: try again next time
+  }
+  return false;
+}
+
 chrome.storage.onChanged.addListener(() => render());
 (async () => {
+  if (await reloadIfUpdated()) return;
   [activeTab] = await chrome.tabs.query({active:true, currentWindow:true}).catch(() => [null]);
   await render();
   if (!get("view-b").hidden) get("task").focus();
