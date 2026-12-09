@@ -141,5 +141,7 @@ def footer(hosted, demo):
         else:
             columns[2].caption(t("demo.unsupported_hosted") if hosted else t("demo.unsupported_missing"))
     columns[3].caption(t("footer.version", version="v3.4"))
-    # Required by both sources' terms wherever their data is shown (Artificial Analysis free API; LMArena CC-BY-4.0).
-    st.caption(t("footer.benchmarks"))
+    # Required by both sources' terms wherever their data is shown (LMArena CC-BY-4.0; Artificial Analysis free API,
+    # credited only when this computer has downloaded its data).
+    from src.benchmarks.prior import sources
+    st.caption(t("footer.benchmarks.aa" if sources()["artificial_analysis"] else "footer.benchmarks"))

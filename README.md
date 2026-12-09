@@ -1,7 +1,7 @@
 # AI Optimizer
 
-> **模型目录快照：2026-12-09**（10 家厂商、53 条记录、当天可推荐 47 个模型；价格只来自官方页面）。效果评估数据：LMArena 2026-11-22、Artificial Analysis 2026-12-09。来源与许可见 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)。
-> **Catalog snapshot: 2026-12-09** (10 vendors, 53 records, 47 models recommendable that day; prices from official pages only). Benchmarks: LMArena 2026-11-22, Artificial Analysis 2026-12-09.
+> **模型目录快照：2026-12-09**（10 家厂商、53 条记录、当天可推荐 47 个模型；价格只来自官方页面）。效果评估数据：LMArena 2026-11-22（Artificial Analysis 的数据不随项目附带，可用自己的 key 在本机下载）。来源与许可见 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)。
+> **Catalog snapshot: 2026-12-09** (10 vendors, 53 records, 47 models recommendable that day; prices from official pages only). Benchmarks: LMArena 2026-11-22 (Artificial Analysis data is not shipped; download it on your computer with your own key).
 
 Describe a task and AI Optimizer recommends the AI model that best fits your budget and quality bar. It runs from local evidence on your own computer.
 
@@ -21,7 +21,7 @@ Describe a task and AI Optimizer recommends the AI model that best fits your bud
 5. **连接与查看**：在 Chrome 里加载 `extensions/chrome`，点插件里的「连接 AI Optimizer」，再在网页上点「允许」即可（见[插件说明](extensions/chrome/README.md#中文说明)）。在「设置 → 连接其他来源」里可以一键启用本机的 Claude Code / Codex / Gemini CLI、导入 ChatGPT / Claude 官方导出、连接 API 用量；在「用量」查看本月花费和月底预测。右上角可以切换中文 / English。
 6. **更新**：Mac 双击 `Update.command`，Windows 双击 `Update.bat`，或运行 `python3 run.py update`。它在原文件夹里更新代码，你的数据、已装好的依赖和插件连接都保留；还开着的旧版本会被自动关掉。插件下次打开时会自己载入新版本，**不要移除插件、也不要重新加载另一个文件夹**（移除插件会清掉它保存的连接，需要再点一次「连接」）。
 
-推荐永远来自当前模型目录（默认每周检查官方页面，有变化先给你看差异，点「应用」才生效）。还没有你的评价时，初始估计来自公开评测（LMArena、Artificial Analysis），卡片上写明依据和日期；评测里没有的模型才按价格档次估计。难题优先效果，简单题在够用的前提下取最便宜的。在「设置 → 我能用的模型」里勾选你的订阅和 API，推荐只从你能用的模型里挑。任务需要联网或编辑文件时，工具限制不会被放宽。V3.4 的问题、做法、证据与局限见 [docs/V3_4_REPORT.md](docs/V3_4_REPORT.md)，V3.3 见 [docs/V3_3_REPORT.md](docs/V3_3_REPORT.md)，更详细的使用说明见[使用手册](docs/USER_GUIDE.md)。
+推荐永远来自当前模型目录（默认每周检查官方页面，有变化先给你看差异，点「应用」才生效）。还没有你的评价时，初始估计来自公开评测（LMArena；如果你在设置里用自己的 key 下载了 Artificial Analysis 数据，也会用上），卡片上写明依据和日期；评测里没有的模型才按价格档次估计。难题优先效果，简单题在够用的前提下取最便宜的。在「设置 → 我能用的模型」里勾选你的订阅和 API，推荐只从你能用的模型里挑。任务需要联网或编辑文件时，工具限制不会被放宽。V3.4 的问题、做法、证据与局限见 [docs/V3_4_REPORT.md](docs/V3_4_REPORT.md)，V3.3 见 [docs/V3_3_REPORT.md](docs/V3_3_REPORT.md)，更详细的使用说明见[使用手册](docs/USER_GUIDE.md)。
 
 ## Install
 

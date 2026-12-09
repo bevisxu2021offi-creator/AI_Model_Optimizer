@@ -5,7 +5,7 @@
 所有网页抓取前都会检查 `robots.txt`，不允许就不取（`src/catalog/fetch.py`），使用的 User-Agent 是 `AI-Optimizer-catalog-check/0.1`。
 写"未核实"的地方，表示我们没有读到能确认这一点的原文。
 
-快照日期：模型目录 2026-12-09，LMArena 2026-11-22，Artificial Analysis 2026-12-09，订阅套餐 2026-12-09。
+快照日期：模型目录 2026-12-09，LMArena 2026-11-22，订阅套餐 2026-12-09。Artificial Analysis 的数据不随项目附带（见 3.2）。
 
 ---
 
@@ -73,17 +73,17 @@
   - 接口文档原文："Attribution is required for all use of our free API."（免费接口的一切使用都必须署名）。
   - 接口的使用还受其 Terms of Use 和 Data Platform Terms 约束。
   - 网站条款禁止抓取网页，所以数据只从接口取。
-- **署名**：页面底部写"Artificial Analysis（artificialanalysis.ai）"。卡片上写明"Artificial Analysis 综合指数（日期）"。
+- **署名**：本机有 Artificial Analysis 数据时，页面底部写"Artificial Analysis（artificialanalysis.ai）"，卡片上写明"Artificial Analysis 综合指数（日期）"；没有时页面只署名 LMArena。
 - **用途**：免费档只有综合指数（Intelligence Index v5）和 6 个能力分项，没有编程或数学的单项分。它作为 LMArena 之外的第二个来源。
 - **key**：
   - 只存在系统钥匙串里（服务名 `ai-optimizer-artificial-analysis`），不写进数据库、日志或仓库。
   - 测试 `test_no_key_is_committed_anywhere` 会检查这一点。
-- **存放**：`data/benchmarks/artificial_analysis/2026-12-09.json`。
-- **再分发：未核实。**
-  - 我们没有读过 Data Platform Terms 原文，无法确认是否允许把接口数据随仓库发布。
-  - 按你的决定，快照目前保留在仓库里。
-  - **公开发布仓库或安装包之前，应先读 Data Platform Terms，或向 Artificial Analysis 确认。** 如果不允许，删掉这个快照即可：没有快照时，用户用自己的 key 在设置里刷新，效果估计会只用 LMArena。
-- **更新**：保存 key 之后，在设置里点"刷新"。
+- **不随项目附带。**
+  - Data Platform Terms 是否允许把接口数据随仓库再发布，我们没有核实。所以 2026-12-09 的快照已从仓库删除（合并 main 之前），`.gitignore` 排除了 `data/benchmarks/artificial_analysis/`。
+  - 用户在设置里填自己的 key 后点"更新评测数据"，数据存进本机的用户数据文件夹（`<用户数据目录>/benchmarks/artificial_analysis/`），只在这台电脑上使用。
+  - 没有这份数据时，效果估计只用 LMArena；只有 Artificial Analysis 收录的模型（例如 Qwen4 Max）回到按价格档次估计。
+  - 阶段 3–4 的实验（run 1–6、holdout、holdout_run5/6）用过这份快照，结果文件保留不改；run 7 和 holdout_run7 是删除后只用 LMArena 的重跑，见 `experiments/v3_4/prior_compare.md`。
+- **更新**：保存 key 之后，在设置里点"更新评测数据"。
 
 ### 3.3 RouterBench
 

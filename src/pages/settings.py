@@ -349,8 +349,8 @@ def benchmark_data(ctx):
     snapshots = prior.sources()
     aa = snapshots["artificial_analysis"]
     st.markdown(f"**{t('set.bench')}**")
-    st.caption(t("set.bench.dates", lmarena=snapshots["lmarena"]["publish_date"],
-                 aa=(aa or {}).get("fetched_at", "—")[:10]))
+    st.caption(t("set.bench.dates", lmarena=snapshots["lmarena"]["publish_date"], aa=aa["fetched_at"][:10]) if aa
+               else t("set.bench.dates.lmarena", lmarena=snapshots["lmarena"]["publish_date"]))
     if ctx.hosted:
         return
     try:

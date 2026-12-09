@@ -45,7 +45,7 @@ def model_map():
 
 @lru_cache(maxsize=1)
 def sources():
-    """{"lmarena": snapshot, "artificial_analysis": snapshot or None} as shipped in data/benchmarks/."""
+    """{"lmarena": shipped snapshot, "artificial_analysis": this computer's own download or None}."""
     aa = artificial_analysis.latest_snapshot()
     return {"lmarena": lmarena.latest_snapshot(), "artificial_analysis": aa}
 

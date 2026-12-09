@@ -3,10 +3,10 @@
 本文按"问题 → 做法 → 证据 → 局限"写，范围是分支 `v3.4` 上的阶段 0–4（提交 dd35a46 … 48d17ce）。
 
 - 模型目录快照：2026-12-09。
-- 效果评估数据：LMArena 2026-11-22、Artificial Analysis 2026-12-09。
+- 效果评估数据：LMArena 2026-11-22。Artificial Analysis 2026-12-09 的快照在阶段 3–4 的实验里用过，合并前已从仓库删除（再分发未核实）；用户可用自己的 key 在本机下载。
 - 每个外部来源的许可和署名要求见 [DATA_SOURCES.md](DATA_SOURCES.md)。
 
-测试结果（2026-12-09）：`pytest` 457 个通过、0 个跳过，其中 e2e 5 个在系统 Chrome 上运行。
+测试结果（2026-12-09）：`pytest` 460 个通过、0 个跳过，其中 e2e 5 个在系统 Chrome 上运行。
 
 ---
 
@@ -57,10 +57,10 @@
 
 **做法。**
 
-- **估计方法**：用 LMArena 的分类评分和 Artificial Analysis 综合指数，在整个目录里排名次，再按 RouterBench 同类任务的得分分布换算成效果分。
+- **估计方法**：用 LMArena 的分类评分（本机有 Artificial Analysis 数据时再加上它的综合指数），在整个目录里排名次，再按 RouterBench 同类任务的得分分布换算成效果分。
 - **误差范围**：
   - 基础部分：在 RouterBench 能对上的 8 个模型上做留一验证，得到 conformal 误差（±0.187）；
-  - 再加上两个来源之间分歧的一半。
+  - 本机有两个来源时，再加上它们之间分歧的一半。
 - **把握降档**：以下几种情况各降一档，卡片上都写明原因：
   - 这类任务没有直接对应的评测；
   - 中文提问但模型没有中文评分；
@@ -84,7 +84,7 @@
   - Qwen 3.7 Plus：39 → 30
   - DeepSeek V4 Pro：32 → 31，几乎没变（LMArena 编程类给它的名次不高）
   - 数据见 `QA/screenshots/v3_4/stage4/p3_cheap_strong.json`。
-- **把握分布**：卡片从"全部是低"变为大多数是"中"（当前代码在 30 条任务上：20 条中、10 条低）。截图见 `p2-p7-card-and-alternatives.png`。
+- **把握分布**：卡片从"全部是低"变为大多数是"中"（30 条任务上：带 Artificial Analysis 的 run 6 是 20 条中、10 条低；只用 LMArena 的 run 7 是 27 条中、3 条低）。截图见 `p2-p7-card-and-alternatives.png`。
 
 **局限。**
 
@@ -255,6 +255,6 @@
 ## 9. 本版的整体局限
 
 - **e2e 用的浏览器不全是系统 Chrome。** 品牌版 Chrome 不能加载未打包的插件，所以插件相关的 e2e 自动改用 Playwright 自带的 Chromium，其余 e2e 用系统 Chrome。
-- **Artificial Analysis 快照的再分发未核实。** 按你的决定，快照留在仓库里；公开发布前需要确认 Data Platform Terms（见 [DATA_SOURCES.md](DATA_SOURCES.md)）。
+- **Artificial Analysis 快照已删除。** 再分发未核实，所以合并前从仓库删掉了，默认只用 LMArena。只用 LMArena 的重跑（run 7：训练 28/30，holdout_run7：留出 19/20）和带 Artificial Analysis 的 run 6 / holdout_run6 档次合理数相同，"低"把握变少（训练 3 条、留出 4 条；原来 10 条、13 条），因为没有第二个来源和它分歧。见 [DATA_SOURCES.md](DATA_SOURCES.md) 3.2。
 - **Windows 和 Linux 没有在真机上验证。**
 - **合并到 main 由你决定，本分支还没有推送。**

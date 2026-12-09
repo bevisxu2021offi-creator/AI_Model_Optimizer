@@ -7,6 +7,10 @@ multilingual sub-index. The site's Terms of Use forbid scraping its pages, so th
 
 Attribution is required wherever the data is shown: "Artificial Analysis (artificialanalysis.ai)".
 Free tier quota: 100 requests per 24 hours; one snapshot needs one request per page (a handful).
+
+No snapshot ships with the project (whether the Data Platform Terms allow redistribution is unverified). A
+download made with the user's own key is kept in the user data folder, outside the repository, and used only on
+that computer; without one, quality estimates use LMArena alone.
 """
 import json
 from datetime import datetime, timezone
@@ -16,12 +20,12 @@ import keyring
 import requests
 
 from src.catalog import fetch
+from src.paths import data_dir
 
 URL = "https://artificialanalysis.ai/api/v2/language/models/free"
 SERVICE = "ai-optimizer-artificial-analysis"
 USER = "api-key"
 ATTRIBUTION = "Artificial Analysis (artificialanalysis.ai)"
-FOLDER = fetch.ROOT / "data/benchmarks/artificial_analysis"
 INDEXES = ("artificial_analysis_intelligence_index", "artificial_analysis_finance_and_accounting_index",
            "artificial_analysis_strategy_and_ops_index", "artificial_analysis_legal_index",
            "artificial_analysis_healthcare_and_medical_index", "artificial_analysis_engineering_index",
@@ -86,16 +90,21 @@ def download(key=None, agent=None, max_pages=20):
             "fetched_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "models": models}
 
 
-def snapshot(payload, folder=FOLDER):
-    folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{payload['fetched_at'][:10]}.json"
+def folder():
+    """Where this computer keeps its own downloads: the user data folder, never the repository."""
+    return data_dir() / "benchmarks/artificial_analysis"
+
+
+def snapshot(payload, target=None):
+    folder_ = Path(target) if target else folder()
+    folder_.mkdir(parents=True, exist_ok=True)
+    path = folder_ / f"{payload['fetched_at'][:10]}.json"
     path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
     return path
 
 
-def latest_snapshot(folder=FOLDER):
-    files = sorted(Path(folder).glob("*.json"))
+def latest_snapshot(target=None):
+    files = sorted(Path(target or folder()).glob("*.json"))
     return json.loads(files[-1].read_text()) if files else None
 
 

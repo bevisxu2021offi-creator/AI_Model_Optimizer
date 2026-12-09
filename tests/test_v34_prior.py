@@ -15,6 +15,20 @@ EXP = ROOT / "experiments/v3_4"
 
 # ---------------------------------------------------------------- the mapping and the prior
 
+@pytest.fixture
+def own_aa_download(tmp_path, monkeypatch):
+    """A made-up Artificial Analysis download in this computer's data folder (no real AA data ships)."""
+    monkeypatch.setenv("ROUTER_DATA_DIR", str(tmp_path))
+    made_up = {"claude-opus-5-5": 70, "gpt-6-luna": 40, "qwen4-max": 55, "gemini-4-carbon": 65, "deepseek-v4-pro": 50}
+    aa.snapshot({"source": aa.URL, "attribution": aa.ATTRIBUTION, "tier": "free", "intelligence_index_version": 5,
+                 "fetched_at": "2026-12-01T00:00:00+00:00",
+                 "models": [{"slug": slug, "indexes": {"artificial_analysis_intelligence_index": value}}
+                            for slug, value in made_up.items()]})
+    prior.sources.cache_clear()
+    yield
+    prior.sources.cache_clear()
+
+
 def test_percentiles_and_quantile_mapping():
     assert prior.percentiles({"a": 1, "b": 3, "c": 2, "d": None}) == {"a": 0.0, "b": 1.0, "c": 0.5}
     assert prior.percentiles({"a": 5}) == {"a": 0.5}
@@ -35,28 +49,40 @@ def test_every_task_type_has_weights_that_sum_to_one_and_a_reason():
 def test_model_map_points_at_entries_that_exist():
     entries = prior.model_map()["catalog"]
     board = prior.sources()["lmarena"]["scores"]["overall"]
-    slugs = {m["slug"] for m in prior.sources()["artificial_analysis"]["models"]}
+    # No Artificial Analysis data ships, so its slugs are checked against a download only on the machine that has one.
     for model, entry in entries.items():
         assert entry["lmarena"] is None or entry["lmarena"] in board, model
-        assert entry["artificial_analysis"] is None or entry["artificial_analysis"] in slugs, model
         for side in ("lmarena", "artificial_analysis"):
             assert (entry[side] is None) == (entry[f"{side}_match"] is None), model
 
 
+def test_no_artificial_analysis_data_ships_and_lmarena_alone_still_works():
+    assert prior.sources()["artificial_analysis"] is None
+    assert not (ROOT / "data/benchmarks/artificial_analysis").exists()
+    found = prior.benchmark_prior("code", ("claude-opus-5-5", "gpt-6-luna", "qwen4-max"))
+    assert {b["source"] for b in found["claude-opus-5-5"]["basis"]} == {"lmarena"}
+    assert found["qwen4-max"] is None  # only Artificial Analysis lists it, so it falls back to price
+    assert STRINGS["footer.benchmarks"]["zh"].count("Artificial Analysis") == 0
+
+
+def test_own_artificial_analysis_download_is_used_and_kept_out_of_the_repo(own_aa_download, tmp_path):
+    assert aa.folder() == tmp_path / "benchmarks/artificial_analysis" and ROOT not in aa.folder().parents
+    found = prior.benchmark_prior("code", ("claude-opus-5-5", "qwen4-max"))
+    assert {b["source"] for b in found["claude-opus-5-5"]["basis"]} == {"lmarena", "artificial_analysis"}
+    assert found["qwen4-max"]["reasons"] == ["unvalidated_source"] and found["qwen4-max"]["level"] == "low"
+
+
 def test_benchmark_prior_marks_what_it_rests_on_and_lowers_confidence_when_it_should():
-    models = ("claude-opus-5-5", "gpt-6-luna", "qwen4-max", "deepseek-flash", "gemini-3.1-flash-lite")
+    models = ("claude-opus-5-5", "gpt-6-luna", "deepseek-flash", "gemini-3.1-flash-lite")
     found = prior.benchmark_prior("code", models)
     assert found["deepseek-flash"] is None  # no benchmark lists the build the API serves
     opus, luna = found["claude-opus-5-5"], found["gpt-6-luna"]
     assert opus["prior"] > luna["prior"]
-    assert {b["source"] for b in opus["basis"]} == {"lmarena", "artificial_analysis"}
     assert all(b["date"] for b in opus["basis"])
-    assert found["qwen4-max"]["reasons"] == ["unvalidated_source"] and found["qwen4-max"]["level"] == "low"
     assert "preview_build" in found["gemini-3.1-flash-lite"]["reasons"]
     knowledge = prior.benchmark_prior("knowledge", ("claude-opus-5-5",))["claude-opus-5-5"]
     assert "no_direct_metric" in knowledge["reasons"]
-    chinese = prior.benchmark_prior("code", ("qwen4-max", "claude-opus-5-5"), chinese=True)
-    assert "no_chinese_metric" in chinese["qwen4-max"]["reasons"]
+    chinese = prior.benchmark_prior("code", ("claude-opus-5-5",), chinese=True)
     assert "chinese" in [m for b in chinese["claude-opus-5-5"]["basis"] for m in b["metrics"]]
 
 
@@ -97,15 +123,19 @@ def test_price_prior_is_still_available_for_comparison(tmp_path):
 
 # ---------------------------------------------------------------- attribution
 
-def test_every_page_credits_both_benchmark_sources():
+def test_every_page_credits_the_sources_whose_data_it_uses():
     for language in ("zh", "en"):
         text = STRINGS["footer.benchmarks"][language]
-        assert "LMArena" in text and "CC-BY-4.0" in text and "Artificial Analysis" in text and "artificialanalysis.ai" in text
+        assert "LMArena" in text and "CC-BY-4.0" in text
+        both = STRINGS["footer.benchmarks.aa"][language]
+        assert "LMArena" in both and "Artificial Analysis" in both and "artificialanalysis.ai" in both
 
 
 def test_snapshots_carry_source_license_and_date():
     lm = prior.sources()["lmarena"]
     assert lm["license"] == "CC-BY-4.0" and lm["publish_date"] and "huggingface.co" in lm["source"]
+
+def test_an_own_download_carries_attribution_and_date(own_aa_download):
     snapshot = prior.sources()["artificial_analysis"]
     assert snapshot["attribution"].startswith("Artificial Analysis") and snapshot["fetched_at"]
     assert snapshot["tier"] == "free"
@@ -165,8 +195,15 @@ def test_download_pages_through_the_free_list_and_never_echoes_the_key(keychain,
 
 
 def test_no_key_is_committed_anywhere():
-    for path in [*ROOT.glob("data/benchmarks/**/*.json"), *ROOT.glob("src/benchmarks/*.py")]:
-        assert "aa_" + "<redacted>" not in path.read_text(), path
+    """Nothing tracked looks like an Artificial Analysis key (they start with aa_ and are long)."""
+    import re
+    import subprocess
+    tracked = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
+    shaped = re.compile(r"\baa_[A-Za-z0-9]{24,}")
+    for name in tracked:
+        path = ROOT / name
+        if path.suffix in {".py", ".json", ".md", ".csv", ".toml", ".txt", ".js", ".yml", ".yaml"} and path.is_file():
+            assert not shaped.search(path.read_text(errors="ignore")), name
 
 
 # ---------------------------------------------------------------- the validation (spec 3.6)

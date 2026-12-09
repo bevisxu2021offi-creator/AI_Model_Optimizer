@@ -28,3 +28,6 @@ data/catalog/active.tmp
 # V3.4 P6: the offline bundle of the matching model (a release asset, never committed)
 models/embedding-model.zip
 dist/
+
+# Artificial Analysis data is not redistributed; downloads made with your own key stay in the user data folder.
+data/benchmarks/artificial_analysis/

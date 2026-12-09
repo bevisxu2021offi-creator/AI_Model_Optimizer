@@ -6,7 +6,7 @@ Release notes. The current instructions are in the [README](../README.md).
 
 Details, evidence and limits: [V3_4_REPORT.md](V3_4_REPORT.md); sources: [DATA_SOURCES.md](DATA_SOURCES.md).
 - Model catalog from official pricing pages only: 53 records from 10 vendors (2026-12-09), weekly update check with a diff, apply and rollback; promotional prices end on their date; models within 30 days of shutdown are not recommended.
-- Starting estimates from LMArena and Artificial Analysis (with attribution) instead of price; the card names the benchmark and date.
+- Starting estimates from LMArena (with attribution) instead of price; the card names the benchmark and date. Artificial Analysis is used only if you download its data with your own key (kept on your computer; no snapshot ships, since redistribution is unverified).
 - Task difficulty enters ranking: hard tasks favour quality, easy ones the cheapest good-enough model.
 - Settings → Models I can use: subscriptions and API vendors (yes / no only, never a key).
 - Multilingual matching model installed up front, from Hugging Face, ModelScope or hf-mirror (pinned SHA-256), or offline from a bundle.
