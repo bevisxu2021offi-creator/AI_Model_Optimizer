@@ -212,8 +212,6 @@ UPGRADES = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/plan_
 def note_gap(path, result):
     """One row per day, plan and task category in which every model of a permitted plan hit its configured quota."""
     plans = set(result.get("quota_gaps") or ())
-    if result.get("claude_free_gap"):
-        plans.add("claude-free")
     if not plans:
         return
     with database(path) as db:

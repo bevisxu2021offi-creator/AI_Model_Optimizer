@@ -98,8 +98,8 @@ def test_monthly_subscription_summary_requires_repeated_gaps_and_budget(tmp_path
 
     path = tmp_path / "settings.sqlite"
     access(path, free=("claude-free",), consider_subscription=True, subscription_monthly=25.)
-    note_gap(path, {"claude_free_gap": True, "category": "code"})
-    note_gap(path, {"claude_free_gap": True, "category": "code"})
+    note_gap(path, {"quota_gaps": ["claude-free"], "category": "code"})
+    note_gap(path, {"quota_gaps": ["claude-free"], "category": "code"})
     assert subscription_option(path, get_plan(path)) is None
     with database(path) as db:
         db.execute("INSERT INTO entry_gaps VALUES(date('now','-2 days'), 'claude-free', 'math')")

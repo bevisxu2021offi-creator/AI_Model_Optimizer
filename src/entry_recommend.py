@@ -330,13 +330,6 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
                for model, value in blocked.items()}
     web, excluded = web_routes(settings, profile, host, blocked)
     quota_gaps = excluded.pop("exhausted_plans")
-    # When the active site has a feasible entry, changing websites requires task-matched outcome evidence.
-    claude_free_gap = (not web and bool(excluded["quota_exhausted"]) and
-                       settings["access_config"]["configured"] and
-                       "claude-free" in settings["access_config"]["free_entries"] and
-                       (host is None or host == "claude.ai") and
-                       any(mapping["model"] in blocked for mapping in plans()["claude-free"]["models"]) and
-                       _web_issue(WEB["sites"]["claude.ai"], "claude-free", profile) is None)
     if host and any(r["host"] == host for r in web):
         web = [r for r in web if r["host"] == host]
         if current_model:
@@ -368,7 +361,7 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
     configured = settings["access_config"]["configured"]
     reason = ("setup" if not configured and not host else excluded.most_common(1)[0][0] if excluded
               else "no_candidates")
-    return {**profile, "recommendation": pick, "claude_free_gap": claude_free_gap,
+    return {**profile, "recommendation": pick,
             "budget": {"manual": budget, "monthly": settings["access_config"]["api_monthly"],
                        "remaining_cap": cap},
             "quota_blocked": list(blocked.values()), "alternatives": alts, "pacing": pace,
