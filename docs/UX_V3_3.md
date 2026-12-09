@@ -262,3 +262,60 @@ AI Optimizer   推荐  用量  设置                     中文
 - Claude 官方导出里是否记录模型：样本里没有，代码按「未记录模型」处理；**未用真实导出验证**。
 - 三个 CLI 的路径都在这台 Mac 上验证过；Windows / Linux 的路径和后台同步只有单元测试，**未在真机验证**。
 - ChatGPT 导出的 `model_slug`（如 `gpt-5-4`）与目录 ID 不完全一致，所以这些记录不计花费，只计次数和 token；没有做模糊匹配，避免编造价格。
+
+## 13. 阶段 6：页面上能看到的算法改动（6.1–6.4、7.3）
+
+算法细节和证据在 `docs/V3_3_REPORT.md`，这里只记页面上的变化：
+
+- **把握的说明**：「为什么这样推荐」里写明误差范围（如 ±19%）怎么来的，即留一法 conformal；也写明预算按什么上限检查：有 9 条以上实测记录时，用你自己的输出 token 上界，否则不预留。
+- **证据不足**：提问和公开测试题都不像时，把握为「低」，卡片小字写「证据不足：…」；插件弹窗也有同一行提示（`QA/screenshots/v3_3/popup-insufficient-evidence.png`）。多语言模型在后台加载，推荐不会等它下载。
+- **月预算与额度**：卡片上最多再加一行黄色提示，可能是「这个月花得比预算快…这次更看重省钱」「X 的额度用完了（5 小时内已用 2/2 条）」或「这次在尝试新模型…」。
+- **备选**：只有一个模型过效果下限时，备选从预算内的其他模型补上，并标「低于你设的效果下限」，卡片不再没有可比的选项。
+- **设置**：
+  - 「我的方案与预算」里加了「偶尔尝试新模型（实验）」开关，默认关，原因写在问号提示里。
+  - 「连接其他来源」里加了 OpenAI / Anthropic 管理员 key 的输入（密码框），存进系统钥匙串后只显示「已保存在系统钥匙串」、同步和删除按钮。
+
+## 14. 第 2 节每一条的前后对比
+
+截图都在 `QA/screenshots/v3_3/` 下：「before/」为 V3.2（阶段 0 截图），「after/」为当前实现，均由真实 Chromium 生成。
+
+| # | 问题 | 之前 | 之后 | 说明 |
+|---|---|---|---|---|
+| W1 | 第一个推荐是死胡同 | `before/03-result.png` | `after/a-02-result.png` | 主推荐是当前可用的 Qwen 3.7 Plus，带「复制提问并打开 Qwen」 |
+| W2 | 首页引导重复 | `before/02-home.png` | `after/a-01-home.png` | 一个输入框、一行示例、一个主按钮；连接提示只在第一次推荐后出现一次 |
+| W3 | 术语太多 | `before/03-result.png` | `after/a-02-result.png`、`after/a-04-why.png` | 结果页不再出现「历史基准」「证据详情」「游标」（有测试）；「证据不足」只在确实不足时出现 |
+| W4 | 结果页又长又散 | `before/03-result.png` | `after/a-02-result.png` | 卡片 → 一个主动作 → 最多 3 个备选 → 折叠的「为什么」；反馈改到下次打开时问 |
+| W5 | 白屏等待 | `before/01-home-at-1s.png`（1 秒时可见文字 20 个、输入框 2.1 秒出现） | `after/s2-01-at-1s.png` | 品牌 0.16 秒出现，输入框 1.05 秒出现（`QA/v3_3_frame.py`） |
+| W6 | 模型目录不能用来推荐 | `before/05-models.png` | `after/a-02-result.png`、`after/s2-04-settings.png` | 目录里的模型都能推荐；模型与价格并入设置 |
+| W7 | 设置页按技术来源组织 | `before/06-settings.png` | `after/s2-04-settings.png` | 按目的分 5 组；路径、端口放进「高级」；删除要输入「删除」 |
+| W8 | 导航不清楚 | `before/07-more-tools.png` | `after/s2-02-home.png`、`after/s2-05-lab-menu.png` | 顶部导航「推荐 / 用量 / 设置 / 实验室 ▾」 |
+| X1 | 只有英文 | `before/08-popup-unpaired.png` | `after/b-01-state-a.png` | 跟随浏览器语言，中英两套 `_locales` |
+| X2 | 未配对时走进死胡同 | `before/09-popup-unpaired-dead-end.png` | `after/b-01-state-a.png` | 未连接时只有「连接 AI Optimizer」一个主按钮 |
+| X3 | 配对步骤太多 | `before/10-popup-settings.png` | `after/b-02-allow-dialog.png` | 点「连接」，再在网页点「允许」，不需要复制粘贴 |
+| X4 | 开发者语言 | `before/10-popup-settings.png` | `after/b-03-state-b.png` | 只说「已连接」「应用没有打开」「N 条等待同步」；端口等收进「高级」 |
+| X5 | 采集开关藏得深 | `before/10-popup-settings.png` | `popup-insufficient-evidence.png`（「高级」里的站点开关） | 在聊天网站上打开弹窗时，顶部会问要不要记录这个网站的用量。这个横幅**未在真实弹窗里截图验证**，见第 11 节 |
+| X6 | 推荐结果没有下一步 | `before/09-popup-unpaired-dead-end.png` | `after/b-04-state-c.png` | 「复制提问」「打开 Qwen」 |
+| X7 | 换位置就坏 | 无截图（V3.2 会出现 `ERR_FILE_NOT_FOUND`） | `after/b-05-moved-still-connected.png` | 固定 ID `hnhomgmlgdcnbehhmifcoedahhcdgbfa`，移动文件夹后仍显示「已连接」 |
+| M1–M8 | 推荐质量与优化 | — | `experiments/v3_3/*.png` | 不是界面问题，证据见 `docs/V3_3_REPORT.md` |
+| 2.4 | 数据采集 | `before/04-usage.png` | `after/c-01` 至 `c-04` | 官方导出、CLI 自动发现、三平台后台同步、API 用量 |
+
+## 15. 设计审查（对照 web-design-guidelines 要点，手工完成）
+
+这台机器上没有安装 `web-design-guidelines` skill，所以按它的主要条目手工检查了一遍：
+
+| 条目 | 结果 |
+|---|---|
+| 文字对比度 ≥ 4.5:1 | 所有文字色和背景色组合都在 4.89:1 到 16.52:1 之间（用 `src/ui/tokens.py` 计算），通过 |
+| 键盘焦点可见 | 网页和插件都有 `:focus-visible` 2px 品牌色描边，通过 |
+| 减少动效 | 两边都有 `prefers-reduced-motion`，会关掉淡入，通过 |
+| 标题层级 | **修正**：设置分组标题（h4）原来比页面标题（h3，16px）还大。现在页面标题用 h2（24px），分区用 h3（18px），分组用 h4（16px） |
+| 点击区域 ≥ 24px | **修正**：插件里的文字按钮（如「再推荐一个」）加了 `min-height: 24px` |
+| 表单标签 | 输入框都有可见标签；key 输入框是密码类型、关闭自动填充 |
+| 数字对齐 | 全局 `tabular-nums` |
+| 状态变化通知 | 推荐卡片有 `aria-live="polite"` |
+
+## 16. 真人测试
+
+**没有做**：这一项需要真人参与。下面是建议的做法，原话请记在这一节：
+- 3–5 位没用过这个应用的人，各自完成脚本 A（推荐并打开网站）、脚本 B（装插件并连接）、脚本 C（导入导出文件）。
+- 只记录他们卡住的地方和原话，不提示。

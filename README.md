@@ -2,7 +2,10 @@
 
 Describe a task and AI Optimizer recommends the AI model that best fits your budget and quality bar. It runs from local evidence on your own computer.
 
-![Recommend page](QA/screenshots/v3_1/after/recommend.png)
+- **在线试用**：还没有部署（需要账号），请按下面的步骤在本机运行。
+- **Chrome 插件固定 ID**：`hnhomgmlgdcnbehhmifcoedahhcdgbfa`（插件文件夹换位置也不会变）
+
+![Recommend page](QA/screenshots/v3_3/after/a-02-result.png)
 
 [中文快速开始](#快速开始中文) · [中文使用指南](docs/USER_GUIDE.md) · [Documentation](#documentation) · [Changelog](docs/CHANGELOG.md)
 
@@ -10,12 +13,11 @@ Describe a task and AI Optimizer recommends the AI model that best fits your bud
 
 1. **安装**：需要 Python 3.12 或更高版本。Mac 双击 `Install.command`，Windows 双击 `Install.bat`，其他系统运行 `python3 run.py install`。首次安装会下载依赖，装好后直接打开应用。
 2. **打开**：以后双击 `Start.command` / `Start.bat`，或运行 `python3 run.py start`。浏览器打开 http://127.0.0.1:8512。启动窗口要保持打开，按 Ctrl-C 停止；也可以运行 `python3 run.py stop`。
-3. **推荐**：在首页输入任务，或点「写代码」「写邮件」「解数学题」示例，再点「推荐」。结果卡片显示在输入框上方，不用滚动就能看到推荐的模型；示例和引导提示条会自动收起（「示例任务」里还能找到）。
-4. **反馈**：在结果卡片上点「好 / 一般 / 差」，一次点击就保存。用了别的模型时，展开「记录实际结果」。识别出的任务类型不对时，在卡片下方的下拉框里改，推荐会自动更新。
-5. **连接与查看**：在「设置 → 连接工具」配对 Chrome 插件（见[插件说明](extensions/chrome/README.md#中文说明)）、添加本地日志；在「我的用量」查看和导出报告。侧边栏可以切换中文 / English。
-6. **离线体验**：双击 `Demo.command` / `Demo.bat`（或运行 `python3 run.py demo`），从侧边栏的「引导演示」开始，见[课堂演示指南](docs/DEMO_GUIDE.md)。
+3. **推荐**：在首页输入你想让 AI 做的事，或点一个示例，再点「推荐模型」。卡片会显示推荐的模型（都是今天能用的）、一句理由、把握高 / 中 / 低和预计花费。点「复制提问并打开 …」，会复制你的提问并打开对应网站。
+4. **反馈**：下次打开时会问上次用得怎么样（好 / 一般 / 不好 / 没用），一次点击；每次评价都会让以后的推荐更准。任务类型不对时，在「为什么这样推荐」里改。
+5. **连接与查看**：在 Chrome 里加载 `extensions/chrome`，点插件里的「连接 AI Optimizer」，再在网页上点「允许」即可（见[插件说明](extensions/chrome/README.md#中文说明)）。在「设置 → 连接其他来源」里可以一键启用本机的 Claude Code / Codex / Gemini CLI、导入 ChatGPT / Claude 官方导出、连接 API 用量；在「用量」查看本月花费和月底预测。右上角可以切换中文 / English。
 
-没有当前模型的评测证据时，普通文本任务会得到标明"历史基准，非当前可用模型"的结果，并附上当前目录里的替代模型；可以在「设置 → 模型目录」批量导入复核过的公开评测。任务需要联网或编辑文件时，工具限制不会被放宽。更详细的说明见[使用手册](docs/USER_GUIDE.md)。
+推荐永远来自当前模型目录。还没有你的评价时，估计按价格档次给出，把握标为「低」并写明原因；提问和公开测试题都不像时会写「证据不足」。任务需要联网或编辑文件时，工具限制不会被放宽。V3.3 的设计说明见 [docs/UX_V3_3.md](docs/UX_V3_3.md)，算法和数据改动的证据与局限见 [docs/V3_3_REPORT.md](docs/V3_3_REPORT.md)，更详细的使用说明见[使用手册](docs/USER_GUIDE.md)。
 
 ## Install
 
