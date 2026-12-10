@@ -1,7 +1,9 @@
 """Stage 1 rerun (V3.6 prompt section 3): the 30 V3.4 training tasks through the product recommender, before and
 after the U10/U11/U13/U14 fixes. The held-out set (tier_tasks_holdout.csv) is not read.
 
-    python experiments/v3_6/stage1/tier_rerun.py <repo root to import> <output json>
+    python experiments/v3_6/stage1/tier_rerun.py <repo root to import> <output json> [spare|always]
+
+The optional third argument is the U19 setting for hard tasks (stage 2 on); older code ignores it.
 
 Scenarios: Claude Pro on claude.ai; ChatGPT Plus on chatgpt.com with the strongest model open; an API-only user with
 Anthropic and DeepSeek keys; an API-only user with an OpenAI key. Both use a fresh data folder and the newest
@@ -32,7 +34,7 @@ def scenarios():
     }
 
 
-def main(root, out):
+def main(root, out, strongest=None):
     os.chdir(root)
     sys.path.insert(0, str(root))
     temp = Path(tempfile.mkdtemp(prefix="aio-tier-rerun-"))
@@ -52,6 +54,8 @@ def main(root, out):
                   **{k: v for k, v in account.items() if k not in ("subs", "allowed")}}
         save_plan(path, subscriptions=list(account.get("subs", ())), api_vendors=list(account.get("allowed", ())),
                   access_config=config)
+        if strongest:
+            save_plan(path, strongest=strongest)
         rows = []
         for task in tasks:
             result = recommend_entry(path, task["task"], **options)
@@ -70,4 +74,4 @@ def main(root, out):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    main(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), *sys.argv[3:4])
