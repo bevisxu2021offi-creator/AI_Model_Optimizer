@@ -52,7 +52,8 @@ def plan_tiers(ref=None):
     from src.collectors.base import database
     from src.config import CATEGORIES
     from src.public_evidence import current_rows
-    from src.quick_recommend import DEMAND_FLOOR, PRIOR_SOURCE, _personal
+    from src.quick_recommend import PRIOR_SOURCE, _personal
+    from src.ranking import DEMAND_FLOOR
 
     ref = ref or newest_bundled()
     registry = store.registry_frame(store.load(ref), _day(ref))

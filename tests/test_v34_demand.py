@@ -8,7 +8,8 @@ import pytest
 
 from src.catalog import store
 from src.classifier import classify
-from src.quick_recommend import DEMAND_FLOOR, DEMAND_WEIGHT, _rank, recommendation
+from src.quick_recommend import recommendation
+from src.ranking import DEMAND_FLOOR, DEMAND_WEIGHT, order as _rank
 from src.task_analyzer import demand
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -109,7 +110,7 @@ def test_alternatives_compare_benchmark_estimates(tmp_path):
 
 
 def test_a_price_only_estimate_is_not_compared(tmp_path):
-    from src.quick_recommend import compare
+    from src.ranking import compare
     base = {"ratings": 0, "public_samples": 0, "quality": .6, "cost": .01, "half_width": .02}
     bench = dict(base, prior_basis=[{"source": "lmarena", "metrics": ["math"]}])
     price = dict(base, prior_basis=[{"source": "price"}], quality=.7)

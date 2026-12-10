@@ -10,14 +10,14 @@ from datetime import datetime, timezone
 
 import streamlit as st
 
-from src import browser_pairing, entry_feedback
+from src import browser_pairing, entry_feedback, ranking
 from src.collectors.base import database
 from src.config import CATEGORIES, DEFAULT_QUALITY_FLOOR, RATING_SCORES
 from src.decisions import migrate_decisions, save_recommendation
 from src.frame import go
 from src.access import plans
 from src.i18n import error, label, lang, t
-from src.quick_recommend import PRIORITIES, recommendation
+from src.quick_recommend import recommendation
 from src.entry_recommend import recommend_entry
 from src.plan import get_plan
 from src.ui import access_form, entry_result
@@ -37,7 +37,7 @@ CHIP = {"high": "aio-chip-high", "medium": "aio-chip-mid", "low": "aio-chip-low"
 # ---------------------------------------------------------------------------- state and callbacks
 
 def _defaults():
-    for key, value in (("quick_task", ""), ("quick_priority", PRIORITIES[0]),
+    for key, value in (("quick_task", ""), ("quick_priority", ranking.PRIORITIES[0]),
                        ("quick_floor", DEFAULT_QUALITY_FLOOR), ("quick_session_tasks", []), ("quick_entry_ids", [])):
         st.session_state.setdefault(key, value)
 
@@ -188,7 +188,7 @@ def page(path, demo=False, hosted=False):
         if not demo and not hosted:
             entry_result.sample_downloads()
     with st.expander(t("home.more")):
-        st.segmented_control(t("home.priority"), PRIORITIES, key="quick_priority",
+        st.segmented_control(t("home.priority"), ranking.PRIORITIES, key="quick_priority",
                              format_func=lambda value: label("prio", value))
         st.number_input(t("home.budget"), min_value=0., step=.005, format="%.4f", key="quick_budget",
                         value=None, placeholder=t("home.budget.empty"), help=t("home.budget.help"))
@@ -229,7 +229,7 @@ def _compute(path, demo, hosted=False):
             settings["subscriptions"] = []
             settings["access_config"].update(configured=True, region="US", free_entries=["claude-free"])
         started = time.perf_counter()
-        result = recommend_entry(path, task, st.session_state.quick_priority or PRIORITIES[0], budget,
+        result = recommend_entry(path, task, st.session_state.quick_priority or ranking.PRIORITIES[0], budget,
                                  None if abs(floor - DEFAULT_QUALITY_FLOOR) < 1e-9 else floor,
                                  attachments=st.session_state.quick_metadata, intent=st.session_state.quick_intent,
                                  category=st.session_state.get("quick_category_override"),
@@ -252,7 +252,7 @@ def _compute(path, demo, hosted=False):
 
     # An empty budget field means "no cap of my own"; the default floor is passed as None so the page can call it
     # a default requirement rather than the user's limit.
-    result = recommendation(path, task, st.session_state.quick_priority or PRIORITIES[0],
+    result = recommendation(path, task, st.session_state.quick_priority or ranking.PRIORITIES[0],
                             None if budget is None else float(budget),
                             None if abs(floor - DEFAULT_QUALITY_FLOOR) < 1e-9 else floor, demo,
                             category=st.session_state.get("quick_category_override"),

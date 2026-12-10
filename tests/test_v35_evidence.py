@@ -1,4 +1,4 @@
-from src.quick_recommend import compare
+from src.ranking import compare
 from src.task_analyzer import demand
 
 

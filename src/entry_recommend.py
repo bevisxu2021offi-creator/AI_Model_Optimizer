@@ -13,10 +13,8 @@ from src.classifier import classify_rules
 from src.collectors.base import database
 from src.config import CATEGORIES
 from src.plan import get_plan
-from src.quick_recommend import (
-    DEMAND_FLOOR, DEMAND_WEIGHT, PRIORITIES, PRIOR_SOURCE, _estimate, _personal,
-    _rank, compare, mostly_ascii, tier_prices,
-)
+from src.quick_recommend import PRIOR_SOURCE, _estimate, _personal, mostly_ascii, tier_prices
+from src.ranking import DEMAND_FLOOR, DEMAND_WEIGHT, PRIORITIES, compare, rank
 from src.public_evidence import current_rows
 from src.web_routes import WEB, arrange, catalog_stale, plan_models, vs_current, web_routes
 from src.state import load_registry
@@ -25,6 +23,7 @@ from src.tokens import estimate_tokens
 
 PROVIDERS = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/api_providers.json").read_text("utf-8"))
 OUTPUT = {"low": (80, 700), "normal": (200, 2000), "high": (400, 6000)}
+ANY_REGION = "*"  # the whole-catalog comparison: a vendor's region list does not exclude it
 
 
 def _profile(task, attachments, category, level, intent, output):
@@ -102,7 +101,7 @@ def _api_issue(entry, model_key, profile, region):
     media = MEDIA_RULES.get(entry.provider)
     if profile["attachments"] and (not media or "models" in media and model_key not in media["models"]):
         return "api_attachment_rules_unknown"
-    if media and region not in media["regions"]:
+    if media and region != ANY_REGION and region not in media["regions"]:
         return "region_unknown"
     needed = set(profile["tools"])
     if needed - set(str(entry.get("tools") or "").split("|")):
@@ -224,16 +223,24 @@ def _api_routes(path, settings, profile, registry, priority, floor, prior_source
         for row in rows:
             row.update(confidence="low", comparison_available=False)
     requirement = DEMAND_FLOOR[profile["demand"]] if floor is None else floor
-    eligible = [row for row in rows if row["quality"] >= requirement]
-    if not eligible:
+    ranked = rank(rows, priority, requirement, pace=pace, weight=DEMAND_WEIGHT[profile["demand"]], relax=False)["ranked"]
+    if not ranked:
         excluded["quality_floor"] += len(rows)
-    return _rank(eligible, priority, pace, DEMAND_WEIGHT[profile["demand"]]), excluded
+    return ranked, excluded
+
+
+def _whole_catalog(settings, registry):
+    """D3: the Lab's comparison across every catalog model, through the same estimate and ranking as the home
+    page: every vendor's API counts as reachable, with no monthly cap; no subscription or free entry is used."""
+    config = {**settings["access_config"], "configured": True, "allow_api": True, "free_entries": [],
+              "region": settings["access_config"]["region"] or ANY_REGION}
+    return {**settings, "subscriptions": [], "api_vendors": sorted(set(registry["provider"])), "access_config": config}
 
 
 def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *, attachments=None,
                     host=None, category=None, level=None, choose=None, intent=None, output="text",
                     registry=None, prior_source=PRIOR_SOURCE, settings=None, api=True, current_model=None,
-                    limit_hits=()):
+                    limit_hits=(), whole_catalog=False):
     attachments = validate_attachments([] if attachments is None else attachments)
     if not isinstance(task, str) or len(task) > 6000 or not (task.strip() or attachments and intent in TEXT_ACTIONS):
         raise ValueError("Enter one task, up to 6,000 characters.")
@@ -247,6 +254,7 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
     settings = get_plan(path) if settings is None else settings
     profile = _profile(task, attachments, category, level, intent, output)
     registry = load_registry() if registry is None else registry
+    settings = _whole_catalog(settings, registry) if whole_catalog else settings
     blocked = pacing.blocked(path, registry) if settings["quotas"].get("rows") else {}
     blocked = {registry.at[model, "catalog_model_id"] if "catalog_model_id" in registry else model: value
                for model, value in blocked.items()}
@@ -258,7 +266,7 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
     paid = []
     config = settings["access_config"]
     billed = _verified_api_spend(path, settings["api_vendors"]) if api and config["allow_api"] else 0.
-    cap = _api_cap(config, budget, billed)
+    cap = (float("inf") if budget is None else budget) if whole_catalog else _api_cap(config, budget, billed)
     pace = None
     if api and not web:
         # V3.4 monthly pacing still leans paid picks cheaper; included entries add no spend to pace.

@@ -16,6 +16,7 @@
 1. **主程序**：用户输入任务，依次经过：
    - `classifier` / `task_analyzer`：判断任务类型、难度、是否需要联网；
    - `entry_recommend.recommend_entry`：网页端走 `web_routes`，API 走目录价格和评测先验；
+   - 排名只有一处：`src/ranking.py` 的 `rank()`（质量下限、预算、按偏好排序、都不满足时说明放宽了哪条）。实验室的 `quick_recommend` 和首页都调用它；`recommend_entry(..., whole_catalog=True)` 用首页同一套估计比较整个目录；
    - `ui/entry_result`：显示结果。
    - 设置存在本机 SQLite（`plan`、`recommend_settings`）。
 2. **插件**：
@@ -62,7 +63,7 @@
 | 函数行数 | src/optimizer.py solve_assignment | 62 | 线性规划建模 |
 | 函数行数 | src/pages/history.py render | 117 | 实验室旧页面 |
 | 函数行数 | src/pages/routing.py render | 268 | 实验室旧页面（批量优化） |
-| 函数行数 | src/quick_recommend.py recommendation | 93 | D3 |
+| 函数行数 | src/quick_recommend.py recommendation | 82 | D3 |
 | 函数行数 | src/ui/entry_result.py render | 84 | 结果卡；拆成标题、费用、备选三段 |
 | 函数行数 | src/ui/recommend.py page | 67 | 首页 |
 | 函数行数 | run.py run_server | 62 | 见 run.py |
