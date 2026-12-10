@@ -6,7 +6,7 @@
     "message": "Recommends a suitable AI model and records usage metadata from the sites you allow, for your local AI Optimizer."
   },
   "connectIntro": {
-    "message": "Connect to AI Optimizer on this computer to get recommendations right here."
+    "message": "Connect AI Optimizer on this computer to use your saved plans and all your ratings."
   },
   "connect": {
     "message": "Connect AI Optimizer"
@@ -14,20 +14,11 @@
   "installHelp": {
     "message": "Don't have the app yet? See how to install it"
   },
-  "waiting": {
-    "message": "Click “Allow” in the AI Optimizer page that just opened…"
-  },
   "cancel": {
     "message": "Cancel"
   },
-  "denied": {
-    "message": "The connection was denied. You can try again any time."
-  },
   "expired": {
     "message": "The connection is no longer valid. Connect again."
-  },
-  "searching": {
-    "message": "Looking for AI Optimizer on this computer…"
   },
   "appClosed": {
     "message": "The app isn't running. Open it"
@@ -43,41 +34,11 @@
       }
     }
   },
-  "siteAsk": {
-    "message": "Record usage on this site?"
-  },
-  "allow": {
-    "message": "Allow"
-  },
-  "later": {
-    "message": "Not now"
-  },
-  "reload": {
-    "message": "Reload"
-  },
-  "reloadHint": {
-    "message": "Reload this page to start recording."
-  },
-  "recording": {
-    "message": "Usage on this site is being recorded (metadata only)."
-  },
   "taskLabel": {
     "message": "What do you want AI to do?"
   },
   "taskPlaceholder": {
     "message": "For example: make this email more polite…"
-  },
-  "priority": {
-    "message": "Prefer"
-  },
-  "prioBalanced": {
-    "message": "Balanced"
-  },
-  "prioQuality": {
-    "message": "Quality"
-  },
-  "prioCost": {
-    "message": "Cost"
   },
   "recommend": {
     "message": "Recommend a model"
@@ -89,115 +50,25 @@
     "message": "Describe the task first"
   },
   "eyebrow": {
-    "message": "Recommended"
-  },
-  "reasonCheapest": {
-    "message": "Of the $COUNT$ models that can do this, it costs the least.",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "reasonBestRated": {
-    "message": "Your ratings and public test results put it first for this kind of task."
-  },
-  "reasonBestPrior": {
-    "message": "It is in the catalog's stronger tier, suited to demanding tasks."
-  },
-  "reasonBalanced": {
-    "message": "A balance of quality and cost: about $SHARE$ of what $OTHER$ costs.",
-    "placeholders": {
-      "other": {
-        "content": "$1"
-      },
-      "share": {
-        "content": "$2"
-      }
-    }
-  },
-  "confidence": {
-    "message": "Confidence: $LEVEL$",
-    "placeholders": {
-      "level": {
-        "content": "$1"
-      }
-    }
-  },
-  "confHigh": {
-    "message": "high"
-  },
-  "confMedium": {
-    "message": "medium"
-  },
-  "confLow": {
-    "message": "low"
+    "message": "Use"
   },
   "evidenceLow": {
-    "message": "Insufficient evidence: this task is unlike the public test questions, so confidence is low."
-  },
-  "relaxed": {
-    "message": "Your budget or minimum quality could not be met, so this is the closest choice."
-  },
-  "copy": {
-    "message": "Copy prompt"
-  },
-  "copied": {
-    "message": "Prompt copied"
+    "message": "Insufficient evidence: this question is unlike the public benchmark tasks, so treat this as a hint."
   },
   "copyFailed": {
     "message": "The browser blocked copying. Copy the prompt from the box above."
   },
-  "open": {
-    "message": "Open $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "onSite": {
-    "message": "You're already on $SITE$: switch the model on this page to $MODEL$.",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      },
-      "model": {
-        "content": "$2"
-      }
-    }
-  },
   "again": {
-    "message": "Recommend another"
-  },
-  "noModel": {
-    "message": "No catalog model supports the tools this task needs."
+    "message": "Ask something else"
   },
   "failed": {
     "message": "Couldn't recommend this time. Try again shortly."
   },
   "feedbackAsk": {
-    "message": "Last time you used $MODEL$. How did it go?",
-    "placeholders": {
-      "model": {
-        "content": "$1"
-      }
-    }
-  },
-  "fbGood": {
-    "message": "Good"
-  },
-  "fbOkay": {
-    "message": "Okay"
-  },
-  "fbPoor": {
-    "message": "Poor"
-  },
-  "fbUnused": {
-    "message": "Didn't use it"
+    "message": "Last time we suggested $1. Did it work well?"
   },
   "thanks": {
-    "message": "Thanks. Future recommendations will use this."
+    "message": "Thanks. Future suggestions will use this."
   },
   "advanced": {
     "message": "Advanced"
@@ -231,115 +102,6 @@
   },
   "install3": {
     "message": "When the app is open, come back to this extension and click “Connect AI Optimizer”."
-  },
-  "draftIntro": {
-    "message": "See a suggestion before you send. Suggestions and usage records are turned on separately."
-  },
-  "draftEnable": {
-    "message": "Enable on this site"
-  },
-  "draftDisable": {
-    "message": "Disable on this site"
-  },
-  "draftEnhance": {
-    "message": "Allow paired local enhancement"
-  },
-  "draftManual": {
-    "message": "Choose by hand"
-  },
-  "draftStay": {
-    "message": "AI Optimizer · Stay on this site"
-  },
-  "draftAlternative": {
-    "message": "AI Optimizer · a better fit"
-  },
-  "draftCheck": {
-    "message": "AI Optimizer · check"
-  },
-  "draftDismiss": {
-    "message": "Dismiss for this turn"
-  },
-  "draftPick": {
-    "message": "$item1$ · $item2$",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      },
-      "item2": {
-        "content": "$2"
-      }
-    }
-  },
-  "draftSwitch": {
-    "message": "Use the model menu to select $item1$ if needed.",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftCurrent": {
-    "message": "You can continue on this site."
-  },
-  "draftOpen": {
-    "message": "Copy prompt and open site"
-  },
-  "draftReattach": {
-    "message": "Add your attachments manually at the destination."
-  },
-  "draftUseful": {
-    "message": "Useful"
-  },
-  "draftNotUseful": {
-    "message": "Not useful"
-  },
-  "draftUsed": {
-    "message": "I used this"
-  },
-  "draftLocal": {
-    "message": "Paired local · catalog $item1$",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftOffline": {
-    "message": "Offline rules · catalog $item1$",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftStale": {
-    "message": "Catalog review due"
-  },
-  "draftAttachments": {
-    "message": "Attachments: $item1$",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftAttachmentType": {
-    "message": "Confirm attachment type"
-  },
-  "draftImage": {
-    "message": "Image"
-  },
-  "draftPdf": {
-    "message": "PDF"
-  },
-  "entryFree": {
-    "message": "Free, with remaining quota unknown"
-  },
-  "entrySubscription": {
-    "message": "Included, no extra charge"
-  },
-  "entryApi": {
-    "message": "Metered API"
   },
   "draftApiRange": {
     "message": "Estimated API cost $$$item1$–$$$item2$",
@@ -391,30 +153,6 @@
   "entry_context_limit": {
     "message": "Too long for this site."
   },
-  "draftUnsupported": {
-    "message": "This site has limited PDF visual processing"
-  },
-  "draftSize": {
-    "message": "Size in MB"
-  },
-  "draftPages": {
-    "message": "PDF pages"
-  },
-  "draftWidth": {
-    "message": "Image width in pixels"
-  },
-  "draftHeight": {
-    "message": "Image height in pixels"
-  },
-  "draftTextLayer": {
-    "message": "PDF has a readable text layer"
-  },
-  "draftAttachmentConfirm": {
-    "message": "Recheck with these features"
-  },
-  "draftAttachmentRemoved": {
-    "message": "Attachment removed"
-  },
   "entry_quality_floor": {
     "message": "API candidates did not meet the quality requirement."
   },
@@ -443,40 +181,20 @@
   "settingsNotSynced": {
     "message": "Not synced with the AI Optimizer app yet. Until then, suggestions use this site's free version."
   },
-  "draftTierLighter": {
-    "message": "For this difficulty a lighter model in your plan clears the bar, which saves your plan's allowance. Based on public benchmark priors and API price class; the web product may be configured differently."
-  },
-  "draftSwitchSuggested": {
-    "message": "$item1$ fits this one better",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
   "modelOnPage": {
     "message": "$1 (exact model as shown on the site)"
   },
   "toolUnverified": {
     "message": "We could not confirm on an official page that this plan can search the web; you may need to turn on web search on the site."
   },
-  "draftTierSpared": {
-    "message": "The strongest model's allowance runs out fastest, and public benchmarks cannot tell it apart from the next one down, so this uses the next one. To use the strongest for every hard task, change it under Settings → Advanced in the app."
-  },
   "draftQuotaPage": {
     "message": "The site said $1's allowance is used up, so this uses the next one down; it switches back once the allowance resets."
-  },
-  "rateAsk": {
-    "message": "This answer:"
   },
   "rateGood": {
     "message": "Good"
   },
   "rateBad": {
     "message": "Not good"
-  },
-  "rateSaved": {
-    "message": "Noted: only the score, the task type and the model."
   },
   "planLanguage": {
     "message": "en",
@@ -499,7 +217,55 @@
   "copiedCommand": {
     "message": "Copied"
   },
-  "resetQuiet": {
-    "message": "Show every tip in full again"
+  "yourQuestion": {
+    "message": "Your question"
+  },
+  "askHint": {
+    "message": "Type your question in the chat box, then open this extension to see a suggestion. Or type it below."
+  },
+  "keepCurrent": {
+    "message": "The model you have open fits. Just send it."
+  },
+  "switchHere": {
+    "message": "Switch to $1 in this page's model menu."
+  },
+  "goElsewhere": {
+    "message": "$1 is a better fit for this question."
+  },
+  "openWith": {
+    "message": "Copy the question and open $1"
+  },
+  "tierLighter": {
+    "message": "This one is not hard: a lighter model is enough and saves your plan's allowance."
+  },
+  "tierSpared": {
+    "message": "The strongest model's allowance runs out fastest, and the next one handles this well."
+  },
+  "basisMine": {
+    "message": "Based on: your $1 ratings + public benchmarks"
+  },
+  "basisPublic": {
+    "message": "Based on: public benchmarks (your ratings will tailor it)"
+  },
+  "basisPlan": {
+    "message": "Based on: the official plan description"
+  },
+  "basisApi": {
+    "message": "Based on: public benchmarks and your ratings"
+  },
+  "entryFree": {
+    "message": "Free, with remaining quota unknown"
+  },
+  "entrySubscription": {
+    "message": "Included, no extra charge"
+  },
+  "searching": {
+    "message": "Looking for AI Optimizer on this computer…"
+  },
+  "waiting": {
+    "message": "Click “Allow” in the AI Optimizer page that just opened…"
+  },
+  "denied": {
+    "message": "The connection was denied. You can try again any time."
   }
 }

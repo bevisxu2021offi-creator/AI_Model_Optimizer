@@ -2,16 +2,40 @@
 (() => {
   const {web_entries: catalog, subscriptions, task_rules: rules, plan_tiers: tiers} = globalThis.optimizerSharedData;
 
+  // Same rule as web_ratings.evidence: the person's own ratings from the last year, newer ones counting more.
+  function personalFrom(ratings, today = new Date().toISOString().slice(0, 10)) {
+    const out = {};
+    for (const {day, model, category, good} of ratings) {
+      const age = Math.round((Date.parse(today) - Date.parse(day)) / 86400000);
+      if (!model || !(age >= 0 && age <= 365)) continue;
+      const weight = 0.5 ** (age / tiers.half_life_days);
+      const item = (out[category] ??= {})[model] ??= {good:0, total:0, count:0};
+      Object.assign(item, {good:item.good + weight * Number(good), total:item.total + weight, count:item.count + 1});
+    }
+    return out;
+  }
+  // Same rule as web_routes.scores: the public-benchmark prior moved toward the person's own ratings.
+  function scores(plan, category, personal) {
+    const data = tiers.plans[plan]?.[category];
+    if (!data) return null;
+    const weight = tiers.prior_weight;
+    return Object.fromEntries(Object.entries(data).map(([model, row]) => {
+      const own = personal?.[category]?.[model] ?? {good:0, total:0, count:0};
+      return [model, {...row, prior:(weight * row.prior + own.good) / (weight + own.total),
+        half_width:row.half_width * Math.sqrt(weight / (weight + own.total)), ratings:own.count}];
+    }));
+  }
+
   // Same rule as web_routes.tier_order: strongest prior for hard tasks, otherwise the lightest model whose
   // prior clears the floor. null when any model lacks a public-benchmark prior for this category.
   // U19: with spare, a hard task takes the second strongest when its range overlaps the strongest's.
-  function tierOrder(plan, profile, models, spare = false) {
-    const data = tiers.plans[plan]?.[profile.category];
+  function tierOrder(plan, profile, models, spare = false, personal = null) {
+    const data = scores(plan, profile.category, personal);
     if (!data || !models.length || models.some(model => !(model in data))) return null;
     const index = models.map((_, i) => i);
     if (profile.demand === "high") {
       const best = index.sort((a, b) => data[models[b]].prior - data[models[a]].prior || a - b);
-      return spare && best.length > 1 && close(plan, profile.category, models[best[0]], models[best[1]])
+      return spare && best.length > 1 && close(data, models[best[0]], models[best[1]])
         ? [best[1], best[0], ...best.slice(2)] : best;
     }
     const floor = tiers.floors[profile.demand];
@@ -19,8 +43,8 @@
     return index.sort((a, b) => { const [x, y] = [key(a), key(b)]; return x[0] - y[0] || x[1] - y[1] || a - b; });
   }
   // Same rule as web_routes._tier: null when the plan's strongest model is the pick.
-  function tierOf(plan, profile, models, order) {
-    const data = tiers.plans[plan]?.[profile.category];
+  function tierOf(plan, profile, models, order, personal) {
+    const data = scores(plan, profile.category, personal);
     if (!order || data[models[order[0]]].prior >= Math.max(...models.map(model => data[model].prior))) return null;
     return profile.demand === "high" ? "spared" : "lighter";
   }
@@ -64,9 +88,7 @@
     return [...home, ...away];
   }
 
-  function close(plan, category, a, b) {
-    const data = tiers.plans[plan]?.[category] ?? {};
-    if (!(a in data) || !(b in data)) return false;
+  function close(data, a, b) {
     return Math.abs(data[a].prior - data[b].prior) <= data[a].half_width + data[b].half_width;
   }
 
@@ -100,6 +122,7 @@
     // U1, U2: no answers yet, or nothing at all chosen (not even pay-per-use), means every free version
     const permitted = new Set(chosen.length || config.allow_api ? chosen : freePlans);
     const region = config.region || (config.configured ? null : "US");   // U4: labelled, never excluded
+    const personal = personalFrom(snapshot?.ratings || []);   // the person's own data, beside the benchmarks
     const blocked = new Set([...(snapshot?.blocked || []), ...limit_hits]);   // U19: limit_hits seen on a site
     const excluded = {};
     const reject = code => excluded[code] = (excluded[code] || 0) + 1;
@@ -116,14 +139,15 @@
         const info = subscriptions[plan] || {models:[], source:site.free_source};
         let models = hostname === "chatgpt.com" && plan === site.free ? [] : info.models;
         const ids = models.map(mapping => mapping.model);
-        const order = tierOrder(plan, profile, ids, (snapshot?.strongest || "spare") === "spare");
+        const order = tierOrder(plan, profile, ids, (snapshot?.strongest || "spare") === "spare", personal);
         if (order) models = order.map(i => models[i]);
         for (const mapping of models.length ? models : [null]) {
           if (blocked.has(mapping?.model)) {
             reject("quota_exhausted");
             continue;
           }
-          const evidence = tiers.plans[plan]?.[profile.category]?.[mapping?.model] || {};
+          const data = scores(plan, profile.category, personal) ?? {};
+          const evidence = data[mapping?.model] || {};
           const family = mapping?.quote.match(/\b(Opus|Sonnet|Haiku|Fable)\b/)?.[0] ?? null;
           const key = family || mapping?.model || site.site;
           const label = family || names[mapping?.model] || mapping?.model || site.site;   // U18: catalog name
@@ -131,9 +155,9 @@
             family, label, plan, host:hostname, provider:site.provider, site:site.site, destination:site.url,
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,
-            tier:tierOf(plan, profile, ids, order),
+            tier:tierOf(plan, profile, ids, order, personal),
             region_verified:site.regions.includes(region), model_on_page:!mapping, tools_unverified:unverified,   // U17, U12
-            prior:evidence.prior ?? null, prior_width:evidence.half_width ?? null});
+            prior:evidence.prior ?? null, prior_width:evidence.half_width ?? null, ratings:"prior" in evidence ? Object.values(data).reduce((sum, item) => sum + item.ratings, 0) : 0});
         }
       }
     }

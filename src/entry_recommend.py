@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from src import pacing
+from src import pacing, web_ratings
 from src.attachments import PDF_TEXT, PDF_VISUAL, TEXT_ACTIONS, validate_attachments
 from src.catalog.api_media import media_input, RULES as MEDIA_RULES
 from src.classifier import classify_rules
@@ -251,7 +251,7 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
             or not isinstance(limit_hits, (list, tuple)) or len(limit_hits) > 20
             or any(not isinstance(model, str) or len(model) > 100 for model in limit_hits)):
         raise ValueError("Choose an available recommendation option.")
-    settings = get_plan(path) if settings is None else settings
+    settings = {**(get_plan(path) if settings is None else settings), "personal": web_ratings.evidence(path)}
     profile = _profile(task, attachments, category, level, intent, output)
     registry = load_registry() if registry is None else registry
     settings = _whole_catalog(settings, registry) if whole_catalog else settings

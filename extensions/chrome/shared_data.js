@@ -501,6 +501,7 @@ globalThis.optimizerSharedData = {
    "low": 0.3,
    "normal": 0.55
   },
+  "half_life_days": 30,
   "plans": {
    "chatgpt-plus": {
     "code": {
@@ -1433,6 +1434,7 @@ globalThis.optimizerSharedData = {
    }
   },
   "prior_source": "benchmark",
+  "prior_weight": 5,
   "version": 1
  },
  "subscriptions": {

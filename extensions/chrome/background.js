@@ -1,5 +1,3 @@
-importScripts("draft_sites.js");
-const draftHosts = Object.keys(globalThis.optimizerDraftSites);
 const hosts = ["chatgpt.com", "claude.ai", "gemini.google.com"];
 // The app's bridge port is found automatically: the saved one first, then the usual range. "Advanced" can set it.
 const PORTS = [8515, 8516, 8517, 8518, 8519, 8520, 8521, 8522, 8523, 8524];
@@ -31,10 +29,7 @@ async function configure(host, enabled) {
   const queue = enabled ? state.queue ?? [] : (state.queue ?? []).filter(event =>
     event.provider !== {"chatgpt.com":"ChatGPT","claude.ai":"Claude","gemini.google.com":"Gemini"}[host]);
   await chrome.storage.local.set({enabled:next, queue});
-  if (!enabled) {
-    const {draftEnabled} = await chrome.storage.local.get("draftEnabled");
-    if (!draftEnabled?.[host]) await chrome.permissions.remove({origins:[origin]}).catch(() => false);
-  }
+  if (!enabled) await chrome.permissions.remove({origins:[origin]}).catch(() => false);
   return true;
 }
 
@@ -136,35 +131,38 @@ async function pair() {
   await chrome.storage.local.set({pairState:"expired", requestId:null});
 }
 
-// Registered content scripts survive extension updates with their old file list. Re-register every enabled site
-// so an update that adds files (e.g. shared_data.js, classify.js) takes effect without re-granting permission.
-// Runs on install/update and on "Retry sync".
-async function configureDraft(host, enabled) {
-  if (!draftHosts.includes(host)) return false;
-  const origin = "https://" + host + "/*";
-  const id = "draft-" + host.replaceAll(".", "-");
-  const files = ["shared_data.js", "classify.js", "adapters.js", "entry_routes.js", "draft_sites.js", "draft.js",
-                 "rate_reply.js"];
-  const {draftEnabled, enabled: usage} = await chrome.storage.local.get(["draftEnabled", "enabled"]);
-  if (enabled && !await chrome.permissions.contains({origins:[origin]})) return false;
-  await chrome.scripting.unregisterContentScripts({ids:[id]}).catch(() => {});
-  if (enabled) await chrome.scripting.registerContentScripts([{id, matches:[origin], js:files, runAt:"document_idle"}]);
-  await chrome.storage.local.set({draftEnabled:{...draftEnabled, [host]:enabled}});
-  if (!enabled && !usage?.[host]) await chrome.permissions.remove({origins:[origin]}).catch(() => false);
+// P7 ② / O12: one rating is the day, the site, the model, the task type and good / not good, given in the popup
+// for its last suggestion. myRatings (at most 500) stays in this browser for suggestions made without the app;
+// webRatings waits until the app is connected, then goes to it.
+async function rate(rating) {
+  const {model, category, good, host, day} = rating || {};
+  if (typeof good !== "boolean" || typeof category !== "string" || typeof host !== "string"
+      || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !(model === null || typeof model === "string")) return false;
+  const kept = {day, host, model, category, good};
+  const {myRatings = [], webRatings = []} = await chrome.storage.local.get(["myRatings", "webRatings"]);
+  await chrome.storage.local.set({myRatings:[...myRatings, kept].slice(-500), webRatings:[...webRatings, kept].slice(-500)});
+  await sendRatings();
   return true;
 }
 
-// P7 ② / O12: one rating is the day, the site, the open model, the task type and good / not good. Kept here (at
-// most 500) until the app is connected, then sent to it.
-async function rateReply(host, payload) {
-  const {draftEnabled, webRatings = []} = await chrome.storage.local.get(["draftEnabled", "webRatings"]);
-  const {model, category, good} = payload || {};
-  if (!draftEnabled?.[host] || typeof good !== "boolean" || typeof category !== "string"
-      || !(model === null || typeof model === "string")) return false;
-  const ratings = [...webRatings, {day:new Date().toISOString().slice(0, 10), host, model, category, good}].slice(-500);
-  const sent = await authenticated("web-ratings", {ratings}).catch(() => null);
-  await chrome.storage.local.set({webRatings:sent?.saved ? [] : ratings});
-  return true;
+async function sendRatings() {
+  const {webRatings = []} = await chrome.storage.local.get("webRatings");
+  if (!webRatings.length) return;
+  const sent = await authenticated("web-ratings", {ratings:webRatings}).catch(() => null);
+  if (!sent?.saved) return;
+  const now = (await chrome.storage.local.get("webRatings")).webRatings || [];
+  await chrome.storage.local.set({webRatings:now.slice(webRatings.length)});   // keep any rated meanwhile
+}
+
+// Up to 0.8.7 a tag could appear on chat pages. Suggestions now live in the popup only: remove the old page
+// scripts, the site access they needed (unless usage recording still uses it) and their settings.
+async function dropPageTags() {
+  const old = (await chrome.scripting.getRegisteredContentScripts()).map(item => item.id).filter(id => id.startsWith("draft-"));
+  if (old.length) await chrome.scripting.unregisterContentScripts({ids:old});
+  const {draftEnabled = {}, enabled = {}} = await chrome.storage.local.get(["draftEnabled", "enabled"]);
+  for (const host of Object.keys(draftEnabled))
+    if (!enabled[host]) await chrome.permissions.remove({origins:["https://" + host + "/*"]}).catch(() => false);
+  await chrome.storage.local.remove(["draftEnabled", "localEnhancement", "tagFatigue"]);
 }
 
 async function authenticated(endpoint, body) {
@@ -203,22 +201,27 @@ async function refreshSettings() {
   return snapshot;
 }
 
+// Registered content scripts survive extension updates with their old file list. Re-register every enabled site
+// so an update that adds files takes effect without re-granting permission. Runs on install/update and on "Sync".
 async function refreshRegistrations() {
-  const {enabled, draftEnabled} = await chrome.storage.local.get(["enabled","draftEnabled"]);
-  for (const host of draftHosts) if (draftEnabled?.[host]) await configureDraft(host, true);
+  const {enabled} = await chrome.storage.local.get("enabled");
   for (const host of hosts) if (enabled?.[host]) await configure(host, true);
 }
-chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations));
+chrome.runtime.onInstalled.addListener(() => sequential(async () => {
+  await dropPageTags();
+  await refreshRegistrations();
+}));
 chrome.alarms.create("optimizer-sync", {periodInMinutes: 1});
 chrome.alarms.onAlarm.addListener(() => sequential(async () => {
   await flush();
+  await sendRatings();
   await refreshSettings();
 }));
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const senderHost = sender.url && new URL(sender.url).hostname;
   const localPopup = sender.url === chrome.runtime.getURL("popup.html");
   const action = async () => {
-    if (localPopup && message.type === "configure-draft") return configureDraft(message.host, message.enabled);
+    if (localPopup && message.type === "rate") return rate(message.rating);
     if (localPopup && message.type === "settings") return refreshSettings();
     if (localPopup && message.type === "configure") return configure(message.host, message.enabled);
     if (localPopup && message.type === "disconnect") {
@@ -251,30 +254,8 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     respond(true);
     return false;
   }
-  if (draftHosts.includes(senderHost) && message.type === "web-rating") {
-    rateReply(senderHost, message.payload).then(respond, () => respond(false));
-    return true;
-  }
-  if (draftHosts.includes(senderHost) && ["draft-recommend", "draft-feedback"].includes(message.type)) {
-    const draftAction = async () => {
-      const {draftEnabled, localEnhancement} = await chrome.storage.local.get(["draftEnabled", "localEnhancement"]);
-      if (!draftEnabled?.[senderHost] || !localEnhancement ||
-          !await chrome.permissions.contains({origins:["https://" + senderHost + "/*"]})) return null;
-      const endpoint = message.type === "draft-recommend" ? "entry-recommend" : "entry-feedback";
-      const payload = message.type === "draft-recommend" ? {...message.payload, host:senderHost} : message.payload;
-      return authenticated(endpoint, payload);
-    };
-    draftAction().then(respond, () => respond(null));
-    return true;
-  }
   sequential(action).then(respond, () => respond(false));
   return true;
-});
-
-chrome.permissions.onRemoved.addListener(({origins = []}) => {
-  for (const host of draftHosts) {
-    if (origins.includes(`https://${host}/*`)) sequential(() => configureDraft(host, false));
-  }
 });
 
 // Also check when the browser starts, so an update applies even before the popup is opened.

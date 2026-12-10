@@ -2,6 +2,7 @@
 import json
 import shutil
 import subprocess
+from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
@@ -9,6 +10,7 @@ import pytest
 from src.classifier import classify_rules
 from src.entry_recommend import recommend_entry
 from src.plan import get_plan, save_plan
+from src import web_ratings
 from src.task_analyzer import demand, required_tools
 from tests.v35_fixtures import access
 
@@ -34,7 +36,19 @@ def configured(tmp_path, case):
     access(path, subs=case["settings"].get("subs", ()), free=case["settings"].get("free", ()))
     if "strongest" in case["settings"]:
         save_plan(path, strongest=case["settings"]["strongest"])
+    if ratings(case):
+        with web_ratings.database(path) as db:
+            web_ratings._schema(db)
+            db.executemany("INSERT INTO web_ratings VALUES (?,?,?,?,?)",
+                           [(r["day"], "claude.ai", r["model"], r["category"], int(r["good"])) for r in ratings(case)])
     return path
+
+
+def ratings(case):
+    """P7: the person's own ratings for a case, dated from today."""
+    return [{**{k: v for k, v in item.items() if k != "days_ago"},
+             "day": (date.today() - timedelta(days=item["days_ago"])).isoformat()}
+            for item in case["settings"].get("ratings", ())]
 
 
 def check_task(case, tools, level):
@@ -51,6 +65,8 @@ def check_route(case, result):
         if key in case["expect"]:
             assert pick[key] == case["expect"][key], label(case)
     assert result["vs_current"] == case["expect"]["vs_current"], label(case)
+    if "ratings" in case["expect"]:   # P7: how many of the person's ratings went into the pick
+        assert pick["ratings"] == case["expect"]["ratings"], label(case)
     if "options" in case["expect"]:   # U16: which sites are offered, and why another site is
         options = [[row["host"], row.get("elsewhere")] for row in [pick, *result["alternatives"]]]
         assert options == case["expect"]["options"], label(case)
@@ -73,7 +89,7 @@ def test_javascript_runs_the_same_cases(tmp_path):
     routes = []
     for index, case in enumerate(CASES["routes"]):
         (tmp_path / str(index)).mkdir()
-        routes.append([case["input"], get_plan(configured(tmp_path / str(index), case))])
+        routes.append([case["input"], {**get_plan(configured(tmp_path / str(index), case)), "ratings": ratings(case)}])
     payload = json.dumps({"tasks": [case["task"] for case in CASES["tasks"]], "routes": routes})
     output = json.loads(subprocess.run([node, "-e", JS], cwd=ROOT, input=payload, check=True, text=True,
                                        capture_output=True).stdout)

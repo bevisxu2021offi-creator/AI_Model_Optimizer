@@ -4,6 +4,7 @@ shared/route_cases.json holds the cases both must agree on."""
 from collections import Counter
 from datetime import date
 import json
+import math
 from pathlib import Path
 import re
 
@@ -67,18 +68,36 @@ def plan_models(hostname, plan):
     return plans().get(plan, {"models": []})["models"]
 
 
-def tier_order(plan, profile, models, spare=False):
+def scores(plan, category, personal=None):
+    """Each of a plan's models in this category: the public-benchmark prior (research data), moved toward the
+    person's own ratings (web_ratings.evidence) as if the prior were prior_weight ratings; the range narrows as
+    ratings add up. "ratings" is how many of the person's ratings of that model went in. Same rule as entry_routes.js scores."""
+    data = tiers()["plans"].get(plan, {}).get(category)
+    if not data:
+        return None
+    weight = tiers()["prior_weight"]
+    mine = (personal or {}).get(category, {})
+    out = {}
+    for model, row in data.items():
+        own = mine.get(model, {"good": 0, "total": 0, "count": 0})
+        out[model] = {**row, "prior": (weight * row["prior"] + own["good"]) / (weight + own["total"]),
+                      "half_width": row["half_width"] * math.sqrt(weight / (weight + own["total"])),
+                      "ratings": own["count"]}
+    return out
+
+
+def tier_order(plan, profile, models, spare=False, personal=None):
     """Order one plan's models (shared/plan_tiers.json, same rule as entry_routes.js). Hard tasks: strongest prior
     first. Otherwise the lightest model (lowest API list price) whose prior clears the demand floor, to save the
     plan's allowance. With spare (U19, the default setting), a hard task takes the second strongest when its range
     overlaps the strongest's: the evidence cannot tell them apart and the strongest's allowance runs out fastest.
     None when any model lacks a public-benchmark prior for this category."""
-    data = tiers()["plans"].get(plan, {}).get(profile["category"])
+    data = scores(plan, profile["category"], personal)
     if not data or not models or any(model not in data for model in models):
         return None
     if profile["demand"] == "high":
         best = sorted(range(len(models)), key=lambda i: (-data[models[i]]["prior"], i))
-        if spare and len(best) > 1 and _close(plan, profile["category"], models[best[0]], models[best[1]]):
+        if spare and len(best) > 1 and _close(data, models[best[0]], models[best[1]]):
             return [best[1], best[0], *best[2:]]
         return best
     floor = tiers()["floors"][profile["demand"]]
@@ -86,9 +105,9 @@ def tier_order(plan, profile, models, spare=False):
                                                      else (1, -data[models[i]]["prior"]), i))
 
 
-def _tier(plan, profile, models, order):
+def _tier(plan, profile, models, order, personal=None):
     """None when the plan's strongest model is the pick; "spared" (U19) or "lighter" when a lighter one is."""
-    data = tiers()["plans"].get(plan, {}).get(profile["category"], {})
+    data = scores(plan, profile["category"], personal)
     if not order or data[models[order[0]]]["prior"] >= max(data[model]["prior"] for model in models):
         return None
     return "spared" if profile["demand"] == "high" else "lighter"
@@ -104,10 +123,11 @@ def _permitted(settings, host):
     return permitted if permitted or config["allow_api"] else frees
 
 
-def _row(hostname, site, plan, mapping, profile, extra):
+def _row(hostname, site, plan, mapping, profile, extra, personal=None):
     """One web route. mapping is None when the plan's exact model is not established (U17: the site decides)."""
     model = mapping["model"] if mapping else None
-    evidence = tiers()["plans"].get(plan, {}).get(profile["category"], {}).get(model) or {}
+    data = scores(plan, profile["category"], personal) or {}
+    evidence = data.get(model) or {}
     family = re.search(r"\b(Opus|Sonnet|Haiku|Fable)\b", mapping["quote"]) if mapping else None
     key = family[0] if family else model or site["site"]
     return dict(entry_id=f"{hostname}:{plan}:{key}", model=model if not family else None,
@@ -116,10 +136,12 @@ def _row(hostname, site, plan, mapping, profile, extra):
                 plan=plan, host=hostname, provider=site["provider"], site=site["site"], destination=site["url"],
                 kind="free" if plan == site["free"] else "subscription", environment=f"{site['site']} web",
                 confidence="low", cost=0., cost_upper=0., quota="unknown", model_on_page=mapping is None,
-                prior=evidence.get("prior"), prior_width=evidence.get("half_width"), **extra)
+                prior=evidence.get("prior"), prior_width=evidence.get("half_width"),
+                ratings=sum(item["ratings"] for item in data.values()) if evidence else 0, **extra)
 
 
 def web_routes(settings, profile, host=None, blocked=()):
+    personal = settings.get("personal")
     permitted = _permitted(settings, host)
     # U4: a region missing from a site's verified list is labelled, never excluded. No answer yet means the US.
     region = settings["access_config"]["region"] or (None if settings["access_config"]["configured"] else "US")
@@ -134,17 +156,17 @@ def web_routes(settings, profile, host=None, blocked=()):
                 continue
             options = plan_models(hostname, plan)
             models = [mapping["model"] for mapping in options]
-            order = tier_order(plan, profile, models, settings["strongest"] == "spare")
+            order = tier_order(plan, profile, models, settings["strongest"] == "spare", personal)
             options = [options[i] for i in order] if order else options
             extra = dict(source=plans().get(plan, {"source": site["free_source"]})["source"],
-                         tier=_tier(plan, profile, models, order), region_verified=region in site["regions"],
+                         tier=_tier(plan, profile, models, order, personal), region_verified=region in site["regions"],
                          # U12: a tool no official page confirms for this plan is unknown: kept, with a note
                          tools_unverified=[tool for tool in profile["tools"]
                                            if plan not in site["tools"].get(tool, {}).get("plans", ())])
             usable = [mapping for mapping in options or [None] if not mapping or mapping["model"] not in blocked]
             if options and len(usable) < len(options):
                 excluded["quota_exhausted"] += len(options) - len(usable)
-            rows += [_row(hostname, site, plan, mapping, profile, extra) for mapping in usable]
+            rows += [_row(hostname, site, plan, mapping, profile, extra, personal) for mapping in usable]
             if options and not usable:
                 exhausted.append(plan)
     # Evidence for API variants does not establish that the consumer site runs the same configuration.
@@ -180,11 +202,8 @@ def arrange(rows, host):
     return home + away
 
 
-def _close(plan, category, a, b):
-    """True when two models' public-benchmark ranges overlap in this category: the evidence cannot order them."""
-    data = tiers()["plans"].get(plan, {}).get(category, {})
-    if a not in data or b not in data:
-        return False
+def _close(data, a, b):
+    """True when two models' ranges overlap in this category: the evidence cannot order them."""
     return abs(data[a]["prior"] - data[b]["prior"]) <= data[a]["half_width"] + data[b]["half_width"]
 
 

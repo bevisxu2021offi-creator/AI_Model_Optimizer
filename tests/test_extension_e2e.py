@@ -151,7 +151,7 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
     onInstalled and on "Sync now"; Playwright cannot reload a --load-extension extension, so the test clicks
     "Sync now", which runs the same function."""
     background = (EXTENSION / "background.js").read_text(encoding="utf-8")
-    assert "chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations))" in background
+    assert re.search(r"onInstalled\.addListener\(\(\) => sequential\(async \(\) => \{[^}]*refreshRegistrations\(\)", background)
     folder = tmp_path / "chrome"
     shutil.copytree(EXTENSION, folder)
     manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -179,41 +179,38 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
             context.close()
 
 
-def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
-    """A task unlike any benchmark prompt: the popup still recommends, and says the evidence is insufficient."""
-    import numpy as np
-    from src import quick_recommend
+def test_popup_names_your_ratings_in_the_app_as_the_basis(tmp_path):
+    """V3.6 change 2, paired: ratings saved in the app (the person's own data) move the pick away from the public
+    benchmark order, and the popup says the suggestion rests on them and on public benchmarks."""
+    from src import web_ratings
     from src.collectors.browser_bridge import handler_for
-    from src.ml import embedding, knn
+    from tests.v35_fixtures import access
 
-    snapshot = tmp_path / "knn.npz"
-    knn.save_snapshot(snapshot, np.eye(2, 4, dtype=np.float32), np.full((2, 2), .5), np.full((2, 2), 1e-4),
-                      ["a", "b"], k=1, ood_threshold=.5)
-    monkeypatch.setattr(quick_recommend, "knn_predictor", lambda: knn.KnnPredictor(snapshot))
-    monkeypatch.setattr(embedding, "encode_ready", lambda texts: np.array([[0, 0, 0, 1]] * len(texts),
-                                                                                    dtype=np.float32))
     expect = sync_api.expect
     errors = []
-    token = "e2e-evidence-code"
-    from tests.v35_fixtures import access
-    access(tmp_path / "bridge.sqlite", free=("chatgpt-free",))
+    token = "e2e-basis"
+    db = tmp_path / "bridge.sqlite"
+    access(db, subs=("claude-pro",))
+    today = time.strftime("%Y-%m-%d")
+    web_ratings.save(db, [{"day": today, "host": "claude.ai", "model": "claude-sonnet-5-5", "category": "code",
+                           "good": False}] * 6)
     with sync_api.sync_playwright() as playwright:
         context = _chromium(playwright, EXTENSION, tmp_path / "profile")
         loaded = _loaded_id(context)
-        with HTTPServer(("127.0.0.1", 0), handler_for(tmp_path / "bridge.sqlite", loaded, token, product=True)) \
-                as bridge, ThreadPoolExecutor(1) as thread:
+        with HTTPServer(("127.0.0.1", 0), handler_for(db, loaded, token, product=True)) as bridge, \
+                ThreadPoolExecutor(1) as thread:
             thread.submit(bridge.serve_forever)
             try:
                 popup = _paired_popup(context, loaded, bridge.server_port, token)
                 popup.on("pageerror", lambda error: errors.append(str(error)))
-                popup.locator("#task").fill("帮我给奶奶写一首关于院子里柿子树的生日小诗。")
+                # shared/route_cases.json: Sonnet on public benchmarks alone
+                popup.locator("#task").fill("帮我写一个 Python 函数，把列表里重复的元素去掉")
                 popup.locator("#ask").click()
-                expect(popup.locator("#evidence-low")).to_be_visible(timeout=20000)
-                expect(popup.locator("#evidence-low")).to_contain_text(re.compile("Insufficient evidence|证据不足"))
-                expect(popup.locator("#model")).not_to_be_empty()
+                expect(popup.locator("#model")).to_have_text("Opus", timeout=20000)
+                expect(popup.locator("#basis")).to_contain_text("6")
                 popup.set_viewport_size({"width": 360, "height": 620})
                 popup.wait_for_timeout(600)  # let the card's fade-in finish
-                popup.screenshot(path=tmp_path / "popup-insufficient-evidence.png")
+                popup.screenshot(path=tmp_path / "popup-basis.png")
             finally:
                 bridge.shutdown()
                 context.close()

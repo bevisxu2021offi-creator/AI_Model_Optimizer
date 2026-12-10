@@ -13,71 +13,47 @@
     <p id="version-gap-text"></p>
     <p><code id="update-command"></code> <button id="copy-update" data-i18n="copyCommand"></button></p>
   </div>
-  <div id="draft-site" class="banner" hidden>
-    <p data-i18n="draftIntro"></p>
-    <button id="draft-toggle" data-i18n="draftEnable"></button>
-    <label class="check" id="enhance-label" hidden><input type="checkbox" id="enhance"><span data-i18n="draftEnhance"></span></label>
+  <div id="feedback" class="banner" hidden>
+    <p id="feedback-question"></p>
+    <div class="row"><button id="rate-good" data-i18n="rateGood"></button><button id="rate-bad" data-i18n="rateBad"></button></div>
   </div>
-  <!-- State A: not connected -->
-  <section id="view-a" hidden>
-    <p data-i18n="connectIntro"></p>
-    <p id="a-note" class="note" role="status"></p>
-    <button class="primary" id="connect" data-i18n="connect"></button>
-    <button class="text" id="cancel" data-i18n="cancel" hidden></button>
-    <p><a id="install" href="install.html" target="_blank" data-i18n="installHelp"></a></p>
+
+  <!-- The suggestion for the question on the page (or typed below) -->
+  <section id="view-c" hidden>
+    <div class="result" role="status" aria-live="polite">
+      <p class="eyebrow" data-i18n="yourQuestion"></p>
+      <p id="question" class="question"></p>
+      <p class="eyebrow" data-i18n="eyebrow"></p>
+      <p class="model" id="model"></p>
+      <p id="reason"></p>
+      <p id="why" class="note" hidden></p>
+      <p id="tool-unverified" class="note caution" data-i18n="toolUnverified" hidden></p>
+      <p id="quota-page" class="note caution" hidden></p>
+      <p id="basis" class="note"></p>
+    </div>
+    <button class="primary" id="open-site" hidden></button>
+    <textarea id="manual" rows="3" readonly hidden></textarea>
+    <p id="copy-status" class="note" role="status"></p>
+    <button class="text" id="again" data-i18n="again"></button>
   </section>
 
-  <button class="text" id="offline-ask" data-i18n="draftManual" hidden></button>
-  <!-- State B: connected, ask -->
+  <!-- No question on the page: type one here -->
   <section id="view-b" hidden>
-    <div id="feedback" class="banner" hidden>
-      <p id="feedback-question"></p>
-      <div class="row" id="feedback-answers"></div>
-    </div>
-    <div id="site-ask" class="banner" hidden>
-      <p data-i18n="siteAsk"></p>
-      <div class="row"><button id="site-allow" data-i18n="allow"></button><button class="text" id="site-later" data-i18n="later"></button></div>
-    </div>
-    <div id="site-reload" class="banner" hidden>
-      <p data-i18n="reloadHint"></p>
-      <button id="reload" data-i18n="reload"></button>
-    </div>
-    <p id="site-recording" class="note" data-i18n="recording" hidden></p>
+    <p id="ask-hint" class="note" data-i18n="askHint" hidden></p>
     <label for="task" data-i18n="taskLabel"></label>
     <textarea id="task" maxlength="6000" rows="4" data-i18n-placeholder="taskPlaceholder"></textarea>
     <p id="task-error" class="error" data-i18n="emptyTask" hidden></p>
-    <fieldset class="segmented">
-      <legend data-i18n="priority"></legend>
-      <label><input type="radio" name="priority" value="Balanced" checked><span data-i18n="prioBalanced"></span></label>
-      <label><input type="radio" name="priority" value="Best Quality"><span data-i18n="prioQuality"></span></label>
-      <label><input type="radio" name="priority" value="Lowest Cost"><span data-i18n="prioCost"></span></label>
-    </fieldset>
     <button class="primary" id="ask" data-i18n="recommend"></button>
     <p id="ask-error" class="error" role="alert" hidden></p>
   </section>
 
-  <!-- State C: the recommendation -->
-  <section id="view-c" hidden>
-    <div class="result">
-      <p class="eyebrow" data-i18n="eyebrow"></p>
-      <p class="model" id="model"></p>
-      <p id="reason"></p>
-      <p id="relaxed" class="note caution" data-i18n="relaxed" hidden></p>
-      <p id="evidence-low" class="note caution" data-i18n="evidenceLow" hidden></p>
-      <p id="tool-unverified" class="note caution" data-i18n="toolUnverified" hidden></p>
-      <p id="quota-page" class="note" hidden></p>
-      <p id="tier-note" class="note" hidden></p>
-      <p><span id="confidence" class="chip"></span></p>
-    </div>
-    <div class="row">
-      <button class="primary" id="copy" data-i18n="copy"></button>
-      <button id="open-site"></button>
-    </div>
-    <textarea id="manual" rows="3" readonly hidden></textarea>
-    <p id="copy-status" class="note" role="status"></p>
-    <p id="on-site" class="note" hidden></p>
-    <button class="text" id="again" data-i18n="again"></button>
-  </section>
+  <!-- Not connected: suggestions still work; connecting adds the app's settings and your ratings -->
+  <div id="view-a" class="connect" hidden>
+    <p data-i18n="connectIntro"></p>
+    <p id="a-note" class="note" role="status"></p>
+    <div class="row"><button id="connect" data-i18n="connect"></button><button class="text" id="cancel" data-i18n="cancel" hidden></button></div>
+    <p><a id="install" href="install.html" target="_blank" data-i18n="installHelp"></a></p>
+  </div>
 
   <details id="advanced" hidden>
     <summary data-i18n="advanced"></summary>
@@ -91,7 +67,6 @@
       <label class="check"><input type="checkbox" data-host="claude.ai"> Claude</label>
       <label class="check"><input type="checkbox" data-host="gemini.google.com"> Gemini</label>
     </fieldset>
-    <button class="text" id="reset-quiet" data-i18n="resetQuiet"></button>
     <div class="row"><button id="sync" data-i18n="syncNow"></button><button class="text" id="disconnect" data-i18n="disconnect"></button></div>
   </details>
 </main>

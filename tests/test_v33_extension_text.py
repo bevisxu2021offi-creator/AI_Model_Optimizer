@@ -21,7 +21,8 @@ def test_every_key_used_exists():
     used = set(re.findall(r'data-i18n(?:-placeholder)?="([A-Za-z]+)"', html))
     script = (EXTENSION / "popup.js").read_text(encoding="utf-8")
     used |= set(re.findall(r'msg\("([A-Za-z]+)"[,)]', script))
-    used |= {"conf" + level for level in ("High", "Medium", "Low")} | set(re.findall(r'(fb[A-Z][a-z]+):', script))
+    for call in re.findall(r"msg\(([^;]*)", script):   # keys chosen inside msg(...), e.g. by a condition
+        used |= set(re.findall(r'"([a-z]+[A-Z][A-Za-z]*)"', call))
     assert used and used <= known, used - known
 
 

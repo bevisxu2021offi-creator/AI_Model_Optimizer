@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.config import APP_PORT, DEMO_PORT  # noqa: E402
 from src.instances import command_line, stop_older  # noqa: E402
-from src.paths import data_dir, history_path  # noqa: E402
+from src.paths import history_path  # noqa: E402
 from src import removal  # noqa: E402
 
 VENV = ROOT / ".venv"

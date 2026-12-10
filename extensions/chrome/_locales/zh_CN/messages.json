@@ -6,7 +6,7 @@
     "message": "推荐合适的 AI 模型，并在你允许的网站上记录用量元数据，发送给本机的 AI Optimizer。"
   },
   "connectIntro": {
-    "message": "连接到本机的 AI Optimizer，就能在这里直接拿到推荐。"
+    "message": "连接本机的 AI Optimizer，可以用你在程序里设置的套餐和所有评价，建议更准。"
   },
   "connect": {
     "message": "连接 AI Optimizer"
@@ -14,20 +14,11 @@
   "installHelp": {
     "message": "还没有安装应用？查看安装方法"
   },
-  "waiting": {
-    "message": "请在刚打开的 AI Optimizer 网页里点「允许」…"
-  },
   "cancel": {
     "message": "取消"
   },
-  "denied": {
-    "message": "连接被拒绝了。需要时可以再连一次。"
-  },
   "expired": {
     "message": "连接已失效，请重新连接。"
-  },
-  "searching": {
-    "message": "正在寻找本机的 AI Optimizer…"
   },
   "appClosed": {
     "message": "应用没有打开，点击打开"
@@ -43,41 +34,11 @@
       }
     }
   },
-  "siteAsk": {
-    "message": "要在这个网站记录用量吗？"
-  },
-  "allow": {
-    "message": "允许"
-  },
-  "later": {
-    "message": "以后再说"
-  },
-  "reload": {
-    "message": "刷新一下"
-  },
-  "reloadHint": {
-    "message": "刷新这个页面后开始记录。"
-  },
-  "recording": {
-    "message": "这个网站的用量正在记录（只有元数据）。"
-  },
   "taskLabel": {
     "message": "你想让 AI 帮你做什么？"
   },
   "taskPlaceholder": {
     "message": "例如：把这封英文邮件改得更礼貌…"
-  },
-  "priority": {
-    "message": "更看重"
-  },
-  "prioBalanced": {
-    "message": "均衡"
-  },
-  "prioQuality": {
-    "message": "效果"
-  },
-  "prioCost": {
-    "message": "省钱"
   },
   "recommend": {
     "message": "推荐模型"
@@ -89,115 +50,25 @@
     "message": "先写一句你要做的事"
   },
   "eyebrow": {
-    "message": "推荐使用"
-  },
-  "reasonCheapest": {
-    "message": "在能做这件事的 $COUNT$ 个模型里，它花费最少。",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "reasonBestRated": {
-    "message": "根据你的评价和公开测试结果，它在这类任务上效果最好。"
-  },
-  "reasonBestPrior": {
-    "message": "它属于目录里效果较好的一档，适合要求高的任务。"
-  },
-  "reasonBalanced": {
-    "message": "效果和花费比较平衡：花费约为 $OTHER$ 的 $SHARE$。",
-    "placeholders": {
-      "other": {
-        "content": "$1"
-      },
-      "share": {
-        "content": "$2"
-      }
-    }
-  },
-  "confidence": {
-    "message": "把握：$LEVEL$",
-    "placeholders": {
-      "level": {
-        "content": "$1"
-      }
-    }
-  },
-  "confHigh": {
-    "message": "高"
-  },
-  "confMedium": {
-    "message": "中"
-  },
-  "confLow": {
-    "message": "低"
+    "message": "建议用"
   },
   "evidenceLow": {
-    "message": "证据不足：这条提问和公开测试题都不太像，把握低。"
-  },
-  "relaxed": {
-    "message": "你设的预算或效果下限没法同时满足，这是最接近的选择。"
-  },
-  "copy": {
-    "message": "复制提问"
-  },
-  "copied": {
-    "message": "已复制提问"
+    "message": "证据不足：这个问题和公开评测题不太像，仅供参考。"
   },
   "copyFailed": {
     "message": "浏览器没有允许复制，请在上面的输入框里手动复制。"
   },
-  "open": {
-    "message": "打开 $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "onSite": {
-    "message": "你已经在 $SITE$ 上：在本页把模型切换为 $MODEL$。",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      },
-      "model": {
-        "content": "$2"
-      }
-    }
-  },
   "again": {
-    "message": "再推荐一个"
-  },
-  "noModel": {
-    "message": "这个任务需要的工具，目前目录里没有模型支持。"
+    "message": "换个问题"
   },
   "failed": {
     "message": "这次没能推荐，请稍后再试。"
   },
   "feedbackAsk": {
-    "message": "上次用 $MODEL$，效果怎么样？",
-    "placeholders": {
-      "model": {
-        "content": "$1"
-      }
-    }
-  },
-  "fbGood": {
-    "message": "好"
-  },
-  "fbOkay": {
-    "message": "一般"
-  },
-  "fbPoor": {
-    "message": "不好"
-  },
-  "fbUnused": {
-    "message": "没用"
+    "message": "上次建议用 $1，好用吗？"
   },
   "thanks": {
-    "message": "谢谢，之后的推荐会参考这次评价。"
+    "message": "谢谢！之后的建议会参考这次评价。"
   },
   "advanced": {
     "message": "高级"
@@ -231,115 +102,6 @@
   },
   "install3": {
     "message": "应用打开后，回到这个插件点「连接 AI Optimizer」。"
-  },
-  "draftIntro": {
-    "message": "发送前查看模型建议。站内建议与用量记录分别授权。"
-  },
-  "draftEnable": {
-    "message": "开启本站建议"
-  },
-  "draftDisable": {
-    "message": "关闭本站建议"
-  },
-  "draftEnhance": {
-    "message": "允许发送到已配对的本机服务"
-  },
-  "draftManual": {
-    "message": "手动选择"
-  },
-  "draftStay": {
-    "message": "AI Optimizer · 留在当前网站"
-  },
-  "draftAlternative": {
-    "message": "AI Optimizer · 有更合适的"
-  },
-  "draftCheck": {
-    "message": "AI Optimizer · 检查一下"
-  },
-  "draftDismiss": {
-    "message": "本轮关闭"
-  },
-  "draftPick": {
-    "message": "$item1$ · $item2$",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      },
-      "item2": {
-        "content": "$2"
-      }
-    }
-  },
-  "draftSwitch": {
-    "message": "需要时，可在模型菜单手动选择 $item1$。",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftCurrent": {
-    "message": "可继续使用当前网站。"
-  },
-  "draftOpen": {
-    "message": "复制问题并打开网站"
-  },
-  "draftReattach": {
-    "message": "请在目标网站手动添加附件。"
-  },
-  "draftUseful": {
-    "message": "有用"
-  },
-  "draftNotUseful": {
-    "message": "没用"
-  },
-  "draftUsed": {
-    "message": "我用了这个推荐"
-  },
-  "draftLocal": {
-    "message": "本机已配对 · 目录 $item1$",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftOffline": {
-    "message": "离线规则 · 目录 $item1$",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftStale": {
-    "message": "目录待复核"
-  },
-  "draftAttachments": {
-    "message": "$item1$ 个附件",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
-  "draftAttachmentType": {
-    "message": "确认附件类型"
-  },
-  "draftImage": {
-    "message": "图片"
-  },
-  "draftPdf": {
-    "message": "PDF"
-  },
-  "entryFree": {
-    "message": "免费，剩余额度未知"
-  },
-  "entrySubscription": {
-    "message": "套餐内，无额外费用"
-  },
-  "entryApi": {
-    "message": "API 按量付费"
   },
   "draftApiRange": {
     "message": "API 估计 $$$item1$–$$$item2$",
@@ -391,30 +153,6 @@
   "entry_context_limit": {
     "message": "内容太长，超过了这个网站能处理的长度。"
   },
-  "draftUnsupported": {
-    "message": "本站套餐的 PDF 图像处理受限"
-  },
-  "draftSize": {
-    "message": "大小（MB）"
-  },
-  "draftPages": {
-    "message": "PDF 页数"
-  },
-  "draftWidth": {
-    "message": "图片宽度（像素）"
-  },
-  "draftHeight": {
-    "message": "图片高度（像素）"
-  },
-  "draftTextLayer": {
-    "message": "PDF 有可读文字层"
-  },
-  "draftAttachmentConfirm": {
-    "message": "按这些特征重新判断"
-  },
-  "draftAttachmentRemoved": {
-    "message": "附件已移除"
-  },
   "entry_quality_floor": {
     "message": "API 候选未通过效果门槛。"
   },
@@ -443,40 +181,20 @@
   "settingsNotSynced": {
     "message": "还没有从 AI Optimizer 主程序同步设置。同步前只按本站的免费版给建议。"
   },
-  "draftTierLighter": {
-    "message": "这个难度用套餐里较轻的模型就够了，可以节省套餐额度。依据是公开评测先验和 API 价格档次，网页版的配置可能不同。"
-  },
-  "draftSwitchSuggested": {
-    "message": "这题换成 $item1$ 更合适",
-    "placeholders": {
-      "item1": {
-        "content": "$1"
-      }
-    }
-  },
   "modelOnPage": {
     "message": "$1（具体型号以页面为准）"
   },
   "toolUnverified": {
     "message": "这个套餐能否联网未在官方页面核实，可能需要你在页面上手动打开联网。"
   },
-  "draftTierSpared": {
-    "message": "最强模型的额度消耗最快；公开评测上下一档和它分不出高下，这次先用下一档。想让难题都用最强，可以在主程序设置的「高级」里改。"
-  },
   "draftQuotaPage": {
     "message": "网站提示 $1 的额度已用完，这次换成下一档；额度恢复后会自动换回来。"
   },
-  "rateAsk": {
-    "message": "这次回答："
-  },
   "rateGood": {
-    "message": "好"
+    "message": "好用"
   },
   "rateBad": {
-    "message": "不好"
-  },
-  "rateSaved": {
-    "message": "已记下，只记了好坏、任务类型和模型。"
+    "message": "不好用"
   },
   "planLanguage": {
     "message": "zh",
@@ -499,7 +217,55 @@
   "copiedCommand": {
     "message": "已复制"
   },
-  "resetQuiet": {
-    "message": "重新完整显示所有提示"
+  "yourQuestion": {
+    "message": "你的问题"
+  },
+  "askHint": {
+    "message": "在聊天框里写好问题后再点开插件，就能直接看到建议；也可以写在下面。"
+  },
+  "keepCurrent": {
+    "message": "你现在用的模型就合适，直接发送即可。"
+  },
+  "switchHere": {
+    "message": "在本页的模型菜单里换成 $1。"
+  },
+  "goElsewhere": {
+    "message": "这个问题去 $1 更合适。"
+  },
+  "openWith": {
+    "message": "复制问题并打开 $1"
+  },
+  "tierLighter": {
+    "message": "这题不难，用较轻的模型就够了，能省下套餐额度。"
+  },
+  "tierSpared": {
+    "message": "最强模型的额度用得最快，这题下一档也够用。"
+  },
+  "basisMine": {
+    "message": "依据：你的 $1 次评价 + 公开评测"
+  },
+  "basisPublic": {
+    "message": "依据：公开评测（你评价后会更贴合你）"
+  },
+  "basisPlan": {
+    "message": "依据：官方套餐说明"
+  },
+  "basisApi": {
+    "message": "依据：公开评测和你的评价"
+  },
+  "entryFree": {
+    "message": "免费，剩余额度未知"
+  },
+  "entrySubscription": {
+    "message": "套餐内，无额外费用"
+  },
+  "searching": {
+    "message": "正在寻找本机的 AI Optimizer…"
+  },
+  "waiting": {
+    "message": "请在刚打开的 AI Optimizer 网页里点「允许」…"
+  },
+  "denied": {
+    "message": "连接被拒绝了。需要时可以再连一次。"
   }
 }

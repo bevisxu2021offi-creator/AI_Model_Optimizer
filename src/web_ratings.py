@@ -7,7 +7,7 @@ from datetime import date
 
 from src.collectors.base import database
 from src.config import CATEGORIES
-from src.web_routes import WEB
+from src.web_routes import WEB, tiers
 
 
 def _schema(db):
@@ -44,3 +44,22 @@ def summary(path):
                              WHERE day >= date('now', '-90 days') GROUP BY host, model, category
                              ORDER BY total DESC""").fetchall()
     return [dict(row) for row in rows]
+
+
+def evidence(path, today=None):
+    """{category: {model: {good, total, count}}} from the last year of ratings, each weighted by
+    0.5 ** (age in days / half_life_days): the person's own data that web_routes.scores combines with the public
+    benchmark prior. Same rule as personalFrom in extensions/chrome/entry_routes.js."""
+    today = today or date.today()
+    with database(path) as db:
+        _schema(db)
+        rows = db.execute("SELECT day, model, category, good FROM web_ratings WHERE model IS NOT NULL").fetchall()
+    out = {}
+    for day, model, category, good in rows:
+        age = (today - date.fromisoformat(day)).days
+        if not 0 <= age <= 365:
+            continue
+        weight = 0.5 ** (age / tiers()["half_life_days"])
+        item = out.setdefault(category, {}).setdefault(model, {"good": 0., "total": 0., "count": 0})
+        item.update(good=item["good"] + weight * good, total=item["total"] + weight, count=item["count"] + 1)
+    return out

@@ -1,12 +1,10 @@
 """O6: speed promises that fail the build when broken.
 
 - Reading what the app needs from an attachment (size, pixels, pages) takes under a second for files up to 12 MB.
-- On a chat site, the tag appears within 300 ms of the person stopping typing, at the 95th percentile.
+- The popup's suggestion speed is checked in tests/test_v36_popup_suggest.py.
 """
 import io
 import random
-import re
-import statistics
 import time
 
 import pytest
@@ -48,32 +46,3 @@ def test_reading_a_12_mb_attachment_takes_under_a_second(kind):
         describe_pdf(raw, parse=True)   # what the home page does with an uploaded PDF
         assert page_hint(raw) == 200
     assert time.perf_counter() - started < 1.0
-
-
-def test_the_tag_appears_within_300_ms_of_typing_stopping(tmp_path):
-    from tests.test_v36_tag_a11y import tag_page
-
-    with tag_page(tmp_path, "rgb(255, 255, 255)", "rgb(13, 13, 13)", "light") as (page, _, __):
-        page.evaluate("""() => {
-            window.lastKey = 0; window.shownAt = [];
-            document.addEventListener('keydown', () => { window.lastKey = performance.now(); }, true);
-            new MutationObserver(records => {
-                if (records.some(r => [...r.addedNodes].some(n => n.matches?.('[data-optimizer-draft]'))))
-                    window.shownAt.push(performance.now() - window.lastKey);
-            }).observe(document.body, {childList: true, subtree: true});
-        }""")
-        box = page.locator("div.ProseMirror")
-        box.click()
-        delays = []
-        for trial in range(20):
-            page.evaluate("window.shownAt = []")
-            page.keyboard.type(f" task {trial}: translate good morning into French", delay=20)
-            for _ in range(40):
-                page.wait_for_timeout(50)
-                shown = page.evaluate("window.shownAt")
-                if shown:
-                    delays.append(shown[0])
-                    break
-        assert len(delays) >= 18, f"the tag appeared after {len(delays)} of 20 pauses"
-        p95 = statistics.quantiles(delays, n=20)[-1]
-        assert p95 < 300, (round(p95), [round(d) for d in sorted(delays)])

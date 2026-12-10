@@ -50,7 +50,8 @@ def plan_tiers(ref=None):
     from src.access import plans
     from src.catalog import store
     from src.collectors.base import database
-    from src.config import CATEGORIES
+    from src.catalog_estimates import PRIOR_WEIGHT
+    from src.config import CATEGORIES, FEEDBACK_HALF_LIFE_DAYS
     from src.public_evidence import current_rows
     from src.quick_recommend import PRIOR_SOURCE, _personal
     from src.ranking import DEMAND_FLOOR
@@ -69,7 +70,9 @@ def plan_tiers(ref=None):
         out[plan] = {category: tiers for category in CATEGORIES
                      if (tiers := _rows(registry, index, models, category, personal, published))}
     payload = {"version": 1, "catalog": ref, "prior_source": PRIOR_SOURCE,
-               "floors": {"low": DEMAND_FLOOR["low"], "normal": DEMAND_FLOOR["normal"]}, "plans": out}
+               "floors": {"low": DEMAND_FLOOR["low"], "normal": DEMAND_FLOOR["normal"]}, "plans": out,
+               # the person's own ratings move a prior as if it were prior_weight ratings, newer ones counting more
+               "prior_weight": PRIOR_WEIGHT, "half_life_days": FEEDBACK_HALF_LIFE_DAYS}
     return json.dumps(payload, ensure_ascii=False, indent=1, sort_keys=True) + "\n"
 
 

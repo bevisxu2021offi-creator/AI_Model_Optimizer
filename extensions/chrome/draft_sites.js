@@ -1,4 +1,5 @@
-// A missing composer disables automatic recommendation until the DOM is recognized again.
+// Where each chat site keeps its input box, model name and attachment cards (read by page_read.js when the
+// person opens the popup). A box that cannot be found means the person types the question in the popup.
 globalThis.optimizerDraftSites = {
   "chatgpt.com": {
     composer:'#prompt-textarea, textarea[name="prompt"]', model:'[data-testid="model-switcher-dropdown-button"]',
@@ -21,7 +22,7 @@ globalThis.optimizerDraftSites = {
   "chat.mistral.ai": {composer:'textarea, [contenteditable="true"][role="textbox"], div.ProseMirror[contenteditable="true"]', attachments:'[data-testid="attachment-preview"]'}
 };
 
-// The model open on the page (draft.js, rate_reply.js): a catalog model ID, a Claude family name, or null.
+// The model open on the page (page_read.js): a catalog model ID, a Claude family name, or null.
 globalThis.optimizerPageModel = {
   current(host) {
     const selector = globalThis.optimizerDraftSites[host]?.model;
