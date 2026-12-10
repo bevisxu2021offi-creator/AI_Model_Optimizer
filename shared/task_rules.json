@@ -4,7 +4,7 @@
     "web": "browse|search the web|search online|look (it|this|that) up online|live data|联网|上网查|搜索一下|实时",
     "file editing": "(edit|modify|create|generate).*\\b(pdf|pptx|spreadsheet|docx|file)\\b|编辑文件"
   },
-  "web_implied": "current price|最新(消息|新闻)|今天的新闻|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price",
+  "web_implied": "current price|最新(消息|新闻)|今天的新闻|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price|(今天|今日|昨天|昨晚|本周|这周|最近|近期).{0,8}(新闻|头条|热搜|大事)|\\bnews (today|this week)\\b",
   "material_action": "翻译|润色|改写|改得|改成|缩写|校对|总结|概括|语气|\\b(translate|rewrite|rephrase|proofread|polish|summari[sz]e)\\b",
   "transform_action": "翻译|润色|改写|改得|改成|缩写|校对|语气|\\b(translate|rewrite|rephrase|proofread|polish)\\b",
   "quoted": "“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|\"[^\"]*\"",
