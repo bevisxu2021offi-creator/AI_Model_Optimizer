@@ -11,7 +11,6 @@ STATE_KEY = "lang"
 
 STRINGS = {
     # ---------------------------------------------------------------- shell & navigation
-    "app.title": {"zh": "AI Optimizer", "en": "AI Optimizer"},
     "lang.label": {"zh": "语言 / Language", "en": "Language / 语言"},
     "page.Recommend": {"zh": "推荐", "en": "Recommend"},
     "page.My Usage": {"zh": "用量", "en": "Usage"},
@@ -450,6 +449,10 @@ STRINGS = {
     "v35.api_cost": {"zh": "API 单次估计 {low}–{high}", "en": "Estimated API request {low}–{high}"},
     "v35.api_scenario": {"zh": "按缓存未命中、无工具计算。{n} token 为回答（含推理）的总上限。", "en": "Assumes a cache miss and no tools. Set a total response cap of {n} tokens, including reasoning."},
     "v35.catalog": {"zh": "入口目录 {date}", "en": "Entry catalog {date}"},
+    "v36.search_cost": {"zh": "已包含联网搜索费 {low}–{high}（按最多搜 {calls} 次估算）。",
+                        "en": "Includes web search fees of {low}–{high} (estimated for up to {calls} searches)."},
+    "v36.reasoning_unverified": {"zh": "这家没有写明思考过程怎么计费，费用按回答长度上限估算。",
+                                 "en": "This provider does not say how thinking is billed; the cost assumes the answer limit."},
     "v35.catalog_stale": {"zh": "目录待复核", "en": "Catalog review due"},
     "v35.hosted": {"zh": "托管演示仅使用内置任务和手工特征。", "en": "The hosted demo uses built-in tasks and manual features only."},
     "v35.useful": {"zh": "有用", "en": "Useful"},
@@ -579,7 +582,6 @@ STRINGS = {
     "usage.download_csv": {"zh": "下载 CSV", "en": "Download CSV"},
 
     # ---------------------------------------------------------------- settings
-    "set.connect": {"zh": "连接工具", "en": "Connect tools"},
     "set.chrome": {"zh": "Chrome 插件", "en": "Chrome extension"},
     "set.chrome.connected": {"zh": "Chrome 插件已连接。", "en": "The Chrome extension is connected."},
     "set.chrome.disconnect": {"zh": "断开连接", "en": "Disconnect"},
@@ -744,8 +746,6 @@ STRINGS = {
     "prefs.prior": {"zh": "基准先验权重", "en": "Benchmark prior weight"},
     "prefs.prior.help": {"zh": "相当于多少条个人评分的基准数据。数值越大，个人评分影响越小。", "en": "How many personal ratings the benchmark is worth. Higher means your ratings move estimates less."},
     "set.danger": {"zh": "危险操作", "en": "Danger zone"},
-    "set.danger.confirm": {"zh": "确认删除全部用量并暂停所有来源", "en": "Confirm deletion and pause of all usage sources"},
-    "set.danger.delete": {"zh": "删除全部用量元数据", "en": "Delete usage metadata"},
     "set.demo": {"zh": "Demo 模式下不能使用实时日志来源。", "en": "Live log sources are disabled in Demo Mode."},
 
     # ---------------------------------------------------------------- advanced routing terms (B5)

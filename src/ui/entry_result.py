@@ -60,6 +60,12 @@ def _entry(pick):
         st.caption(t("v35.api_scenario", n=estimate["total_output_cap"]))
         if estimate["cache_write_multiplier"] > 1:
             st.caption(t("v35.cache_write"))
+        search = estimate.get("web_search")
+        if search:
+            st.caption(t("v36.search_cost", low=f"${search['fees'][0]:.3f}", high=f"${search['fees'][1]:.3f}",
+                         calls=search["calls"][1]))
+        if estimate["reasoning"] == "unverified":
+            st.caption(t("v36.reasoning_unverified"))
         media = estimate.get("media_input")
         if media:
             low, high = estimate["attachment_cost"]
