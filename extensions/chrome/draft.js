@@ -22,6 +22,7 @@
   // that type shows only a dot (which still opens the details); "useful" brings the full tag back.
   let fatigue = {};
   const QUIET_AFTER = 3;
+  const PAUSE = 200;  // O6: ms without typing that count as "stopped typing"
   const tired = (category, more) => chrome.storage.local.set(
     {tagFatigue:{...fatigue, [category]:more ? (fatigue[category] || 0) + 1 : 0}}).catch(() => {});
   let attachmentDirty = false;
@@ -86,6 +87,7 @@
   }
 
   function panel(input) {
+    mounted?.remove();  // a newer answer replaces the tag, never stacks under it
     mounted = document.createElement("span");
     mounted.setAttribute("data-optimizer-draft", "");
     mounted.style.colorScheme = darkPage(input) ? "dark" : "light";
@@ -296,13 +298,19 @@
   async function evaluate(input, payload, token) {
     if (token !== revision || !enabled || !input.isConnected || location.href !== url) return;
     payload = {...payload, limit_hits:activeHits()};
+    // O6: the in-browser answer shows at once; the paired app's fuller answer replaces it when it arrives.
+    const current = () => token === revision && enabled && input === composer;
     const base = globalThis.optimizerEntryRoutes.route({...payload, host}, snapshot);
-    let reply = null;
-    if (enhanced) {
-      reply = await chrome.runtime.sendMessage({type:"draft-recommend", payload}).catch(() => null);
-    }
     check();
-    if (token === revision && enabled && input === composer) show(input, reply || base, payload.task, token);
+    const flagged = highlighted;
+    if (current()) show(input, base, payload.task, token);
+    if (!enhanced) return;
+    const reply = await chrome.runtime.sendMessage({type:"draft-recommend", payload}).catch(() => null);
+    check();
+    if (reply && current()) {
+      highlighted = flagged;  // the replacement may carry the same highlight
+      show(input, reply, payload.task, token);
+    }
   }
 
   function check() {
@@ -343,7 +351,7 @@
     if (task.length > 6000 || attachments.length > 5 || hidden) return;
     const token = revision;
     timer = setTimeout(() => evaluate(next, {task, attachments, current_model,
-      ...(task ? {} : {intent:"summarize"})}, token), 1000);
+      ...(task ? {} : {intent:"summarize"})}, token), PAUSE);
   }
 
   async function refresh() {
