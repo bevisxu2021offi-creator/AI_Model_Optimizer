@@ -24,8 +24,9 @@
    - 配对之后，插件通过 `browser_bridge` 向主程序要推荐，发出去的只有元数据，不含原文。
 3. **目录**：
    - `data/catalog/versions/<日期>/catalog.json` 是 API 价格和能力的唯一来源；
-   - `scripts/plan_tiers.py` 从目录和评测先验生成 `shared/plan_tiers.json`；
-   - CI 用 `--check` 确认它没有过期。
+   - `src/catalog/shared_files.py` 从目录和评测先验生成 `shared/plan_tiers.json`，再打包 `shared_data.js`；
+   - 在设置页或 `run.py catalog apply/rollback` 换目录版本时，这两个文件自动按新版本重写（插件发现文件变了会自己重载）；
+   - `scripts/plan_tiers.py` 和 `scripts/sync_shared.py` 只是这两个函数的命令行入口，CI 用 `--check` 确认库里的文件没有过期。
 4. **用量**：`src/collectors/*` 读本机日志或导出文件，写进 `usage_events`；`usage_report` 汇总。
 
 ## 新功能该加在哪里

@@ -13,7 +13,16 @@ WEB = json.loads((Path(__file__).resolve().parents[1] / "shared/web_entries.json
 # U18: models are shown by their catalog name (GPT-6 Luna), never by the internal ID (gpt-6-luna).
 _CATALOG = sorted((Path(__file__).resolve().parents[1] / "data/catalog/versions").glob("*/catalog.json"))[-1]
 NAMES = {m["model_id"]: m["display_name"] for m in json.loads(_CATALOG.read_text(encoding="utf-8"))["models"]}
-TIERS = json.loads((Path(__file__).resolve().parents[1] / "shared/plan_tiers.json").read_text(encoding="utf-8"))
+TIERS_FILE = Path(__file__).resolve().parents[1] / "shared/plan_tiers.json"
+_TIERS = {}
+
+
+def tiers():
+    """shared/plan_tiers.json, read again after a catalog apply or rollback rewrote it."""
+    stamp = TIERS_FILE.stat().st_mtime_ns
+    if _TIERS.get("stamp") != stamp:
+        _TIERS.update(stamp=stamp, data=json.loads(TIERS_FILE.read_text(encoding="utf-8")))
+    return _TIERS["data"]
 
 
 def catalog_stale():
@@ -64,7 +73,7 @@ def tier_order(plan, profile, models, spare=False):
     plan's allowance. With spare (U19, the default setting), a hard task takes the second strongest when its range
     overlaps the strongest's: the evidence cannot tell them apart and the strongest's allowance runs out fastest.
     None when any model lacks a public-benchmark prior for this category."""
-    data = TIERS["plans"].get(plan, {}).get(profile["category"])
+    data = tiers()["plans"].get(plan, {}).get(profile["category"])
     if not data or not models or any(model not in data for model in models):
         return None
     if profile["demand"] == "high":
@@ -72,14 +81,14 @@ def tier_order(plan, profile, models, spare=False):
         if spare and len(best) > 1 and _close(plan, profile["category"], models[best[0]], models[best[1]]):
             return [best[1], best[0], *best[2:]]
         return best
-    floor = TIERS["floors"][profile["demand"]]
+    floor = tiers()["floors"][profile["demand"]]
     return sorted(range(len(models)), key=lambda i: ((0, data[models[i]]["price"]) if data[models[i]]["prior"] >= floor
                                                      else (1, -data[models[i]]["prior"]), i))
 
 
 def _tier(plan, profile, models, order):
     """None when the plan's strongest model is the pick; "spared" (U19) or "lighter" when a lighter one is."""
-    data = TIERS["plans"].get(plan, {}).get(profile["category"], {})
+    data = tiers()["plans"].get(plan, {}).get(profile["category"], {})
     if not order or data[models[order[0]]]["prior"] >= max(data[model]["prior"] for model in models):
         return None
     return "spared" if profile["demand"] == "high" else "lighter"
@@ -98,7 +107,7 @@ def _permitted(settings, host):
 def _row(hostname, site, plan, mapping, profile, extra):
     """One web route. mapping is None when the plan's exact model is not established (U17: the site decides)."""
     model = mapping["model"] if mapping else None
-    evidence = TIERS["plans"].get(plan, {}).get(profile["category"], {}).get(model) or {}
+    evidence = tiers()["plans"].get(plan, {}).get(profile["category"], {}).get(model) or {}
     family = re.search(r"\b(Opus|Sonnet|Haiku|Fable)\b", mapping["quote"]) if mapping else None
     key = family[0] if family else model or site["site"]
     return dict(entry_id=f"{hostname}:{plan}:{key}", model=model if not family else None,
@@ -173,7 +182,7 @@ def arrange(rows, host):
 
 def _close(plan, category, a, b):
     """True when two models' public-benchmark ranges overlap in this category: the evidence cannot order them."""
-    data = TIERS["plans"].get(plan, {}).get(category, {})
+    data = tiers()["plans"].get(plan, {}).get(category, {})
     if a not in data or b not in data:
         return False
     return abs(data[a]["prior"] - data[b]["prior"]) <= data[a]["half_width"] + data[b]["half_width"]

@@ -353,3 +353,21 @@ def test_read_only_catalog_check_never_prepares_a_pending_version(fresh, fixture
     assert result["status"] == "checked" and result["diff"]["changes"]
     assert not (fresh / "pending").exists()
     assert store.active_ref() == BUNDLED
+
+
+def test_apply_and_rollback_rewrite_the_plan_tiers_and_extension_data(state, fixture, tmp_path, monkeypatch):
+    """D5: nobody has to remember to regenerate shared/plan_tiers.json and shared_data.js after a catalog change."""
+    from src.catalog import shared_files
+
+    out = tmp_path / "shared"
+    out.mkdir()
+    monkeypatch.setenv("ROUTER_SHARED_OUT", str(out))
+    tiers = out / "plan_tiers.json"
+    store.apply(BUNDLED)
+    assert tiers.read_text(encoding="utf-8") == shared_files.TIERS_FILE.read_text(encoding="utf-8")
+    assert (out / "shared_data.js").read_text(encoding="utf-8") == shared_files.DATA_FILE.read_text(encoding="utf-8")
+    prepare(fixture)
+    store.apply("pending/2027-01-15")
+    assert json.loads(tiers.read_text(encoding="utf-8"))["catalog"] == "applied/2027-01-15"
+    store.rollback()
+    assert json.loads(tiers.read_text(encoding="utf-8"))["catalog"] == BUNDLED

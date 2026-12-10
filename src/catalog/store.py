@@ -141,7 +141,14 @@ def apply(ref):
     state["active"] = ref
     state["applied_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     _save_state(state)
+    _refresh_shared(ref)
     return ref
+
+
+def _refresh_shared(ref):
+    from src.catalog import shared_files
+
+    shared_files.refresh(ref)
 
 
 def rollback():
@@ -152,6 +159,7 @@ def rollback():
     state.setdefault("dismissed", []).append(state["active"])  # do not offer the rolled-back version again
     state["active"] = state["history"].pop()
     _save_state(state)
+    _refresh_shared(state["active"])
     return state["active"]
 
 
