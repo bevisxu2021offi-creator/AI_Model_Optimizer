@@ -37,7 +37,7 @@ def css_variables():
 
 @lru_cache(maxsize=1)
 def stylesheet():
-    return f"<style>\n{css_variables()}\n{CSS_PATH.read_text()}\n</style>"
+    return f"<style>\n{css_variables()}\n{CSS_PATH.read_text(encoding="utf-8")}\n</style>"
 
 
 def apply():

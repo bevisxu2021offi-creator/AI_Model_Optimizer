@@ -104,7 +104,7 @@ def test_script_a(app, chromium):
     result = {"first_content_seconds": round(first_content, 2), "seconds_to_open_site": round(elapsed, 1),
               "clicks": clicks, "recommended": recommended, "site": site, "opened_url": tab.url,
               "clipboard_matches": clipboard == TASK, "page_errors": errors}
-    (SHOTS / "script_a.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    (SHOTS / "script_a.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     assert clipboard == TASK
     assert tab.url.startswith("https://") and "127.0.0.1" not in tab.url
     assert elapsed <= 60 and clicks <= 3

@@ -18,7 +18,7 @@ def files_hash():
     for path in sorted(p for p in FOLDER.rglob("*") if p.is_file() and p.name not in SKIP):
         digest.update(path.relative_to(FOLDER).as_posix().encode())
         if path.name == "manifest.json":  # the version itself is compared separately
-            manifest = json.loads(path.read_text())
+            manifest = json.loads(path.read_text(encoding="utf-8"))
             manifest.pop("version", None)
             digest.update(json.dumps(manifest, sort_keys=True).encode())
         else:
@@ -27,11 +27,11 @@ def files_hash():
 
 
 def main():
-    version = json.loads((FOLDER / "manifest.json").read_text())["version"]
-    recorded = json.loads(RELEASE.read_text()) if RELEASE.exists() else {}
+    version = json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))["version"]
+    recorded = json.loads(RELEASE.read_text(encoding="utf-8")) if RELEASE.exists() else {}
     if recorded.get("version") == version and recorded.get("files_sha256") != files_hash():
         raise SystemExit(f"The extension files changed but the version is still {version}. Raise it in manifest.json.")
-    RELEASE.write_text(json.dumps({"version": version, "files_sha256": files_hash()}, indent=2) + "\n")
+    RELEASE.write_text(json.dumps({"version": version, "files_sha256": files_hash()}, indent=2) + "\n", encoding="utf-8")
     print(f"Recorded extension {version}")
 
 

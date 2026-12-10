@@ -26,7 +26,7 @@ def app(tmp_path, monkeypatch):
 def test_theme_keys_exist_in_the_installed_streamlit_and_use_the_tokens():
     from streamlit import config as streamlit_config
     from src.ui.tokens import TOKENS
-    settings = tomllib.loads((ROOT / ".streamlit/config.toml").read_text())
+    settings = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     known = streamlit_config._config_options_template
     for section, values in settings.items():
         for key in values:
@@ -48,7 +48,7 @@ def test_theme_keys_exist_in_the_installed_streamlit_and_use_the_tokens():
 
 def test_theme_css_refers_to_tokens_only():
     from src.ui.tokens import TOKENS, css_variables
-    css = (ROOT / "src/ui/theme.css").read_text()
+    css = (ROOT / "src/ui/theme.css").read_text(encoding="utf-8")
     assert not re.findall(r"#[0-9A-Fa-f]{3,8}\b", css), "colours belong in src/ui/tokens.py"
     used = set(re.findall(r"var\(--([a-z-]+)\)", css))
     assert used and used <= {*TOKENS, *[f"space-{n}" for n in (4, 8, 12, 16, 24, 32, 48)],
@@ -71,7 +71,7 @@ def test_every_old_feature_is_within_two_clicks():
     for old, (new, clicks) in frame.FEATURE_MAP.items():
         assert clicks <= 2, old
         assert new in frame.FILES or new == "footer", (old, new)
-    doc = (ROOT / "docs/UX_V3_3.md").read_text()
+    doc = (ROOT / "docs/UX_V3_3.md").read_text(encoding="utf-8")
     assert "新旧功能位置对照" in doc
 
 

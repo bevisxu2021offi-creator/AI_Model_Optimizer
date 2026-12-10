@@ -7,28 +7,28 @@ EXTENSION = Path(__file__).resolve().parents[1] / "extensions/chrome"
 
 
 def messages(locale):
-    return json.loads((EXTENSION / f"_locales/{locale}/messages.json").read_text())
+    return json.loads((EXTENSION / f"_locales/{locale}/messages.json").read_text(encoding="utf-8"))
 
 
 def test_both_languages_have_the_same_keys():
     assert set(messages("zh_CN")) == set(messages("en"))
-    assert json.loads((EXTENSION / "manifest.json").read_text())["default_locale"] == "en"
+    assert json.loads((EXTENSION / "manifest.json").read_text(encoding="utf-8"))["default_locale"] == "en"
 
 
 def test_every_key_used_exists():
     known = set(messages("en"))
-    html = (EXTENSION / "popup.html").read_text() + (EXTENSION / "install.html").read_text()
+    html = (EXTENSION / "popup.html").read_text(encoding="utf-8") + (EXTENSION / "install.html").read_text(encoding="utf-8")
     used = set(re.findall(r'data-i18n(?:-placeholder)?="([A-Za-z]+)"', html))
-    script = (EXTENSION / "popup.js").read_text()
+    script = (EXTENSION / "popup.js").read_text(encoding="utf-8")
     used |= set(re.findall(r'msg\("([A-Za-z]+)"[,)]', script))
     used |= {"conf" + level for level in ("High", "Medium", "Low")} | set(re.findall(r'(fb[A-Z][a-z]+):', script))
     assert used and used <= known, used - known
 
 
 def test_no_developer_wording_or_hard_coded_english():
-    html = (EXTENSION / "popup.html").read_text()
+    html = (EXTENSION / "popup.html").read_text(encoding="utf-8")
     for phrase in ("queued", "Retry sync", "Clear pending queue", "Bridge port", "App port", "Pairing code"):
-        assert phrase not in html + (EXTENSION / "popup.js").read_text()
+        assert phrase not in html + (EXTENSION / "popup.js").read_text(encoding="utf-8")
     visible = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", "", html, flags=re.S))
     words = set(re.findall(r"[A-Za-z]{3,}", visible)) - {"AI", "Optimizer", "ChatGPT", "Claude", "Gemini"}
     assert not words, words

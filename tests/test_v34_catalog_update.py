@@ -32,14 +32,14 @@ def fresh(tmp_path, monkeypatch):
 def state(fresh):
     """A computer still on the v3.3 list (it rolled back to it, or chose it)."""
     fresh.mkdir(parents=True, exist_ok=True)
-    (fresh / "active.json").write_text(json.dumps({"active": "legacy", "history": [], "dismissed": []}))
+    (fresh / "active.json").write_text(json.dumps({"active": "legacy", "history": [], "dismissed": []}), encoding="utf-8")
     return fresh
 
 
 @pytest.fixture
 def fixture(tmp_path):
     snapshot, sources, lists = build(tmp_path / "fixture")
-    return snapshot, json.loads(sources.read_text()), json.loads(lists.read_text())
+    return snapshot, json.loads(sources.read_text(encoding="utf-8")), json.loads(lists.read_text(encoding="utf-8"))
 
 
 def prepare(fixture):
@@ -80,9 +80,9 @@ def test_apply_and_rollback_switch_the_registry_and_keep_every_version(state):
 
 
 def test_a_missing_or_strange_version_falls_back_to_the_v33_list(state):
-    (state / "active.json").write_text(json.dumps({"active": "pending/../../etc", "history": []}))
+    (state / "active.json").write_text(json.dumps({"active": "pending/../../etc", "history": []}), encoding="utf-8")
     assert store.active_ref() == "legacy"
-    (state / "active.json").write_text(json.dumps({"active": "applied/2030-01-01", "history": []}))
+    (state / "active.json").write_text(json.dumps({"active": "applied/2030-01-01", "history": []}), encoding="utf-8")
     assert store.active_ref() == "legacy"
 
 
@@ -156,7 +156,7 @@ def test_script_e_diff_report_finds_each_kind_of_change(state, fixture):
     folder = state / "pending" / "2027-01-15"
     for name in ("catalog.json", "review.json", "diff.json", "diff.md", "snapshot/manifest.json"):
         assert (folder / name).exists(), name
-    text = (folder / "diff.md").read_text()
+    text = (folder / "diff.md").read_text(encoding="utf-8")
     assert "DeepSeek V5 Pro" in text and "以官方为准" in text and "gpt-6.3-sol" in text
 
 
@@ -186,10 +186,10 @@ def test_script_e_nothing_changes_until_apply_then_the_new_model_can_be_recommen
 def test_a_vendor_whose_pages_failed_keeps_its_current_records(state, fixture):
     snapshot, sources, lists = fixture
     store.apply(BUNDLED)
-    manifest = json.loads((snapshot / "manifest.json").read_text())
+    manifest = json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
     for name in [n for n in manifest["pages"] if n.startswith("xai/")]:
         manifest["failed"][name] = {"url": manifest["pages"].pop(name)["url"], "error": "ConnectionError: offline"}
-    (snapshot / "manifest.json").write_text(json.dumps(manifest))
+    (snapshot / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     report = prepare((snapshot, sources, lists))["diff"]
     assert set(report["carried_over"]) == {"grok-4.7", "grok-4.3", "grok-4.20-0309-reasoning"}
     assert not {x["model_id"] for x in report["needs_review"]} & set(report["carried_over"])
@@ -199,7 +199,7 @@ def test_a_vendor_whose_pages_failed_keeps_its_current_records(state, fixture):
 def test_a_changed_page_structure_is_flagged_not_guessed(state, fixture):
     snapshot, sources, lists = fixture
     page = snapshot / "deepseek" / "pricing.md"
-    page.write_text(page.read_text().replace("| MODEL ", "| NAME ", 1))
+    page.write_text(page.read_text(encoding="utf-8").replace("| MODEL ", "| NAME ", 1), encoding="utf-8")
     report = prepare((snapshot, sources, lists))["diff"]
     flagged = {x["model_id"] for x in report["needs_review"]}
     assert {"deepseek-v4-pro", "deepseek-flash", "deepseek-v5-pro"} <= flagged
@@ -271,7 +271,7 @@ def test_run_py_catalog_commands(state, fixture, capsys):
 
 def test_local_catalog_state_is_never_committed_or_overwritten_by_an_update():
     import run
-    text = open(".gitignore").read()
+    text = open(".gitignore", encoding="utf-8").read()
     for path in ("data/catalog/pending/", "data/catalog/applied/", "data/catalog/active.json"):
         assert path in text
         assert run._kept(__import__("pathlib").Path(path.rstrip("/") + ("/x" if path.endswith("/") else "")))

@@ -222,7 +222,7 @@ def render(ctx):
                                              / (prior + history_here["weight"]))
                     cost_margin, quality_margin = app_margins("Text ridge", alpha)
                     if reserve == "V3.2":
-                        margin = json.loads((RESEARCH_V3_DIR / "robustness.json").read_text())["cost_margin"]
+                        margin = json.loads((RESEARCH_V3_DIR / "robustness.json").read_text(encoding="utf-8"))["cost_margin"]
                         costs = costs.add(pd.Series(margin).reindex(enabled), axis=1)
                     elif reserve == "Conformal":
                         costs = costs.add(cost_margin.reindex(enabled), axis=1)

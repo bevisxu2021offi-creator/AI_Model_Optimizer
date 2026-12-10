@@ -205,8 +205,8 @@ def summary(path):
                 WHERE r.created_at >= datetime('now','-30 days')""").fetchone()
 
 
-WEB_SITES = json.loads((Path(__file__).resolve().parents[1] / "shared/web_entries.json").read_text("utf-8"))["sites"]
-UPGRADES = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/plan_upgrades.json").read_text("utf-8"))
+WEB_SITES = json.loads((Path(__file__).resolve().parents[1] / "shared/web_entries.json").read_text(encoding="utf-8"))["sites"]
+UPGRADES = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/plan_upgrades.json").read_text(encoding="utf-8"))
 
 
 def note_gap(path, result):

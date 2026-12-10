@@ -46,11 +46,13 @@ def test_stale_sync_job_is_reported(tmp_path, monkeypatch):
     assert "re-enable" in run.stale_sync_warning()
 
 
-def test_cli_requires_explicit_uninstall_choice(capsys):
+def test_cli_requires_explicit_uninstall_choice(capsys, monkeypatch):
+    """A script (no terminal) must say what happens to the data; a person is asked instead (test_v36_uninstall)."""
+    monkeypatch.setattr(run.sys.stdin, "isatty", lambda: False)
     try:
         run.main(["uninstall"])
     except SystemExit as exit:
-        assert exit.code == 2
+        assert "--keep-data" in str(exit.code)
     else:
         raise AssertionError("uninstall without a choice must fail")
 
@@ -58,7 +60,7 @@ def test_cli_requires_explicit_uninstall_choice(capsys):
 def test_launcher_only_needs_stdlib():
     import ast
     modules = set()
-    for node in ast.walk(ast.parse(Path(run.__file__).read_text())):
+    for node in ast.walk(ast.parse(Path(run.__file__).read_text(encoding="utf-8"))):
         if isinstance(node, ast.Import):
             modules |= {alias.name.split(".")[0] for alias in node.names}
         elif isinstance(node, ast.ImportFrom):
@@ -67,7 +69,7 @@ def test_launcher_only_needs_stdlib():
 
 
 def test_pid_file_is_tied_to_its_port(tmp_path):
-    (tmp_path / "server.pid").write_text("123 8593")
+    (tmp_path / "server.pid").write_text("123 8593", encoding="utf-8")
     assert run.read_pid(tmp_path) == 123
     assert run.read_pid(tmp_path, 8593) == 123
     assert run.read_pid(tmp_path, 8512) is None
@@ -75,7 +77,7 @@ def test_pid_file_is_tied_to_its_port(tmp_path):
 
 def test_streamlit_toolbar_hides_the_deploy_button():
     import tomllib
-    config = tomllib.loads((run.ROOT / ".streamlit/config.toml").read_text())
+    config = tomllib.loads((run.ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     assert config["client"]["toolbarMode"] == "minimal"
     assert config["server"]["port"] == 8512
 
@@ -83,8 +85,8 @@ def test_streamlit_toolbar_hides_the_deploy_button():
 def test_launchers_have_no_template_leftovers():
     """Install/Start/Demo behave the same: foreground in a terminal window, Ctrl-C stops the app."""
     for name in ("Install", "Start", "Demo"):
-        shell = (run.ROOT / f"{name}.command").read_text()
-        batch = (run.ROOT / f"{name}.bat").read_text()
+        shell = (run.ROOT / f"{name}.command").read_text(encoding="utf-8")
+        batch = (run.ROOT / f"{name}.bat").read_text(encoding="utf-8")
         assert '" == 1' not in shell and "if [[ -t 0 ]]; then args+=(--foreground); fi" in shell
         assert batch.count("--foreground") == 2, name
 

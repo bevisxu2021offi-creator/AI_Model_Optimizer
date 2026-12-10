@@ -52,13 +52,13 @@
 
 | 种类 | 位置 | 现在 | 理由 |
 |---|---|---|---|
-| 文件行数 | run.py | 522 | 安装器只能用标准库，命令都在一个文件里；阶段 3 把子命令拆成模块 |
+| 文件行数 | run.py | 514 | 安装器只能用标准库，命令都在一个文件里；阶段 3 把子命令拆成模块 |
 | 文件行数 | src/pages/settings.py | 571 | 老的设置页，计划按「我的 AI、数据来源、高级」拆成三个文件 |
 | 文件行数 | src/ui/recommend.py | 469 | 首页加上 API 结果卡；D3 合并两个推荐引擎时一起拆 |
 | 函数行数 | src/catalog/parsers/openai.py parse | 64 | 同上 |
 | 函数行数 | src/collectors/base.py database | 77 | 建表语句集中在一处 |
-| 函数行数 | src/collectors/browser_bridge.py handler_for | 187 | O13 拆成每个端点一个函数 |
-| 函数行数 | src/collectors/browser_bridge.py do_POST | 126 | 同上 |
+| 函数行数 | src/collectors/browser_bridge.py handler_for | 173 | O13 拆成每个端点一个函数 |
+| 函数行数 | src/collectors/browser_bridge.py do_POST | 112 | 同上 |
 | 函数行数 | src/entry_recommend.py _api_routes | 102 | D3 合并推荐引擎时拆 |
 | 函数行数 | src/optimizer.py solve_assignment | 62 | 线性规划建模 |
 | 函数行数 | src/pages/history.py render | 117 | 实验室旧页面 |

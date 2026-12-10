@@ -72,7 +72,7 @@ def duplication():
         report = Path(out) / "jscpd-report.json"
         if not report.exists():
             return None
-        return round(json.loads(report.read_text())["statistics"]["total"]["percentage"], 2)
+        return round(json.loads(report.read_text(encoding="utf-8"))["statistics"]["total"]["percentage"], 2)
 
 
 def test_count():

@@ -15,7 +15,7 @@ SUBSCRIPTIONS = ROOT / "data/catalog/subscriptions.json"
 
 @lru_cache(maxsize=1)
 def subscriptions():
-    return json.loads(SUBSCRIPTIONS.read_text())
+    return json.loads(SUBSCRIPTIONS.read_text(encoding="utf-8"))
 
 
 def plans():

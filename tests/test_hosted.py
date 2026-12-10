@@ -95,7 +95,7 @@ def test_old_session_databases_are_pruned(tmp_path, monkeypatch):
     import os
     monkeypatch.setattr(hosting, "sessions_dir", lambda: tmp_path)
     old, fresh = tmp_path / "old.sqlite", tmp_path / "fresh.sqlite"
-    old.write_text(""); fresh.write_text("")
+    old.write_text("", encoding="utf-8"); fresh.write_text("", encoding="utf-8")
     os.utime(old, (0, 0))
     hosting.prune_sessions()
     assert not old.exists() and fresh.exists()

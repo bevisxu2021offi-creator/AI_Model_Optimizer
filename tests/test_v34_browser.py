@@ -9,7 +9,7 @@ def test_bundled_chromium_by_default(monkeypatch):
 
 def test_system_browser_from_the_environment(monkeypatch, tmp_path):
     chrome = tmp_path / "Google Chrome"
-    chrome.write_text("")
+    chrome.write_text("", encoding="utf-8")
     monkeypatch.setenv("PLAYWRIGHT_CHROMIUM_EXECUTABLE", str(chrome))
     assert launch_options() == {"executable_path": str(chrome)}
     assert launch_options(headless=True) == {"executable_path": str(chrome), "headless": True}
@@ -19,7 +19,7 @@ def test_every_browser_launch_in_tests_and_qa_uses_the_shared_options():
     from pathlib import Path
     root = Path(__file__).resolve().parents[1]
     offenders = [str(path.relative_to(root)) for folder in ("tests", "QA") for path in (root / folder).rglob("*.py")
-                 if 'channel="chromium"' in path.read_text() and path.name not in {"playwright_browser.py", "test_v34_browser.py"}]
+                 if 'channel="chromium"' in path.read_text(encoding="utf-8") and path.name not in {"playwright_browser.py", "test_v34_browser.py"}]
     assert offenders == []
 
 

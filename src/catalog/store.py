@@ -73,7 +73,7 @@ def legacy_payload():
 def load(ref):
     if ref == LEGACY:
         return legacy_payload()
-    return json.loads((_folder(ref) / "catalog.json").read_text())
+    return json.loads((_folder(ref) / "catalog.json").read_text(encoding="utf-8"))
 
 
 def _active_file():
@@ -83,7 +83,7 @@ def _active_file():
 def active_state():
     path = _active_file()
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     shipped = sorted(p.name for p in bundled_dir().glob("*") if (p / "catalog.json").exists())
     if not shipped:
         return {"active": LEGACY, "history": [], "dismissed": []}
@@ -94,7 +94,7 @@ def _save_state(state):
     path = _active_file()
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(state, indent=1) + "\n")
+    temporary.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
     temporary.replace(path)
     _cached_frame.cache_clear()
 

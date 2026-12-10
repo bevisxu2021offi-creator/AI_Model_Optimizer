@@ -153,11 +153,11 @@ def test_unsupported_system_does_not_claim_macos_only(monkeypatch):
 def test_footer_is_one_centred_row_with_the_current_version(home):
     from src.config import APP_VERSION
     assert f"版本 {APP_VERSION}" in captions(home)
-    source = (ROOT / "src/frame.py").read_text()
+    source = (ROOT / "src/frame.py").read_text(encoding="utf-8")
     assert 'vertical_alignment="center"' in source.split("def footer")[1].split("\ndef ")[0]
 
 
 def test_connect_tip_buttons_sit_side_by_side():
-    source = (ROOT / "src/ui/recommend.py").read_text()
+    source = (ROOT / "src/ui/recommend.py").read_text(encoding="utf-8")
     tip = source.split('key="connect-tip"')[1].split("\ndef ")[0]
     assert "horizontal=True" in tip and "st.columns" not in tip

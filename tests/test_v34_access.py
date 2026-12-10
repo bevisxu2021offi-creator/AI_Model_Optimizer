@@ -25,11 +25,11 @@ TASKS = ["帮我调试一个 Python 多线程死锁问题", "证明闭区间上�
 
 def test_every_plan_model_is_in_the_catalog_and_every_page_quote_is_on_the_page():
     catalog = {m["model_id"] for m in store.load("bundled/2026-12-09")["models"]}
-    manifest = json.loads((SNAPSHOT / "manifest.json").read_text())
+    manifest = json.loads((SNAPSHOT / "manifest.json").read_text(encoding="utf-8"))
     for name, plan in access.plans().items():
         assert plan["snapshot"] in manifest["pages"], name
         assert manifest["pages"][plan["snapshot"]]["url"] == plan["source"], name
-        page = re.sub(r"\s+", " ", (SNAPSHOT / plan["snapshot"]).read_text())
+        page = re.sub(r"\s+", " ", (SNAPSHOT / plan["snapshot"]).read_text(encoding="utf-8"))
         if not plan["verified"]:
             assert plan["models"] == [] and plan["notes"], f"{name}: an unverified plan unlocks nothing and says why"
         for entry in plan["models"]:

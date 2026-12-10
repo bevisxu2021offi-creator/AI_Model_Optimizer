@@ -144,4 +144,4 @@ def test_script_b(app, tmp_path):
             context.close()
     assert ids == [EXTENSION_ID, EXTENSION_ID]
     measurements.update(extension_id=ids[0], discoverable_port=app.discoverable)
-    (SHOTS / "script_b.json").write_text(json.dumps(measurements, ensure_ascii=False, indent=2) + "\n")
+    (SHOTS / "script_b.json").write_text(json.dumps(measurements, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -20,5 +20,5 @@ def pytest_configure(config):
     os.environ["ROUTER_SHARED_OUT"] = tempfile.mkdtemp(prefix="ai-optimizer-shared-")
     # The v3.3 tests were written against the 8-model v3.3 list; pin it here. A new install uses the newest
     # bundled catalog (src/catalog/store.py); tests of that use their own empty ROUTER_CATALOG_DIR.
-    with open(os.path.join(os.environ["ROUTER_CATALOG_DIR"], "active.json"), "w") as file:
+    with open(os.path.join(os.environ["ROUTER_CATALOG_DIR"], "active.json"), "w", encoding="utf-8") as file:
         file.write('{"active": "legacy", "history": [], "dismissed": []}\n')

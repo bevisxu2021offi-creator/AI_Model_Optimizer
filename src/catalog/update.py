@@ -61,7 +61,7 @@ def latest_bundled():
     folders = sorted(p for p in store.bundled_dir().glob("*") if (p / "catalog.json").exists())
     if not folders:
         return None, None
-    payload = json.loads((folders[-1] / "catalog.json").read_text())
+    payload = json.loads((folders[-1] / "catalog.json").read_text(encoding="utf-8"))
     return f"bundled/{folders[-1].name}", (payload.get("fetched_at") or "")[:10]
 
 
@@ -85,7 +85,7 @@ def _run(scratch, from_snapshot, config, lists, on, *, read_only):
     snapshot = scratch / "snapshot"
     if from_snapshot:
         shutil.copytree(from_snapshot, snapshot)
-        manifest = json.loads((snapshot / "manifest.json").read_text())
+        manifest = json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
     else:
         try:
             manifest = fetch.snapshot(snapshot)
@@ -119,12 +119,12 @@ def _run(scratch, from_snapshot, config, lists, on, *, read_only):
     folder = _pending_folder(version)
     payload["version"] = folder.name
     scratch.rename(folder)
-    (folder / "catalog.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
+    (folder / "catalog.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (folder / "review.json").write_text(json.dumps({"version": folder.name, "parser_failures": failures,
                                                     "needs_review": build.review_list(records)},
-                                                   indent=1, ensure_ascii=False) + "\n")
-    (folder / "diff.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n")
-    (folder / "diff.md").write_text(diff_markdown(report, folder.name))
+                                                   indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (folder / "diff.json").write_text(json.dumps(report, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    (folder / "diff.md").write_text(diff_markdown(report, folder.name), encoding="utf-8")
     return {"status": "pending" if report["changes"] or report["needs_review"] else "no_changes",
             "ref": f"pending/{folder.name}", "folder": str(folder), "diff": report}
 
@@ -173,7 +173,7 @@ def report_for(ref, on=None):
     it was prepared; a bundled version is compared with the catalog in use now (no aggregator check)."""
     if ref.startswith("pending/"):
         folder = store._folder(ref)
-        return json.loads((folder / "diff.json").read_text()), (folder / "diff.md").read_text()
+        return json.loads((folder / "diff.json").read_text(encoding="utf-8")), (folder / "diff.md").read_text(encoding="utf-8")
     on = on or datetime.now(timezone.utc).date()
     payload = store.load(ref)
     report = store.diff(store.load(store.active_ref()), payload, on)
@@ -235,8 +235,8 @@ def main(argv):
     commands.add_parser("status", help="the version in use and what is waiting")
     args = parser.parse_args(argv)
     if args.action == "update":
-        lists = {} if args.no_aggregators else json.loads(Path(args.aggregators).read_text()) if args.aggregators else None
-        result = run(args.from_snapshot, json.loads(Path(args.sources).read_text()) if args.sources else None, lists,
+        lists = {} if args.no_aggregators else json.loads(Path(args.aggregators).read_text(encoding="utf-8")) if args.aggregators else None
+        result = run(args.from_snapshot, json.loads(Path(args.sources).read_text(encoding="utf-8")) if args.sources else None, lists,
                      datetime.fromisoformat(args.on).date() if args.on else None, read_only=args.check)
         if args.check:
             from src.catalog.entry_audit import check_web_entries
@@ -256,7 +256,7 @@ def main(argv):
             print(f"Could not reach the official pages. Still using {result['active']}; the bundled snapshot is "
                   f"{result['bundled']} ({result['bundled_date']}).")
             return 1
-        print(Path(result["folder"], "diff.md").read_text())
+        print(Path(result["folder"], "diff.md").read_text(encoding="utf-8"))
         print(f"Written to {result['folder']}. Review it, then apply in Settings → Models and prices, "
               f"or run: python run.py catalog apply {result['ref']}")
         return 0

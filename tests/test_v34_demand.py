@@ -92,7 +92,7 @@ def test_a_floor_the_user_sets_is_kept_on_easy_tasks(tmp_path):
 def test_all_runs_and_the_holdout_are_kept():
     for run in ("run1", "run2", "run3", "run4", "run5", "holdout", "holdout_run5"):
         assert (EXP / run / "prior_compare_tasks.csv").exists(), run
-    held = json.loads((EXP / "holdout/prior_compare_summary.json").read_text())
+    held = json.loads((EXP / "holdout/prior_compare_summary.json").read_text(encoding="utf-8"))
     assert held["task_file"] == "tier_tasks_holdout.csv"
     assert {row["prior"] for row in held["tasks"]} == {"price", "benchmark"}
     for row in held["tasks"]:

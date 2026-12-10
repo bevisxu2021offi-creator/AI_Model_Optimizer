@@ -89,7 +89,7 @@ def source():
     """The chosen download source; ROUTER_EMBEDDING_SOURCE overrides Settings."""
     chosen = os.environ.get("ROUTER_EMBEDDING_SOURCE")
     if not chosen and _settings_file().exists():
-        chosen = json.loads(_settings_file().read_text()).get("source")
+        chosen = json.loads(_settings_file().read_text(encoding="utf-8")).get("source")
     return chosen if chosen in CHOICES else "auto"
 
 
@@ -97,7 +97,7 @@ def set_source(name):
     if name not in CHOICES:
         raise ValueError("Choose an available download source.")
     cache_dir().mkdir(parents=True, exist_ok=True)
-    _settings_file().write_text(json.dumps({"source": name}) + "\n")
+    _settings_file().write_text(json.dumps({"source": name}) + "\n", encoding="utf-8")
 
 
 def _status_file():
@@ -106,13 +106,13 @@ def _status_file():
 
 def last_attempt():
     """{"ok", "source", "errors", "at"} of the last install attempt, or None."""
-    return json.loads(_status_file().read_text()) if _status_file().exists() else None
+    return json.loads(_status_file().read_text(encoding="utf-8")) if _status_file().exists() else None
 
 
 def _record(result):
     cache_dir().mkdir(parents=True, exist_ok=True)
     _status_file().write_text(json.dumps({**result, "at": datetime.now(timezone.utc).isoformat(timespec="seconds")},
-                                         ensure_ascii=False) + "\n")
+                                         ensure_ascii=False) + "\n", encoding="utf-8")
     return result
 
 
@@ -130,7 +130,7 @@ def _place(files):
         except OSError:
             shutil.copyfile(path, part)
         part.replace(target / name)
-    (target / "NOTICE.txt").write_text(NOTICE)
+    (target / "NOTICE.txt").write_text(NOTICE, encoding="utf-8")
     shutil.copyfile(LICENSE, target / "LICENSE.txt")
 
 

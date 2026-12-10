@@ -68,7 +68,7 @@ def test_script_c(app_with_cli_logs, chromium, tmp_path):
     cells = grid_text(page)
     page.screenshot(path=SHOTS / "c-04-usage-sources.png", full_page=True)
     result = {"cells": cells, "page_errors": errors}
-    (SHOTS / "script_c.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n")
+    (SHOTS / "script_c.json").write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     assert "估算" in cells and "gpt-5-4-mini" in cells and "ChatGPT export" in cells
     assert "实测" in cells and "gemini-3.1-flash-lite" in cells and "Gemini CLI" in cells
     assert not errors, errors

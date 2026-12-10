@@ -2,3 +2,17 @@
 extensions/chrome/shared_data.js linguist-generated=true
 extensions/chrome/release.json linguist-generated=true
 shared/plan_tiers.json linguist-generated=true
+
+# One line ending everywhere: the extension's release hash and the generated-file checks compare bytes, and a
+# Windows checkout with CRLF would otherwise differ from the files they were made from.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.pdf binary
+*.onnx binary
+*.sqlite binary
+*.zip binary
+# Windows batch files need CRLF; data and licence files keep their bytes exactly as committed.
+*.bat text eol=crlf
+*.csv -text
+static/** -text

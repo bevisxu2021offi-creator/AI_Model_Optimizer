@@ -61,7 +61,7 @@ def running_app(tmp_path, **extra_env):
         env.pop(name, None)
     # The server's own output is kept: when a script fails, pytest shows its tail (with every thread's stack on CI).
     log_path = tmp_path / "server.log"
-    log = log_path.open("w")
+    log = log_path.open("w", encoding="utf-8")
     env.setdefault("PYTHONFAULTHANDLER", "1")
     server = subprocess.Popen([sys.executable, "-m", "streamlit", "run", "app.py", "--server.headless", "true",
                                "--server.address", "127.0.0.1", "--server.port", str(port),
@@ -79,7 +79,7 @@ def running_app(tmp_path, **extra_env):
             pytest.fail("the app did not start")
         yield App(url, data, Path(env["ROUTER_HISTORY_PATH"]), bridge, discoverable)
     finally:
-        if os.environ.get("CI") and hasattr(signal, "SIGABRT") and server.poll() is None:
+        if os.environ.get("CI") and os.name != "nt" and server.poll() is None:  # Windows cannot send SIGABRT
             server.send_signal(signal.SIGABRT)  # faulthandler: all thread stacks into the log
             try:
                 server.wait(10)
@@ -90,7 +90,7 @@ def running_app(tmp_path, **extra_env):
             server.wait(10)
         log.close()
         print("--- app server log (tail) ---")
-        print("\n".join(log_path.read_text(errors="replace").splitlines()[-250:]))
+        print("\n".join(log_path.read_text(errors="replace", encoding="utf-8").splitlines()[-250:]))
 
 
 def fresh_install_registry():

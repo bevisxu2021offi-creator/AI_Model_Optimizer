@@ -21,7 +21,7 @@ from src.state import load_registry
 from src.task_analyzer import PATTERNS, RULES, demand, difficulty, required_tools
 from src.tokens import estimate_tokens
 
-PROVIDERS = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/api_providers.json").read_text("utf-8"))
+PROVIDERS = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/api_providers.json").read_text(encoding="utf-8"))
 OUTPUT = {"low": (80, 700), "normal": (200, 2000), "high": (400, 6000)}
 ANY_REGION = "*"  # the whole-catalog comparison: a vendor's region list does not exclude it
 

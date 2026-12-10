@@ -35,12 +35,12 @@ LEVELS = ("low", "medium", "high")
 
 @lru_cache(maxsize=1)
 def category_map():
-    return json.loads(MAP_PATH.read_text())
+    return json.loads(MAP_PATH.read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)
 def model_map():
-    return json.loads(MODEL_MAP.read_text())
+    return json.loads(MODEL_MAP.read_text(encoding="utf-8"))
 
 
 @lru_cache(maxsize=1)
@@ -92,7 +92,7 @@ def routerbench_errors():
     """|RouterBench quality − benchmark prior| for each (task type, model), leave-one-model-out, and the same for
     the price prior on the same models. Only the 8 RouterBench models LMArena rated can be used."""
     stats = pd.read_csv(TRAINING_STATS_PATH)
-    board = json.loads(ROUTERBENCH_LMARENA.read_text())["scores"]
+    board = json.loads(ROUTERBENCH_LMARENA.read_text(encoding="utf-8"))["scores"]
     names = model_map()["routerbench"]["models"]
     rows = []
     for category, spec in category_map()["categories"].items():
@@ -184,7 +184,7 @@ def catalog_key(model_id):
         return model_id
     from src.catalog import store
     for ref in sorted(store.bundled_dir().glob("*/catalog.json"))[-1:]:
-        for record in json.loads(ref.read_text())["models"]:
+        for record in json.loads(ref.read_text(encoding="utf-8"))["models"]:
             if model_id in record.get("aliases", []) and record["model_id"] in entries:
                 return record["model_id"]
     return None

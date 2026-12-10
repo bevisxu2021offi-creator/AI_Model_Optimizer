@@ -42,8 +42,8 @@ def test_offline_install_from_a_bundle(fake, monkeypatch):
     assert not files.installed()
     result = files.install(bundle=_bundle(fake / "embedding-model.zip"))
     assert result == {"ok": True, "source": "bundle", "errors": {}} and files.installed()
-    assert "Apache License" in (files.folder() / "NOTICE.txt").read_text()
-    assert "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION" in (files.folder() / "LICENSE.txt").read_text()
+    assert "Apache License" in (files.folder() / "NOTICE.txt").read_text(encoding="utf-8")
+    assert "TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION" in (files.folder() / "LICENSE.txt").read_text(encoding="utf-8")
 
 
 def test_a_bundle_next_to_run_py_is_picked_up(fake, monkeypatch):
@@ -135,9 +135,9 @@ def test_pinned_files_match_the_real_model():
 
 
 def test_install_step_and_command_exist():
-    text = (ROOT / "run.py").read_text()
+    text = (ROOT / "run.py").read_text(encoding="utf-8")
     assert '"src.ml.embedding_install", "install"' in text and '"embeddings"' in text
-    assert "models/embedding-model.zip" in (ROOT / ".gitignore").read_text()
+    assert "models/embedding-model.zip" in (ROOT / ".gitignore").read_text(encoding="utf-8")
 
 
 # ---------------------------------------------------------------- the card and "Why"

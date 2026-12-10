@@ -61,7 +61,7 @@ def proc_listener(port, proc=Path("/proc")):
     inodes = set()
     for table in ("tcp", "tcp6"):
         try:
-            lines = (proc / "net" / table).read_text().splitlines()[1:]
+            lines = (proc / "net" / table).read_text(encoding="utf-8").splitlines()[1:]
         except OSError:
             continue
         for line in lines:

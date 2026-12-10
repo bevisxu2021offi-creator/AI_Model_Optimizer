@@ -52,13 +52,13 @@ def snapshot(frame, folder=FOLDER):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{publish}.json"
-    path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
 
 def latest_snapshot(folder=FOLDER):
     files = sorted(Path(folder).glob("*.json"))
-    return json.loads(files[-1].read_text()) if files else None
+    return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ def hold(port, script_path=None):
         s.bind(("127.0.0.1", {port})); s.listen(); print("ready", flush=True); time.sleep(60)
     """)
     if script_path:
-        script_path.write_text(code)
+        script_path.write_text(code, encoding="utf-8")
         command = [sys.executable, str(script_path)]
     else:
         command = [sys.executable, "-c", code]
@@ -44,8 +44,8 @@ def why(port, process):
 def old_install(tmp_path):
     folder = tmp_path / "AI_Model_Optimizer-old"
     (folder / "src/collectors").mkdir(parents=True)
-    (folder / "run.py").write_text("")
-    (folder / "src/collectors/browser_bridge.py").write_text("")
+    (folder / "run.py").write_text("", encoding="utf-8")
+    (folder / "src/collectors/browser_bridge.py").write_text("", encoding="utf-8")
     return folder
 
 
@@ -132,7 +132,7 @@ def test_start_replaces_an_older_install_holding_the_app_port(tmp_path, monkeypa
     process = hold(port, folder / "app.py")
     try:
         seen = why(port, process)
-        assert run.replace_older(port) == str(folder), seen
+        assert run.stop_older(port) == str(folder), seen
         process.wait(timeout=10)
         deadline = time.time() + 5
         while run.port_in_use(port) and time.time() < deadline:
@@ -161,8 +161,8 @@ def test_linux_without_lsof_reads_the_listener_from_proc(tmp_path, monkeypatch):
     header = "  sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode\n"
     (proc / "net/tcp").write_text(header +
         "   0: 0100007F:D431 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1000        0 777 1\n"
-        "   1: 0100007F:D432 0100007F:9C40 01 00000000:00000000 00:00000000 00000000  1000        0 888 1\n")
-    (proc / "net/tcp6").write_text(header)
+        "   1: 0100007F:D432 0100007F:9C40 01 00000000:00000000 00:00000000 00000000  1000        0 888 1\n", encoding="utf-8")
+    (proc / "net/tcp6").write_text(header, encoding="utf-8")
     for pid, target in (("41", "socket:[888]"), ("42", "socket:[777]")):
         (proc / pid / "fd").mkdir(parents=True)
         (proc / pid / "fd" / "3").symlink_to(target)

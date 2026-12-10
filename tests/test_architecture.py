@@ -90,6 +90,33 @@ def test_no_model_names_in_code():
     assert found == []
 
 
+def _text_io_without_encoding(tree):
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call) or {k.arg for k in node.keywords} & {"encoding", None}:
+            continue
+        func = node.func
+        name = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)
+        if name in ("read_text", "write_text"):
+            yield node.lineno
+        elif name == "open" and not (isinstance(func, ast.Attribute) and node.args
+                                     and not (isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str))):
+            # builtin open(path, mode) or Path.open(mode); x.open(member) on an archive or image takes no encoding
+            # open(path, mode) or Path.open(mode): binary modes take no encoding
+            modes = [a.value for a in node.args[:2] if isinstance(a, ast.Constant) and isinstance(a.value, str)]
+            modes += [k.value.value for k in node.keywords if k.arg == "mode" and isinstance(k.value, ast.Constant)]
+            if not any("b" in mode for mode in modes if len(mode) <= 3):
+                yield node.lineno
+
+
+def test_text_files_are_read_and_written_as_utf8():
+    """Without encoding=, Windows reads and writes text in its local code page (cp1252), which broke 160 tests on
+    the first Windows CI run and would break the same things for Windows users."""
+    found = [f"{path.relative_to(ROOT).as_posix()}:{line}"
+             for path in health.files(["src", "views", "scripts", "integrations", "tests", "app.py", "run.py"], (".py",))
+             for line in _text_io_without_encoding(ast.parse(path.read_text(encoding="utf-8")))]
+    assert found == []
+
+
 def test_no_unused_code():
     """vulture over the product, counting tests, experiments and QA scripts as users. Streamlit session attributes
     (st.session_state.x = ...) and the methods http.server calls by name are not dead."""
@@ -102,5 +129,5 @@ def test_no_unused_code():
     product = tuple(f"{root}" for root in health.PRODUCT)
     findings = [line for line in result.stdout.splitlines()
                 if line.startswith(product) and "unused attribute" not in line
-                and not re.search(r"unused method '(do_OPTIONS|do_GET|do_POST|log_message)'", line)]
+                and not re.search(r"unused method '(do_OPTIONS|do_GET|do_POST|log_message|handle_error)'", line)]
     assert findings == []

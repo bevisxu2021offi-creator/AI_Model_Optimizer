@@ -24,21 +24,21 @@ sync_api = pytest.importorskip("playwright.sync_api")
 
 
 def test_manifest_key_fixes_the_extension_id():
-    manifest = json.loads((EXTENSION / "manifest.json").read_text())
+    manifest = json.loads((EXTENSION / "manifest.json").read_text(encoding="utf-8"))
     assert manifest.get("key"), "manifest.json needs a public key so the ID does not depend on the folder path"
     assert re.fullmatch(r"[a-p]{32}", EXTENSION_ID)
     assert extension_id(manifest["key"]) == EXTENSION_ID
 
 
 def test_private_key_is_never_committed():
-    ignored = (ROOT / ".gitignore").read_text()
+    ignored = (ROOT / ".gitignore").read_text(encoding="utf-8")
     assert "keys/" in ignored and "*.pem" in ignored
     assert not list(EXTENSION.rglob("*.pem")), "the extension folder (which users zip and share) holds no key"
 
 
 def test_popup_has_no_version_specific_wording():
     for name in ("popup.html", "popup.js"):
-        assert not re.search(r"V\d+\.\d+", (EXTENSION / name).read_text()), name
+        assert not re.search(r"V\d+\.\d+", (EXTENSION / name).read_text(encoding="utf-8")), name
 
 
 def _chromium(playwright, folder, profile):
@@ -102,9 +102,9 @@ def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
     fixture = f"<html><body><p data-message-author-role=user>{question}</p></body></html>"
     folder = tmp_path / "chrome"
     shutil.copytree(EXTENSION, folder)
-    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     manifest["host_permissions"].append("https://chatgpt.com/*")  # pre-grant the fixture host in this copy only
-    (folder / "manifest.json").write_text(json.dumps(manifest))
+    (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     db, token = tmp_path / "capture.sqlite", "capture-test-code"
     with sync_api.sync_playwright() as playwright:
         context = _chromium(playwright, folder, tmp_path / "profile")
@@ -150,13 +150,13 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
     """Registered content scripts keep their file list across updates. background.js re-registers them on
     onInstalled and on "Sync now"; Playwright cannot reload a --load-extension extension, so the test clicks
     "Sync now", which runs the same function."""
-    background = (EXTENSION / "background.js").read_text()
+    background = (EXTENSION / "background.js").read_text(encoding="utf-8")
     assert "chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations))" in background
     folder = tmp_path / "chrome"
     shutil.copytree(EXTENSION, folder)
-    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     manifest["host_permissions"].append("https://chatgpt.com/*")
-    (folder / "manifest.json").write_text(json.dumps(manifest))
+    (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     registered = "chrome.scripting.getRegisteredContentScripts({ids: ['chatgpt']}).then(list => list[0]?.js)"
     with sync_api.sync_playwright() as playwright:
         context = _chromium(playwright, folder, tmp_path / "profile")
@@ -240,9 +240,9 @@ def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
             popup.goto(f"chrome-extension://{loaded}/popup.html")
             popup.evaluate("chrome.storage.local.set({port: 8599, token: 'kept-token'})")
             before = popup.evaluate("chrome.runtime.getManifest().version")
-            manifest = json.loads((folder / "manifest.json").read_text())
+            manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
             manifest["version"] = "9.9.9"
-            (folder / "manifest.json").write_text(json.dumps(manifest))
+            (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
             popup.reload()  # opening the popup checks the version on disk
             deadline = time.time() + 15
             version = before

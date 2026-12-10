@@ -57,10 +57,10 @@ def test_no_migration_without_legacy(tmp_path):
 
 def test_ports_are_centralised():
     assert (config.APP_PORT, config.DEMO_PORT, config.BRIDGE_PORT) == (8512, 8514, 8515)
-    toml = tomllib.loads((ROOT / ".streamlit/config.toml").read_text())
+    toml = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     assert toml["server"]["port"] == config.APP_PORT
     for script in ["run.py", "Install.command", "Start.command", "Demo.command", "Install.bat", "Start.bat", "Demo.bat"]:
-        assert ".venv/bin/streamlit" not in (ROOT / script).read_text()
+        assert ".venv/bin/streamlit" not in (ROOT / script).read_text(encoding="utf-8")
 
 
 def test_concurrent_migrations_leave_one_complete_copy(tmp_path):

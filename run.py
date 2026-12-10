@@ -33,6 +33,7 @@ sys.path.insert(0, str(ROOT))
 from src.config import APP_PORT, DEMO_PORT  # noqa: E402
 from src.instances import command_line, stop_older  # noqa: E402
 from src.paths import data_dir, history_path  # noqa: E402
+from src import removal  # noqa: E402
 
 VENV = ROOT / ".venv"
 WINDOWS = os.name == "nt"
@@ -139,11 +140,6 @@ def healthy(port):
         return False
 
 
-def replace_older(port):
-    """Stop an older AI Optimizer from another folder that holds port. Returns that folder, or None."""
-    return stop_older(port)
-
-
 def ours(pid):
     line = command_line(pid)
     return "streamlit" in line and str(ROOT / "app.py") in line
@@ -152,7 +148,7 @@ def ours(pid):
 def read_pid(runtime, port=None):
     """server.pid holds "PID PORT". With port given, only return the PID recorded for that port."""
     try:
-        fields = (runtime / "server.pid").read_text().split()
+        fields = (runtime / "server.pid").read_text(encoding="utf-8").split()
     except OSError:
         return None
     if not fields or not fields[0].isdigit():
@@ -223,7 +219,7 @@ def run_server(demo, foreground=False, open_browser=True):
                     webbrowser.open(url)
                 say(f"AI Optimizer is already running at {url}")
                 return 0
-            older = replace_older(port)  # an older version left running from another folder
+            older = stop_older(port)  # an older version left running from another folder
             if older:
                 say(f"Stopped the older AI Optimizer running from {older}.")
             if port_in_use(port):
@@ -238,7 +234,7 @@ def run_server(demo, foreground=False, open_browser=True):
         log = (runtime / "server.log").open("wb")
         process = subprocess.Popen(command, cwd=ROOT, env=env, stdin=subprocess.DEVNULL,
                                    stdout=log, stderr=subprocess.STDOUT, **detach)
-        (runtime / "server.pid").write_text(f"{process.pid} {port}")
+        (runtime / "server.pid").write_text(f"{process.pid} {port}", encoding="utf-8")
         for _ in range(150):  # up to 30 s
             if healthy(port) or process.poll() is not None:
                 break
@@ -279,10 +275,16 @@ def _kept(relative):
     return text.endswith(KEEP_SUFFIXES) or any(text == keep or text.startswith(keep + "/") for keep in KEEP)
 
 
+def _requirements(root):
+    """requirements.txt with line endings normalised: a Windows checkout (CRLF) is not a dependency change."""
+    path = root / "requirements.txt"
+    return path.read_bytes().replace(b"\r\n", b"\n") if path.exists() else None
+
+
 def apply_archive(archive, root):
     """Copy a GitHub source ZIP over root, file by file, skipping KEEP. Returns {"requirements": changed}."""
     root = Path(root).resolve()
-    before = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
+    before = _requirements(root)
     with zipfile.ZipFile(archive) as source:
         for info in source.infolist():
             parts = Path(info.filename).parts[1:]  # drop the "<repo>-<branch>/" folder
@@ -296,21 +298,19 @@ def apply_archive(archive, root):
                 continue
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(source.read(info))
-    after = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
-    return {"requirements": before != after}
+    return {"requirements": before != _requirements(root)}
 
 
 def update_code(root):
     """git pull --ff-only in a git checkout, otherwise download and apply UPDATE_URL."""
     root = Path(root)
-    before = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
+    before = _requirements(root)
     if (root / ".git").exists():
         result = subprocess.run(["git", "pull", "--ff-only", "-q"], cwd=root, capture_output=True, text=True)
         if result.returncode:
             raise SystemExit("Could not update with git (local changes or a diverged branch?):\n"
                              + result.stderr.strip())
-        after = (root / "requirements.txt").read_bytes() if (root / "requirements.txt").exists() else None
-        return {"requirements": before != after}
+        return {"requirements": before != _requirements(root)}
     with tempfile.TemporaryDirectory() as folder:
         archive = Path(folder) / "update.zip"
         say(f"Downloading {UPDATE_URL}")
@@ -413,7 +413,7 @@ def sync(action):
         if action == "enable":
             for path, text in plan["files"]:
                 path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text)
+                path.write_text(text, encoding="utf-8")
             for command in plan["enable"]:
                 subprocess.run(command, check=True, capture_output=True)
             if plan["cron"]:
@@ -463,15 +463,7 @@ def uninstall(delete_data):
     stop(False)
     stop(True)
     sync("disable")
-    shutil.rmtree(VENV, ignore_errors=True)
-    shutil.rmtree(ROOT / ".runtime", ignore_errors=True)
-    if delete_data:
-        database = Path(os.environ["ROUTER_HISTORY_PATH"]) if os.environ.get("ROUTER_HISTORY_PATH") \
-            else data_dir() / "personal_history.sqlite"
-        for suffix in ("", "-wal", "-shm", "-journal"):
-            Path(f"{database}{suffix}").unlink(missing_ok=True)
-    say("Local runtime removed.")
-    return 0
+    return removal.finish(delete_data, venv_python() if VENV.exists() else None, VENV)
 
 
 def main(argv=None):
@@ -494,8 +486,8 @@ def main(argv=None):
     catalog.add_argument("action", nargs=argparse.REMAINDER)
     models = commands.add_parser("embeddings", help="multilingual matching model: install, pack, status")
     models.add_argument("action", nargs=argparse.REMAINDER)
-    remove = commands.add_parser("uninstall", help="remove .venv and runtime files")
-    choice = remove.add_mutually_exclusive_group(required=True)
+    remove = commands.add_parser("uninstall", help="remove what AI Optimizer added to this computer")
+    choice = remove.add_mutually_exclusive_group()
     choice.add_argument("--keep-data", action="store_true")
     choice.add_argument("--delete-data", action="store_true")
     args = parser.parse_args(argv)
@@ -515,7 +507,7 @@ def main(argv=None):
         return catalog_command(args.action)
     if args.command == "embeddings":
         return embeddings_command(args.action)
-    return uninstall(args.delete_data)
+    return uninstall(removal.choose(args.keep_data, args.delete_data))
 
 
 if __name__ == "__main__":
