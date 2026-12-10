@@ -11,6 +11,9 @@ from src.access import plans
 
 WEB = json.loads((Path(__file__).resolve().parents[1] / "shared/web_entries.json").read_text(encoding="utf-8"))
 TIERS = json.loads((Path(__file__).resolve().parents[1] / "shared/plan_tiers.json").read_text(encoding="utf-8"))
+# U18: models are shown by their catalog name (GPT-6 Luna), never by the internal ID (gpt-6-luna).
+_CATALOG = sorted((Path(__file__).resolve().parents[1] / "data/catalog/versions").glob("*/catalog.json"))[-1]
+NAMES = {m["model_id"]: m["display_name"] for m in json.loads(_CATALOG.read_text(encoding="utf-8"))["models"]}
 
 
 def catalog_stale():

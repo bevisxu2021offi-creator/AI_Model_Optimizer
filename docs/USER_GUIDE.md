@@ -19,13 +19,20 @@
 
 VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 在开发宿主中打开 `extensions/vscode`。在命令面板用 **AI Optimizer: Export Usage Entry** 导出，再从 **History** 导入。这个版本需要手工输入型号或类别。
 
-## 在 Claude Code 里看建议
+## 在 Claude Code、Codex、Gemini CLI 里看建议
 
 运行 `python3 run.py hooks install claude-code`，程序会先列出要加进 `~/.claude/settings.json` 的内容，你回答 y 才会写入，写入前会备份原文件。之后在 Claude Code 里提问时，如果另一个 Claude 模型更合适，会多出一行建议，例如「建议：这题用 Haiku 就够（现在是 Opus）。输入 /model haiku 切换」。和推荐一致时什么都不显示。
 
 - 建议在你的电脑上算出，不联网，问题原文不保存。
 - 它从设置文件读当前模型。用 `/model` 切换会写进设置，能读到；只对当前会话生效的临时切换读不到。
 - 移除：`python3 run.py hooks uninstall claude-code`，只删这一条。
+
+Codex 和 Gemini CLI 也有官方的「提问前」钩子，用法相同，不需要包装命令：
+
+- Codex：`python3 run.py hooks install codex`，写进 `~/.codex/hooks.json`。Codex 要求先信任新钩子：在 Codex 里打开 `/hooks` 确认一次，之前它会跳过这个钩子。当前模型从 Codex 传给钩子的信息里直接读到。比较的是 ChatGPT Plus 能选的模型。
+- Gemini CLI：`python3 run.py hooks install gemini`，写进 `~/.gemini/settings.json`。当前模型从 `GEMINI_MODEL` 或设置里的 `model.name` 读。比较的是 Google AI Pro 能选的模型。
+- 两者都提示「输入 /model 选择它」，因为它们的 `/model` 打开的是选择列表。
+- 移除某一个：`python3 run.py hooks uninstall codex`（或 `gemini`）；`run.py uninstall` 会把三个都移除。
 
 ## 推荐和反馈
 

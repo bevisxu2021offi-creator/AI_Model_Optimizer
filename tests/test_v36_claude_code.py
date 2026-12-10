@@ -86,3 +86,40 @@ def test_install_asks_backs_up_merges_and_uninstall_removes_only_ours(tmp_path, 
 def test_uninstall_without_a_settings_file_changes_nothing(tmp_path):
     assert hook.uninstall(tmp_path / "missing.json") == 0
     assert not (tmp_path / "missing.json").exists()
+
+
+def run_cli(home, client, payload):
+    env = {"HOME": str(home), "PATH": os.environ.get("PATH", "")}
+    reply = subprocess.run([sys.executable, "-I", str(ROOT / "integrations/claude_code/suggest.py"), "--client", client],
+                           input=json.dumps({**payload, "cwd": str(home)}), capture_output=True, text=True, env=env,
+                           timeout=20)
+    return reply.returncode, reply.stdout, reply.stderr
+
+
+def test_codex_reads_the_model_from_its_hook_input(tmp_path):
+    """C4: Codex's UserPromptSubmit input carries `model`; the line names catalog names and the /model picker."""
+    code, out, err = run_cli(tmp_path, "codex", {"prompt": "把“你好”翻译成英文", "model": "gpt-5.6-sol"})
+    assert (code, err) == (0, "")
+    if out:   # silent when the evidence cannot order the two
+        message = json.loads(out)
+        assert set(message) == {"systemMessage"} and "/model" in message["systemMessage"]
+        assert "gpt-5.6-sol" not in message["systemMessage"]   # names, not IDs
+
+
+def test_gemini_reads_its_settings_and_prints_only_json(tmp_path):
+    """C4: Gemini CLI's BeforeAgent input has no model; ~/.gemini/settings.json model.name is used."""
+    (tmp_path / ".gemini").mkdir()
+    (tmp_path / ".gemini/settings.json").write_text(json.dumps({"model": {"name": "gemini-4-neon"}}))
+    code, out, err = run_cli(tmp_path, "gemini", {"prompt": "Rename this variable to snake_case"})
+    assert (code, err) == (0, "")
+    assert out == "" or set(json.loads(out)) == {"systemMessage"}   # Gemini CLI accepts one JSON object only
+
+
+@pytest.mark.parametrize("client,file,event", [("codex", ".codex/hooks.json", "UserPromptSubmit"),
+                                                ("gemini", ".gemini/settings.json", "BeforeAgent")])
+def test_install_writes_each_tools_own_file(tmp_path, client, file, event):
+    path = tmp_path / file
+    assert hook.install(path, ask=lambda _: "y", client=client) == 0
+    entry = json.loads(path.read_text())["hooks"][event][0]["hooks"][0]
+    assert hook.ours(entry) and entry["command"].endswith(f"--client {client}")
+    assert hook.uninstall(path, client=client) == 0 and json.loads(path.read_text()) == {}

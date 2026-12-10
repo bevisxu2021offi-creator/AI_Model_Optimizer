@@ -450,9 +450,11 @@ def venv_command(module, arguments):
     return subprocess.call([str(python), "-m", module, *(arguments or ["status"])], cwd=ROOT)
 
 
-def hooks(action):
-    from integrations.claude_code import install as claude_code
-    return claude_code.install() if action == "install" else claude_code.uninstall()
+def hooks(action, tool=None):
+    from integrations.claude_code import install as hook
+    if action == "install":
+        return hook.install(client=tool)
+    return max(hook.uninstall(client=name) for name in ([tool] if tool else hook.CLIENTS))
 
 
 def uninstall(delete_data):
@@ -490,9 +492,9 @@ def main(argv=None):
     catalog.add_argument("action", nargs=argparse.REMAINDER)
     models = commands.add_parser("embeddings", help="multilingual matching model: install, pack, status")
     models.add_argument("action", nargs=argparse.REMAINDER)
-    hook = commands.add_parser("hooks", help="Claude Code suggestion hook: install or uninstall")
+    hook = commands.add_parser("hooks", help="suggestion hook for Claude Code, Codex or Gemini CLI")
     hook.add_argument("action", choices=["install", "uninstall"])
-    hook.add_argument("tool", choices=["claude-code"])
+    hook.add_argument("tool", choices=["claude-code", "codex", "gemini"])
     remove = commands.add_parser("uninstall", help="remove .venv and runtime files")
     choice = remove.add_mutually_exclusive_group(required=True)
     choice.add_argument("--keep-data", action="store_true")
@@ -514,7 +516,7 @@ def main(argv=None):
         module = "src.catalog.update" if args.command == "catalog" else "src.ml.embedding_install"
         return venv_command(module, args.action)
     if args.command == "hooks":
-        return hooks(args.action)
+        return hooks(args.action, args.tool)
     return uninstall(args.delete_data)
 
 
