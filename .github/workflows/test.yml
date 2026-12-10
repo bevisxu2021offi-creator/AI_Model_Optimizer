@@ -31,6 +31,8 @@ jobs:
         run: python -I run.py --help
       - name: Tests (skipped tests and their reasons go to the job summary)
         shell: bash
+        env:
+          AIO_CRAWL: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '1' || '' }}
         run: |
           python -m pytest -q -rs | tee pytest.txt
           status=${PIPESTATUS[0]}

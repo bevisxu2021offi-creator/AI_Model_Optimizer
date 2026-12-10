@@ -41,5 +41,12 @@ def stylesheet():
 
 
 def apply():
-    """Inject the token variables and theme.css once per run (st.html with only a <style> takes no space)."""
-    st.html(stylesheet())
+    """Inject the token variables and theme.css once per run (st.html with only a <style> takes no space).
+    U6 / O1: Streamlit writes its own English inside every upload box; each box's label already says the limits,
+    so the instructions are hidden and the button says "choose files" in the interface language."""
+    from src.i18n import t
+    st.html(stylesheet() + f"""<style>
+      [data-testid="stFileUploaderDropzoneInstructions"] {{ display:none; }}
+      [data-testid="stFileUploaderDropzone"] button > * {{ display:none; }}
+      [data-testid="stFileUploaderDropzone"] button::after {{ content:"{t('v36.choose_files')}"; font-size:.875rem; }}
+    </style>""")

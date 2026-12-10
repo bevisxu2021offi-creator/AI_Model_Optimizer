@@ -34,12 +34,6 @@ def inputs(hosted):
         if manual:
             return [dict(kind="pdf", size=300_000, pages=5, text_layer=manual == "pdf_text", state="manual")], None
         return [], None
-    # U6: Streamlit writes its own English inside the drop zone; the label above already says the limits.
-    st.html(f"""<style>
-      [data-testid="stFileUploaderDropzoneInstructions"] {{ display:none; }}
-      [data-testid="stFileUploaderDropzone"] button > * {{ display:none; }}
-      [data-testid="stFileUploaderDropzone"] button::after {{ content:"{t('v36.choose_files')}"; font-size:.875rem; }}
-    </style>""")
     files = st.file_uploader(t("v35.upload"), type=["png", "jpeg", "jpg", "pdf"], accept_multiple_files=True,
                              max_upload_size=12, key="quick_attachments")
     if not files:
