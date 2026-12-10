@@ -260,6 +260,7 @@ function showResult(task, response) {
   get("reason").textContent = pick.kind === "free" ? msg("entryFree") : pick.kind === "subscription"
     ? msg("entrySubscription") : msg("draftApiRange", pick.cost.toFixed(4), pick.cost_upper.toFixed(4));
   get("relaxed").hidden = !response.relaxed;
+  get("tool-unverified").hidden = !pick.tools_unverified?.length;   // U12
   get("evidence-low").hidden = response.evidence_status !== "out_of_distribution" && pick.confidence !== "low";
   const level = pick.confidence;
   get("confidence").className = "chip " + level;

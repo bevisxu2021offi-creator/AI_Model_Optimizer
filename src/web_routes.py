@@ -28,8 +28,6 @@ def free_name(plan, language):
 
 def _web_issue(site, plan, profile):
     files = profile["attachments"]
-    if set(profile["tools"]) - set(site["free_tools"]):
-        return "needs_tools"
     limit = site.get("max_files_free") if plan == site["free"] else None
     if len(files) > (limit or site.get("max_files", 1)):
         return "attachment_limit"
@@ -96,6 +94,8 @@ def web_routes(settings, profile, host=None, blocked=()):
             if issue:
                 excluded[issue] += 1
                 continue
+            # U12: a tool no official page confirms for this plan is unknown: kept, with a note on the card
+            unverified = [tool for tool in profile["tools"] if plan not in site["tools"].get(tool, {}).get("plans", ())]
             plan_info = plans().get(plan, {"models": [], "source": site["free_source"]})
             options = plan_models(hostname, plan)
             order = tier_order(plan, profile, [mapping["model"] for mapping in options])
@@ -117,11 +117,11 @@ def web_routes(settings, profile, host=None, blocked=()):
                                  source=plan_info["source"], quota="unknown",
                                  tier="lighter" if order and order[0] != 0 and profile["demand"] != "high" else None,
                                  region_verified=region in site["regions"],
-                                 model_on_page=mapping is None))   # U17: the site decides the exact model
+                                 model_on_page=mapping is None, tools_unverified=unverified))   # U17: the site decides the exact model
             if options and len(rows) == before and all(m["model"] in blocked for m in options):
                 exhausted.append(plan)
     # Evidence for API variants does not establish that the consumer site runs the same configuration.
-    rows.sort(key=lambda row: (row["host"] != host, row["kind"] != "subscription"))
+    rows.sort(key=lambda row: (row["host"] != host, bool(row["tools_unverified"]), row["kind"] != "subscription"))
     excluded["exhausted_plans"] = exhausted
     return rows, excluded
 

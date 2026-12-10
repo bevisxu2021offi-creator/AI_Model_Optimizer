@@ -117,6 +117,8 @@ def _entry(pick):
             st.caption(t("v35.tier_lighter"))
         if pick.get("region_verified") is False:
             st.caption(t("v36.region_unverified"))
+        if pick.get("tools_unverified"):
+            st.caption(t("v36.tool_unverified"))
     st.caption(t("result.confidence", level=t("conf." + pick["confidence"])))
     st.link_button(t("v35.source"), pick["source"])
 

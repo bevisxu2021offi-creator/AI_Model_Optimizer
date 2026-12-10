@@ -2935,6 +2935,10 @@
   "v36.model_on_page": {
    "zh": "{name}（具体型号以页面为准）",
    "en": "{name} (exact model as shown on the site)"
+  },
+  "v36.tool_unverified": {
+   "zh": "这个套餐能否联网未在官方页面核实，可能需要你在页面上手动打开联网。",
+   "en": "We could not confirm on an official page that this plan can search the web; you may need to turn on web search on the site."
   }
  },
  "routing_modes": {

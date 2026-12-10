@@ -45,6 +45,7 @@ def check_web_entries(from_snapshot=None, on=None):
     pages = {plan["source"] for plan in facts["plans"].values()}
     for site in catalog["sites"].values():
         pages.update(site[key] for key in ("region_source", "free_source", "upload_source") if key in site)
+        pages.update(tool["source"] for tool in site["tools"].values())
     pages.update(catalog["source_checks"])
     issues = {url: {"url": url, "error": "entry evidence review date passed"}
               for url in pages if (day - date.fromisoformat(catalog["checked_on"])).days > catalog["review_after_days"]}

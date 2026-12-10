@@ -19,7 +19,6 @@
   const visual = new RegExp(rules.attachment_visual, "i");
 
   function exclusion(site, plan, profile) {
-    if (profile.tools.some(tool => !site.free_tools.includes(tool))) return "needs_tools";
     if (profile.attachments.length > ((plan === site.free && site.max_files_free) || site.max_files || 1))
       return "attachment_limit";
     for (const [index, item] of profile.attachments.entries()) {
@@ -82,6 +81,8 @@
           reject(issue);
           continue;
         }
+        // U12: a tool no official page confirms for this plan is unknown: kept, with a note on the card
+        const unverified = profile.tools.filter(tool => !(site.tools[tool]?.plans || []).includes(plan));
         const info = subscriptions[plan] || {models:[], source:site.free_source};
         let models = hostname === "chatgpt.com" && plan === site.free ? [] : info.models;
         const order = tierOrder(plan, profile, models.map(mapping => mapping.model));
@@ -99,12 +100,13 @@
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,
             tier:order && order[0] !== 0 && profile.demand !== "high" ? "lighter" : null,
-            region_verified:site.regions.includes(region), model_on_page:!mapping});   // U17
+            region_verified:site.regions.includes(region), model_on_page:!mapping, tools_unverified:unverified});   // U17, U12
         }
       }
     }
     if (host && rows.some(row => row.host === host)) rows = rows.filter(row => row.host === host);
-    rows.sort((a, b) => Number(a.kind !== "subscription") - Number(b.kind !== "subscription"));
+    const rank = row => [row.tools_unverified.length > 0, row.kind !== "subscription"].map(Number);
+    rows.sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]);
     if (attachments.some(item => item.kind === "unknown")) reject("attachment_unknown");
     const recommendation = rows[0] ?? null;
     const failed = Object.keys(excluded).sort((a, b) => excluded[b] - excluded[a])[0];

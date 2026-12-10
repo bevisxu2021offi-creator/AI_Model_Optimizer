@@ -235,12 +235,20 @@ globalThis.optimizerSharedData = {
     },
     "upload_source": "https://help.openai.com/en/articles/8555545-uploading-files-and-audio-to-chatgpt",
     "max_files_free": 3,
-    "free_tools": [
-     "web"
-    ],
     "unsupported_formats": [
      "pdf_visual"
-    ]
+    ],
+    "tools": {
+     "web": {
+      "plans": [
+       "chatgpt-free",
+       "chatgpt-go",
+       "chatgpt-plus",
+       "chatgpt-pro"
+      ],
+      "source": "https://help.openai.com/en/articles/9237897-chatgpt-search"
+     }
+    }
    },
    "claude.ai": {
     "provider": "Anthropic",
@@ -274,7 +282,14 @@ globalThis.optimizerSharedData = {
     },
     "upload_source": "https://support.claude.com/en/articles/8241126-upload-files-to-claude",
     "max_files": 20,
-    "free_tools": []
+    "tools": {
+     "web": {
+      "plans": [
+       "claude-free"
+      ],
+      "source": "https://support.claude.com/en/articles/10684626-enable-and-use-web-search"
+     }
+    }
    },
    "gemini.google.com": {
     "provider": "Google",
@@ -302,7 +317,7 @@ globalThis.optimizerSharedData = {
     },
     "upload_source": "https://support.google.com/gemini/answer/14903178",
     "max_files": 10,
-    "free_tools": []
+    "tools": {}
    },
    "grok.com": {
     "provider": "xAI",
@@ -318,13 +333,11 @@ globalThis.optimizerSharedData = {
      "grok-free"
     ],
     "formats": {},
-    "free_tools": [
-     "web"
-    ],
     "name": {
      "zh": "Grok 免费版",
      "en": "Grok Free"
-    }
+    },
+    "tools": {}
    }
   },
   "source_checks": {
@@ -445,6 +458,19 @@ globalThis.optimizerSharedData = {
     [
      "PDF"
     ]
+   ],
+   "https://help.openai.com/en/articles/9237897-chatgpt-search": [
+    [
+     "Web search is available on ChatGPT Free, Go, Plus, Pro"
+    ]
+   ],
+   "https://support.claude.com/en/articles/10684626-enable-and-use-web-search": [
+    [
+     "Enable and use web search"
+    ],
+    [
+     "Manage usage on free Claude accounts"
+    ]
    ]
   },
   "user_regions": [
@@ -456,7 +482,8 @@ globalThis.optimizerSharedData = {
    "CA",
    "JP",
    "other"
-  ]
+  ],
+  "_tools_note": "sites.*.tools lists, per tool, the plans an official page confirms (source). A plan not listed is unknown: recommended with a note, never excluded. Checked 2026-12-09; Gemini had no official page saying so and x.ai refused automated reads (403)."
  },
  "plan_tiers": {
   "catalog": "bundled/2026-12-09",

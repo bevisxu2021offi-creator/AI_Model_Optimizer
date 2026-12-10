@@ -456,5 +456,8 @@
   },
   "modelOnPage": {
     "message": "$1 (exact model as shown on the site)"
+  },
+  "toolUnverified": {
+    "message": "We could not confirm on an official page that this plan can search the web; you may need to turn on web search on the site."
   }
 }

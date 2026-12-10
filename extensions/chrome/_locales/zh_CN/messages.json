@@ -456,5 +456,8 @@
   },
   "modelOnPage": {
     "message": "$1（具体型号以页面为准）"
+  },
+  "toolUnverified": {
+    "message": "这个套餐能否联网未在官方页面核实，可能需要你在页面上手动打开联网。"
   }
 }

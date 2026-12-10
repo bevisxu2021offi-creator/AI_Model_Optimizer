@@ -152,3 +152,22 @@ def test_chatgpt_free_is_named_without_guessing_the_model(tmp_path, monkeypatch)
     pick = recommend_entry(path, "把“你好”翻译成英文", host="chatgpt.com", api=False)["recommendation"]
     assert pick["model"] is None and pick["model_on_page"]
     assert shown(pick) == "ChatGPT 免费版（具体型号以页面为准）"
+
+
+def test_unconfirmed_web_search_is_noted_not_excluded(tmp_path):
+    """U12: Gemini and Claude Pro are not dropped for a weather question; the card says web search is unconfirmed."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("claude-pro",), free=("google-ai-free",))
+    result = recommend_entry(path, "今天旧金山天气怎么样", host="claude.ai", api=False)
+    pick = result["recommendation"]
+    assert pick["host"] == "claude.ai" and pick["tools_unverified"] == ["web"]
+    anywhere = recommend_entry(path, "今天旧金山天气怎么样", api=False)
+    assert {row["host"] for row in [anywhere["recommendation"], *anywhere["alternatives"]]} >= {"claude.ai", "gemini.google.com"}
+
+
+def test_confirmed_web_search_has_no_note(tmp_path):
+    """U12: ChatGPT's help page confirms web search on every plan, so there is nothing to warn about."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("chatgpt-plus",))
+    pick = recommend_entry(path, "今天旧金山天气怎么样", host="chatgpt.com", api=False)["recommendation"]
+    assert pick["tools_unverified"] == []
