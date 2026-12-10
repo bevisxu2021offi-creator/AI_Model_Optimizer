@@ -15,8 +15,6 @@ import re
 from functools import lru_cache
 from pathlib import Path
 
-import numpy as np
-
 from src.config import CATEGORIES
 
 # The rules, their weights, the tie-break order and the rule confidence floor live in shared/category_rules.json,
@@ -75,6 +73,8 @@ def _ml(text):
     predictor = _predictor()
     if predictor is None:
         return None
+    import numpy as np   # only the optional model needs it; the rules (and the Claude Code hook) do not
+
     probabilities, labels = predictor.category_probabilities([text])
     best = int(np.argmax(probabilities[0]))
     return str(labels[best]), float(probabilities[0][best])

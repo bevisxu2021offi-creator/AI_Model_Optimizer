@@ -32,7 +32,7 @@ sys.path.insert(0, str(ROOT))
 
 from src.config import APP_PORT, DEMO_PORT  # noqa: E402
 from src.instances import command_line, stop_older  # noqa: E402
-from src.paths import data_dir, history_path  # noqa: E402
+from src.paths import history_path  # noqa: E402
 
 VENV = ROOT / ".venv"
 WINDOWS = os.name == "nt"
@@ -441,33 +441,29 @@ def sync(action):
     return 0
 
 
-def catalog_command(arguments):
-    """Runs src/catalog/update.py inside .venv (it needs the installed dependencies)."""
+def venv_command(module, arguments):
+    """Runs src.catalog.update or src.ml.embedding_install inside .venv (they need the installed dependencies)."""
     python = venv_python()
     if not python.exists():
         say("Run `python run.py install` first.")
         return 1
-    return subprocess.call([str(python), "-m", "src.catalog.update", *(arguments or ["status"])], cwd=ROOT)
+    return subprocess.call([str(python), "-m", module, *(arguments or ["status"])], cwd=ROOT)
 
 
-def embeddings_command(arguments):
-    """Runs src/ml/embedding_install.py inside .venv: install [--source ...] [--from ZIP], pack, status."""
-    python = venv_python()
-    if not python.exists():
-        say("Run `python run.py install` first.")
-        return 1
-    return subprocess.call([str(python), "-m", "src.ml.embedding_install", *(arguments or ["status"])], cwd=ROOT)
+def hooks(action):
+    from integrations.claude_code import install as claude_code
+    return claude_code.install() if action == "install" else claude_code.uninstall()
 
 
 def uninstall(delete_data):
     stop(False)
     stop(True)
     sync("disable")
+    hooks("uninstall")
     shutil.rmtree(VENV, ignore_errors=True)
     shutil.rmtree(ROOT / ".runtime", ignore_errors=True)
     if delete_data:
-        database = Path(os.environ["ROUTER_HISTORY_PATH"]) if os.environ.get("ROUTER_HISTORY_PATH") \
-            else data_dir() / "personal_history.sqlite"
+        database = history_path()
         for suffix in ("", "-wal", "-shm", "-journal"):
             Path(f"{database}{suffix}").unlink(missing_ok=True)
     say("Local runtime removed.")
@@ -494,6 +490,9 @@ def main(argv=None):
     catalog.add_argument("action", nargs=argparse.REMAINDER)
     models = commands.add_parser("embeddings", help="multilingual matching model: install, pack, status")
     models.add_argument("action", nargs=argparse.REMAINDER)
+    hook = commands.add_parser("hooks", help="Claude Code suggestion hook: install or uninstall")
+    hook.add_argument("action", choices=["install", "uninstall"])
+    hook.add_argument("tool", choices=["claude-code"])
     remove = commands.add_parser("uninstall", help="remove .venv and runtime files")
     choice = remove.add_mutually_exclusive_group(required=True)
     choice.add_argument("--keep-data", action="store_true")
@@ -511,10 +510,11 @@ def main(argv=None):
         return update(start=not args.no_start, open_browser=not args.no_open)
     if args.command == "sync":
         return sync(args.action)
-    if args.command == "catalog":
-        return catalog_command(args.action)
-    if args.command == "embeddings":
-        return embeddings_command(args.action)
+    if args.command in ("catalog", "embeddings"):
+        module = "src.catalog.update" if args.command == "catalog" else "src.ml.embedding_install"
+        return venv_command(module, args.action)
+    if args.command == "hooks":
+        return hooks(args.action)
     return uninstall(args.delete_data)
 
 
