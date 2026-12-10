@@ -15,8 +15,8 @@ def test_footer_and_tip_layout(app, chromium):
     page.mouse.wheel(0, 4000)
     page.wait_for_timeout(500)
     # One snapshot of all four: measured one by one, a slow machine is still scrolling between them (macOS CI).
-    items = [page.get_by_text(name, exact=True).last for name in ("实验室", "隐私说明", "启动离线 Demo")]
-    items.append(page.get_by_text("版本 v3.5", exact=True))
+    from src.config import APP_VERSION
+    items = [page.get_by_text("隐私说明", exact=True).last, page.get_by_text(f"版本 {APP_VERSION}", exact=True)]
     for item in items:
         item.wait_for(timeout=10000)
     centres = page.evaluate("els => els.map(e => { const r = e.getBoundingClientRect(); return r.y + r.height / 2; })",

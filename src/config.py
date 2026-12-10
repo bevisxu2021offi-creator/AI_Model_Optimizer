@@ -39,3 +39,5 @@ TRAINING_DATA_PATH = ROOT / "data/processed/task_model_performance.csv"
 DEMO_TASKS_PATH = ROOT / "demo/tasks.json"
 RESEARCH_V2_DIR = ROOT / "experiments/v2"
 RESEARCH_V3_DIR = ROOT / "experiments/v3"
+
+APP_VERSION = "v3.6"   # shown in the footer

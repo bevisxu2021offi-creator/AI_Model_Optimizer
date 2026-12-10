@@ -20,7 +20,8 @@ from src.i18n import error, label, lang, t
 from src.quick_recommend import PRIORITIES, recommendation
 from src.entry_recommend import recommend_entry
 from src.plan import get_plan
-from src.ui import entry_result
+from src.ui import access_form, entry_result
+from src.ui.matching import matching
 from src.ui.copy_open import copy_and_open
 
 EXAMPLES = ("email", "code", "math", "summary")
@@ -153,9 +154,9 @@ def page(path, demo=False, hosted=False):
     st.caption(t("home.subtitle"))
     if demo:
         entry_result.demo(path)
-    elif not hosted:
-        with st.expander(t("v35.samples")):
-            entry_result.sample_downloads()
+    elif not hosted and not get_plan(path)["access_config"]["configured"] and \
+            st.button(t("v36.access.ask"), icon=":material/tune:", key="access-ask"):
+        access_form.dialog(path)   # U1: optional; skipping still gets a recommendation
     # Only the button is disabled while recommending: a disabled input loses its value in the browser.
     running = st.session_state.get("quick_running", False)
     if not hosted:
@@ -178,20 +179,23 @@ def page(path, demo=False, hosted=False):
         _focus_task()
     elif not hosted and not st.session_state.quick_task and "quick_result" not in st.session_state:
         _focus_task()  # the field gets focus on arrival
-    st.pills(t("home.examples"), EXAMPLES, key="quick_example", on_change=_example,
-             format_func=lambda name: t(f"home.ex.{name}"))
-    st.segmented_control(t("home.priority"), PRIORITIES, key="quick_priority",
-                         format_func=lambda value: label("prio", value))
     st.button(t("home.running") if running else t("home.cta"), type="primary", on_click=_submit, disabled=running,
               key="quick_submit")
+    # U8: examples and the sample files share one folded row below the button
+    with st.expander(t("home.examples")):
+        st.pills(t("home.examples"), EXAMPLES, key="quick_example", on_change=_example, label_visibility="collapsed",
+                 format_func=lambda name: t(f"home.ex.{name}"))
+        if not demo and not hosted:
+            entry_result.sample_downloads()
     with st.expander(t("home.more")):
+        st.segmented_control(t("home.priority"), PRIORITIES, key="quick_priority",
+                             format_func=lambda value: label("prio", value))
         st.number_input(t("home.budget"), min_value=0., step=.005, format="%.4f", key="quick_budget",
                         value=None, placeholder=t("home.budget.empty"), help=t("home.budget.help"))
         st.slider(t("home.floor"), 0., 1., step=.05, key="quick_floor", help=t("home.floor.help"))
         st.caption(t("home.lab_hint"))
     if not demo:
-        level = st.selectbox(t("v35.demand"), (None, "low", "normal", "high"), key="quick_level",
-                             format_func=lambda value: t("v35.demand." + (value or "auto")))
+        level = st.session_state.get("quick_level")
         signature = (st.session_state.quick_task, st.session_state.quick_metadata, st.session_state.quick_intent, level)
         old = st.session_state.get("quick_signature")
         if old != signature and "quick_result" in st.session_state and not running:
@@ -463,23 +467,3 @@ def why(result, pick):
             lines.insert(2, t("why.similar", similarity=result["nearest_similarity"]))
         st.markdown("\n".join(f"- {line}" for line in lines))
         matching(result)
-
-
-def _install_matching():
-    from src.ml import embedding
-    embedding.warm(retry=True)
-
-
-def matching(result):
-    """P6: why a non-English task could not be matched, and a one-click install."""
-    state = result.get("matching")
-    if not state or state == "ready":
-        return
-    if state == "failed":
-        from src.ml.embedding_install import last_attempt
-        errors = (last_attempt() or {}).get("errors") or {}
-        st.caption(t("why.matching.failed", error="; ".join(f"{k}: {v.split(':')[0]}" for k, v in errors.items()) or "?"))
-    else:
-        st.caption(t(f"why.matching.{state}"))
-    if state in ("missing", "failed"):
-        st.button(t("why.matching.fix"), key="matching-fix", on_click=_install_matching)

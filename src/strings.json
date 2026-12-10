@@ -637,8 +637,8 @@
    "en": "Pick an AI model that fits the task and the budget"
   },
   "home.subtitle": {
-   "zh": "描述要做的事，比较你可用的入口。",
-   "en": "Describe the task. We recommend a model you can use today and say why."
+   "zh": "描述要做的事，在你能用的 AI 里挑一个，并说明理由。",
+   "en": "Describe the task. We pick an AI you can use today and say why."
   },
   "home.input.label": {
    "zh": "你想让 AI 帮你做什么？",
@@ -649,8 +649,8 @@
    "en": "For example: make this email more polite and translate it into Chinese…"
   },
   "home.examples": {
-   "zh": "试试",
-   "en": "Try"
+   "zh": "试试示例",
+   "en": "Try an example"
   },
   "home.ex.email": {
    "zh": "写邮件",
@@ -813,8 +813,8 @@
    "en": "The multilingual matching model is not installed on this computer (about 250 MB, once; it then runs offline). Without it, non-English tasks cannot be matched to the public test set or to your similar past tasks."
   },
   "why.matching.failed": {
-   "zh": "上次安装没有成功：{error}。可以在设置里换一个下载来源（比如 ModelScope）再试，或用离线安装包。",
-   "en": "The last install did not succeed: {error}. Try another download source in Settings (for example ModelScope), or the offline bundle."
+   "zh": "中文匹配模型没下载成功，可能是网络限制。",
+   "en": "The matching model did not download, probably because of a network limit."
   },
   "why.matching.installing": {
    "zh": "中文匹配模型正在后台安装，装好后下一次推荐就会用上。",
@@ -1239,14 +1239,6 @@
   "v35.extract": {
    "zh": "提取字段",
    "en": "Extract fields"
-  },
-  "v35.demand": {
-   "zh": "任务难度",
-   "en": "Task difficulty"
-  },
-  "v35.demand.auto": {
-   "zh": "自动",
-   "en": "Automatic"
   },
   "v35.demand.high": {
    "zh": "难",
@@ -2919,6 +2911,26 @@
   "v36.advanced": {
    "zh": "高级",
    "en": "Advanced"
+  },
+  "v36.demand": {
+   "zh": "难度：{level}。判断不对就改：",
+   "en": "Difficulty: {level}. Wrong? Change it:"
+  },
+  "why.matching.other_source": {
+   "zh": "换个下载源再试",
+   "en": "Try another download source"
+  },
+  "why.matching.offline": {
+   "zh": "用离线包安装",
+   "en": "Install from an offline package"
+  },
+  "why.matching.details": {
+   "zh": "技术细节",
+   "en": "Technical details"
+  },
+  "v36.choose_files": {
+   "zh": "选择文件",
+   "en": "Choose files"
   }
  },
  "routing_modes": {

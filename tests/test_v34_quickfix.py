@@ -151,7 +151,8 @@ def test_unsupported_system_does_not_claim_macos_only(monkeypatch):
 # ---------------------------------------------------------------- P9: footer row and tip buttons
 
 def test_footer_is_one_centred_row_with_the_current_version(home):
-    assert "版本 v3.5" in captions(home)
+    from src.config import APP_VERSION
+    assert f"版本 {APP_VERSION}" in captions(home)
     source = (ROOT / "src/frame.py").read_text()
     assert 'vertical_alignment="center"' in source.split("def footer")[1].split("\ndef ")[0]
 

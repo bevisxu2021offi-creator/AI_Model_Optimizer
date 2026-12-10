@@ -116,12 +116,13 @@ def test_models_and_prices_live_in_settings(app):
     assert any(len(d.value) >= 8 for d in at.dataframe), "the catalog table is shown"
 
 
-def test_footer_links_lab_demo_privacy_and_version(app):
+def test_footer_links_privacy_and_version(app):
+    from src.config import APP_VERSION
     at = run(app)
     footer = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
-    assert "v3.5" in footer
+    assert APP_VERSION in footer
     links = [element.proto.label for element in at.get("page_link")]
-    assert {"Lab", "Privacy"} <= set(links)
+    assert "Privacy" in links and "Lab" not in links, "the lab is in the top navigation only"
 
 
 @pytest.mark.parametrize("locale,expected", [("zh-CN", "zh"), ("zh-TW", "zh"), ("en-US", "en"), ("fr-FR", "en"),

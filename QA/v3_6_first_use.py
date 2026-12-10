@@ -26,14 +26,19 @@ CONTROLS = ("button:visible, a[href]:visible, input:visible, textarea:visible, s
             "[role=tab]:visible, summary:visible")
 
 
-def first_screen_controls(page):
-    """Distinct clickable elements whose box starts inside the first 900 px."""
-    count = 0
+def first_screen_controls(page, with_nav=True):
+    """Distinct clickable elements whose box starts inside the first 900 px. The top navigation has its own limit
+    (4 items), so the 8-control limit is checked with with_nav=False; both numbers are reported."""
+    seen = set()
     for handle in page.locator(CONTROLS).element_handles():
         box = handle.bounding_box()
-        if box and box["width"] > 0 and box["height"] > 0 and box["y"] < 900:
-            count += 1
-    return count
+        in_nav = handle.evaluate("node => Boolean(node.closest('header'))")
+        on_screen = box and box["width"] > 1 and box["height"] > 1 and 0 <= box["y"] < 900 and box["x"] >= 0
+        if on_screen and (with_nav or not in_nav):
+            # A dropdown's text field and its arrow button are one control.
+            select = handle.evaluate("node => node.closest('[data-testid=stSelectbox]')?.getBoundingClientRect().y")
+            seen.add(("select", round(select)) if select is not None else (round(box["x"]), round(box["y"])))
+    return len(seen)
 
 
 def run(chrome, out):
@@ -51,7 +56,8 @@ def run(chrome, out):
         page.wait_for_timeout(500)
         page.screenshot(path=out / "g-01-home.png")
         nav = page.locator('header [data-testid="stTopNavLink"]:visible, header [data-testid="stTopNavSection"]:visible')
-        numbers = {"nav_items": nav.count(), "first_screen_controls": first_screen_controls(page)}
+        numbers = {"nav_items": nav.count(), "first_screen_controls": first_screen_controls(page, with_nav=False),
+                   "first_screen_controls_with_nav": first_screen_controls(page)}
         field.fill(TASK)
         page.get_by_role("button", name="推荐模型").click()
         try:

@@ -26,6 +26,12 @@ def inputs(hosted):
         if manual:
             return [dict(kind="pdf", size=300_000, pages=5, text_layer=manual == "pdf_text", state="manual")], None
         return [], None
+    # U6: Streamlit writes its own English inside the drop zone; the label above already says the limits.
+    st.html(f"""<style>
+      [data-testid="stFileUploaderDropzoneInstructions"] {{ display:none; }}
+      [data-testid="stFileUploaderDropzone"] button > * {{ display:none; }}
+      [data-testid="stFileUploaderDropzone"] button::after {{ content:"{t('v36.choose_files')}"; font-size:.875rem; }}
+    </style>""")
     files = st.file_uploader(t("v35.upload"), type=["png", "jpeg", "jpg", "pdf"], accept_multiple_files=True,
                              max_upload_size=12, key="quick_attachments")
     if not files:
@@ -157,6 +163,9 @@ def render(path, task, result, choose, category, hosted):
                 if second.button(t("v35.redone"), key=f"redo-{identifier}"):
                     entry_feedback.feedback(path, identifier, pick["entry_id"], "redone")
                     st.toast(t("v35.recorded"))
+        # U8: the difficulty lives on the card; changing it re-runs the same task (recommend.page reads quick_level)
+        st.segmented_control(t("v36.demand", level=t("v35.demand." + result["demand"])), ("low", "normal", "high"),
+                             key="quick_level", format_func=lambda value: t("v35.demand." + value))
         if result["alternatives"]:
             st.subheader(t("result.alts"), anchor=False)
             for column, entry in zip(st.columns(len(result["alternatives"])), result["alternatives"], strict=True):
@@ -174,7 +183,6 @@ def render(path, task, result, choose, category, hosted):
             st.caption(t("v35.api_option_why", model=option["label"], against=", ".join(option["evidence_labels"])))
             _entry(option)
     with st.expander(t("result.why")):
-        st.caption(f"{t('v35.demand')} · {t('v35.demand.' + result['demand'])}")
         st.selectbox(t("route.task_category", i=1), CATEGORIES, format_func=lambda value: label("cat", value),
                      key="quick_category", on_change=category)
         limits = result["budget"]
