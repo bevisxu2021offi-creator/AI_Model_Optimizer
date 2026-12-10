@@ -74,3 +74,11 @@ def click_shadow_button(ctx, page, attribute, label):
     finally:
         session.detach()
     page.mouse.click((quad[0] + quad[4]) / 2, (quad[1] + quad[5]) / 2)
+
+
+def message(worker, key, *values):
+    """The extension's own words, as Chrome resolves them for this machine (CI runners use the English file even
+    when getUILanguage() says zh). With no values, the text before the first placeholder."""
+    if values:
+        return worker.evaluate("([key, values]) => chrome.i18n.getMessage(key, values)", [key, [str(v) for v in values]])
+    return worker.evaluate("key => chrome.i18n.getMessage(key, ['\\u0001']).split('\\u0001')[0]", key)

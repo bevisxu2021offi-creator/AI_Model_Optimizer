@@ -10,7 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tests.playwright_browser import click_shadow_button, shadow_text  # noqa: E402
+from tests.playwright_browser import click_shadow_button, message, shadow_text  # noqa: E402
 from tests.test_v36_welcome import granted_copy, launch, sync_api  # noqa: E402
 
 PAGE = ('<title>fixture</title><button data-testid="model-switcher-dropdown-button">GPT-6.2 Sol</button>'
@@ -56,7 +56,7 @@ def test_a_dropped_scan_is_read_within_a_second(chat):
     sync_api.expect(page.locator("[data-optimizer-draft]")).to_be_visible(timeout=3000)
     elapsed = time.perf_counter() - start
     assert elapsed < 1.0 or __import__("os").environ.get("CI"), elapsed
-    assert "自动读出：40 页" in shadow_text(ctx, page, "data-optimizer-draft")
+    assert message(worker, "draftPagesRead", 40) in shadow_text(ctx, page, "data-optimizer-draft")
     stored = json.dumps(worker.evaluate("chrome.storage.local.get(null)"))
     assert "scan.pdf" not in stored and "/Type /Page" not in stored
     assert all(url.startswith(("https://chatgpt.com/", "chrome-extension://")) for url in requested)
@@ -68,16 +68,16 @@ def test_a_simple_task_gets_one_card_and_can_be_muted(chat):
     sync_api.expect(page.locator("[data-optimizer-draft]")).to_be_visible(timeout=6000)
     page.wait_for_timeout(300)
     text = shadow_text(ctx, page, "data-optimizer-draft")
-    assert "切换方法" in text and "省下" in text, text
+    assert message(worker, "cardHowSwitch") in text and message(worker, "cardWhyLighter") in text, text
     page.get_by_label("Composer").press("Enter")   # the card was shown already: no second card on send
     page.wait_for_timeout(300)
     assert page.locator("[data-optimizer-card]").count() == 0
-    click_shadow_button(ctx, page, "data-optimizer-draft", "这类问题以后不提示")
+    click_shadow_button(ctx, page, "data-optimizer-draft", message(worker, "cardMute"))
     page.wait_for_timeout(300)
     assert worker.evaluate("chrome.storage.local.get('mutedKinds')")["mutedKinds"] == ["general"]
     page.get_by_label("Composer").fill("把“谢谢”翻译成英文")
     page.wait_for_timeout(1600)
-    assert "切换方法" not in shadow_text(ctx, page, "data-optimizer-draft")
+    assert message(worker, "cardHowSwitch") not in shadow_text(ctx, page, "data-optimizer-draft")
 
 
 def test_sending_before_the_tag_still_shows_the_card_once(chat):
@@ -86,5 +86,5 @@ def test_sending_before_the_tag_still_shows_the_card_once(chat):
     page.get_by_role("button", name="Send").click()
     card = page.locator("[data-optimizer-card]")
     sync_api.expect(card).to_have_count(1, timeout=1000)
-    assert "切换方法" in shadow_text(ctx, page, "data-optimizer-card")
+    assert message(worker, "cardHowSwitch") in shadow_text(ctx, page, "data-optimizer-card")
     sync_api.expect(card).to_have_count(0, timeout=8000)

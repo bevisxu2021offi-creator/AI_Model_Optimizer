@@ -11,7 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from tests.playwright_browser import EXTENSION_SKIP_REASON, extension_launch_options, missing  # noqa: E402
+from tests.playwright_browser import EXTENSION_SKIP_REASON, extension_launch_options, message, missing  # noqa: E402
 sync_api = pytest.importorskip("playwright.sync_api")
 FIXTURE = ('<title>fixture</title><button data-testid="model-selector-dropdown">Opus</button>'
            '<form><div data-testid="chat-input"><div contenteditable="true" class="ProseMirror" role="textbox" '
@@ -60,10 +60,10 @@ def test_one_click_and_three_answers_are_enough(tmp_path):
             worker = ctx.service_workers[0] if ctx.service_workers else ctx.wait_for_event("serviceworker")
             page = welcome_page(ctx)
             page.wait_for_load_state()
-            page.get_by_role("button", name="在这些 AI 网站上显示建议").click()
+            page.get_by_role("button", name=message(worker, "welcomeEnable")).click()
             sync_api.expect(page.locator("#enable-status")).to_contain_text("8")
             page.get_by_label("Claude Pro").check()
-            sync_api.expect(page.locator("#access-status")).to_have_text("已保存。")
+            sync_api.expect(page.locator("#access-status")).to_have_text(message(worker, "accessSaved"))
             state = worker.evaluate("chrome.storage.local.get(null)")
             assert state["entrySource"] == "extension" and "token" not in state
             assert state["entrySnapshot"]["subscriptions"] == ["claude-pro"]
