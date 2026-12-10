@@ -58,12 +58,14 @@ def test_cli_requires_explicit_uninstall_choice(capsys):
 def test_launcher_only_needs_stdlib():
     import ast
     modules = set()
-    for node in ast.walk(ast.parse(Path(run.__file__).read_text())):
-        if isinstance(node, ast.Import):
-            modules |= {alias.name.split(".")[0] for alias in node.names}
-        elif isinstance(node, ast.ImportFrom):
-            modules.add(node.module.split(".")[0])
-    assert modules - {"src"} <= set(sys.stdlib_module_names)
+    hook_files = sorted(Path(run.__file__).parent.glob("integrations/claude_code/*.py"))
+    for path in [Path(run.__file__), *hook_files]:   # the Claude Code hook runs without .venv too
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.Import):
+                modules |= {alias.name.split(".")[0] for alias in node.names}
+            elif isinstance(node, ast.ImportFrom):
+                modules.add(node.module.split(".")[0])
+    assert hook_files and modules - {"src", "integrations"} <= set(sys.stdlib_module_names)
 
 
 def test_pid_file_is_tied_to_its_port(tmp_path):
