@@ -27,6 +27,14 @@ def _open(path):
     return next((r for r in browser_pairing.pending_requests(path) if r["request_id"] not in later), None)
 
 
+def version_gap(path):
+    """O8: the paired extension is not the version this app ships."""
+    gap = browser_pairing.version_gap(path)
+    if gap:
+        st.warning(t("v36.version_gap", extension=gap["extension"], app=gap["app"]))
+        st.code("python run.py update", language="bash")  # the code block has a copy button
+
+
 def ask(path):
     """Show the question while a request is open; say what happened after an answer."""
     kind, text = st.session_state.pop("pair_message", (None, None))

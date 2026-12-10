@@ -186,7 +186,8 @@ async function authenticated(endpoint, body) {
 }
 
 async function refreshSettings() {
-  const snapshot = await authenticated("entry-settings", {});
+  // O8: the app answers with the extension version it ships; the popup compares it with this one.
+  const snapshot = await authenticated("entry-settings", {version:chrome.runtime.getManifest().version});
   const catalog = snapshot?.api_catalog;
   const validCatalog = catalog?.schema === 1 && typeof catalog.ref === "string" &&
     (!catalog.checked_on || /^\d{4}-\d{2}-\d{2}$/.test(catalog.checked_on)) &&

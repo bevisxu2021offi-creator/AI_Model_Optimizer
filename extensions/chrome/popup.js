@@ -91,6 +91,13 @@ async function render() {
     call("status").catch(() => {}).finally(() => { checking = false; render(); });
   }
   connectionLine(state);
+  const shipped = state.token && state.entrySnapshot?.extension_version;
+  const mine = chrome.runtime.getManifest().version;
+  get("version-gap").hidden = !shipped || shipped === mine;
+  if (shipped && shipped !== mine) {
+    get("version-gap-text").textContent = msg("versionGap", mine, shipped);
+    get("update-command").textContent = "python run.py update";  // a command: the same in every language
+  }
   const draft = draftHost();
   get("draft-site").hidden = !draft;
   get("draft-toggle").textContent = msg(state.draftEnabled?.[draft] ? "draftDisable" : "draftEnable");
@@ -286,6 +293,15 @@ function showResult(task, response) {
     chrome.storage.local.set({lastRecommendation:{entry_id:pick.entry_id, feedback_id:response.feedback_id,
       model:pick.model, label:pick.label, category:response.category}});
 }
+
+get("copy-update").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(get("update-command").textContent);
+    get("copy-update").textContent = msg("copiedCommand");
+  } catch {
+    getSelection().selectAllChildren(get("update-command"));  // the person copies it with Ctrl+C
+  }
+};
 
 get("copy").onclick = async () => {
   try {

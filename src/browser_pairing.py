@@ -3,10 +3,12 @@
 One-click pairing (spec 4.6): the extension POSTs /pair-request; the web app asks "Allow this browser to
 connect?"; on "Allow" the token is created here and handed to the extension once through /pair-status.
 """
+import json
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
 import sys
+from pathlib import Path
 from threading import Thread
 from uuid import uuid4
 
@@ -14,6 +16,38 @@ from src.collectors.base import database
 from src.config import BRIDGE_PORT
 
 REQUEST_MINUTES = 5
+RELEASE = Path(__file__).resolve().parents[1] / "extensions/chrome/release.json"
+
+
+def shipped_extension():
+    """The extension version this copy of the app ships (extensions/chrome/release.json)."""
+    return json.loads(RELEASE.read_text(encoding="utf-8"))["version"]
+
+
+def note_extension(path, version):
+    """O8: remember the version the paired extension last reported (a version string only)."""
+    if not isinstance(version, str) or not re.fullmatch(r"\d{1,4}(\.\d{1,4}){0,3}", version):
+        return
+    with database(path) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS extension_seen(id INTEGER PRIMARY KEY CHECK(id=1), version TEXT)")
+        db.execute("INSERT INTO extension_seen VALUES(1,?) ON CONFLICT(id) DO UPDATE SET version=excluded.version",
+                   (version,))
+
+
+def seen_extension(path):
+    """The version the paired extension last reported, or None."""
+    with database(path) as db:
+        db.execute("CREATE TABLE IF NOT EXISTS extension_seen(id INTEGER PRIMARY KEY CHECK(id=1), version TEXT)")
+        row = db.execute("SELECT version FROM extension_seen WHERE id=1").fetchone()
+    return row[0] if row else None
+
+
+def version_gap(path):
+    """{"extension": seen, "app": shipped} when the paired extension is not the one this app ships, else None.
+    The extension reloads itself when its own folder changes, so a gap means it runs from another, older or
+    newer, copy: `python run.py update` and reloading the extension from this folder closes it."""
+    seen, shipped = seen_extension(path), shipped_extension()
+    return {"extension": seen, "app": shipped} if seen and seen != shipped else None
 
 
 def _pairing_table(db):

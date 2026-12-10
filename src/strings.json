@@ -2979,6 +2979,22 @@
   "v36.ratings.good": {
    "zh": "好 / 总数",
    "en": "Good / total"
+  },
+  "v36.version_gap": {
+   "zh": "浏览器插件（{extension}）和本程序（{app}）的版本不一致，有些推荐可能不准。请在程序所在文件夹运行下面的命令，然后在 Chrome 的扩展程序页面重新加载插件。",
+   "en": "The browser extension ({extension}) and this app ({app}) are different versions, so some suggestions may be off. Run the command below in the app's folder, then reload the extension on Chrome's extensions page."
+  },
+  "v36.problems": {
+   "zh": "报告问题",
+   "en": "Report a problem"
+  },
+  "v36.problems.caption": {
+   "zh": "出错时，本机只记下错误的类型和出错的代码位置，不记你的提问、文件名或密钥。需要反馈时，复制下面的文字贴到 GitHub 的问题页里；不复制就不会发出去。",
+   "en": "When something goes wrong, this computer keeps only the kind of error and where in the code it happened: never your prompt, file names or keys. To report it, copy the text below into a GitHub issue; nothing is sent unless you do."
+  },
+  "v36.problems.download": {
+   "zh": "下载问题报告",
+   "en": "Download the report"
   }
  },
  "routing_modes": {

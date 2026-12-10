@@ -9,8 +9,8 @@ from src.browser_pairing import clear_pairing
 from src.collectors import api_usage
 from src.collectors.__main__ import PARSERS, sync
 from src.collectors.base import database, files_for
-from src.config import ROOT
 from src.collectors.discover import discover, enable
+from src.config import ROOT
 from src.collectors.exports import import_any
 from src.hosting import sync_instructions
 from src.i18n import error, label, t
@@ -20,7 +20,7 @@ from src.access import vendors
 from src.plan import get_plan, save_plan
 from src.privacy import delete_usage
 from src.product_ui import connect_browser
-from src.ui import access_form
+from src.ui import access_form, problems as problems_ui
 from src.public_evidence import evaluation_guide, import_csv, save as save_public_evidence, template_csv
 from src.task_analyzer import CATEGORIES
 
@@ -67,6 +67,7 @@ def render(ctx, learning_preferences):
         with st.expander(t("set.data.some")):
             data_management(db_path, usage)
         if not hosted:
+            problems_ui.export(db_path)
             st.button(t("set.delete.open"), on_click=_ask_delete, key="delete-open")
             if st.session_state.get("delete_asked"):
                 delete_dialog(db_path)
@@ -546,8 +547,7 @@ def evidence_guide(registry):
     st.dataframe(evaluation_guide(registry), hide_index=True, column_order=(
         "name", "provider", "version", "environment", "model_page", "evaluations"), column_config={
         "name": t("col.model"), "provider": t("col.provider"), "version": t("col.version"),
-        "environment": t("col.environment"),
-        "model_page": st.column_config.LinkColumn(t("col.model_page")),
+        "environment": t("col.environment"), "model_page": st.column_config.LinkColumn(t("col.model_page")),
         "evaluations": st.column_config.LinkColumn(t("col.evaluations"))})
 
 

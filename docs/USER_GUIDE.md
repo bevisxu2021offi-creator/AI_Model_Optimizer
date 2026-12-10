@@ -29,7 +29,7 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 
 ## 导出、删除和卸载
 
-正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，Windows 为 `%APPDATA%\AI Optimizer\personal_history.sqlite`，Linux 为 `~/.local/share/ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `python3 run.py uninstall --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。
+正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，Windows 为 `%APPDATA%\AI Optimizer\personal_history.sqlite`，Linux 为 `~/.local/share/ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `python3 run.py uninstall` 会停止程序、关闭后台同步、移除命令行工具里的钩子和 `.venv`，再问你要不要删除数据文件夹（连同保存的 API 密钥），最后列出还需要你手动删除的东西，例如 Chrome 里的插件。脚本里用 `--keep-data` 或 `--delete-data` 代替回答。出了问题时，设置 →「数据与隐私」→「报告问题」可以复制一份不含提问原文的问题报告，贴到 GitHub。
 
 ## V3 补全版
 

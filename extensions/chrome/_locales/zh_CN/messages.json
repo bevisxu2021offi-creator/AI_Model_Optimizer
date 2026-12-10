@@ -481,5 +481,22 @@
   "planLanguage": {
     "message": "zh",
     "description": "Which language of plan names goes with this message file."
+  },
+  "versionGap": {
+    "message": "插件（$EXTENSION$）和本机程序（$APP$）的版本不一致，有些推荐可能不准。请在程序所在文件夹运行下面的命令，然后在扩展程序页面重新加载本插件。",
+    "placeholders": {
+      "extension": {
+        "content": "$1"
+      },
+      "app": {
+        "content": "$2"
+      }
+    }
+  },
+  "copyCommand": {
+    "message": "复制命令"
+  },
+  "copiedCommand": {
+    "message": "已复制"
   }
 }

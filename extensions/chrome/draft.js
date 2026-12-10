@@ -70,13 +70,23 @@
     mounted = null;
   }
 
+  // O4: follow the site's own theme (ChatGPT, Claude and Gemini can be dark while the system is light).
+  function darkPage(node) {
+    for (let at = node; at && at.nodeType === 1; at = at.parentElement) {
+      const [r, g, b, a = 1] = (getComputedStyle(at).backgroundColor.match(/[\d.]+/g) || []).map(Number);
+      if (a > 0.5) return 0.2126 * r + 0.7152 * g + 0.0722 * b < 128;
+    }
+    return matchMedia("(prefers-color-scheme: dark)").matches;
+  }
+
   function panel(input) {
     mounted = document.createElement("span");
     mounted.setAttribute("data-optimizer-draft", "");
+    mounted.style.colorScheme = darkPage(input) ? "dark" : "light";
     const root = mounted.attachShadow({mode:"closed"});
     const styles = document.createElement("style");
     styles.textContent = `
-      :host { display:block; margin:6px 0; font:12px system-ui,sans-serif; color-scheme:light dark; }
+      :host { display:block; margin:6px 0; font:12px system-ui,sans-serif; }
       div { color:CanvasText; background:Canvas; max-width:34rem; }
       button, select { font:inherit; margin:2px 6px 2px 0; padding:3px 7px; border:1px solid GrayText;
         border-radius:5px; color:CanvasText; background:Canvas; cursor:pointer; }
@@ -90,6 +100,8 @@
     `;
     root.append(styles);
     const wrapper = document.createElement("div");
+    wrapper.setAttribute("role", "status");       // O7: read out politely, never moves the focus
+    wrapper.setAttribute("aria-live", "polite");
     root.append(wrapper);
     const insert = input.closest("form") || input.parentElement;
     insert?.after(mounted);
@@ -165,6 +177,12 @@
       highlighted = true;
     }
     button(wrapper, "draftDismiss", () => { hidden = true; clear(); });
+    wrapper.addEventListener("keydown", event => {  // O7: Esc closes the details, then the tag
+      if (event.key !== "Escape") return;
+      event.stopPropagation();
+      if (!details.hidden) toggle.click();
+      else { hidden = true; clear(); input.focus(); }
+    });
     const details = document.createElement("section");
     details.hidden = true;
     wrapper.append(details);

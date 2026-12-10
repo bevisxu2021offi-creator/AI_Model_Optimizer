@@ -481,5 +481,22 @@
   "planLanguage": {
     "message": "en",
     "description": "Which language of plan names goes with this message file."
+  },
+  "versionGap": {
+    "message": "This extension ($EXTENSION$) and the app on this computer ($APP$) are different versions, so some suggestions may be off. Run the command below in the app's folder, then reload this extension on the extensions page.",
+    "placeholders": {
+      "extension": {
+        "content": "$1"
+      },
+      "app": {
+        "content": "$2"
+      }
+    }
+  },
+  "copyCommand": {
+    "message": "Copy command"
+  },
+  "copiedCommand": {
+    "message": "Copied"
   }
 }

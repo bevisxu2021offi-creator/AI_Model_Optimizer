@@ -7,7 +7,10 @@ import secrets
 from datetime import datetime, timezone
 from uuid import uuid4
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+import os
+import socket
 import socketserver
+import sys
 
 from src.collectors.base import database, store
 from src.collectors.history_import import records
@@ -21,7 +24,18 @@ class _NoNameLookup:
     """http.server looks up the bound address's host name (socket.getfqdn), which can hang for many seconds when
     DNS is slow or broken (seen on GitHub's macOS runners) and froze the first page. A loopback server needs no name."""
 
+    # On Windows SO_REUSEADDR lets a second process bind a port that is already taken, so an older install
+    # holding the bridge port went unnoticed and both answered. Windows binds exclusively instead.
+    allow_reuse_address = os.name != "nt"
+
+    def handle_error(self, _request, _client_address):
+        from src import problems  # O9: type and code location only; the request is never logged
+
+        problems.record("bridge", sys.exc_info()[1])
+
     def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
         socketserver.TCPServer.server_bind(self)
         self.server_name, self.server_port = self.server_address[:2]
 
@@ -42,6 +56,26 @@ ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input
 PAIRING_PATHS = {"/hello", "/pair-request", "/pair-status"}
 PRODUCT_PATHS = {"/status", "/recommend", "/usage", "/feedback", "/entry-settings", "/entry-recommend",
                  "/entry-feedback", "/web-ratings"}
+
+
+def entry_settings(db_path, payload):
+    """The read-only settings snapshot the extension keeps (no keys, no history), plus the extension version this
+    app ships (O8). Records the version the extension reports."""
+    from src import browser_pairing, pacing
+    from src.catalog.extension_snapshot import active_snapshot
+    from src.plan import get_plan
+    from src.state import load_registry
+
+    browser_pairing.note_extension(db_path, payload.get("version") if isinstance(payload, dict) else None)
+    saved = get_plan(db_path)
+    config = saved["access_config"]
+    offline = {key: config[key] for key in ("version", "configured", "region", "free_entries", "allow_api")}
+    registry = load_registry()
+    quota = pacing.blocked(db_path, registry) if saved["quotas"].get("rows") else {}
+    blocked = [registry.at[model, "catalog_model_id"] if "catalog_model_id" in registry else model for model in quota]
+    return {"access_config": offline, "subscriptions": saved["subscriptions"], "blocked": blocked,
+            "strongest": saved["strongest"], "api_catalog": active_snapshot(),
+            "extension_version": browser_pairing.shipped_extension()}
 
 
 def handler_for(db_path, extension, token, product=False, app_port=None):
@@ -132,21 +166,7 @@ def handler_for(db_path, extension, token, product=False, app_port=None):
                                       evidence_status="unconfirmed" if not result["recommendation"] else "local")
                         self.respond(200, result)
                     elif self.path == "/entry-settings":
-                        from src import pacing
-                        from src.catalog.extension_snapshot import active_snapshot
-                        from src.plan import get_plan
-                        from src.state import load_registry
-
-                        saved = get_plan(db_path)
-                        config = saved["access_config"]
-                        offline = {key: config[key] for key in ("version", "configured", "region", "free_entries", "allow_api")}
-                        registry = load_registry()
-                        quota = pacing.blocked(db_path, registry) if saved["quotas"].get("rows") else {}
-                        blocked = [registry.at[model, "catalog_model_id"] if "catalog_model_id" in registry else model
-                                   for model in quota]
-                        self.respond(200, {"access_config": offline, "subscriptions": saved["subscriptions"],
-                                           "blocked": blocked, "strongest": saved["strongest"],
-                                           "api_catalog": active_snapshot()})
+                        self.respond(200, entry_settings(db_path, payload))
                     elif self.path == "/entry-recommend":
                         from src import entry_feedback
                         from src.entry_recommend import recommend_entry
