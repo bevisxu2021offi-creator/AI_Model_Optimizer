@@ -18,7 +18,7 @@ let offlineManual = false;
 async function stored() {
   return chrome.storage.local.get(["token", "port", "appPort", "pairState", "queue", "enabled", "later",
                                    "lastRecommendation", "draftEnabled", "localEnhancement", "entrySnapshot",
-                                   "entrySyncedAt"]);
+                                   "entrySyncedAt", "limitHits"]);
 }
 
 async function call(endpoint, body = {}) {
@@ -229,7 +229,8 @@ get("ask").onclick = async () => {
   try {
     const priority = document.querySelector("[name=priority]:checked").value;
     const state = await stored();
-    const payload = {task, priority, ...(draftHost() ? {host:draftHost()} : {})};
+    const hits = Object.keys(state.limitHits || {}).filter(model => state.limitHits[model] > Date.now());   // U19
+    const payload = {task, priority, limit_hits:hits, ...(draftHost() ? {host:draftHost()} : {})};
     let response;
     if (state.token) {
       try { response = await call("entry-recommend", payload); } catch {}
@@ -261,6 +262,12 @@ function showResult(task, response) {
     ? msg("entrySubscription") : msg("draftApiRange", pick.cost.toFixed(4), pick.cost_upper.toFixed(4));
   get("relaxed").hidden = !response.relaxed;
   get("tool-unverified").hidden = !pick.tools_unverified?.length;   // U12
+  const gone = (response.quota_blocked || []).filter(item => item.source === "page").map(item => item.model);   // U19
+  const names = Object.fromEntries(optimizerSharedData.api_catalog.models.map(m => [m.model_id, m.display_name]));
+  get("quota-page").hidden = !gone.length;
+  get("quota-page").textContent = gone.length ? msg("draftQuotaPage", gone.map(model => names[model] || model).join("、")) : "";
+  get("tier-note").hidden = !pick.tier;
+  get("tier-note").textContent = pick.tier ? msg(pick.tier === "lighter" ? "draftTierLighter" : "draftTierSpared") : "";
   get("evidence-low").hidden = response.evidence_status !== "out_of_distribution" && pick.confidence !== "low";
   const level = pick.confidence;
   get("confidence").className = "chip " + level;

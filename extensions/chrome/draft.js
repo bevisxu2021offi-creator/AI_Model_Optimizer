@@ -5,6 +5,7 @@
   if (!site || globalThis.optimizerDraftLoaded) return;
   globalThis.optimizerDraftLoaded = true;
   const msg = (key, values) => chrome.i18n.getMessage(key, values);
+  const names = Object.fromEntries(globalThis.optimizerSharedData.api_catalog.models.map(m => [m.model_id, m.display_name]));
   let enabled = false;
   let enhanced = false;
   let snapshot;
@@ -122,6 +123,42 @@
     return entries.some(entry => family && entry.match === "family" && entry.quote.includes(family)) ? family : null;
   }
 
+  // U19 ①: the site's own "limit reached" notice. Only the open model's ID and the reset time are kept.
+  const limits = globalThis.optimizerSharedData.task_rules.limit_notice;
+  let limitHits = {};
+  const activeHits = () => Object.keys(limitHits).filter(model => limitHits[model] > Date.now());
+
+  function modelId() {
+    const model = currentModel();
+    if (!/^(Opus|Sonnet|Haiku|Fable)$/.test(model || "")) return model;
+    const catalog = globalThis.optimizerSharedData;
+    return catalog.web_entries.sites[host].plans.flatMap(plan => catalog.subscriptions[plan]?.models || [])
+      .find(entry => entry.match === "family" && entry.quote.includes(model))?.model ?? null;
+  }
+
+  function resetAt(text) {
+    for (const pattern of limits.reset) {
+      const found = text.match(new RegExp(pattern, "i"));
+      if (!found) continue;
+      const pm = /^p/i.test(found[3] || ""), am = /^a/i.test(found[3] || "");
+      const hour = Number(found[1]) % (pm || am ? 12 : 24) + (pm ? 12 : 0);
+      const when = new Date();
+      when.setHours(hour, Number(found[2] || 0), 0, 0);
+      return when.getTime() > Date.now() ? when.getTime() : when.getTime() + 86400000;
+    }
+    return Date.now() + limits.default_hours * 3600000;
+  }
+
+  async function seeLimit() {
+    const hit = new RegExp(limits.hit, "i");
+    const notice = [...document.querySelectorAll(limits.selector)].filter(visible)
+      .map(node => node.innerText.slice(0, 400)).find(text => hit.test(text));
+    const model = notice && modelId();
+    if (!model || limitHits[model] > Date.now()) return;
+    const kept = Object.fromEntries(Object.entries(limitHits).filter(([, until]) => until > Date.now()));
+    await chrome.storage.local.set({limitHits:{...kept, [model]:resetAt(notice)}});
+  }
+
   function show(input, result, task, token) {
     if (hidden || token !== revision) return;
     const wrapper = panel(input);
@@ -184,7 +221,9 @@
           });
         }
       }
-      if (pick.tier === "lighter") line(details, "draftTierLighter");
+      if (pick.tier) line(details, pick.tier === "lighter" ? "draftTierLighter" : "draftTierSpared");
+      for (const gone of (result.quota_blocked || []).filter(item => item.source === "page"))
+        line(details, "draftQuotaPage", [names[gone.model] || gone.model]);
       line(details, "confidence", [msg("conf" + pick.confidence[0].toUpperCase() + pick.confidence.slice(1))]);
     }
     if (!result.configured) line(details, "entry_setup");
@@ -242,6 +281,7 @@
 
   async function evaluate(input, payload, token) {
     if (token !== revision || !enabled || !input.isConnected || location.href !== url) return;
+    payload = {...payload, limit_hits:activeHits()};
     const base = globalThis.optimizerEntryRoutes.route({...payload, host}, snapshot);
     let reply = null;
     if (enhanced) {
@@ -293,7 +333,8 @@
   }
 
   async function refresh() {
-    const state = await chrome.storage.local.get(["draftEnabled", "localEnhancement", "entrySnapshot"]);
+    const state = await chrome.storage.local.get(["draftEnabled", "localEnhancement", "entrySnapshot", "limitHits"]);
+    limitHits = state.limitHits || {};
     enabled = !!state.draftEnabled?.[host];
     enhanced = !!state.localEnhancement;
     snapshot = state.entrySnapshot;
@@ -304,7 +345,7 @@
 
   refresh().catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && ["draftEnabled","localEnhancement","entrySnapshot"].some(key => key in changes))
+    if (area === "local" && ["draftEnabled","localEnhancement","entrySnapshot","limitHits"].some(key => key in changes))
       refresh().catch(() => { enabled = false; clear(); });
   });
   document.addEventListener("input", check, true);
@@ -323,4 +364,5 @@
     if (!chrome.runtime?.id) { enabled = false; clear(); }
     else check();
   }, 400);
+  setInterval(() => { if (enabled && chrome.runtime?.id) seeLimit().catch(() => {}); }, 5000);
 })();

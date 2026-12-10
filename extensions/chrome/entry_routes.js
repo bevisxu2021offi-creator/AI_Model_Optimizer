@@ -4,14 +4,25 @@
 
   // Same rule as web_routes.tier_order: strongest prior for hard tasks, otherwise the lightest model whose
   // prior clears the floor. null when any model lacks a public-benchmark prior for this category.
-  function tierOrder(plan, profile, models) {
+  // U19: with spare, a hard task takes the second strongest when its range overlaps the strongest's.
+  function tierOrder(plan, profile, models, spare = false) {
     const data = tiers.plans[plan]?.[profile.category];
     if (!data || !models.length || models.some(model => !(model in data))) return null;
     const index = models.map((_, i) => i);
-    if (profile.demand === "high") return index.sort((a, b) => data[models[b]].prior - data[models[a]].prior || a - b);
+    if (profile.demand === "high") {
+      const best = index.sort((a, b) => data[models[b]].prior - data[models[a]].prior || a - b);
+      return spare && best.length > 1 && close(plan, profile.category, models[best[0]], models[best[1]])
+        ? [best[1], best[0], ...best.slice(2)] : best;
+    }
     const floor = tiers.floors[profile.demand];
     const key = i => data[models[i]].prior >= floor ? [0, data[models[i]].price] : [1, -data[models[i]].prior];
     return index.sort((a, b) => { const [x, y] = [key(a), key(b)]; return x[0] - y[0] || x[1] - y[1] || a - b; });
+  }
+  // Same rule as web_routes._tier: null when the plan's strongest model is the pick.
+  function tierOf(plan, profile, models, order) {
+    const data = tiers.plans[plan]?.[profile.category];
+    if (!order || data[models[order[0]]].prior >= Math.max(...models.map(model => data[model].prior))) return null;
+    return profile.demand === "high" ? "spared" : "lighter";
   }
   const classifier = globalThis.optimizerClassify;
   const names = Object.fromEntries(globalThis.optimizerSharedData.api_catalog.models.map(m => [m.model_id, m.display_name]));
@@ -65,12 +76,14 @@
     if (match(pick)) return "same";
     const open = rows.find(row => row.host === host && match(row));
     if (!open) return "unknown";
-    const fits = profile.demand === "high" && open.plan === pick.plan && close(pick.plan, profile.category, pick.model, open.model);
+    // The rows carry their own priors: Claude rows name a family, not a model ID.
+    const fits = profile.demand === "high" && open.plan === pick.plan && pick.prior !== null && open.prior !== null
+      && Math.abs(pick.prior - open.prior) <= pick.prior_width + open.prior_width;
     return fits ? "fits" : "switch";
   }
 
   function route(input, snapshot) {
-    const {task, host, attachments = [], level, intent, current_model} = input;
+    const {task, host, attachments = [], level, intent, current_model, limit_hits = []} = input;
     const config = snapshot?.access_config ?? {configured:false, free_entries:[]};
     const [category, , method] = classifier.classifyRules(task);
     const needs = attachments.map(item => item.kind === "pdf"
@@ -87,7 +100,7 @@
     // U1, U2: no answers yet, or nothing at all chosen (not even pay-per-use), means every free version
     const permitted = new Set(chosen.length || config.allow_api ? chosen : freePlans);
     const region = config.region || (config.configured ? null : "US");   // U4: labelled, never excluded
-    const blocked = new Set(snapshot?.blocked || []);
+    const blocked = new Set([...(snapshot?.blocked || []), ...limit_hits]);   // U19: limit_hits seen on a site
     const excluded = {};
     const reject = code => excluded[code] = (excluded[code] || 0) + 1;
     let rows = [];
@@ -102,7 +115,8 @@
         const unverified = profile.tools.filter(tool => !(site.tools[tool]?.plans || []).includes(plan));
         const info = subscriptions[plan] || {models:[], source:site.free_source};
         let models = hostname === "chatgpt.com" && plan === site.free ? [] : info.models;
-        const order = tierOrder(plan, profile, models.map(mapping => mapping.model));
+        const ids = models.map(mapping => mapping.model);
+        const order = tierOrder(plan, profile, ids, (snapshot?.strongest || "spare") === "spare");
         if (order) models = order.map(i => models[i]);
         for (const mapping of models.length ? models : [null]) {
           if (blocked.has(mapping?.model)) {
@@ -117,7 +131,7 @@
             family, label, plan, host:hostname, provider:site.provider, site:site.site, destination:site.url,
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,
-            tier:order && order[0] !== 0 && profile.demand !== "high" ? "lighter" : null,
+            tier:tierOf(plan, profile, ids, order),
             region_verified:site.regions.includes(region), model_on_page:!mapping, tools_unverified:unverified,   // U17, U12
             prior:evidence.prior ?? null, prior_width:evidence.half_width ?? null});
         }
@@ -133,6 +147,7 @@
     const here = rows.filter(row => row.host === host);
     return {...profile, recommendation, vs_current:vsCurrent(recommendation, here.length ? here : rows, profile, host, current_model),
       alternatives:rows.slice(1, 4).map(row => ({...row, quality_change:"unknown", cost_ratio:null})),
+      quota_blocked:limit_hits.map(model => ({model, source:"page"})),
       excluded, reason_code:recommendation ? null : reason, mode:"offline", configured:config.configured,
       catalog_date:catalog.checked_on, catalog_version:catalog.version,
       catalog_stale:Date.now() - Date.parse(catalog.checked_on) > catalog.review_after_days * 86400000};

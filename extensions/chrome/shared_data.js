@@ -202,7 +202,17 @@ globalThis.optimizerSharedData = {
   "formula": "[=∫∑√→∞^²³]|\\\\(?:frac|lim|sqrt)\\b",
   "step": "^\\s*(?:[0-9]+[.)、]|[-*])\\s*\\S",
   "attachment_visual": "扫描|手写|图表|排版|按页|chart|graph|layout|scan|handwrit|page.by.page|\\bOCR\\b",
-  "long_visual_pages": 25
+  "long_visual_pages": 25,
+  "limit_notice": {
+   "_about": "U19 ①: a site's own 'limit reached' notice, read only from alert, status and dialog elements (never the conversation). Only the open model's ID and the reset time are kept. Wording is a best guess across sites, not confirmed per site; a missed notice changes nothing.",
+   "selector": "[role=alert],[role=status],[role=dialog],[data-testid*=limit],[class*=limit],[class*=Limit],[class*=banner]",
+   "hit": "(usage|message|rate) limit|reached (your|the) (usage |message )?limit|out of (free )?messages|limit reached|额度已用完|已达到.{0,8}(上限|限额)|用量上限",
+   "reset": [
+    "(?:resets?|until|after|available again)\\s*(?:at\\s*)?(\\d{1,2})(?::(\\d{2}))?\\s*([ap]\\.?m\\.?)?",
+    "(\\d{1,2}):(\\d{2})\\s*(?:之后|后)?\\s*(?:重置|恢复)"
+   ],
+   "default_hours": 5
+  }
  },
  "web_entries": {
   "version": 1,

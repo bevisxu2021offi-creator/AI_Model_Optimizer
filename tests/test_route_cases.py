@@ -8,7 +8,7 @@ import pytest
 
 from src.classifier import classify_rules
 from src.entry_recommend import recommend_entry
-from src.plan import get_plan
+from src.plan import get_plan, save_plan
 from src.task_analyzer import demand, required_tools
 from tests.v35_fixtures import access
 
@@ -32,6 +32,8 @@ def label(case):
 def configured(tmp_path, case):
     path = tmp_path / "settings.sqlite"
     access(path, subs=case["settings"].get("subs", ()), free=case["settings"].get("free", ()))
+    if "strongest" in case["settings"]:
+        save_plan(path, strongest=case["settings"]["strongest"])
     return path
 
 

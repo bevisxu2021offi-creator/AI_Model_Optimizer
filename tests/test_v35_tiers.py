@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from src.entry_recommend import recommend_entry
-from src.plan import get_plan
+from src.plan import get_plan, save_plan
 from tests.v35_fixtures import access
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,13 +17,22 @@ ROOT = Path(__file__).resolve().parents[1]
 @pytest.mark.parametrize("task,level,family,tier", [
     ("Summarize this memo in 5 bullet points.", "low", "Haiku", "lighter"),
     ("Summarize this memo in 5 bullet points.", "normal", "Sonnet", "lighter"),
-    ("Summarize this memo in 5 bullet points.", "high", "Opus", None),
+    ("Summarize this memo in 5 bullet points.", "high", "Sonnet", "spared"),   # U19 default: save Opus
 ])
 def test_plan_tier_follows_demand(tmp_path, task, level, family, tier):
     path = tmp_path / "d.sqlite"
     access(path, subs=("claude-pro",))
     pick = recommend_entry(path, task, level=level, api=False)["recommendation"]
     assert (pick["family"], pick["tier"]) == (family, tier)
+
+
+def test_always_the_strongest_is_a_setting(tmp_path):
+    """U19 ②: "难题都用最强" gives Opus to a hard task; the default saves it when Sonnet cannot be told apart."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("claude-pro",))
+    save_plan(path, strongest="always")
+    pick = recommend_entry(path, "Summarize this memo in 5 bullet points.", level="high", api=False)["recommendation"]
+    assert (pick["family"], pick["tier"]) == ("Opus", None)
 
 
 def test_the_current_model_is_compared_not_ranked_first(tmp_path):
@@ -44,7 +53,8 @@ def test_three_page_text_pdf_prefers_the_lighter_entry(tmp_path):
     scan = [dict(kind="pdf", size=123981, pages=40, text_layer=False)]
     result = recommend_entry(path, "Find section 17 and the notice period in this scanned contract.",
                              attachments=scan, api=False)
-    assert result["demand"] == "high" and result["recommendation"]["family"] == "Opus"
+    assert result["demand"] == "high" and result["recommendation"]["family"] in ("Opus", "Sonnet")
+    assert result["recommendation"]["tier"] in (None, "spared")
 
 
 def test_plan_tiers_file_is_current():

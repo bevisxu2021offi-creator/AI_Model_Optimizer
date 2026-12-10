@@ -38,7 +38,7 @@ def test_a_hard_task_keeps_the_tag_quiet_when_the_current_model_fits(tmp_path):
     access(path, subs=("claude-pro",))
     result = recommend_entry(path, "帮我调试一个 Python 多线程死锁问题", host="claude.ai", current_model="Opus",
                              api=False)
-    assert result["vs_current"] == "same"
+    assert result["vs_current"] in {"same", "fits"}   # U19: Sonnet is suggested, and Opus open is fine too
 
 
 def test_a_hard_task_on_chatgpt_stays_quiet_when_the_evidence_cannot_tell_the_models_apart(tmp_path):

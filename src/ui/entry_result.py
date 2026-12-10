@@ -6,7 +6,7 @@ import streamlit as st
 
 from src import entry_feedback
 from src.entry_recommend import recommend_entry
-from src.web_routes import free_name
+from src.web_routes import NAMES, free_name
 from src.attachments import MAX_BYTES, MAX_FILES, TEXT_ACTIONS, describe_image, describe_pdf, page_hint
 from src.config import CATEGORIES
 from src.frame import go
@@ -113,8 +113,8 @@ def _entry(pick):
         st.write(t("v35.free_cost" if pick["kind"] == "free" else "v35.subscription"))
         st.caption(free_name(pick["plan"], lang()))
         st.caption(t("v35.web_basis"))
-        if pick.get("tier") == "lighter":
-            st.caption(t("v35.tier_lighter"))
+        if pick.get("tier"):
+            st.caption(t("v35.tier_lighter" if pick["tier"] == "lighter" else "v36.tier_spared"))
         if pick.get("region_verified") is False:
             st.caption(t("v36.region_unverified"))
         if pick.get("tools_unverified"):
@@ -151,7 +151,10 @@ def render(path, task, result, choose, category, hosted):
                 if not hosted and st.button(t("v36.access.title"), key="answer-more"):
                     access_form.dialog(path)
             for quota in result["quota_blocked"]:
-                st.caption(t("v35.quota_detail", hours=quota["hours"], used=quota["used"], limit=quota["limit"]))
+                if quota.get("source") == "page":   # U19: the site said this model's allowance is used up
+                    st.caption(t("v36.quota_page", model=NAMES.get(quota["model"], quota["model"])))
+                else:
+                    st.caption(t("v35.quota_detail", hours=quota["hours"], used=quota["used"], limit=quota["limit"]))
             pace = result.get("pacing")
             if pace and pace["lambda"] > 0:
                 st.caption(t("result.pacing", spent=f"${pace['spent']:.2f}", target=f"${pace['target']:.2f}",

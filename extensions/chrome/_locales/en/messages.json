@@ -459,5 +459,11 @@
   },
   "toolUnverified": {
     "message": "We could not confirm on an official page that this plan can search the web; you may need to turn on web search on the site."
+  },
+  "draftTierSpared": {
+    "message": "The strongest model's allowance runs out fastest, and public benchmarks cannot tell it apart from the next one down, so this uses the next one. To use the strongest for every hard task, change it under Settings → Advanced in the app."
+  },
+  "draftQuotaPage": {
+    "message": "The site said $1's allowance is used up, so this uses the next one down; it switches back once the allowance resets."
   }
 }

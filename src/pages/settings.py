@@ -131,6 +131,8 @@ def advanced_plan(db_path, registry):
     options = vendors(registry)
     st.multiselect(t("set.plan.vendors"), options, default=[v for v in current["api_vendors"] if v in options],
                    key="plan-vendors", help=t("set.plan.vendors.help"), placeholder=t("set.plan.choose"))
+    st.radio(t("v36.strongest"), ("spare", "always"), index=int(current["strongest"] == "always"), key="plan-strongest",
+             format_func=lambda value: t("v36.strongest." + value), horizontal=True)   # U19
     st.caption(t("set.plan.quotas.caption"))
     rows = pd.DataFrame(current["quotas"].get("rows", []), columns=["model", "messages", "hours"])
     quotas = st.data_editor(rows, num_rows="dynamic", hide_index=True, key="plan-quotas", column_config={
@@ -150,7 +152,8 @@ def advanced_plan(db_path, registry):
                                                           value=config["subscription_monthly"])
     if st.button(t("set.plan.save")):
         save_plan(db_path, api_vendors=list(st.session_state["plan-vendors"]), access_config=updated,
-                  explore=bool(st.session_state["plan-explore"]), quotas={"rows": quotas.dropna().to_dict("records")})
+                  explore=bool(st.session_state["plan-explore"]), strongest=st.session_state["plan-strongest"],
+                  quotas={"rows": quotas.dropna().to_dict("records")})
         st.success(t("set.plan.saved"))
 
 

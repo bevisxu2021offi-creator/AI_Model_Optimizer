@@ -277,8 +277,8 @@
    "en": "The Usage page shows what is left and where this pace ends the month."
   },
   "set.plan.quotas.caption": {
-   "zh": "订阅的消息额度：每个模型在一个时间窗内最多能发多少条（按你的订阅页面填写）。",
-   "en": "Subscription limits: how many messages each model allows per time window (from your plan's page)."
+   "zh": "网页版额度：如果你知道大概数，可以填上，例如「Opus 每 5 小时大约 N 条」。用到这个数后，会先推荐下一档。",
+   "en": "Web plan allowances: if you know a rough number, add it, such as \"Opus, about N messages every 5 hours\". Once reached, the next model down is suggested first."
   },
   "set.plan.messages": {
    "zh": "消息上限",
@@ -2947,6 +2947,26 @@
   "v36.elsewhere.web": {
    "zh": "官方页面确认这个套餐能联网；当前网站这一点未核实。",
    "en": "Its official page confirms web search on this plan; that is not confirmed for this site."
+  },
+  "v36.tier_spared": {
+   "zh": "最强模型的额度消耗最快；公开评测上下一档和它分不出高下，这次先用下一档。想让难题都用最强，可以在设置的「高级」里改。",
+   "en": "The strongest model's allowance runs out fastest, and public benchmarks cannot tell it apart from the next one down, so this uses the next one. To use the strongest for every hard task, change it under Settings → Advanced."
+  },
+  "v36.quota_page": {
+   "zh": "网站提示 {model} 的额度已用完，这次换成下一档；额度恢复后会自动换回来。",
+   "en": "The site said {model}'s allowance is used up, so this uses the next one down; it switches back once the allowance resets."
+  },
+  "v36.strongest": {
+   "zh": "难题用哪个模型？",
+   "en": "Which model for hard tasks?"
+  },
+  "v36.strongest.spare": {
+   "zh": "省着用最强模型（推荐）",
+   "en": "Save the strongest model (recommended)"
+  },
+  "v36.strongest.always": {
+   "zh": "难题都用最强",
+   "en": "Always the strongest"
   }
  },
  "routing_modes": {

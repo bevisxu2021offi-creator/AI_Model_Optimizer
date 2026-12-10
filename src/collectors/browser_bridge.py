@@ -145,12 +145,14 @@ def handler_for(db_path, extension, token, product=False, app_port=None):
                         blocked = [registry.at[model, "catalog_model_id"] if "catalog_model_id" in registry else model
                                    for model in quota]
                         self.respond(200, {"access_config": offline, "subscriptions": saved["subscriptions"],
-                                           "blocked": blocked, "api_catalog": active_snapshot()})
+                                           "blocked": blocked, "strongest": saved["strongest"],
+                                           "api_catalog": active_snapshot()})
                     elif self.path == "/entry-recommend":
                         from src import entry_feedback
                         from src.entry_recommend import recommend_entry
 
-                        fields = {"task", "priority", "attachments", "host", "level", "intent", "output", "current_model"}
+                        fields = {"task", "priority", "attachments", "host", "level", "intent", "output", "current_model",
+                                  "limit_hits"}
                         if not isinstance(payload, dict) or payload.keys() - fields:
                             raise ValueError
                         if "task" not in payload:

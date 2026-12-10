@@ -58,18 +58,31 @@ def plan_models(hostname, plan):
     return plans().get(plan, {"models": []})["models"]
 
 
-def tier_order(plan, profile, models):
+def tier_order(plan, profile, models, spare=False):
     """Order one plan's models (shared/plan_tiers.json, same rule as entry_routes.js). Hard tasks: strongest prior
     first. Otherwise the lightest model (lowest API list price) whose prior clears the demand floor, to save the
-    plan's allowance. None when any model lacks a public-benchmark prior for this category."""
+    plan's allowance. With spare (U19, the default setting), a hard task takes the second strongest when its range
+    overlaps the strongest's: the evidence cannot tell them apart and the strongest's allowance runs out fastest.
+    None when any model lacks a public-benchmark prior for this category."""
     data = TIERS["plans"].get(plan, {}).get(profile["category"])
     if not data or not models or any(model not in data for model in models):
         return None
     if profile["demand"] == "high":
-        return sorted(range(len(models)), key=lambda i: (-data[models[i]]["prior"], i))
+        best = sorted(range(len(models)), key=lambda i: (-data[models[i]]["prior"], i))
+        if spare and len(best) > 1 and _close(plan, profile["category"], models[best[0]], models[best[1]]):
+            return [best[1], best[0], *best[2:]]
+        return best
     floor = TIERS["floors"][profile["demand"]]
     return sorted(range(len(models)), key=lambda i: ((0, data[models[i]]["price"]) if data[models[i]]["prior"] >= floor
                                                      else (1, -data[models[i]]["prior"]), i))
+
+
+def _tier(plan, profile, models, order):
+    """None when the plan's strongest model is the pick; "spared" (U19) or "lighter" when a lighter one is."""
+    data = TIERS["plans"].get(plan, {}).get(profile["category"], {})
+    if not order or data[models[order[0]]]["prior"] >= max(data[model]["prior"] for model in models):
+        return None
+    return "spared" if profile["demand"] == "high" else "lighter"
 
 
 def web_routes(settings, profile, host=None, blocked=()):
@@ -98,7 +111,8 @@ def web_routes(settings, profile, host=None, blocked=()):
             unverified = [tool for tool in profile["tools"] if plan not in site["tools"].get(tool, {}).get("plans", ())]
             plan_info = plans().get(plan, {"models": [], "source": site["free_source"]})
             options = plan_models(hostname, plan)
-            order = tier_order(plan, profile, [mapping["model"] for mapping in options])
+            models = [mapping["model"] for mapping in options]
+            order = tier_order(plan, profile, models, settings["strongest"] == "spare")
             if order:
                 options = [options[i] for i in order]
             for mapping in options or [None]:
@@ -116,7 +130,7 @@ def web_routes(settings, profile, host=None, blocked=()):
                                  kind="free" if plan == site["free"] else "subscription",
                                  environment=f"{site['site']} web", confidence="low", cost=0., cost_upper=0.,
                                  source=plan_info["source"], quota="unknown",
-                                 tier="lighter" if order and order[0] != 0 and profile["demand"] != "high" else None,
+                                 tier=_tier(plan, profile, models, order),
                                  region_verified=region in site["regions"],
                                  model_on_page=mapping is None, tools_unverified=unverified,
                                  prior=evidence.get("prior"), prior_width=evidence.get("half_width")))   # U17: the site decides the exact model
@@ -177,6 +191,7 @@ def vs_current(pick, rows, profile, host, current_model):
     current = next((row for row in rows if row["host"] == host and match(row)), None)
     if current is None:
         return "unknown"
-    fits = profile["demand"] == "high" and current["plan"] == pick["plan"] and \
-        _close(pick["plan"], profile["category"], pick["model"], current["model"])
+    # The rows carry their own priors: Claude rows name a family, not a model ID.
+    fits = profile["demand"] == "high" and current["plan"] == pick["plan"] and None not in (
+        pick["prior"], current["prior"]) and abs(pick["prior"] - current["prior"]) <= pick["prior_width"] + current["prior_width"]
     return "fits" if fits else "switch"

@@ -270,7 +270,8 @@
       "settings": {
         "subs": [
           "chatgpt-plus"
-        ]
+        ],
+        "strongest": "always"
       },
       "input": {
         "task": "帮我调试一个 Python 多线程死锁问题",
@@ -287,7 +288,8 @@
       "settings": {
         "subs": [
           "claude-pro"
-        ]
+        ],
+        "strongest": "always"
       },
       "input": {
         "task": "帮我调试一个 Python 多线程死锁问题",
@@ -415,6 +417,42 @@
             null
           ]
         ]
+      }
+    },
+    {
+      "issue": "U19",
+      "settings": {
+        "subs": [
+          "claude-pro"
+        ]
+      },
+      "input": {
+        "task": "帮我调试一个 Python 多线程死锁问题",
+        "host": "claude.ai",
+        "current_model": "Opus"
+      },
+      "expect": {
+        "family": "Sonnet",
+        "vs_current": "fits"
+      }
+    },
+    {
+      "issue": "U19",
+      "settings": {
+        "subs": [
+          "claude-pro"
+        ]
+      },
+      "input": {
+        "task": "帮我调试一个 Python 多线程死锁问题",
+        "host": "claude.ai",
+        "limit_hits": [
+          "claude-sonnet-5-5"
+        ]
+      },
+      "expect": {
+        "family": "Opus",
+        "vs_current": "unknown"
       }
     }
   ]

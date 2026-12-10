@@ -232,14 +232,17 @@ def _api_routes(path, settings, profile, registry, priority, floor, prior_source
 
 def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *, attachments=None,
                     host=None, category=None, level=None, choose=None, intent=None, output="text",
-                    registry=None, prior_source=PRIOR_SOURCE, settings=None, api=True, current_model=None):
+                    registry=None, prior_source=PRIOR_SOURCE, settings=None, api=True, current_model=None,
+                    limit_hits=()):
     attachments = validate_attachments([] if attachments is None else attachments)
     if not isinstance(task, str) or len(task) > 6000 or not (task.strip() or attachments and intent in TEXT_ACTIONS):
         raise ValueError("Enter one task, up to 6,000 characters.")
     if (priority not in PRIORITIES or category is not None and category not in CATEGORIES
             or level is not None and level not in OUTPUT or intent not in (None, *TEXT_ACTIONS)
             or output not in ("text", "file") or host is not None and not isinstance(host, str)
-            or current_model is not None and (not isinstance(current_model, str) or len(current_model) > 100)):
+            or current_model is not None and (not isinstance(current_model, str) or len(current_model) > 100)
+            or not isinstance(limit_hits, (list, tuple)) or len(limit_hits) > 20
+            or any(not isinstance(model, str) or len(model) > 100 for model in limit_hits)):
         raise ValueError("Choose an available recommendation option.")
     settings = get_plan(path) if settings is None else settings
     profile = _profile(task, attachments, category, level, intent, output)
@@ -247,6 +250,8 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
     blocked = pacing.blocked(path, registry) if settings["quotas"].get("rows") else {}
     blocked = {registry.at[model, "catalog_model_id"] if "catalog_model_id" in registry else model: value
                for model, value in blocked.items()}
+    # U19: the extension saw "limit reached" on a site for these models (model IDs only, no page text)
+    blocked.update({model: {"model": model, "source": "page"} for model in limit_hits})
     web, excluded = web_routes(settings, profile, host, blocked)
     quota_gaps = excluded.pop("exhausted_plans")
     web = arrange(web, host)
