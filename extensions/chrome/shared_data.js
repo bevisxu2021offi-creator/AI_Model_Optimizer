@@ -446,7 +446,17 @@ globalThis.optimizerSharedData = {
      "PDF"
     ]
    ]
-  }
+  },
+  "user_regions": [
+   "US",
+   "CN",
+   "HK_TW",
+   "EU",
+   "UK",
+   "CA",
+   "JP",
+   "other"
+  ]
  },
  "plan_tiers": {
   "catalog": "bundled/2026-12-09",

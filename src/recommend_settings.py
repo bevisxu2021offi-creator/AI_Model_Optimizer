@@ -17,11 +17,11 @@ def validate_access(config):
     for key in ("configured", "allow_api", "consider_subscription"):
         if not isinstance(config[key], bool):
             raise ValueError("Unsupported recommendation settings.")
-    if config["region"] not in (None, "US", "other"):
+    from src.web_routes import WEB
+    if config["region"] is not None and config["region"] not in WEB["user_regions"]:
         raise ValueError("Unsupported region.")
     entries = config["free_entries"]
-    if (not isinstance(entries, list)
-            or any(entry not in ("chatgpt-free", "claude-free", "google-ai-free", "grok-free") for entry in entries)):
+    if not isinstance(entries, list) or any(entry not in {s["free"] for s in WEB["sites"].values()} for entry in entries):
         raise ValueError("Choose free entries from the list.")
     for key in ("api_monthly", "api_per_task", "api_billed", "subscription_monthly"):
         value = config[key]

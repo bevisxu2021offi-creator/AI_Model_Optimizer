@@ -89,7 +89,7 @@ def quota_use(db_path, rows, registry, now=None):
 def blocked(db_path, registry, now=None):
     """Models whose subscription quota is used up right now, with the counts."""
     plan = get_plan(db_path)
-    if plan["plan"] == "api":
+    if not plan["quotas"].get("rows"):
         return {}
     use = quota_use(db_path, plan["quotas"].get("rows", []), registry, now)
     return {model: value for model, value in use.items() if value["used"] >= value["limit"]}

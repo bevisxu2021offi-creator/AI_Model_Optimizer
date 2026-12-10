@@ -276,8 +276,7 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
     if any(item["kind"] == "unknown" for item in attachments):
         excluded["attachment_unknown"] += 1
     configured = settings["access_config"]["configured"]
-    reason = ("setup" if not configured and not host else excluded.most_common(1)[0][0] if excluded
-              else "no_candidates")
+    reason = excluded.most_common(1)[0][0] if excluded else "no_candidates"
     return {**profile, "recommendation": pick, "vs_current": vs_current(pick, web, profile, host, current_model),
             "budget": {"manual": budget, "monthly": settings["access_config"]["api_monthly"],
                        "remaining_cap": cap},

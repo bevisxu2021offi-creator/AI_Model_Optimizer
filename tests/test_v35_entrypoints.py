@@ -18,7 +18,7 @@ def test_scope_and_zero_incremental_cost(tmp_path):
 
     path = tmp_path / "data.sqlite"
     task = "Summarize a sample paragraph in two sentences."
-    assert recommend_entry(path, task)["reason_code"] == "setup"
+    assert recommend_entry(path, task)["recommendation"]["kind"] == "free"   # U1: no answers yet, still a pick
     assert recommend_entry(path, task, host="chatgpt.com")["recommendation"]["model"] is None
     access(path, subs=("claude-pro",), free=("chatgpt-free",), allowed=("OpenAI",), api_monthly=0)
     result = recommend_entry(path, task, budget=0)

@@ -15,8 +15,11 @@ def get_plan(path):
     with database(path) as db:
         _table(db)
         values = {row["key"]: json.loads(row["value"]) for row in db.execute("SELECT * FROM plan_settings")}
+    access = values.get("access_config")
+    if access is None:   # U3: an answer to the old "how do you pay" question becomes "pay per use: yes / no"
+        access = dict(default_access(), allow_api=values.get("plan") in ("api", "both"))
     return {"plan": values.get("plan", "api"), "monthly_budget": values.get("monthly_budget"),
-            "access_config": values.get("access_config", default_access()),
+            "access_config": access,
             "quotas": values.get("quotas", {}), "explore": bool(values.get("explore", False)),
             # V3.4 spec 2.4: which subscriptions and API vendors the user has (yes / no only, never a key)
             "subscriptions": values.get("subscriptions", []), "api_vendors": values.get("api_vendors", [])}

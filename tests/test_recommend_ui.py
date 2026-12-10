@@ -90,10 +90,11 @@ def test_chinese_examples_get_recommendations(tmp_path, monkeypatch):
 
 
 def test_unconfigured_and_hard_zero_are_distinct(home):
+    """U1: before any answer there is a free pick; a hard zero budget with nothing free is a stated stop."""
     home.text_area(key="quick_task").set_value("Write an email to my professor")
     run(home)
     click(home, "Recommend a model")
-    assert pick(home) is None and any("in Settings first" in w.value for w in home.warning)
+    assert pick(home) is not None and not home.warning
     api_access(home.db_path, monthly=0)
     click(home, "Recommend a model")
     assert pick(home) is None and any("hard budget" in w.value for w in home.warning)

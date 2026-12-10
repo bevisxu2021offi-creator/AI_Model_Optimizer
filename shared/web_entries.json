@@ -240,5 +240,15 @@
         "PDF"
       ]
     ]
-  }
+  },
+  "user_regions": [
+    "US",
+    "CN",
+    "HK_TW",
+    "EU",
+    "UK",
+    "CA",
+    "JP",
+    "other"
+  ]
 }

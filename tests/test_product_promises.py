@@ -102,13 +102,11 @@ def test_a_short_textbook_proof_does_not_use_the_strongest_model(tmp_path):
     assert recommend_entry(path, "证明根号 2 是无理数", api=False)["recommendation"]["family"] != "Opus"
 
 
-@pytest.mark.xfail(strict=True, reason="U1, stage 2: no settings yet")
 def test_a_new_user_gets_a_recommendation_without_settings(tmp_path):
     result = recommend_entry(tmp_path / "d.sqlite", "帮我写一封请假邮件", api=False)
     assert result["recommendation"] is not None
 
 
-@pytest.mark.xfail(strict=True, reason="U4, stage 2: regions other than the US")
 @pytest.mark.parametrize("region", ["other", "CN"])
 def test_every_region_gets_a_recommendation(tmp_path, region):
     path = tmp_path / "d.sqlite"
@@ -116,8 +114,19 @@ def test_every_region_gets_a_recommendation(tmp_path, region):
     assert recommend_entry(path, "帮我写一封请假邮件", api=False)["recommendation"] is not None
 
 
-@pytest.mark.xfail(strict=True, reason="U5, stage 2: Kimi and Qwen web plans")
-def test_a_chosen_subscription_is_used(tmp_path):
+@pytest.mark.parametrize("plan", __import__("src.ui.access_form", fromlist=["USABLE"]).USABLE)
+def test_every_subscription_the_form_offers_is_used(tmp_path, plan):
+    """U5: a plan that can be chosen is used; the others (Kimi, Qwen) are named as not supported, not offered."""
     path = tmp_path / "d.sqlite"
-    access(path, subs=("kimi-pro",))
-    assert recommend_entry(path, "帮我写一封请假邮件", api=False)["recommendation"] is not None
+    access(path, subs=(plan,))
+    assert recommend_entry(path, "帮我写一封请假邮件", api=False)["recommendation"]["plan"] == plan
+
+
+def test_the_settings_sentence_about_choosing_nothing_is_true(tmp_path):
+    """U2: Settings says "with nothing chosen, only free versions are suggested"."""
+    from src.i18n import STRINGS
+    assert "免费版" in STRINGS["set.plan.mine.none"]["zh"]
+    path = tmp_path / "d.sqlite"
+    access(path)
+    result = recommend_entry(path, "帮我写一封请假邮件", api=False)
+    assert result["recommendation"]["kind"] == "free"

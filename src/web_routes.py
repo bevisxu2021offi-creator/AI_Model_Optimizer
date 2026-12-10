@@ -77,6 +77,10 @@ def web_routes(settings, profile, host=None, blocked=()):
     permitted = set(config["free_entries"]) | (set(settings["subscriptions"]) - {site["free"] for site in WEB["sites"].values()})
     if provisional and host in WEB["sites"]:
         permitted = {WEB["sites"][host]["free"]}
+    elif not permitted and not config["allow_api"]:   # U1, U2: no answers yet, or nothing at all chosen
+        permitted = {site["free"] for site in WEB["sites"].values()}
+    # U4: a region missing from a site's verified list is labelled, never excluded. No answer yet means the US.
+    region = config["region"] or ("US" if provisional else None)
     excluded = Counter()
     rows = []
     exhausted = []
@@ -85,9 +89,6 @@ def web_routes(settings, profile, host=None, blocked=()):
             if plan not in permitted:
                 continue
             before = len(rows)
-            if config["region"] not in site["regions"] and not (provisional and hostname == host):
-                excluded["region_unknown"] += 1
-                continue
             issue = _web_issue(site, plan, profile)
             if issue:
                 excluded[issue] += 1
@@ -111,7 +112,8 @@ def web_routes(settings, profile, host=None, blocked=()):
                                  kind="free" if plan == site["free"] else "subscription",
                                  environment=f"{site['site']} web", confidence="low", cost=0., cost_upper=0.,
                                  source=plan_info["source"], quota="unknown",
-                                 tier="lighter" if order and order[0] != 0 and profile["demand"] != "high" else None))
+                                 tier="lighter" if order and order[0] != 0 and profile["demand"] != "high" else None,
+                                 region_verified=region in site["regions"]))
             if options and len(rows) == before and all(m["model"] in blocked for m in options):
                 exhausted.append(plan)
     # Evidence for API variants does not establish that the consumer site runs the same configuration.

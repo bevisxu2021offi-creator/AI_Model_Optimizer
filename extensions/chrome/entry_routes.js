@@ -64,19 +64,18 @@
       attachments, attachment_needs:needs,
       demand:level || (needs.includes("pdf_visual") && pages >= rules.long_visual_pages ? "high" : classifier.demand(task, category))};
     const current = catalog.sites[host];
-    const permitted = config.configured
-      ? new Set([...config.free_entries, ...(snapshot.subscriptions || []).filter(plan => !freePlans.includes(plan))])
-      : new Set(current ? [current.free] : []);
+    const chosen = config.configured
+      ? [...config.free_entries, ...(snapshot.subscriptions || []).filter(plan => !freePlans.includes(plan))]
+      : current ? [current.free] : [];
+    // U1, U2: no answers yet, or nothing at all chosen (not even pay-per-use), means every free version
+    const permitted = new Set(chosen.length || config.allow_api ? chosen : freePlans);
+    const region = config.region || (config.configured ? null : "US");   // U4: labelled, never excluded
     const blocked = new Set(snapshot?.blocked || []);
     const excluded = {};
     const reject = code => excluded[code] = (excluded[code] || 0) + 1;
     let rows = [];
     for (const [hostname, site] of Object.entries(catalog.sites)) {
       for (const plan of site.plans.filter(plan => permitted.has(plan))) {
-        if (!site.regions.includes(config.region) && !(!config.configured && hostname === host)) {
-          reject("region_unknown");
-          continue;
-        }
         const issue = exclusion(site, plan, profile);
         if (issue) {
           reject(issue);
@@ -97,7 +96,8 @@
             family, label, plan, host:hostname, provider:site.provider, site:site.site, destination:site.url,
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,
-            tier:order && order[0] !== 0 && profile.demand !== "high" ? "lighter" : null});
+            tier:order && order[0] !== 0 && profile.demand !== "high" ? "lighter" : null,
+            region_verified:site.regions.includes(region)});
         }
       }
     }
@@ -106,8 +106,7 @@
     if (attachments.some(item => item.kind === "unknown")) reject("attachment_unknown");
     const recommendation = rows[0] ?? null;
     const failed = Object.keys(excluded).sort((a, b) => excluded[b] - excluded[a])[0];
-    const reason = !config.configured && !host ? "setup" :
-      failed || (config.allow_api ? "api_budget_unknown" : "no_candidates");
+    const reason = failed || (config.allow_api ? "api_budget_unknown" : "no_candidates");
     return {...profile, recommendation, vs_current:vsCurrent(recommendation, rows, profile, host, current_model),
       alternatives:rows.slice(1, 4).map(row => ({...row, quality_change:"unknown", cost_ratio:null})),
       excluded, reason_code:recommendation ? null : reason, mode:"offline", configured:config.configured,
