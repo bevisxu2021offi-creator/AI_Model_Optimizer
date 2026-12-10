@@ -106,6 +106,7 @@ def web_routes(settings, profile, host=None, blocked=()):
                 if model in blocked:
                     excluded["quota_exhausted"] += 1
                     continue
+                evidence = TIERS["plans"].get(plan, {}).get(profile["category"], {}).get(model) or {}
                 family = re.search(r"\b(Opus|Sonnet|Haiku|Fable)\b", mapping["quote"]) if mapping else None
                 key = family[0] if family else model or site["site"]
                 label = family[0] if family else NAMES.get(model, model) or site["site"]   # U18: catalog name
@@ -117,13 +118,41 @@ def web_routes(settings, profile, host=None, blocked=()):
                                  source=plan_info["source"], quota="unknown",
                                  tier="lighter" if order and order[0] != 0 and profile["demand"] != "high" else None,
                                  region_verified=region in site["regions"],
-                                 model_on_page=mapping is None, tools_unverified=unverified))   # U17: the site decides the exact model
+                                 model_on_page=mapping is None, tools_unverified=unverified,
+                                 prior=evidence.get("prior"), prior_width=evidence.get("half_width")))   # U17: the site decides the exact model
             if options and len(rows) == before and all(m["model"] in blocked for m in options):
                 exhausted.append(plan)
     # Evidence for API variants does not establish that the consumer site runs the same configuration.
     rows.sort(key=lambda row: (row["host"] != host, bool(row["tools_unverified"]), row["kind"] != "subscription"))
     excluded["exhausted_plans"] = exhausted
     return rows, excluded
+
+
+def _beats(row, pick):
+    """Clearly better: the two public-benchmark ranges do not overlap (P7: the web version is represented by its API
+    model, so the evidence stays low-confidence)."""
+    if row["prior"] is None or pick["prior"] is None:
+        return False
+    return row["prior"] - row["prior_width"] > pick["prior"] + pick["prior_width"]
+
+
+def arrange(rows, host):
+    """U16, same rule as entry_routes.js. On a site: its own rows, then another site only when it is clearly better
+    for this kind of task or can search the web where this site is not confirmed to ("elsewhere" says which).
+    Off any site: the first row of each plan leads, so every plan the user has gets a turn among the options."""
+    home = [row for row in rows if row["host"] == host]
+    if not home:
+        lead = [row for i, row in enumerate(rows) if all(other["plan"] != row["plan"] for other in rows[:i])]
+        return lead + [row for row in rows if row not in lead]
+    away = []
+    for row in rows:
+        if row["host"] == host:
+            continue
+        why = "better" if _beats(row, home[0]) else (
+            "web" if home[0]["tools_unverified"] and not row["tools_unverified"] else None)
+        if why:
+            away.append({**row, "elsewhere": why})
+    return home + away
 
 
 def _close(plan, category, a, b):

@@ -18,7 +18,7 @@ from src.quick_recommend import (
     _rank, compare, mostly_ascii, tier_prices,
 )
 from src.public_evidence import current_rows
-from src.web_routes import WEB, catalog_stale, plan_models, vs_current, web_routes
+from src.web_routes import WEB, arrange, catalog_stale, plan_models, vs_current, web_routes
 from src.state import load_registry
 from src.task_analyzer import PATTERNS, RULES, demand, difficulty, required_tools
 from src.tokens import estimate_tokens
@@ -249,8 +249,7 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
                for model, value in blocked.items()}
     web, excluded = web_routes(settings, profile, host, blocked)
     quota_gaps = excluded.pop("exhausted_plans")
-    if host and any(r["host"] == host for r in web):
-        web = [r for r in web if r["host"] == host]
+    web = arrange(web, host)
     paid = []
     config = settings["access_config"]
     billed = _verified_api_spend(path, settings["api_vendors"]) if api and config["allow_api"] else 0.
@@ -277,7 +276,8 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
         excluded["attachment_unknown"] += 1
     configured = settings["access_config"]["configured"]
     reason = excluded.most_common(1)[0][0] if excluded else "no_candidates"
-    return {**profile, "recommendation": pick, "vs_current": vs_current(pick, web, profile, host, current_model),
+    here = [row for row in web if row["host"] == host] or web
+    return {**profile, "recommendation": pick, "vs_current": vs_current(pick, here, profile, host, current_model),
             "budget": {"manual": budget, "monthly": settings["access_config"]["api_monthly"],
                        "remaining_cap": cap},
             "quota_blocked": list(blocked.values()), "alternatives": alts, "pacing": pace,

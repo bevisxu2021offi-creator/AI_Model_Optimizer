@@ -36,6 +36,23 @@
   }
 
   // Same as web_routes.vs_current (U10): ranking ignores the current model; it is only compared afterwards.
+  // Clearly better: the two public-benchmark ranges do not overlap (same rule as web_routes._beats).
+  const beats = (row, pick) => row.prior !== null && pick.prior !== null
+    && row.prior - row.prior_width > pick.prior + pick.prior_width;
+
+  // U16, same rule as web_routes.arrange: on a site, its rows first, then another site only when clearly better or
+  // able to search the web where this site is not confirmed to. Off any site, each plan's first row leads.
+  function arrange(rows, host) {
+    const home = rows.filter(row => row.host === host);
+    if (!home.length) {
+      const lead = rows.filter((row, i) => rows.slice(0, i).every(other => other.plan !== row.plan));
+      return [...lead, ...rows.filter(row => !lead.includes(row))];
+    }
+    const away = rows.filter(row => row.host !== host).map(row => ({...row, elsewhere:beats(row, home[0]) ? "better"
+      : home[0].tools_unverified.length && !row.tools_unverified.length ? "web" : null})).filter(row => row.elsewhere);
+    return [...home, ...away];
+  }
+
   function close(plan, category, a, b) {
     const data = tiers.plans[plan]?.[category] ?? {};
     if (!(a in data) || !(b in data)) return false;
@@ -92,6 +109,7 @@
             reject("quota_exhausted");
             continue;
           }
+          const evidence = tiers.plans[plan]?.[profile.category]?.[mapping?.model] || {};
           const family = mapping?.quote.match(/\b(Opus|Sonnet|Haiku|Fable)\b/)?.[0] ?? null;
           const key = family || mapping?.model || site.site;
           const label = family || names[mapping?.model] || mapping?.model || site.site;   // U18: catalog name
@@ -100,18 +118,20 @@
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,
             tier:order && order[0] !== 0 && profile.demand !== "high" ? "lighter" : null,
-            region_verified:site.regions.includes(region), model_on_page:!mapping, tools_unverified:unverified});   // U17, U12
+            region_verified:site.regions.includes(region), model_on_page:!mapping, tools_unverified:unverified,   // U17, U12
+            prior:evidence.prior ?? null, prior_width:evidence.half_width ?? null});
         }
       }
     }
-    if (host && rows.some(row => row.host === host)) rows = rows.filter(row => row.host === host);
-    const rank = row => [row.tools_unverified.length > 0, row.kind !== "subscription"].map(Number);
-    rows.sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1]);
+    const rank = row => [row.host !== host, row.tools_unverified.length > 0, row.kind !== "subscription"].map(Number);
+    rows.sort((a, b) => rank(a)[0] - rank(b)[0] || rank(a)[1] - rank(b)[1] || rank(a)[2] - rank(b)[2]);
+    rows = arrange(rows, host);
     if (attachments.some(item => item.kind === "unknown")) reject("attachment_unknown");
     const recommendation = rows[0] ?? null;
     const failed = Object.keys(excluded).sort((a, b) => excluded[b] - excluded[a])[0];
     const reason = failed || (config.allow_api ? "api_budget_unknown" : "no_candidates");
-    return {...profile, recommendation, vs_current:vsCurrent(recommendation, rows, profile, host, current_model),
+    const here = rows.filter(row => row.host === host);
+    return {...profile, recommendation, vs_current:vsCurrent(recommendation, here.length ? here : rows, profile, host, current_model),
       alternatives:rows.slice(1, 4).map(row => ({...row, quality_change:"unknown", cost_ratio:null})),
       excluded, reason_code:recommendation ? null : reason, mode:"offline", configured:config.configured,
       catalog_date:catalog.checked_on, catalog_version:catalog.version,

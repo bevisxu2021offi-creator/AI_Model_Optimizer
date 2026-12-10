@@ -171,3 +171,27 @@ def test_confirmed_web_search_has_no_note(tmp_path):
     access(path, subs=("chatgpt-plus",))
     pick = recommend_entry(path, "今天旧金山天气怎么样", host="chatgpt.com", api=False)["recommendation"]
     assert pick["tools_unverified"] == []
+
+
+def _hosts(result):
+    return [row["host"] for row in [result["recommendation"], *result["alternatives"]]]
+
+
+def test_every_site_gets_a_turn_when_no_site_is_open(tmp_path):
+    """U16: with Claude Pro, ChatGPT Free and Gemini Free, Gemini is among the options, not crowded out by Claude."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("claude-pro",), free=("chatgpt-free", "google-ai-free"))
+    assert {"claude.ai", "chatgpt.com", "gemini.google.com"} <= set(_hosts(recommend_entry(path, "写一封感谢信", api=False)))
+
+
+def test_another_site_is_offered_only_with_a_reason(tmp_path):
+    """U16: on a site, another site appears only when clearly better or able to do what this site cannot."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("claude-pro",), free=("chatgpt-free", "google-ai-free"))
+    # Overlapping benchmark ranges: stay on Claude.
+    assert set(_hosts(recommend_entry(path, "写一封感谢信", host="claude.ai", api=False))) == {"claude.ai"}
+    # Gemini is not confirmed to search the web; ChatGPT is.
+    result = recommend_entry(path, "今天旧金山天气怎么样", host="gemini.google.com", api=False)
+    assert result["recommendation"]["host"] == "gemini.google.com"
+    away = [row for row in result["alternatives"] if row["host"] != "gemini.google.com"]
+    assert away and all(row["elsewhere"] == "web" for row in away) and "chatgpt.com" in {row["host"] for row in away}

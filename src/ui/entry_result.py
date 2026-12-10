@@ -180,7 +180,9 @@ def render(path, task, result, choose, category, hosted):
             st.subheader(t("result.alts"), anchor=False)
             for column, entry in zip(st.columns(len(result["alternatives"])), result["alternatives"], strict=True):
                 with column.container(border=True):
-                    st.markdown(f"**{entry['label']}**")
+                    st.markdown(f"**{shown(entry)}**")
+                    if entry.get("elsewhere"):   # U16: why another site is worth a look
+                        st.caption(t("v36.elsewhere." + entry["elsewhere"]))
                     _entry(entry)
                     st.caption(t("alt.quality." + entry["quality_change"]))
                     st.button(t("v35.select"), key="choose-" + entry["entry_id"],

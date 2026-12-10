@@ -2939,6 +2939,14 @@
   "v36.tool_unverified": {
    "zh": "这个套餐能否联网未在官方页面核实，可能需要你在页面上手动打开联网。",
    "en": "We could not confirm on an official page that this plan can search the web; you may need to turn on web search on the site."
+  },
+  "v36.elsewhere.better": {
+   "zh": "在这类任务上，公开评测明显比当前网站的推荐更好（区间不重叠）。",
+   "en": "On public benchmarks for this kind of task it is clearly ahead of this site's pick (the ranges do not overlap)."
+  },
+  "v36.elsewhere.web": {
+   "zh": "官方页面确认这个套餐能联网；当前网站这一点未核实。",
+   "en": "Its official page confirms web search on this plan; that is not confirmed for this site."
   }
  },
  "routing_modes": {

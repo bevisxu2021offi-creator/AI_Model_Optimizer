@@ -49,6 +49,9 @@ def check_route(case, result):
         if key in case["expect"]:
             assert pick[key] == case["expect"][key], label(case)
     assert result["vs_current"] == case["expect"]["vs_current"], label(case)
+    if "options" in case["expect"]:   # U16: which sites are offered, and why another site is
+        options = [[row["host"], row.get("elsewhere")] for row in [pick, *result["alternatives"]]]
+        assert options == case["expect"]["options"], label(case)
 
 
 @pytest.mark.parametrize("case", CASES["tasks"], ids=label)
