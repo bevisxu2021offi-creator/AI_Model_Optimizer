@@ -14,6 +14,7 @@
     return index.sort((a, b) => { const [x, y] = [key(a), key(b)]; return x[0] - y[0] || x[1] - y[1] || a - b; });
   }
   const classifier = globalThis.optimizerClassify;
+  const names = Object.fromEntries(globalThis.optimizerSharedData.api_catalog.models.map(m => [m.model_id, m.display_name]));
   const freePlans = Object.values(catalog.sites).map(site => site.free);
   const visual = new RegExp(rules.attachment_visual, "i");
 
@@ -91,8 +92,9 @@
             continue;
           }
           const family = mapping?.quote.match(/\b(Opus|Sonnet|Haiku|Fable)\b/)?.[0] ?? null;
-          const label = family || mapping?.model || site.site;
-          rows.push({entry_id:`${hostname}:${plan}:${label}`, model:family ? null : mapping?.model ?? null,
+          const key = family || mapping?.model || site.site;
+          const label = family || names[mapping?.model] || mapping?.model || site.site;   // U18: catalog name
+          rows.push({entry_id:`${hostname}:${plan}:${key}`, model:family ? null : mapping?.model ?? null,
             family, label, plan, host:hostname, provider:site.provider, site:site.site, destination:site.url,
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,

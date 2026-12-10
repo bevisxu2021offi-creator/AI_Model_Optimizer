@@ -130,3 +130,11 @@ def test_the_settings_sentence_about_choosing_nothing_is_true(tmp_path):
     access(path)
     result = recommend_entry(path, "帮我写一封请假邮件", api=False)
     assert result["recommendation"]["kind"] == "free"
+
+
+def test_models_are_named_as_the_catalog_names_them(tmp_path):
+    """U18: "GPT-6 Luna", not the internal ID "gpt-6-luna"; the stored entry ID does not change."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("chatgpt-plus",))
+    pick = recommend_entry(path, "把“你好”翻译成英文", host="chatgpt.com", api=False)["recommendation"]
+    assert pick["label"] == "GPT-6 Luna" and pick["entry_id"] == "chatgpt.com:chatgpt-plus:gpt-6-luna"

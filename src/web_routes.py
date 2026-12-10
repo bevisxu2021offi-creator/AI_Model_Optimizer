@@ -10,6 +10,9 @@ import re
 from src.access import plans
 
 WEB = json.loads((Path(__file__).resolve().parents[1] / "shared/web_entries.json").read_text(encoding="utf-8"))
+# U18: models are shown by their catalog name (GPT-6 Luna), never by the internal ID (gpt-6-luna).
+_CATALOG = sorted((Path(__file__).resolve().parents[1] / "data/catalog/versions").glob("*/catalog.json"))[-1]
+NAMES = {m["model_id"]: m["display_name"] for m in json.loads(_CATALOG.read_text(encoding="utf-8"))["models"]}
 TIERS = json.loads((Path(__file__).resolve().parents[1] / "shared/plan_tiers.json").read_text(encoding="utf-8"))
 
 
@@ -104,9 +107,9 @@ def web_routes(settings, profile, host=None, blocked=()):
                     excluded["quota_exhausted"] += 1
                     continue
                 family = re.search(r"\b(Opus|Sonnet|Haiku|Fable)\b", mapping["quote"]) if mapping else None
-                label = family[0] if family else model or site["site"]
-                entry_id = f"{hostname}:{plan}:{label}"
-                rows.append(dict(entry_id=entry_id, model=model if not family else None,
+                key = family[0] if family else model or site["site"]
+                label = family[0] if family else NAMES.get(model, model) or site["site"]   # U18: catalog name
+                rows.append(dict(entry_id=f"{hostname}:{plan}:{key}", model=model if not family else None,
                                  family=family[0] if family else None, label=label, plan=plan, host=hostname,
                                  provider=site["provider"], site=site["site"], destination=site["url"],
                                  kind="free" if plan == site["free"] else "subscription",
