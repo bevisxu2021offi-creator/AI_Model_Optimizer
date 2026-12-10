@@ -248,10 +248,15 @@ get("ask").onclick = async () => {
 };
 
 // ------------------------------------------------------------------ state C
+// U17: a plan whose exact model is not established is named as the plan; the site has the final word.
+const shown = pick => pick.model_on_page
+  ? msg("modelOnPage", optimizerSharedData.subscriptions[pick.plan]?.name[chrome.i18n.getUILanguage().startsWith("zh") ? "zh" : "en"] || pick.site)
+  : pick.label;
+
 function showResult(task, response) {
   const pick = response.recommendation;
   result = {task, pick};
-  get("model").textContent = pick.label;
+  get("model").textContent = shown(pick);
   get("reason").textContent = pick.kind === "free" ? msg("entryFree") : pick.kind === "subscription"
     ? msg("entrySubscription") : msg("draftApiRange", pick.cost.toFixed(4), pick.cost_upper.toFixed(4));
   get("relaxed").hidden = !response.relaxed;

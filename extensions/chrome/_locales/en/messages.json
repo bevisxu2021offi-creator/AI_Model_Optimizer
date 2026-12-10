@@ -453,5 +453,8 @@
         "content": "$1"
       }
     }
+  },
+  "modelOnPage": {
+    "message": "$1 (exact model as shown on the site)"
   }
 }

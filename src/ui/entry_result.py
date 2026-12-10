@@ -11,9 +11,17 @@ from src.attachments import MAX_BYTES, MAX_FILES, TEXT_ACTIONS, describe_image, 
 from src.config import CATEGORIES
 from src.frame import go
 from src.plan import get_plan
+from src.access import plans
 from src.i18n import label, lang, t
 from src.ui import access_form
 from src.ui.copy_open import copy_and_open
+
+
+def shown(pick):
+    """U17: a plan whose exact model is not established is named as the plan, and the site has the final word."""
+    if not pick.get("model_on_page"):
+        return pick["label"]
+    return t("v36.model_on_page", name=plans().get(pick["plan"], {}).get("name", {}).get(lang(), pick["site"]))
 
 
 def inputs(hosted):
@@ -134,7 +142,7 @@ def render(path, task, result, choose, category, hosted):
         with st.container(border=True):
             st.html(f'<section class="aio-result" aria-live="polite">'
                     f'<p class="aio-eyebrow">{html.escape(t("result.eyebrow"))}</p>'
-                    f'<p class="aio-model">{html.escape(pick["label"])}</p></section>')
+                    f'<p class="aio-model">{html.escape(shown(pick))}</p></section>')
             _entry(pick)
             if not result["configured"]:
                 st.caption(t("v36.answer_more"))

@@ -113,7 +113,7 @@ def test_script_b(app, tmp_path):
             page.get_by_role("button", name=say("recommend")).click()
             model = page.locator("#model")
             expect(model).to_be_visible(timeout=30000)
-            assert model.inner_text() == "ChatGPT"
+            assert model.inner_text() == "ChatGPT 免费版（具体型号以页面为准）"
             expect(page.locator("#confidence")).to_contain_text(say("confidence"))
             page.wait_for_timeout(300)
             page.screenshot(path=SHOTS / "b-04-state-c.png")

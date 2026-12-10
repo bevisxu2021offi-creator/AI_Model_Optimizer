@@ -2931,6 +2931,10 @@
   "v36.choose_files": {
    "zh": "选择文件",
    "en": "Choose files"
+  },
+  "v36.model_on_page": {
+   "zh": "{name}（具体型号以页面为准）",
+   "en": "{name} (exact model as shown on the site)"
   }
  },
  "routing_modes": {

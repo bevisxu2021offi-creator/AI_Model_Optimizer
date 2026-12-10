@@ -138,3 +138,17 @@ def test_models_are_named_as_the_catalog_names_them(tmp_path):
     access(path, subs=("chatgpt-plus",))
     pick = recommend_entry(path, "把“你好”翻译成英文", host="chatgpt.com", api=False)["recommendation"]
     assert pick["label"] == "GPT-6 Luna" and pick["entry_id"] == "chatgpt.com:chatgpt-plus:gpt-6-luna"
+
+
+def test_chatgpt_free_is_named_without_guessing_the_model(tmp_path, monkeypatch):
+    """U17: the free ChatGPT plan is "ChatGPT 免费版（具体型号以页面为准）", never a guessed model."""
+    from src import i18n
+    from src.ui import entry_result
+    monkeypatch.setattr(i18n, "lang", lambda: "zh")
+    monkeypatch.setattr(entry_result, "lang", lambda: "zh")
+    shown = entry_result.shown
+    path = tmp_path / "d.sqlite"
+    access(path, free=("chatgpt-free",))
+    pick = recommend_entry(path, "把“你好”翻译成英文", host="chatgpt.com", api=False)["recommendation"]
+    assert pick["model"] is None and pick["model_on_page"]
+    assert shown(pick) == "ChatGPT 免费版（具体型号以页面为准）"

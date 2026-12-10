@@ -99,7 +99,7 @@
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,
             tier:order && order[0] !== 0 && profile.demand !== "high" ? "lighter" : null,
-            region_verified:site.regions.includes(region)});
+            region_verified:site.regions.includes(region), model_on_page:!mapping});   // U17
         }
       }
     }

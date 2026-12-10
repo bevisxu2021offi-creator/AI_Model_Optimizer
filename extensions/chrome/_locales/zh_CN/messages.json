@@ -453,5 +453,8 @@
         "content": "$1"
       }
     }
+  },
+  "modelOnPage": {
+    "message": "$1（具体型号以页面为准）"
   }
 }

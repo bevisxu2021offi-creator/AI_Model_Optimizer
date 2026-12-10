@@ -116,7 +116,8 @@ def web_routes(settings, profile, host=None, blocked=()):
                                  environment=f"{site['site']} web", confidence="low", cost=0., cost_upper=0.,
                                  source=plan_info["source"], quota="unknown",
                                  tier="lighter" if order and order[0] != 0 and profile["demand"] != "high" else None,
-                                 region_verified=region in site["regions"]))
+                                 region_verified=region in site["regions"],
+                                 model_on_page=mapping is None))   # U17: the site decides the exact model
             if options and len(rows) == before and all(m["model"] in blocked for m in options):
                 exhausted.append(plan)
     # Evidence for API variants does not establish that the consumer site runs the same configuration.

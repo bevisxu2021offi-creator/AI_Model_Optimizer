@@ -75,7 +75,7 @@ def test_script_a(app, chromium):
     box = model.bounding_box()
     assert box and 0 <= box["y"] < 900, "the result is scrolled into view"
     recommended = model.inner_text().strip()
-    assert recommended == "ChatGPT"
+    assert recommended == "ChatGPT 免费版（具体型号以页面为准）"
     shown = page.locator("body").inner_text()
     for word in BANNED + DEAD_ENDS:
         assert word not in shown, word
