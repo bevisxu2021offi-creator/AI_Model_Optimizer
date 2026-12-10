@@ -498,5 +498,8 @@
   },
   "copiedCommand": {
     "message": "Copied"
+  },
+  "resetQuiet": {
+    "message": "Show every tip in full again"
   }
 }

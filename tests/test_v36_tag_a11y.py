@@ -42,17 +42,19 @@ def tag_nodes(cdp):
     return walk(cdp.send("DOM.getDocument", {"depth": -1, "pierce": True})["root"], None)
 
 
-@pytest.mark.parametrize("theme,background,text", [("dark", "rgb(33, 33, 33)", "rgb(236, 236, 236)"),
-                                                   ("light", "rgb(255, 255, 255)", "rgb(13, 13, 13)")])
-def test_the_tag_follows_the_site_theme_and_the_keyboard(tmp_path, theme, background, text):
+from contextlib import contextmanager
+
+
+@contextmanager
+def tag_page(tmp_path, background, text, system, storage=None):
+    """A stand-in claude.ai page with the extension's tag turned on; yields (page, cdp, worker)."""
     from playwright.sync_api import sync_playwright
     folder = tmp_path / "chrome"
     extension_copy(folder)
     with sync_playwright() as playwright:
         try:
             context = playwright.chromium.launch_persistent_context(
-                str(tmp_path / "profile"), **extension_launch_options(headless=True),
-                color_scheme="light" if theme == "dark" else "dark",  # the system says the opposite of the site
+                str(tmp_path / "profile"), **extension_launch_options(headless=True), color_scheme=system,
                 args=[f"--disable-extensions-except={folder}", f"--load-extension={folder}"])
         except Exception as problem:  # pragma: no cover - depends on the machine
             if missing(problem):
@@ -62,37 +64,73 @@ def test_the_tag_follows_the_site_theme_and_the_keyboard(tmp_path, theme, backgr
             context.route(re.compile(r"https://claude\.ai/.*"), lambda route: route.fulfill(
                 status=200, content_type="text/html", body=PAGE.format(background=background, text=text)))
             worker = context.service_workers[0] if context.service_workers else context.wait_for_event("serviceworker")
-            worker.evaluate("snapshot => chrome.storage.local.set({draftEnabled: {'claude.ai': true}, "
-                            "entrySnapshot: snapshot})", SNAPSHOT)
+            worker.evaluate("values => chrome.storage.local.set(values)",
+                            {"draftEnabled": {"claude.ai": True}, "entrySnapshot": SNAPSHOT, **(storage or {})})
             page = context.new_page()
             page.goto("https://claude.ai/new")
-            page.locator("div.ProseMirror").click()
-            page.keyboard.type("Translate this sentence into French: good morning")
-            cdp = context.new_cdp_session(page)
-            found = None
-            for _ in range(40):
-                page.wait_for_timeout(250)
-                found = tag_nodes(cdp)
-                if found:
-                    break
-            assert found, "the tag appeared"
-            assert f"color-scheme: {theme}" in found["host"].get("style", "")
-            assert found["wrapper"].get("role") == "status" and found["wrapper"]["aria-live"] == "polite"
-            assert page.evaluate("document.activeElement.className") == "ProseMirror", "the focus stays in the box"
-            node = cdp.send("DOM.resolveNode", {"backendNodeId": found["button"]})["object"]["objectId"]
-            colors = cdp.send("Runtime.callFunctionOn", {"objectId": node, "returnByValue": True, "functionDeclaration":
-                              "function() { const s = getComputedStyle(this); "
-                              "const bg = getComputedStyle(this.parentElement).backgroundColor; "
-                              "return [s.color, s.backgroundColor, bg]; }"})["result"]["value"]
-            assert contrast(colors[0], colors[1]) >= 4.5, colors
-            assert luminance(colors[1]) < 0.2 if theme == "dark" else luminance(colors[1]) > 0.8, colors
-            page.keyboard.press("Tab")    # from the chat box to the tag's first button
-            page.keyboard.press("Escape")
-            for _ in range(20):
-                if not tag_nodes(cdp):
-                    break
-                page.wait_for_timeout(100)
-            assert not tag_nodes(cdp), "Esc closed the tag"
-            assert page.evaluate("document.activeElement.className") == "ProseMirror", "the focus went back"
+            yield page, context.new_cdp_session(page), worker
         finally:
             context.close()
+
+
+def shown(page, cdp):
+    page.locator("div.ProseMirror").click()
+    page.keyboard.type("Translate this sentence into French: good morning")
+    for _ in range(40):
+        page.wait_for_timeout(250)
+        found = tag_nodes(cdp)
+        if found:
+            return found
+    raise AssertionError("the tag did not appear")
+
+
+@pytest.mark.parametrize("theme,background,text", [("dark", "rgb(33, 33, 33)", "rgb(236, 236, 236)"),
+                                                   ("light", "rgb(255, 255, 255)", "rgb(13, 13, 13)")])
+def test_the_tag_follows_the_site_theme_and_the_keyboard(tmp_path, theme, background, text):
+    # the system says the opposite of the site
+    with tag_page(tmp_path, background, text, "light" if theme == "dark" else "dark") as (page, cdp, _):
+        found = shown(page, cdp)
+        assert f"color-scheme: {theme}" in found["host"].get("style", "")
+        assert found["wrapper"].get("role") == "status" and found["wrapper"]["aria-live"] == "polite"
+        assert page.evaluate("document.activeElement.className") == "ProseMirror", "the focus stays in the box"
+        node = cdp.send("DOM.resolveNode", {"backendNodeId": found["button"]})["object"]["objectId"]
+        colors = cdp.send("Runtime.callFunctionOn", {"objectId": node, "returnByValue": True, "functionDeclaration":
+                          "function() { const s = getComputedStyle(this); "
+                          "const bg = getComputedStyle(this.parentElement).backgroundColor; "
+                          "return [s.color, s.backgroundColor, bg]; }"})["result"]["value"]
+        assert contrast(colors[0], colors[1]) >= 4.5, colors
+        assert luminance(colors[1]) < 0.2 if theme == "dark" else luminance(colors[1]) > 0.8, colors
+        page.keyboard.press("Tab")    # from the chat box to the tag's first button
+        page.keyboard.press("Escape")
+        for _ in range(20):
+            if not tag_nodes(cdp):
+                break
+            page.wait_for_timeout(100)
+        assert not tag_nodes(cdp), "Esc closed the tag"
+        assert page.evaluate("document.activeElement.className") == "ProseMirror", "the focus went back"
+
+
+def test_after_three_closes_a_task_type_shows_only_a_dot(tmp_path):
+    """O5: the count is kept per task type in the browser only; the popup's reset brings every tag back."""
+    with tag_page(tmp_path, "rgb(255, 255, 255)", "rgb(13, 13, 13)", "light") as (page, cdp, worker):
+        found = shown(page, cdp)
+        page.keyboard.press("Tab")
+        page.keyboard.press("Escape")
+        fatigue = None
+        for _ in range(20):
+            fatigue = worker.evaluate("chrome.storage.local.get('tagFatigue').then(s => s.tagFatigue)")
+            if fatigue:
+                break
+            page.wait_for_timeout(100)
+        assert fatigue and list(fatigue.values()) == [1], fatigue
+        worker.evaluate("values => chrome.storage.local.set(values)",
+                        {"tagFatigue": {category: 3 for category in fatigue}})
+        page.keyboard.press("ControlOrMeta+A")
+        page.keyboard.press("Backspace")
+        page.wait_for_timeout(1500)
+        found = shown(page, cdp)
+        node = cdp.send("DOM.resolveNode", {"backendNodeId": found["button"]})["object"]["objectId"]
+        label = cdp.send("Runtime.callFunctionOn", {"objectId": node, "returnByValue": True, "functionDeclaration":
+                         "function() { return [this.textContent, this.getAttribute('aria-label'), "
+                         "this.nextElementSibling.hidden]; }"})["result"]["value"]
+        assert label[0] == "•" and label[1] and label[2], label   # a dot, still named, and no close button

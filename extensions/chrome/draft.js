@@ -18,6 +18,12 @@
   let hidden = false;
   let manualAttachment;
   let highlighted = false;
+  // O5: per task type, how many times in a row the tag was closed or marked "not useful". From QUIET_AFTER on,
+  // that type shows only a dot (which still opens the details); "useful" brings the full tag back.
+  let fatigue = {};
+  const QUIET_AFTER = 3;
+  const tired = (category, more) => chrome.storage.local.set(
+    {tagFatigue:{...fatigue, [category]:more ? (fatigue[category] || 0) + 1 : 0}}).catch(() => {});
   let attachmentDirty = false;
   let round = 0;
   let previousText = false;
@@ -176,12 +182,18 @@
       toggle.textContent = msg("draftSwitchSuggested", [pick.family || pick.label]);
       highlighted = true;
     }
-    button(wrapper, "draftDismiss", () => { hidden = true; clear(); });
+    const quiet = (fatigue[result.category] || 0) >= QUIET_AFTER;
+    if (quiet) {
+      toggle.setAttribute("aria-label", toggle.textContent);
+      toggle.textContent = "•";
+      toggle.classList.remove("attention");
+    }
+    button(wrapper, "draftDismiss", () => { tired(result.category, true); hidden = true; clear(); }).hidden = quiet;
     wrapper.addEventListener("keydown", event => {  // O7: Esc closes the details, then the tag
       if (event.key !== "Escape") return;
       event.stopPropagation();
       if (!details.hidden) toggle.click();
-      else { hidden = true; clear(); input.focus(); }
+      else { tired(result.category, true); hidden = true; clear(); input.focus(); }
     });
     const details = document.createElement("section");
     details.hidden = true;
@@ -219,6 +231,7 @@
             const saved = await chrome.runtime.sendMessage({type:"draft-feedback",
               payload:{identifier:result.feedback_id, entry_id:pick.entry_id, value}}).catch(() => null);
             if (saved?.saved) control.disabled = true;
+            if (value !== "used") tired(result.category, value === "not_useful");
           });
         }
       }
@@ -334,8 +347,10 @@
   }
 
   async function refresh() {
-    const state = await chrome.storage.local.get(["draftEnabled", "localEnhancement", "entrySnapshot", "limitHits"]);
+    const state = await chrome.storage.local.get(["draftEnabled", "localEnhancement", "entrySnapshot", "limitHits",
+      "tagFatigue"]);
     limitHits = state.limitHits || {};
+    fatigue = state.tagFatigue || {};
     enabled = !!state.draftEnabled?.[host];
     enhanced = !!state.localEnhancement;
     snapshot = state.entrySnapshot;
@@ -346,7 +361,7 @@
 
   refresh().catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && ["draftEnabled","localEnhancement","entrySnapshot","limitHits"].some(key => key in changes))
+    if (area === "local" && ["draftEnabled","localEnhancement","entrySnapshot","limitHits","tagFatigue"].some(key => key in changes))
       refresh().catch(() => { enabled = false; clear(); });
   });
   document.addEventListener("input", check, true);

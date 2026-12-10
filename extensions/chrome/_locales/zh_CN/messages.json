@@ -498,5 +498,8 @@
   },
   "copiedCommand": {
     "message": "已复制"
+  },
+  "resetQuiet": {
+    "message": "重新完整显示所有提示"
   }
 }

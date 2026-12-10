@@ -337,6 +337,7 @@ for (const box of document.querySelectorAll("[data-host]")) {
   });
 }
 get("sync").onclick = () => chrome.runtime.sendMessage({type:"sync"});
+get("reset-quiet").onclick = () => chrome.storage.local.remove("tagFatigue");  // O5: every tag in full again
 get("disconnect").onclick = () => chrome.runtime.sendMessage({type:"disconnect"});
 
 // ------------------------------------------------------------------ start
