@@ -517,5 +517,33 @@
   },
   "accessEdit": {
     "message": "我能用什么"
+  },
+  "cardWhyLighter": {
+    "message": "这题不难，用轻一点的模型就够，能省下本站的使用次数。"
+  },
+  "cardWhyHarder": {
+    "message": "这题较难，换个更强的模型更稳。"
+  },
+  "cardWhyFits": {
+    "message": "按公开评测，这个模型更适合这类问题。"
+  },
+  "cardHowSwitch": {
+    "message": "切换方法：打开本页的模型菜单，选 $NAME$。",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "cardMute": {
+    "message": "这类问题以后不提示"
+  },
+  "draftPagesRead": {
+    "message": "自动读出：$N$ 页",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
   }
 }

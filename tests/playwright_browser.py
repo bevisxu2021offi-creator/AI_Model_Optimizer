@@ -36,3 +36,38 @@ EXTENSION_SKIP_REASON = ("Extension tests need Chromium or Chrome for Testing (G
                          "or point PLAYWRIGHT_CHROMIUM_EXECUTABLE at Chromium / Chrome for Testing.")
 SKIP_REASON = ("No Chromium for the browser tests: run `python -m playwright install chromium`, or set "
                "PLAYWRIGHT_CHROMIUM_EXECUTABLE to an installed Chrome.")
+
+
+def shadow_text(ctx, page, attribute):
+    """All text inside the element carrying `attribute`, including its closed shadow root (DevTools protocol)."""
+    session = ctx.new_cdp_session(page)
+    try:
+        root = session.send("DOM.getDocument", {"depth": -1, "pierce": True})["root"]
+
+        def walk(node):
+            yield node
+            for child in [*node.get("children", []), *node.get("shadowRoots", [])]:
+                yield from walk(child)
+        hosts = [n for n in walk(root) if attribute in n.get("attributes", [])[::2]]
+        return " ".join(n["nodeValue"] for host in hosts for n in walk(host) if n.get("nodeType") == 3)
+    finally:
+        session.detach()
+
+
+def click_shadow_button(ctx, page, attribute, label):
+    """Click the button whose text is `label` inside a closed shadow root, at its on-screen position."""
+    session = ctx.new_cdp_session(page)
+    try:
+        root = session.send("DOM.getDocument", {"depth": -1, "pierce": True})["root"]
+
+        def walk(node):
+            yield node
+            for child in [*node.get("children", []), *node.get("shadowRoots", [])]:
+                yield from walk(child)
+        host = next(n for n in walk(root) if attribute in n.get("attributes", [])[::2])
+        button = next(n for n in walk(host) if n.get("nodeName") == "BUTTON" and
+                      " ".join(c["nodeValue"] for c in walk(n) if c.get("nodeType") == 3).strip() == label)
+        quad = session.send("DOM.getBoxModel", {"backendNodeId": button["backendNodeId"]})["model"]["content"]
+    finally:
+        session.detach()
+    page.mouse.click((quad[0] + quad[4]) / 2, (quad[1] + quad[5]) / 2)

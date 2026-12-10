@@ -517,5 +517,33 @@
   },
   "accessEdit": {
     "message": "What I can use"
+  },
+  "cardWhyLighter": {
+    "message": "This one is easy: a lighter model is enough and saves your uses on this site."
+  },
+  "cardWhyHarder": {
+    "message": "This one is hard: a stronger model is safer."
+  },
+  "cardWhyFits": {
+    "message": "Public tests suggest this model suits this kind of question better."
+  },
+  "cardHowSwitch": {
+    "message": "To switch: open this page's model menu and choose $NAME$.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "cardMute": {
+    "message": "Don't suggest for this kind of question"
+  },
+  "draftPagesRead": {
+    "message": "Read from the file: $N$ pages",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
   }
 }

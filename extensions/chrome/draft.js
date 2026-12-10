@@ -20,6 +20,10 @@
   let attachmentDirty = false;
   let round = 0;
   let previousText = false;
+  let readFiles = null;   // W3: details read from the files themselves
+  let urgent = false;     // W4: a new file is evaluated at once
+  let carded = false;     // W5: at most one card per conversation
+  let muted = [];
 
   function visible(node) {
     return node.getClientRects().length > 0 && getComputedStyle(node).visibility === "visible" &&
@@ -40,6 +44,8 @@
   }
 
   function metadata(input) {
+    if (readFiles?.length) return readFiles.length === 1 && manualAttachment
+      ? [{...readFiles[0], ...manualAttachment}] : readFiles.slice(0, 6);
     const scope = input.closest("form") || input.parentElement?.parentElement || document;
     const cards = [...document.querySelectorAll(site.attachments)].filter(visible);
     const displayed = cards.map(node => {
@@ -69,10 +75,11 @@
     mounted = null;
   }
 
-  function panel(input) {
-    mounted = document.createElement("span");
-    mounted.setAttribute("data-optimizer-draft", "");
-    const root = mounted.attachShadow({mode:"closed"});
+  function panel(input, floating = false) {
+    const element = document.createElement("span");
+    element.setAttribute(floating ? "data-optimizer-card" : "data-optimizer-draft", "");
+    if (!floating) mounted = element;
+    const root = element.attachShadow({mode:"closed"});
     const styles = document.createElement("style");
     styles.textContent = `
       :host { display:block; margin:6px 0; font:12px system-ui,sans-serif; color-scheme:light dark; }
@@ -86,12 +93,13 @@
       section { border:1px solid GrayText; margin-top:4px; border-radius:6px; padding:8px; }
       p { margin:3px 0 6px; }
       a { color:LinkText; }
+      .card { border-color:currentColor; max-width:30rem; }
     `;
     root.append(styles);
     const wrapper = document.createElement("div");
     root.append(wrapper);
     const insert = input.closest("form") || input.parentElement;
-    insert?.after(mounted);
+    insert?.after(element);
     return wrapper;
   }
 
@@ -139,10 +147,11 @@
       toggle.textContent = msg("draftUnsupported");
       highlighted = true;
     }
-    if (!highlighted && pick && result.vs_current === "switch") {
+    if (!highlighted && pick && result.vs_current === "switch" && !muted.includes(result.category)) {
       toggle.classList.add("attention");
       toggle.textContent = msg("draftSwitchSuggested", [pick.family || pick.label]);
       highlighted = true;
+      if (!carded) card(wrapper, result);
     }
     button(wrapper, "draftDismiss", () => { hidden = true; clear(); });
     const details = document.createElement("section");
@@ -191,6 +200,8 @@
     line(details, result.mode === "local" ? "draftLocal" : "draftOffline", [result.catalog_date]);
     if (result.catalog_stale) line(details, "draftStale");
     if (result.attachments?.length) line(details, "draftAttachments", [String(result.attachments.length)]);
+    const read = result.attachments?.[0];
+    if (read?.state === "read" && read.pages) line(details, "draftPagesRead", [String(read.pages)]);
     if (result.attachments?.length === 1) {
       const item = result.attachments[0];
       const select = document.createElement("select");
@@ -240,6 +251,39 @@
 
   }
 
+  function card(parent, result, onClose) {
+    carded = true;
+    const box = globalThis.optimizerDraftCard.render(parent, result, currentModel(), async (action, control) => {
+      if (action === "mute") {
+        const {mutedKinds = []} = await chrome.storage.local.get("mutedKinds");
+        await chrome.storage.local.set({mutedKinds:[...new Set([...mutedKinds, result.category])]});
+      }
+      if (action === "useful" || action === "not_useful") {
+        control.disabled = true;
+        if (result.feedback_id) chrome.runtime.sendMessage({type:"draft-feedback", payload:{identifier:result.feedback_id,
+          entry_id:result.recommendation.entry_id, value:action}}).catch(() => null);
+        return;
+      }
+      box.remove();
+      onClose?.();
+    });
+  }
+
+  // W4: on send, a conversation that has not had its card gets it now, beside the box, for about 6 seconds.
+  function sending() {
+    if (!enabled || hidden || carded || !composer) return;
+    const task = (typeof composer.value === "string" ? composer.value : composer.innerText || "").trim();
+    if (!task) return;
+    const result = globalThis.optimizerEntryRoutes.route({task, attachments:metadata(composer), host,
+      current_model:currentModel()}, snapshot);
+    if (result.vs_current !== "switch" || muted.includes(result.category)) return;
+    const wrapper = panel(composer, true);
+    const element = wrapper.getRootNode().host;
+    const close = () => element.remove();
+    card(wrapper, result, close);
+    setTimeout(close, 6000);
+  }
+
   async function evaluate(input, payload, token) {
     if (token !== revision || !enabled || !input.isConnected || location.href !== url) return;
     const base = globalThis.optimizerEntryRoutes.route({...payload, host}, snapshot);
@@ -263,6 +307,8 @@
       manualAttachment = null;
       highlighted = false;
       signature = null;
+      readFiles = null;
+      carded = false;
       round++;
     }
     if (!next) return;
@@ -282,18 +328,22 @@
     }
     if (!task && previousText) {
       attachmentDirty = false;
+      readFiles = null;
       previousText = false;
       return;
     }
     previousText = Boolean(task);
     if (task.length > 6000 || attachments.length > 5 || hidden) return;
     const token = revision;
+    const delay = urgent ? 0 : 1000;
+    urgent = false;
     timer = setTimeout(() => evaluate(next, {task, attachments, current_model,
-      ...(task ? {} : {intent:"summarize"})}, token), 1000);
+      ...(task ? {} : {intent:"summarize"})}, token), delay);
   }
 
   async function refresh() {
-    const state = await chrome.storage.local.get(["draftEnabled", "localEnhancement", "entrySnapshot"]);
+    const state = await chrome.storage.local.get(["draftEnabled", "localEnhancement", "entrySnapshot", "mutedKinds"]);
+    muted = state.mutedKinds || [];
     enabled = !!state.draftEnabled?.[host];
     enhanced = !!state.localEnhancement;
     snapshot = state.entrySnapshot;
@@ -304,7 +354,7 @@
 
   refresh().catch(() => {});
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && ["draftEnabled","localEnhancement","entrySnapshot"].some(key => key in changes))
+    if (area === "local" && ["draftEnabled","localEnhancement","entrySnapshot","mutedKinds"].some(key => key in changes))
       refresh().catch(() => { enabled = false; clear(); });
   });
   document.addEventListener("input", check, true);
@@ -313,12 +363,27 @@
   for (const event of ["change","drop","paste"]) {
     document.addEventListener(event, e => {
       if (!enabled) return;
-      const files = e.target.matches?.('input[type="file"]') && e.target.files?.length ||
-        e.dataTransfer?.files?.length || e.clipboardData?.files?.length;
-      if (files) { attachmentDirty = true; manualAttachment = null; }
+      const list = e.target.matches?.('input[type="file"]') && e.target.files?.length ? e.target.files
+        : e.dataTransfer?.files?.length ? e.dataTransfer.files : e.clipboardData?.files?.length ? e.clipboardData.files : null;
+      if (list) {
+        attachmentDirty = true;
+        manualAttachment = null;
+        globalThis.optimizerFileMeta.describe(list).then(items => {
+          readFiles = items;
+          urgent = true;
+          signature = null;
+          check();
+        });
+      }
       check();
     }, true);
   }
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing && composer?.contains(e.target)) sending();
+  }, true);
+  document.addEventListener("click", e => {
+    if (e.target.closest?.('button[type="submit"], [data-testid="send-button"], button[aria-label*="Send" i]')) sending();
+  }, true);
   setInterval(() => {
     if (!chrome.runtime?.id) { enabled = false; clear(); }
     else check();

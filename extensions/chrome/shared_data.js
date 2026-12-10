@@ -202,7 +202,18 @@ globalThis.optimizerSharedData = {
   "formula": "[=∫∑√→∞^²³]|\\\\(?:frac|lim|sqrt)\\b",
   "step": "^\\s*(?:[0-9]+[.)、]|[-*])\\s*\\S",
   "attachment_visual": "扫描|手写|图表|排版|按页|chart|graph|layout|scan|handwrit|page.by.page|\\bOCR\\b",
-  "long_visual_pages": 25
+  "long_visual_pages": 25,
+  "local_files": {
+   "_about": "Limits for reading attachment details on this computer (app and extension). Bytes are read only to count pages or pixels, never kept or sent.",
+   "max_bytes": 12000000,
+   "max_files": 5,
+   "max_pixels": 24000000,
+   "max_pages": 1000,
+   "pdf_page": "/Type\\s*/Page(?![A-Za-z])",
+   "pdf_object_stream": "/ObjStm\\b",
+   "pdf_end": "%%EOF",
+   "pdf_font": "/Font\\b"
+  }
  },
  "web_entries": {
   "version": 1,

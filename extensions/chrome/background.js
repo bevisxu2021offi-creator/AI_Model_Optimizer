@@ -143,7 +143,8 @@ async function configureDraft(host, enabled) {
   if (!draftHosts.includes(host)) return false;
   const origin = "https://" + host + "/*";
   const id = "draft-" + host.replaceAll(".", "-");
-  const files = ["shared_data.js", "classify.js", "entry_routes.js", "draft_sites.js", "draft.js"];
+  const files = ["shared_data.js", "classify.js", "entry_routes.js", "draft_sites.js", "file_meta.js", "draft_card.js",
+    "draft.js"];
   const {draftEnabled, enabled: usage} = await chrome.storage.local.get(["draftEnabled", "enabled"]);
   if (enabled && !await chrome.permissions.contains({origins:[origin]})) return false;
   await chrome.scripting.unregisterContentScripts({ids:[id]}).catch(() => {});

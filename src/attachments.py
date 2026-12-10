@@ -10,12 +10,13 @@ import warnings
 
 from PIL import Image
 
-MAX_BYTES = 12_000_000
-MAX_FILES = 5
+LIMITS = json.loads((Path(__file__).resolve().parents[1] / "shared/task_rules.json").read_text("utf-8"))["local_files"]
+MAX_BYTES = LIMITS["max_bytes"]
+MAX_FILES = LIMITS["max_files"]
 MAX_PAGES = 100
-MAX_PIXELS = 24_000_000
+MAX_PIXELS = LIMITS["max_pixels"]
 KINDS = ("image", "pdf", "unknown")
-NUMERIC = {"size": 512_000_000, "width": 50_000, "height": 50_000, "pages": 1000}
+NUMERIC = {"size": 512_000_000, "width": 50_000, "height": 50_000, "pages": LIMITS["max_pages"]}
 TEXT_ACTIONS = ("summarize", "explain", "extract")
 PDF_VISUAL = "pdf_visual"
 PDF_TEXT = "pdf_text"
@@ -58,9 +59,11 @@ def page_hint(raw):
 
     No decompression and no parser: one linear scan of at most MAX_BYTES already in memory. Used where the parser
     cannot run under a memory limit (macOS). Object streams can hide pages, and incremental updates repeat them."""
-    if not 0 < len(raw) <= MAX_BYTES or re.search(rb"/ObjStm\b", raw) or len(re.findall(rb"%%EOF", raw)) != 1:
+    pattern = {key: re.compile(LIMITS[key].encode()) for key in ("pdf_object_stream", "pdf_end", "pdf_page")}
+    if not 0 < len(raw) <= MAX_BYTES or pattern["pdf_object_stream"].search(raw) or \
+            len(pattern["pdf_end"].findall(raw)) != 1:
         return None
-    count = len(re.findall(rb"/Type\s*/Page(?![A-Za-z])", raw))
+    count = len(pattern["pdf_page"].findall(raw))
     return count if 0 < count <= NUMERIC["pages"] else None
 
 
