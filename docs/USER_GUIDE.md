@@ -19,6 +19,14 @@
 
 VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 在开发宿主中打开 `extensions/vscode`。在命令面板用 **AI Optimizer: Export Usage Entry** 导出，再从 **History** 导入。这个版本需要手工输入型号或类别。
 
+## 在 Claude Code 里看建议
+
+运行 `python3 run.py hooks install claude-code`，程序会先列出要加进 `~/.claude/settings.json` 的内容，你回答 y 才会写入，写入前会备份原文件。之后在 Claude Code 里提问时，如果另一个 Claude 模型更合适，会多出一行建议，例如「建议：这题用 Haiku 就够（现在是 Opus）。输入 /model haiku 切换」。和推荐一致时什么都不显示。
+
+- 建议在你的电脑上算出，不联网，问题原文不保存。
+- 它从设置文件读当前模型。用 `/model` 切换会写进设置，能读到；只对当前会话生效的临时切换读不到。
+- 移除：`python3 run.py hooks uninstall claude-code`，只删这一条。
+
 ## 推荐和反馈
 
 1. 打开 **New Task**，填入任务并核对类别、能力、预算和质量门槛。批量任务使用 **Batch Optimization**。

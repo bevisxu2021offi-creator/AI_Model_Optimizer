@@ -1,0 +1,10 @@
+### 输入：把“你好”翻译成英文（设置：opus）
+{"systemMessage": "建议：这题用 Haiku 就够（现在是 Opus），能省下用量。输入 /model haiku 切换"} → 退出码 0
+### 输入：帮我调试一个 Python 多线程死锁问题（设置：opus）
+ → 退出码 0
+### 输入：Rename this variable to snake_case（设置：opus）
+{"systemMessage": "Tip: Sonnet is enough for this one (now Opus) and uses less of your limit. Type /model sonnet to switch"} → 退出码 0
+### 输入：不是 JSON
+ → 退出码 0
+### 输入：写一首关于秋天的短诗（读不到当前模型）
+{"systemMessage": "建议：这题适合 Haiku 档。输入 /model haiku 切换"} → 退出码 0
