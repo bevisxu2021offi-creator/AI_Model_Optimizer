@@ -69,7 +69,7 @@ def test_python_routes(tmp_path, case):
 def test_javascript_runs_the_same_cases(tmp_path):
     node = shutil.which("node")
     if not node:
-        pytest.skip("Node.js runs the extension rules; without it only the Python half runs")
+        pytest.skip("Node.js is needed to run the extension rules: install Node.js 20+ (https://nodejs.org) and rerun (the Python half of these cases still ran)")
     routes = []
     for index, case in enumerate(CASES["routes"]):
         (tmp_path / str(index)).mkdir()

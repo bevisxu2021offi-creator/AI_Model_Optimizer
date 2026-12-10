@@ -63,7 +63,7 @@ def test_snapshot_rules_agree_with_javascript(tmp_path):
 
     node = shutil.which("node")
     if not node:
-        pytest.skip("Node.js is required to run the extension rules")
+        pytest.skip("Node.js is needed to run the extension rules: install Node.js 20+ (https://nodejs.org) and rerun")
     root = Path(__file__).resolve().parents[1]
     path = tmp_path / "settings.sqlite"
     access(path, subs=("claude-pro",), free=("chatgpt-free", "google-ai-free"))

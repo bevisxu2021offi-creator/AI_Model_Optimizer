@@ -22,7 +22,7 @@ OBSERVED = {
 
 def test_composer_selectors_match_observed_markup():
     if not shutil.which("node"):
-        pytest.skip("Node.js is required to read the extension's site table")
+        pytest.skip("Node.js is needed to run the extension rules: install Node.js 20+ (https://nodejs.org) and rerun")
     from tests.playwright_browser import launch_options, missing
     sites = json.loads(subprocess.run(["node", "-e", "require('./extensions/chrome/draft_sites.js');"
                                        "process.stdout.write(JSON.stringify(globalThis.optimizerDraftSites))"],
@@ -32,7 +32,7 @@ def test_composer_selectors_match_observed_markup():
             browser = playwright.chromium.launch(**launch_options(headless=True))
         except Exception as problem:  # pragma: no cover
             if missing(problem):
-                pytest.skip("no Chromium")
+                pytest.skip("No Chromium: run `python -m playwright install chromium` and rerun")
             raise
         page = browser.new_page()
         for host, markup in OBSERVED.items():

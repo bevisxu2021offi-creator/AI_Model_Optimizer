@@ -1,0 +1,4 @@
+# Generated files: folded in pull request diffs. CI checks each one against its source.
+extensions/chrome/shared_data.js linguist-generated=true
+extensions/chrome/release.json linguist-generated=true
+shared/plan_tiers.json linguist-generated=true

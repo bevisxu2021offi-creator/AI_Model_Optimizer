@@ -65,7 +65,7 @@ def test_plan_tiers_file_is_current():
 def test_tier_rule_matches_javascript(tmp_path):
     node = shutil.which("node")
     if not node:
-        pytest.skip("Node.js is required to run the extension rules")
+        pytest.skip("Node.js is needed to run the extension rules: install Node.js 20+ (https://nodejs.org) and rerun")
     path = tmp_path / "d.sqlite"
     access(path, subs=("claude-pro", "chatgpt-plus"), free=("chatgpt-free",))
     settings = get_plan(path)

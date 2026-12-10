@@ -3,7 +3,7 @@
     python scripts/health.py            # table on stdout
     python scripts/health.py --json     # the same numbers as JSON
 
-Counts product code (src/, app.py, run.py, scripts/, integrations/, extensions/chrome/*.js) and test code
+Counts product code (src/, app.py, run.py, views/, scripts/, integrations/, extensions/chrome/*.js) and test code
 separately. Generated files are left out. Duplication comes from jscpd (needs `npx`; reported as null without it).
 """
 import argparse
@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 GENERATED = {"extensions/chrome/shared_data.js"}
-PRODUCT = ["src", "app.py", "run.py", "scripts", "integrations", "extensions/chrome"]
+PRODUCT = ["src", "app.py", "run.py", "views", "scripts", "integrations", "extensions/chrome"]
 FILE_LIMIT, FUNCTION_LIMIT, COMPLEXITY_LIMIT = 400, 60, 10
 
 
