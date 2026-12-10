@@ -80,4 +80,4 @@ def test_pages_log_attempts_and_show_them_without_task_text(tmp_path, monkeypatc
     assert all(b"ORCHID-QA-2357" not in f.read_bytes() for f in tmp_path.glob("history.sqlite*"))
     usage = _app(path, monkeypatch)
     text = " ".join(c.value for c in usage.caption)
-    assert "请求推荐 2 次，2 次给出了可执行入口" in text and "中位操作次数 1.5" in text
+    assert "请求推荐 2 次，其中 2 次给出了能直接用的推荐" in text and "中位操作次数 1.5" in text

@@ -97,4 +97,4 @@ def test_unconfigured_and_hard_zero_are_distinct(home):
     assert pick(home) is not None and not home.warning
     api_access(home.db_path, monthly=0)
     click(home, "Recommend a model")
-    assert pick(home) is None and any("hard budget" in w.value for w in home.warning)
+    assert pick(home) is None and any("over the limit you set" in w.value for w in home.warning)

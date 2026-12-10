@@ -1025,16 +1025,16 @@
    "en": "Run this attachment sample"
   },
   "v35.analysis": {
-   "zh": "这是全目录费用与容量比较。要查找你能实际使用的入口，请打开推荐页。",
-   "en": "Compare catalog costs and capacity here. Open Recommend to find entries you can use."
+   "zh": "这里比较目录里所有模型的价格和容量。想知道你实际能用哪个，请回到推荐页。",
+   "en": "This compares price and capacity across the whole catalog. To see what you can actually use, go back to Recommend."
   },
   "v35.web_basis": {
-   "zh": "依据为厂商入口说明。网页模型效果暂无可靠对比。",
-   "en": "Based on provider documentation. Web model quality is still uncertain."
+   "zh": "依据是厂商自己的套餐说明。网页版的效果暂时没有可靠的对比。",
+   "en": "Based on the vendor's own plan page. There is no reliable comparison of web versions yet."
   },
   "v35.quota_detail": {
-   "zh": "有入口达到设置额度，{hours} 小时内已用 {used}/{limit}。",
-   "en": "An entry reached its configured quota: {used}/{limit} uses in {hours} hours."
+   "zh": "有一个模型达到了你填写的额度：{hours} 小时内已用 {used}/{limit}。",
+   "en": "One model reached the limit you set: {used}/{limit} in {hours} hours."
   },
   "v35.quality_floor": {
    "zh": "API 候选未通过效果门槛。",
@@ -1077,12 +1077,12 @@
    "en": "This estimate bills PDF page images using the page_image content layer."
   },
   "v35.multi_turn_media": {
-   "zh": "{n} 轮缓存未命中费用上界 {cost}。假设每轮重复加入同样的附件并回放先前的文字和附件。",
-   "en": "{n}-turn cache-miss scenario up to {cost}, replaying earlier text and attachments and adding the same media each turn."
+   "zh": "如果来回聊 {n} 轮、每轮都带上同样的附件，最多大约花 {cost}（按没有缓存折扣算）。",
+   "en": "Up to about {cost} for {n} rounds that each resend the same attachments (no cache discount)."
   },
   "v35.multi_turn": {
-   "zh": "{n} 轮缓存未命中费用情景上界 {cost}。假设每轮同样长，重新传入对话，且无附件。",
-   "en": "{n}-turn cache-miss scenario up to {cost}, with equally long turns, replayed text and no attachments."
+   "zh": "如果来回聊 {n} 轮，最多大约花 {cost}（每轮一样长，按没有缓存折扣算）。",
+   "en": "Up to about {cost} for {n} rounds of similar length (no cache discount)."
   },
   "v35.monthly_summary": {
    "zh": "月度订阅比较",
@@ -1121,8 +1121,8 @@
    "en": "Link recommendations to actual usage"
   },
   "v35.link_recommendation": {
-   "zh": "推荐入口",
-   "en": "Recommended entry"
+   "zh": "推荐的网站或 App",
+   "en": "Recommended site or app"
   },
   "v35.link_event": {
    "zh": "实际用量记录",
@@ -1257,20 +1257,20 @@
    "en": "Could not inspect the file safely. Check its format, size, page count or encryption."
   },
   "v35.settings": {
-   "zh": "打开入口设置",
-   "en": "Open entry settings"
+   "zh": "打开设置",
+   "en": "Open Settings"
   },
   "v35.no_candidates": {
-   "zh": "已保存的设置没有留下可用入口。",
-   "en": "Your saved settings leave no usable entry."
+   "zh": "按你保存的设置，没有能用的网站或 App。",
+   "en": "With your saved settings, no site or app is left."
   },
   "v35.region_unknown": {
-   "zh": "当前目录无法核实该入口在你的地区可用。",
-   "en": "The catalog does not confirm this entry in your region."
+   "zh": "没有核实这个网站在你的地区能否使用。",
+   "en": "Not confirmed to work in your region."
   },
   "v35.needs_tools": {
-   "zh": "没有已核实所需工具的入口。",
-   "en": "No entry has the required verified tools."
+   "zh": "你能用的网站或 App 都没有核实过这项功能（例如联网搜索）。",
+   "en": "None of the sites or apps you can use is confirmed to have this feature (for example web search)."
   },
   "v35.attachment_limit": {
    "zh": "超过已知的附件限制。",
@@ -1281,8 +1281,8 @@
    "en": "Attachment format, size or page count is missing. Confirm the details manually."
   },
   "v35.attachment_unsupported": {
-   "zh": "可用入口缺少已核实的附件能力。",
-   "en": "Available entries lack verified attachment support."
+   "zh": "你能用的网站或 App 都没有核实过能读这种附件。",
+   "en": "None of the sites or apps you can use is confirmed to read this kind of attachment."
   },
   "v35.quota_exhausted": {
    "zh": "配置的额度已用完。",
@@ -1297,16 +1297,16 @@
    "en": "Remaining API budget is unconfirmed. Reconcile this month's charges."
   },
   "v35.api_budget": {
-   "zh": "没有通过硬预算的 API 入口。",
-   "en": "No API entry fits the hard budget."
+   "zh": "按次付费的模型都超过了你设的上限。",
+   "en": "Every pay-per-use model is over the limit you set."
   },
   "v35.api_capability_unknown": {
    "zh": "无法确认 API 的能力或费用上界。",
    "en": "API capability or the cost ceiling could not be confirmed."
   },
   "v35.context_limit": {
-   "zh": "超过入口上下文、输入或回答限制。",
-   "en": "Exceeds the entry's context, input or answer limit."
+   "zh": "内容太长，超过了这个网站或模型能处理的长度。",
+   "en": "Too long for this site or model."
   },
   "v35.subscription": {
    "zh": "套餐内，无额外费用",
@@ -1329,8 +1329,8 @@
    "en": "Assumes a cache miss and no tools. Set a total response cap of {n} tokens, including reasoning."
   },
   "v35.catalog": {
-   "zh": "入口目录 {date}",
-   "en": "Entry catalog {date}"
+   "zh": "模型和套餐资料核对于 {date}",
+   "en": "Models and plans checked on {date}"
   },
   "v36.search_cost": {
    "zh": "已包含联网搜索费 {low}–{high}（按最多搜 {calls} 次估算）。",
@@ -1357,8 +1357,8 @@
    "en": "Not useful"
   },
   "v35.used": {
-   "zh": "我用了这个入口",
-   "en": "I used this entry"
+   "zh": "我用了这个推荐",
+   "en": "I used this"
   },
   "v35.page_hint": {
    "zh": "第 {i} 个 PDF：按文件结构粗数约 {n} 页。本机没有解析内容。请勾选下方确认后才会使用这个页数。",
@@ -1369,16 +1369,16 @@
    "en": "For this difficulty a lighter model in your plan clears the bar, which saves your plan's allowance. Based on public benchmark priors and API price class; the web product may be configured differently."
   },
   "v35.unavailable": {
-   "zh": "这个入口用不了",
-   "en": "This entry didn't work for me"
+   "zh": "这个用不了",
+   "en": "This did not work"
   },
   "v35.attempts": {
-   "zh": "过去 30 天请求推荐 {n} 次，{ok} 次给出了可执行入口。本机生成推荐的中位耗时 {ms} 毫秒，得到最终推荐前的中位操作次数 {actions}（含纠正和换选）。",
-   "en": "Last 30 days: {n} recommendation requests, {ok} with an executable entry. Median local compute time {ms} ms; median actions before the final pick {actions} (including corrections and switches)."
+   "zh": "过去 30 天请求推荐 {n} 次，其中 {ok} 次给出了能直接用的推荐。本机算出推荐的中位耗时 {ms} 毫秒，得到最终推荐前的中位操作次数 {actions}（含修改和换选）。",
+   "en": "{n} requests in the last 30 days; {ok} gave a usable suggestion. Median time {ms} ms; median steps before the final choice {actions} (including changes)."
   },
   "v35.availability": {
-   "zh": "在回答过「用了 / 用不了」的推荐里，入口实际可用 {pct:.0%}（{n} 条）。",
-   "en": "Among recommendations you marked used or unusable, the entry worked {pct:.0%} of the time ({n} answers)."
+   "zh": "在你回答过「用了 / 用不了」的推荐里，{pct:.0%} 实际能用（{n} 条）。",
+   "en": "Of the suggestions you marked used / did not work, {pct:.0%} worked ({n})."
   },
   "v35.redo_rate": {
    "zh": "自报重做占全部推荐 {pct:.0%}。",
@@ -1389,8 +1389,8 @@
    "en": "Cost of linked usage"
   },
   "v35.cost_note": {
-   "zh": "只统计你手动关联的记录，按任务类别、附件类型、入口和计费口径分组。实测账单、估算和套餐内分开列出。少于 20 条的组只显示数量。这是观察性结果，不说明推荐带来了节省。",
-   "en": "Only records you linked yourself, grouped by task category, attachment types, entry and cost basis. Billed, estimated and included costs stay apart. Groups under 20 show counts only. Observational: this does not show that recommendations saved money."
+   "zh": "只统计你手动关联的记录，按任务类型、附件类型、在哪用和怎么计费分组。账单实数、估算和套餐内分开列出。少于 20 条的组只显示数量。这只是观察，不能说明推荐帮你省了钱。",
+   "en": "Only records you linked yourself, grouped by task type, attachment type, where it ran and how it was billed. Billed, estimated and included-in-plan are listed apart. Groups under 20 show only a count. This is an observation, not proof of savings."
   },
   "v35.cost_basis.billed": {
    "zh": "实测账单",
@@ -1409,24 +1409,24 @@
    "en": "Included in plan (no extra cost)"
   },
   "v35.cost_cols": {
-   "zh": "类别|附件|入口|口径|条数|落在估计区间内|实际中位数|估计区间",
-   "en": "Category|Attachments|Entry|Basis|Count|Within estimate|Median actual|Estimate range"
+   "zh": "类别|附件|在哪用|怎么计费|条数|落在估计区间内|实际中位数|估计区间",
+   "en": "Category|Attachment|Where|Billing|Count|Inside estimate|Actual median|Estimate"
   },
   "v35.recorded": {
    "zh": "反馈已保存在本机。",
    "en": "Feedback saved locally."
   },
   "v35.select": {
-   "zh": "查看此入口",
-   "en": "View this entry"
+   "zh": "看这个",
+   "en": "View this"
   },
   "v35.api_option": {
    "zh": "API 选项（另付费用）",
    "en": "API option (extra cost)"
   },
   "v35.api_option_why": {
-   "zh": "在这类任务上，{model} 的估计区间完全高于你套餐里可用的 {against}。这是区间展示规则，不是显著性检验。主推荐仍是套餐内入口。",
-   "en": "For this kind of task, the estimated range for {model} lies entirely above {against}, which your plan can use. This is a display rule, not a significance test. Your included entry stays the main pick."
+   "zh": "在这类任务上，{model} 的估计区间完全高于你套餐里的 {against}。这是按区间不重叠来展示的，不是统计检验。主推荐仍是套餐里的模型。",
+   "en": "For this kind of task, {model}'s estimated range is entirely above {against} in your plan. Shown because the ranges do not overlap; not a statistical test. The main suggestion stays inside your plan."
   },
   "alt.quality.better": {
    "zh": "效果：估计更好",
@@ -1989,8 +1989,8 @@
    "en": "Reading each vendor's official pages (about a minute)…"
   },
   "set.catver.offline": {
-   "zh": "无法连接官方页面，继续使用当前目录。随应用附带的目录快照日期：{date}。",
-   "en": "Could not reach the official pages; the current catalog stays in use. The catalog snapshot shipped with the app is from {date}."
+   "zh": "连不上官方页面，继续用现有资料。随应用附带的资料日期：{date}。",
+   "en": "Could not reach the official pages; keeping the current data. Bundled data date: {date}."
   },
   "set.catver.none": {
    "zh": "官方页面没有变化。",
@@ -2341,8 +2341,8 @@
    "en": "API model catalog"
   },
   "models.catalog.help": {
-   "zh": "目录中的模型需要有匹配的结果数据，才能参与推荐。",
-   "en": "Catalog entries require matching outcome data before they can enter the router."
+   "zh": "目录里的模型要先有对应的评测结果，才会参与推荐。",
+   "en": "A model in the catalog needs matching test results before it is used in suggestions."
   },
   "research.heldout": {
    "zh": "留出集研究结果",

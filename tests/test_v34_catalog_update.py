@@ -344,7 +344,7 @@ def test_check_now_without_network_says_which_snapshot_is_in_use(settings, monke
     monkeypatch.setattr(update, "run", lambda: {"status": "offline", "bundled": BUNDLED, "bundled_date": "2026-12-09"})
     next(b for b in settings.button if b.label == "立即检查官方价格页").click()
     settings.run()
-    assert "2026-12-09" in _texts(settings) and "无法连接官方页面" in _texts(settings)
+    assert "2026-12-09" in _texts(settings) and "连不上官方页面" in _texts(settings)
 
 
 def test_read_only_catalog_check_never_prepares_a_pending_version(fresh, fixture):

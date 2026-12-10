@@ -233,7 +233,7 @@
     "message": "When the app is open, come back to this extension and click “Connect AI Optimizer”."
   },
   "draftIntro": {
-    "message": "See an entry suggestion before sending. Draft suggestions and usage capture have separate permissions."
+    "message": "See a suggestion before you send. Suggestions and usage records are turned on separately."
   },
   "draftEnable": {
     "message": "Enable on this site"
@@ -245,16 +245,16 @@
     "message": "Allow paired local enhancement"
   },
   "draftManual": {
-    "message": "Choose an entry manually"
+    "message": "Choose by hand"
   },
   "draftStay": {
     "message": "AI Optimizer · Stay on this site"
   },
   "draftAlternative": {
-    "message": "AI Optimizer · Available entry"
+    "message": "AI Optimizer · a better fit"
   },
   "draftCheck": {
-    "message": "AI Optimizer · Check entry"
+    "message": "AI Optimizer · check"
   },
   "draftDismiss": {
     "message": "Dismiss for this turn"
@@ -294,7 +294,7 @@
     "message": "Not useful"
   },
   "draftUsed": {
-    "message": "I used this entry"
+    "message": "I used this"
   },
   "draftLocal": {
     "message": "Paired local · catalog $item1$",
@@ -353,16 +353,16 @@
     }
   },
   "entry_setup": {
-    "message": "Choose the entries you can use in Settings first."
+    "message": "Tell me which plans you have and the suggestion will fit you better."
   },
   "entry_no_candidates": {
-    "message": "Your saved settings leave no usable entry."
+    "message": "With your saved settings, no site or app is left."
   },
   "entry_region_unknown": {
-    "message": "The catalog does not confirm this entry in your region."
+    "message": "Not confirmed to work in your region."
   },
   "entry_needs_tools": {
-    "message": "No entry has the required verified tools."
+    "message": "None of the sites you can use is confirmed to have this feature (for example web search)."
   },
   "entry_attachment_limit": {
     "message": "Exceeds a known attachment limit."
@@ -371,7 +371,7 @@
     "message": "Attachment format, size or page count is missing. Confirm the details manually."
   },
   "entry_attachment_unsupported": {
-    "message": "Available entries lack verified attachment support."
+    "message": "None of the sites you can use is confirmed to read this kind of attachment."
   },
   "entry_quota_exhausted": {
     "message": "The configured quota is exhausted."
@@ -383,13 +383,13 @@
     "message": "Remaining API budget is unconfirmed. Reconcile this month's charges."
   },
   "entry_api_budget": {
-    "message": "No API entry fits the hard budget."
+    "message": "Every pay-per-use model is over the limit you set."
   },
   "entry_api_capability_unknown": {
     "message": "API capability or the cost ceiling could not be confirmed."
   },
   "entry_context_limit": {
-    "message": "Exceeds the entry's context, input or answer limit."
+    "message": "Too long for this site."
   },
   "draftUnsupported": {
     "message": "This site has limited PDF visual processing"
@@ -433,7 +433,7 @@
     }
   },
   "settingsSource": {
-    "message": "Your plan, free entries and budget come from the settings saved in AI Optimizer (last synced $day$). Change them there; the next sync replaces this copy.",
+    "message": "Choices come from the AI Optimizer app (last synced $day$).",
     "placeholders": {
       "day": {
         "content": "$1"
@@ -441,7 +441,7 @@
     }
   },
   "settingsNotSynced": {
-    "message": "Plan settings have not synced from AI Optimizer yet. Until they do, suggestions use only this site's verified free entry."
+    "message": "Not synced with the AI Optimizer app yet. Until then, suggestions use this site's free version."
   },
   "draftTierLighter": {
     "message": "For this difficulty a lighter model in your plan clears the bar, which saves your plan's allowance. Based on public benchmark priors and API price class; the web product may be configured differently."

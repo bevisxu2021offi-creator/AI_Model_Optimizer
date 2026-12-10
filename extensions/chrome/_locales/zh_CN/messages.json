@@ -245,16 +245,16 @@
     "message": "允许发送到已配对的本机服务"
   },
   "draftManual": {
-    "message": "手工选择入口"
+    "message": "手动选择"
   },
   "draftStay": {
     "message": "AI Optimizer · 留在当前网站"
   },
   "draftAlternative": {
-    "message": "AI Optimizer · 可用入口"
+    "message": "AI Optimizer · 有更合适的"
   },
   "draftCheck": {
-    "message": "AI Optimizer · 检查入口"
+    "message": "AI Optimizer · 检查一下"
   },
   "draftDismiss": {
     "message": "本轮关闭"
@@ -294,7 +294,7 @@
     "message": "没用"
   },
   "draftUsed": {
-    "message": "我用了这个入口"
+    "message": "我用了这个推荐"
   },
   "draftLocal": {
     "message": "本机已配对 · 目录 $item1$",
@@ -353,16 +353,16 @@
     }
   },
   "entry_setup": {
-    "message": "请先在设置里选择可用入口。"
+    "message": "告诉我你有哪些订阅，推荐会更准。"
   },
   "entry_no_candidates": {
-    "message": "已保存的设置没有留下可用入口。"
+    "message": "按你保存的设置，没有能用的网站或 App。"
   },
   "entry_region_unknown": {
-    "message": "当前目录无法核实该入口在你的地区可用。"
+    "message": "没有核实这个网站在你的地区能否使用。"
   },
   "entry_needs_tools": {
-    "message": "没有已核实所需工具的入口。"
+    "message": "你能用的网站都没有核实过这项功能（例如联网搜索）。"
   },
   "entry_attachment_limit": {
     "message": "超过已知的附件限制。"
@@ -371,7 +371,7 @@
     "message": "附件类型、大小或页数有缺失。可手工确认。"
   },
   "entry_attachment_unsupported": {
-    "message": "可用入口缺少已核实的附件能力。"
+    "message": "你能用的网站都没有核实过能读这种附件。"
   },
   "entry_quota_exhausted": {
     "message": "配置的额度已用完。"
@@ -383,13 +383,13 @@
     "message": "无法确认 API 剩余预算。请核对本月已发生的费用。"
   },
   "entry_api_budget": {
-    "message": "没有通过硬预算的 API 入口。"
+    "message": "按次付费的模型都超过了你设的上限。"
   },
   "entry_api_capability_unknown": {
     "message": "无法确认 API 的能力或费用上界。"
   },
   "entry_context_limit": {
-    "message": "超过入口上下文、输入或回答限制。"
+    "message": "内容太长，超过了这个网站能处理的长度。"
   },
   "draftUnsupported": {
     "message": "本站套餐的 PDF 图像处理受限"
@@ -433,7 +433,7 @@
     }
   },
   "settingsSource": {
-    "message": "方案、免费入口和预算以 AI Optimizer 主程序保存的设置为准（上次同步 $day$）。请在主程序里修改，下次同步会替换插件里的副本。",
+    "message": "推荐范围用的是 AI Optimizer 主程序里的设置（上次同步 $day$）。",
     "placeholders": {
       "day": {
         "content": "$1"
@@ -441,7 +441,7 @@
     }
   },
   "settingsNotSynced": {
-    "message": "还没有从 AI Optimizer 主程序同步方案。同步前只按本站已核实的免费入口给出建议。"
+    "message": "还没有从 AI Optimizer 主程序同步设置。同步前只按本站的免费版给建议。"
   },
   "draftTierLighter": {
     "message": "这个难度用套餐里较轻的模型就够了，可以节省套餐额度。依据是公开评测先验和 API 价格档次，网页版的配置可能不同。"

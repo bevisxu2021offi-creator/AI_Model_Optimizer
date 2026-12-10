@@ -83,7 +83,7 @@ def test_result_names_a_current_model_without_jargon(home):
     assert pick["plan"] == "claude-pro" and pick["family"] in {"Opus", "Sonnet", "Haiku"}
     card = html_of(home)
     assert pick["label"] in card and "把握：" in text_of(home) and "推荐使用" in card
-    assert "厂商入口说明" in text_of(home), "the card says what the recommendation rests on"
+    assert "厂商自己的套餐说明" in text_of(home), "the card says what the recommendation rests on"
     everything = text_of(home) + card
     for word in BANNED:
         assert word not in everything, word
