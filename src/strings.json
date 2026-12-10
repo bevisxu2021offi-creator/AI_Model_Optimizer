@@ -1316,10 +1316,6 @@
    "zh": "免费，剩余额度未知",
    "en": "Free, with remaining quota unknown"
   },
-  "v35.model_unknown": {
-   "zh": "网页型号未核实",
-   "en": "Web model version unverified"
-  },
   "v35.api_cost": {
    "zh": "API 单次估计 {low}–{high}",
    "en": "Estimated API request {low}–{high}"

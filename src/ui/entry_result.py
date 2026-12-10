@@ -105,13 +105,12 @@ def _media_cost(estimate):
 
 
 def _entry(pick):
-    if pick["model"] is None and not pick.get("family"):
-        st.caption(t("v35.model_unknown"))
     if pick["kind"] == "api":
         _api_cost(pick)
     else:
         st.write(t("v35.free_cost" if pick["kind"] == "free" else "v35.subscription"))
-        st.caption(free_name(pick["plan"], lang()))
+        if not pick.get("model_on_page"):   # otherwise the heading already names the plan
+            st.caption(free_name(pick["plan"], lang()))
         st.caption(t("v35.web_basis"))
         if pick.get("tier"):
             st.caption(t("v35.tier_lighter" if pick["tier"] == "lighter" else "v36.tier_spared"))

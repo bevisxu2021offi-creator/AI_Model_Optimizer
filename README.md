@@ -8,7 +8,9 @@ Describe a task and AI Optimizer recommends the AI model that best fits your bud
 - **在线试用**：还没有部署（需要账号），请按下面的步骤在本机运行。
 - **Chrome 插件固定 ID**：`hnhomgmlgdcnbehhmifcoedahhcdgbfa`（插件文件夹换位置也不会变）
 
-![Recommend page](QA/screenshots/v3_3/after/a-02-result.png)
+![首页 / Home](QA/screenshots/v3_6/stage2/script-g/g-01-home.png)
+
+![推荐结果 / Result](QA/screenshots/v3_6/stage2/script-g/g-02-after-recommend.png)
 
 [中文快速开始](#快速开始中文) · [中文使用指南](docs/USER_GUIDE.md) · [Documentation](#documentation) · [Changelog](docs/CHANGELOG.md)
 
