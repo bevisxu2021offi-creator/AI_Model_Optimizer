@@ -58,9 +58,8 @@ def test_theme_css_refers_to_tokens_only():
 
 def test_navigation_has_three_main_pages_and_a_lab():
     from src import frame
-    assert frame.MAIN == ["Recommend", "My Usage", "Settings"]
     assert frame.LAB == ["Lab", "New Task", "Batch Optimization", "History", "Insights", "Research"]
-    for key in (*frame.MAIN, *frame.LAB, "Privacy", "AI Usage"):
+    for key in ("Recommend", "My Usage", "Settings", *frame.LAB, "Privacy", "AI Usage"):
         assert (ROOT / frame.FILES[key]).exists(), key
 
 

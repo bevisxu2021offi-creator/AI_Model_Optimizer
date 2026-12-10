@@ -15,17 +15,10 @@ DEMO_PORT = 8514
 BRIDGE_PORT = int(os.environ.get("ROUTER_BRIDGE_PORT", "8515"))
 
 # Recommendation defaults
-DEFAULT_BUDGET = 0.01          # USD per task
 DEFAULT_QUALITY_FLOOR = 0.55   # minimum estimated quality
 DEMO_QUALITY_FLOOR = 0.10      # batch default in the classroom demo
-RETRY_BUDGET = 0.05            # "raise budget and retry" button
-RETRY_QUALITY_FLOOR = 0.40     # "lower quality bar and retry" button
 FEEDBACK_HALF_LIFE_DAYS = 30
 BENCHMARK_PRIOR_WEIGHT = 10
-# Per-prompt benchmark predictor for English text: "Text ridge" or "Embedding kNN". Set from the pre-registered
-# rule in experiments/v3_3/prediction_compare.py (result: experiments/v3_3/prediction_decision.json).
-# Non-English prompts close to the benchmark always use the multilingual kNN; Ridge has no features for them.
-DEFAULT_PREDICTOR = "Text ridge"
 # Miss rate α for every conformal bound in the app: the prior's quality interval and the cost reserve.
 CONFORMAL_ALPHA = 0.10
 

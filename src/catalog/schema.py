@@ -20,7 +20,6 @@ retirement date into one of current / legacy / deprecating / retired for a given
 from datetime import date, datetime
 
 LIFECYCLES = ("active", "legacy", "deprecated", "retired")
-STATUSES = ("current", "legacy", "deprecating", "retired")
 VERIFICATION = ("verified", "needs_review")
 FIELDS = ("model_id", "provider", "display_name", "aliases", "api_model", "release_date", "deprecation_date",
           "retirement_date", "replacement", "lifecycle", "context_tokens", "max_input_tokens", "max_output_tokens",

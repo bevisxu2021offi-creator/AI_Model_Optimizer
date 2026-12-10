@@ -339,7 +339,7 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
             _since_explore(db, advance=exploring)
         choice = ranked[index]
     reason, values = _reason(choice, pool, priority, budget, rows)
-    mean, slope, sd, correlation, models = price_fit()[category]
+    mean, slope, _, correlation, models = price_fit()[category]
     return {**base, "recommendation": choice, "relaxed": relaxed, "reason_code": None, "exploring": exploring,
             "reason": reason, "reason_values": values,
             "alternatives": [compare(r, choice) for r in ranked + outside if r is not choice][:3],

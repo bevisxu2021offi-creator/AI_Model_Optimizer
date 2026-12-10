@@ -32,7 +32,7 @@ C1–C9 的影响：
 |---|---|---|---|---|
 | 1 | 首次引导：Start using / Try Demo / Skip setup | 仍然可用 | `src/product_ui.py` `onboarding()`、`onboarding_done()`；Try Demo 调用 `launch_demo()` → `run.py demo` | test_pages（Recommend 页）；`launch_demo` 改为调用 `run.py demo`，见阶段 C5 |
 | 2 | 快速推荐：任务、优先级（Balanced / Best Quality / Lowest Cost）、预算、质量门槛、证据来源；推荐模型、理由、成本、质量、证据、打开 AI 提供商、复制 prompt、备选、保存推荐、记录实际结果 | 仍然可用 | `src/product_ui.py` `recommend_page()`；`src/quick_recommend.py` `recommendation()` | tests/test_v31_ux.py；test_pages |
-| 3 | My Usage：按时间段统计；按天/模型/任务类型出图；按模型成本；导出 HTML 报告和 CSV | 仍然可用 | `src/product_ui.py` `usage_page()`；`src/usage_report.py` | tests/test_v31_ux.py；test_pages |
+| 3 | My Usage：按时间段统计；按天/模型/任务类型出图；按模型成本；导出 HTML 报告和 CSV | 仍然可用 | `src/ui/usage.py`；`src/usage_report.py` | tests/test_v31_ux.py；test_pages |
 | 4 | Models：历史训练统计表、API 模型目录 | 仍然可用 | `src/pages/models.py`；数据来自 `src/state.py` `load_training_stats()`、`load_registry()` | test_pages |
 | 5a | Settings · Chrome 配对（生成配对码、断开） | 仍然可用 | `src/pages/settings.py` → `src/product_ui.py` `connect_browser()`；`src/browser_pairing.py` | tests/test_v3.py 配对与桥接；test_pages |
 | 5b | Settings · 模型目录检查（Off / Daily / Weekly，立即检查） | 仍然可用 | `src/pages/settings.py`；`src/model_updates/catalog.py` | tests/test_v3_closure.py；test_pages |

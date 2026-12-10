@@ -13,7 +13,6 @@ import numpy as np
 from src.ml import embedding_install as files
 
 MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
-DIMENSIONS = 384
 
 
 def cache_dir():

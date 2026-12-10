@@ -12,7 +12,6 @@ from PIL import Image
 
 MAX_BYTES = 12_000_000
 MAX_FILES = 5
-MAX_PAGES = 100
 MAX_PIXELS = 24_000_000
 KINDS = ("image", "pdf", "unknown")
 NUMERIC = {"size": 512_000_000, "width": 50_000, "height": 50_000, "pages": 1000}

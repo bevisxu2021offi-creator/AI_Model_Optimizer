@@ -21,7 +21,6 @@ FILES = {
     "Privacy": "views/privacy.py",
 }
 URLS = {key: path.removeprefix("views/").removesuffix(".py").replace("_", "-") for key, path in FILES.items()}
-MAIN = ["Recommend", "My Usage", "Settings"]
 LAB = ["Lab", "New Task", "Batch Optimization", "History", "Insights", "Research"]
 DEMO_MAIN = ["AI Usage", "Recommend"]
 DEMO_LAB = ["New Task", "Batch Optimization", "History", "Research"]

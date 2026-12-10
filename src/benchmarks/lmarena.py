@@ -16,7 +16,6 @@ from src.catalog import fetch
 
 DATASET = "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
 LATEST = f"{DATASET}/resolve/main/text/latest-00000-of-00001.parquet"
-FULL = f"{DATASET}/resolve/main/text/full-00000-of-00001.parquet"
 LICENSE = "CC-BY-4.0"
 ATTRIBUTION = "LMArena (lmarena.ai), leaderboard-dataset, CC-BY-4.0"
 FOLDER = fetch.ROOT / "data/benchmarks/lmarena"

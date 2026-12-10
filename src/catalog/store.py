@@ -24,10 +24,6 @@ import pandas as pd
 from src.catalog import fetch, schema
 
 LEGACY = "legacy"
-REGISTRY_COLUMNS = ["provider", "version", "environment", "reasoning", "input_usd_per_million", "output_usd_per_million",
-                    "context_tokens", "max_output_tokens", "source", "checked_on", "display_name",
-                    "cached_input_usd_per_million", "tools", "availability", "subscription_requirements",
-                    "price_max_input_tokens"]
 SHUTDOWN_NOTICE = 30  # days before a model's shutdown date from which it is no longer recommended
 WEB = {"web_search", "google_search"}
 FILES = {"apply_patch", "file_editing"}
