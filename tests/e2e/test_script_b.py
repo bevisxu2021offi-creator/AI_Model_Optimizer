@@ -29,12 +29,10 @@ TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
 
 
 def popup_text(page):
-    """The popup's own words. Chrome picks the extension language from the browser's UI language, which --lang
-    cannot set on macOS (GitHub's macOS runners are English), so expectations follow what the popup chose."""
-    language = page.evaluate("chrome.i18n.getUILanguage()")
-    folder = "zh_CN" if language.lower().startswith("zh") else "en"
-    messages = json.loads((EXTENSION / "_locales" / folder / "messages.json").read_text(encoding="utf-8"))
-    return lambda key: re.split(r"\$\w+\$", messages[key]["message"])[0]
+    """The popup's own words. Chrome picks the extension language from the operating system, which --lang cannot
+    set on macOS (GitHub's macOS runners are English, and getUILanguage() there still says zh), so expectations
+    are the messages the extension itself resolves, cut before any placeholder."""
+    return lambda key: page.evaluate("key => chrome.i18n.getMessage(key, ['\\u0001']).split('\\u0001')[0]", key)
 
 
 def chromium_with(playwright, folder, profile):
