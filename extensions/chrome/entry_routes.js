@@ -2,7 +2,7 @@
 (() => {
   const {web_entries: catalog, subscriptions, task_rules: rules, plan_tiers: tiers} = globalThis.optimizerSharedData;
 
-  // Same rule as entry_recommend.tier_order: strongest prior for hard tasks, otherwise the lightest model whose
+  // Same rule as web_routes.tier_order: strongest prior for hard tasks, otherwise the lightest model whose
   // prior clears the floor. null when any model lacks a public-benchmark prior for this category.
   function tierOrder(plan, profile, models) {
     const data = tiers.plans[plan]?.[profile.category];
@@ -35,7 +35,7 @@
     return null;
   }
 
-  // Same as entry_recommend.vs_current (U10): ranking ignores the current model; it is only compared afterwards.
+  // Same as web_routes.vs_current (U10): ranking ignores the current model; it is only compared afterwards.
   function close(plan, category, a, b) {
     const data = tiers.plans[plan]?.[category] ?? {};
     if (!(a in data) || !(b in data)) return false;

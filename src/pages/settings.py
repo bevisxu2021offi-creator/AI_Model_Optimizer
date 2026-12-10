@@ -13,7 +13,7 @@ from src.config import ROOT
 from src.collectors.discover import discover, enable
 from src.collectors.exports import import_any
 from src.hosting import sync_instructions
-from src.entry_recommend import WEB, free_name
+from src.web_routes import WEB, free_name
 from src.i18n import error, label, lang, t
 from src.catalog import store as catalog_store, update as catalog_update
 from src.ml import embedding, embedding_install

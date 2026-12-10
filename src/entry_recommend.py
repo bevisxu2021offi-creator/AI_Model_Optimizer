@@ -3,12 +3,10 @@ from collections import Counter
 from datetime import date
 import json
 from pathlib import Path
-import re
 
 import pandas as pd
 
 from src import pacing
-from src.access import plans
 from src.attachments import PDF_TEXT, PDF_VISUAL, TEXT_ACTIONS, validate_attachments
 from src.catalog.api_media import media_input, RULES as MEDIA_RULES
 from src.classifier import classify_rules
@@ -20,24 +18,13 @@ from src.quick_recommend import (
     _rank, compare, mostly_ascii, tier_prices,
 )
 from src.public_evidence import current_rows
+from src.web_routes import WEB, catalog_stale, plan_models, vs_current, web_routes
 from src.state import load_registry
 from src.task_analyzer import PATTERNS, RULES, demand, difficulty, required_tools
 from src.tokens import estimate_tokens
 
-WEB = json.loads((Path(__file__).resolve().parents[1] / "shared/web_entries.json").read_text(encoding="utf-8"))
-TIERS = json.loads((Path(__file__).resolve().parents[1] / "shared/plan_tiers.json").read_text(encoding="utf-8"))
 PROVIDERS = json.loads((Path(__file__).resolve().parents[1] / "data/catalog/api_providers.json").read_text("utf-8"))
 OUTPUT = {"low": (80, 700), "normal": (200, 2000), "high": (400, 6000)}
-
-
-def catalog_stale():
-    return (date.today() - date.fromisoformat(WEB["checked_on"])).days > WEB["review_after_days"]
-
-
-def free_name(plan, language):
-    if plan in plans():
-        return plans()[plan]["name"][language]
-    return next(site["name"][language] for site in WEB["sites"].values() if site["free"] == plan)
 
 
 def _profile(task, attachments, category, level, intent, output):
@@ -58,40 +45,6 @@ def _profile(task, attachments, category, level, intent, output):
     return dict(category=category, category_uncertain=method != "rules", demand=need,
                 tools=sorted(tools), attachment_needs=needs, attachments=attachments,
                 visual_detail=visual, input_tokens=estimate_tokens(task), difficulty=difficulty(task), length=len(task))
-
-
-def _web_issue(site, plan, profile):
-    files = profile["attachments"]
-    if set(profile["tools"]) - set(site["free_tools"]):
-        return "needs_tools"
-    limit = site.get("max_files_free") if plan == site["free"] else None
-    if len(files) > (limit or site.get("max_files", 1)):
-        return "attachment_limit"
-    for kind, item in zip(profile["attachment_needs"], files, strict=True):
-        if kind == "unknown":
-            return "attachment_unknown"
-        rule = site["formats"].get(kind)
-        if rule is None:
-            return "attachment_unsupported"
-        required = {"size": rule["max_bytes"]}
-        if "max_pages" in rule:
-            required["pages"] = rule["max_pages"]
-        if "max_dimension" in rule:
-            required.update(width=rule["max_dimension"], height=rule["max_dimension"])
-        if any(item.get(key) is None for key in required):
-            return "attachment_unknown"
-        if any(item[key] > cap for key, cap in required.items()):
-            return "attachment_limit"
-    return None
-
-
-def plan_models(hostname, plan):
-    """Verified model mappings for one web plan. Empty when the exact model is not established."""
-    site = WEB["sites"][hostname]
-    # The official ChatGPT Free FAQ and the pricing snapshot disagree on the exact default model.
-    if plan == site["free"] and hostname == "chatgpt.com":
-        return []
-    return plans().get(plan, {"models": []})["models"]
 
 
 def _api_gain(path, pick, paid, profile, registry, prior_source, chinese):
@@ -116,96 +69,6 @@ def _api_gain(path, pick, paid, profile, registry, prior_source, chinese):
                         evidence_against=[str(ids.get(model, model)) for model in models],
                         evidence_labels=[str(registry.at[model, "display_name"]) for model in models])
     return None
-
-
-def tier_order(plan, profile, models):
-    """Order one plan's models (shared/plan_tiers.json, same rule as entry_routes.js). Hard tasks: strongest prior
-    first. Otherwise the lightest model (lowest API list price) whose prior clears the demand floor, to save the
-    plan's allowance. None when any model lacks a public-benchmark prior for this category."""
-    data = TIERS["plans"].get(plan, {}).get(profile["category"])
-    if not data or not models or any(model not in data for model in models):
-        return None
-    if profile["demand"] == "high":
-        return sorted(range(len(models)), key=lambda i: (-data[models[i]]["prior"], i))
-    floor = TIERS["floors"][profile["demand"]]
-    return sorted(range(len(models)), key=lambda i: ((0, data[models[i]]["price"]) if data[models[i]]["prior"] >= floor
-                                                     else (1, -data[models[i]]["prior"]), i))
-
-
-def web_routes(settings, profile, host=None, blocked=()):
-    config = settings["access_config"]
-    provisional = not config["configured"]
-    permitted = set(config["free_entries"]) | (set(settings["subscriptions"]) - {site["free"] for site in WEB["sites"].values()})
-    if provisional and host in WEB["sites"]:
-        permitted = {WEB["sites"][host]["free"]}
-    excluded = Counter()
-    rows = []
-    exhausted = []
-    for hostname, site in WEB["sites"].items():
-        for plan in site["plans"]:
-            if plan not in permitted:
-                continue
-            before = len(rows)
-            if config["region"] not in site["regions"] and not (provisional and hostname == host):
-                excluded["region_unknown"] += 1
-                continue
-            issue = _web_issue(site, plan, profile)
-            if issue:
-                excluded[issue] += 1
-                continue
-            plan_info = plans().get(plan, {"models": [], "source": site["free_source"]})
-            options = plan_models(hostname, plan)
-            order = tier_order(plan, profile, [mapping["model"] for mapping in options])
-            if order:
-                options = [options[i] for i in order]
-            for mapping in options or [None]:
-                model = mapping["model"] if mapping else None
-                if model in blocked:
-                    excluded["quota_exhausted"] += 1
-                    continue
-                family = re.search(r"\b(Opus|Sonnet|Haiku|Fable)\b", mapping["quote"]) if mapping else None
-                label = family[0] if family else model or site["site"]
-                entry_id = f"{hostname}:{plan}:{label}"
-                rows.append(dict(entry_id=entry_id, model=model if not family else None,
-                                 family=family[0] if family else None, label=label, plan=plan, host=hostname,
-                                 provider=site["provider"], site=site["site"], destination=site["url"],
-                                 kind="free" if plan == site["free"] else "subscription",
-                                 environment=f"{site['site']} web", confidence="low", cost=0., cost_upper=0.,
-                                 source=plan_info["source"], quota="unknown",
-                                 tier="lighter" if order and order[0] != 0 and profile["demand"] != "high" else None))
-            if options and len(rows) == before and all(m["model"] in blocked for m in options):
-                exhausted.append(plan)
-    # Evidence for API variants does not establish that the consumer site runs the same configuration.
-    rows.sort(key=lambda row: (row["host"] != host, row["kind"] != "subscription"))
-    excluded["exhausted_plans"] = exhausted
-    return rows, excluded
-
-
-def _close(plan, category, a, b):
-    """True when two models' public-benchmark ranges overlap in this category: the evidence cannot order them."""
-    data = TIERS["plans"].get(plan, {}).get(category, {})
-    if a not in data or b not in data:
-        return False
-    return abs(data[a]["prior"] - data[b]["prior"]) <= data[a]["half_width"] + data[b]["half_width"]
-
-
-def vs_current(pick, rows, profile, host, current_model):
-    """How the pick relates to the model open on this site (U10). The ranking never looks at the current model:
-    "same" and "fits" keep the tag quiet ("fits": a hard task, and the open model's benchmark range overlaps the
-    pick's), "switch" means a different model of this site's plans fits better, "unknown" when the current model
-    is not read or not one of the plan's models."""
-    def match(row):
-        return current_model.lower() in {str(row["model"]).lower(), str(row["family"]).lower()}
-    if not pick or not current_model or pick["host"] != host:
-        return "unknown"
-    if match(pick):
-        return "same"
-    current = next((row for row in rows if row["host"] == host and match(row)), None)
-    if current is None:
-        return "unknown"
-    fits = profile["demand"] == "high" and current["plan"] == pick["plan"] and \
-        _close(pick["plan"], profile["category"], pick["model"], current["model"])
-    return "fits" if fits else "switch"
 
 
 def _api_cap(config, budget, billed=0.):

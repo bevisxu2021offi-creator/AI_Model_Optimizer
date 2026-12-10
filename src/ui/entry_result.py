@@ -5,7 +5,8 @@ from pathlib import Path
 import streamlit as st
 
 from src import entry_feedback
-from src.entry_recommend import free_name, recommend_entry
+from src.entry_recommend import recommend_entry
+from src.web_routes import free_name
 from src.attachments import MAX_BYTES, MAX_FILES, TEXT_ACTIONS, describe_image, describe_pdf, page_hint
 from src.config import CATEGORIES
 from src.frame import go
@@ -51,41 +52,48 @@ def inputs(hosted):
     return metadata, intent
 
 
+def _api_cost(pick):
+    estimate = pick["estimate"]
+    st.write(t("v35.api_cost", low=f"${pick['cost']:.4f}", high=f"${pick['cost_upper']:.4f}"))
+    st.caption(t("v35.api_scenario", n=estimate["total_output_cap"]))
+    if estimate["cache_write_multiplier"] > 1:
+        st.caption(t("v35.cache_write"))
+    search = estimate.get("web_search")
+    if search:
+        st.caption(t("v36.search_cost", low=f"${search['fees'][0]:.3f}", high=f"${search['fees'][1]:.3f}",
+                     calls=search["calls"][1]))
+    if estimate["reasoning"] == "unverified":
+        st.caption(t("v36.reasoning_unverified"))
+    if estimate.get("media_input"):
+        _media_cost(estimate)
+    scenario = estimate["multi_turn"]
+    if scenario["upper"] is not None:
+        key = "v35.multi_turn_media" if scenario["attachments_replayed"] else "v35.multi_turn"
+        st.caption(t(key, n=scenario["rounds"], cost=f"${scenario['upper']:.4f}"))
+        if scenario["cache_hit"]:
+            cached = scenario["cache_hit"]
+            st.caption(t("v35.cache_hit", n=cached["tokens_per_hit"], cost=f"${cached['upper']:.4f}"))
+            st.link_button(t("v35.cache_source"), cached["source"])
+    st.link_button(pick["site"], estimate["source"])
+
+
+def _media_cost(estimate):
+    media = estimate["media_input"]
+    low, high = estimate["attachment_cost"]
+    st.caption(t("v35.media_cost", low=f"${low:.6f}", high=f"${high:.6f}", tokens=media["upper_tokens"]))
+    if media.get("pdf_content_layer"):
+        st.caption(t("v35.pdf_page_images"))
+        st.link_button(t("v35.pdf_params"), media["pdf_source"])
+    st.caption(t("v35.media_setting", name="detail" if "detail" in media else "resolution",
+                 value=media.get("detail") or media["resolution"]))
+    st.link_button(t("v35.media_source"), media["source"])
+
+
 def _entry(pick):
     if pick["model"] is None and not pick.get("family"):
         st.caption(t("v35.model_unknown"))
     if pick["kind"] == "api":
-        estimate = pick["estimate"]
-        st.write(t("v35.api_cost", low=f"${pick['cost']:.4f}", high=f"${pick['cost_upper']:.4f}"))
-        st.caption(t("v35.api_scenario", n=estimate["total_output_cap"]))
-        if estimate["cache_write_multiplier"] > 1:
-            st.caption(t("v35.cache_write"))
-        search = estimate.get("web_search")
-        if search:
-            st.caption(t("v36.search_cost", low=f"${search['fees'][0]:.3f}", high=f"${search['fees'][1]:.3f}",
-                         calls=search["calls"][1]))
-        if estimate["reasoning"] == "unverified":
-            st.caption(t("v36.reasoning_unverified"))
-        media = estimate.get("media_input")
-        if media:
-            low, high = estimate["attachment_cost"]
-            st.caption(t("v35.media_cost", low=f"${low:.6f}", high=f"${high:.6f}",
-                         tokens=media["upper_tokens"]))
-            if media.get("pdf_content_layer"):
-                st.caption(t("v35.pdf_page_images"))
-                st.link_button(t("v35.pdf_params"), media["pdf_source"])
-            st.caption(t("v35.media_setting", name="detail" if "detail" in media else "resolution",
-                         value=media.get("detail") or media["resolution"]))
-            st.link_button(t("v35.media_source"), media["source"])
-        scenario = estimate["multi_turn"]
-        if scenario["upper"] is not None:
-            key = "v35.multi_turn_media" if scenario["attachments_replayed"] else "v35.multi_turn"
-            st.caption(t(key, n=scenario["rounds"], cost=f"${scenario['upper']:.4f}"))
-            if scenario["cache_hit"]:
-                cached = scenario["cache_hit"]
-                st.caption(t("v35.cache_hit", n=cached["tokens_per_hit"], cost=f"${cached['upper']:.4f}"))
-                st.link_button(t("v35.cache_source"), cached["source"])
-        st.link_button(pick["site"], estimate["source"])
+        _api_cost(pick)
     else:
         st.write(t("v35.free_cost" if pick["kind"] == "free" else "v35.subscription"))
         st.caption(free_name(pick["plan"], lang()))

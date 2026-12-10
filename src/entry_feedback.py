@@ -132,7 +132,7 @@ def _entry_matches(entry_id, event):
     if entry_id.startswith("api:"):
         return (entry_id[4:] == event["model_id"] and "API" in (event["environment"] or "").upper()
                 and bool(event["session_id"]))
-    from src.entry_recommend import WEB
+    from src.web_routes import WEB
 
     host, _, label = entry_id.split(":", 2)
     site = WEB["sites"].get(host, {}).get("site")

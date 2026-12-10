@@ -6,7 +6,7 @@ import streamlit as st
 
 from src.entry_feedback import (cost_comparison, link_usage, outcome_summary, subscription_option, summary,
                                 unlinked)
-from src.entry_recommend import catalog_stale, free_name
+from src.web_routes import catalog_stale, free_name
 from src.frame import go
 from src.i18n import error, lang, t
 from src.plan import get_plan
