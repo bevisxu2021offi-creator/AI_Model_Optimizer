@@ -5,16 +5,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 RULES = json.loads((ROOT / "data/catalog/api_media.json").read_text(encoding="utf-8"))
-OPENAI_MODELS = {model: group for group in RULES["OpenAI"]["groups"] for model in group["models"]}
 
 
 def _patches(width, height, size):
     return math.ceil(width / size) * math.ceil(height / size)
 
 
-def _openai_images(model, files, detail):
-    base = RULES["OpenAI"]
-    group = OPENAI_MODELS.get(model)
+def _image_patches(base, model, files, detail):
+    """Images counted in fixed-size patches, capped per model group (OpenAI's documented rule)."""
+    group = next((group for group in base["groups"] if model in group["models"]), None)
     if group is None or any(item["kind"] != "image" for item in files):
         return None, "api_capability_unknown"
     if len(files) > base["max_images"]:
@@ -47,8 +46,8 @@ def _openai_images(model, files, detail):
     return {"estimate_tokens": estimate, "upper_tokens": upper, "detail": detail, "source": base["source"]}, None
 
 
-def _gemini_media(model, files, needs):
-    base = RULES["Google"]
+def _page_tokens(base, model, files, needs):
+    """A fixed token count per image and per PDF page (Google's documented rule)."""
     if model not in base["models"]:
         return None, "api_capability_unknown"
     pages = 0
@@ -81,10 +80,14 @@ def media_input(provider, model, profile):
         return None, "attachment_unknown"
     # Inline base64 grows by 4/3. The headroom covers JSON framing and the small text request.
     encoded_bytes = sum(4 * math.ceil(item["size"] / 3) for item in files) + 64_000
-    byte_cap = (RULES["OpenAI"]["max_request_bytes"] if provider == "OpenAI"
-                else RULES["Google"]["local_inline_encoded_limit"])
-    if encoded_bytes > byte_cap:
+    base = RULES.get(provider)
+    if not isinstance(base, dict) or base.get("method") not in METHODS:
+        return None, "api_capability_unknown"
+    if encoded_bytes > base["request_byte_limit"]:
         return None, "attachment_limit"
-    if provider == "OpenAI":
-        return _openai_images(model, files, "original" if profile["visual_detail"] else "high")
-    return _gemini_media(model, files, profile["attachment_needs"])
+    if base["method"] == "image_patches":
+        return _image_patches(base, model, files, "original" if profile["visual_detail"] else "high")
+    return _page_tokens(base, model, files, profile["attachment_needs"])
+
+
+METHODS = {"image_patches", "page_tokens"}

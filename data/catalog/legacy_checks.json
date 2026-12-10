@@ -1,0 +1,15 @@
+{
+  "about": "The v3.3 per-model price checks (src/model_updates). Each feed names the model, the official page, the parser and the exact model ID or snapshot the page must still show; if it does not, the check is marked stale instead of guessing.",
+  "feeds": [
+    {"model": "gpt-5.4-mini-2026-03-17", "parser": "openai", "expect": "gpt-5.4-mini-2026-03-17",
+     "url": "https://developers.openai.com/api/docs/models/gpt-5.4-mini.md"},
+    {"model": "gemini-3.1-flash-lite", "parser": "gemini", "expect": "gemini-3.1-flash-lite",
+     "url": "https://aistudio.google.com/docs/models/gemini-3.1-flash-lite.md"},
+    {"model": "claude-haiku-4-5-20251001", "parser": "claude", "expect": "claude-haiku-4-5-20251001",
+     "url": "https://platform.claude.com/docs/en/models/haiku-4-5/overview.md"},
+    {"model": "claude-sonnet-5-5", "parser": "claude", "expect": "claude-sonnet-5-5",
+     "url": "https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md"},
+    {"model": "deepseek-flash", "parser": "deepseek", "expect": "DeepSeek-V4.1-Flash-1017",
+     "url": "https://api-docs.deepseek.com/quick_start/pricing.md"}
+  ]
+}

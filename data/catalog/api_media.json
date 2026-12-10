@@ -1,7 +1,10 @@
 {
   "version": 1,
   "checked_on": "2026-12-09",
+  "about": "Per-vendor attachment billing. 'method' names the counting rule in src/catalog/api_media.py; 'request_byte_limit' is the largest inline request. A vendor missing here has unknown attachment billing.",
   "OpenAI": {
+    "method": "image_patches",
+    "request_byte_limit": 512000000,
     "source": "https://developers.openai.com/api/docs/guides/images-vision?api-mode=responses",
     "regions": ["US"],
     "region_source": "https://developers.openai.com/api/docs/supported-countries",
@@ -16,6 +19,8 @@
     ]
   },
   "Google": {
+    "method": "page_tokens",
+    "request_byte_limit": 20000000,
     "source": "https://aistudio.google.com/docs/media-resolution",
     "pdf_source": "https://aistudio.google.com/docs/document-processing#technical-details",
     "region_source": "https://aistudio.google.com/docs/available-regions",

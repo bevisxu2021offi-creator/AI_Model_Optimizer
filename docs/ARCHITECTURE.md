@@ -32,7 +32,7 @@
 ## 新功能该加在哪里
 
 - 新的判断规则：先改 `shared/` 或 `data/` 里的数据，再在 `shared/route_cases.json` 加用例，最后改 Python 和 JS 两端。
-- 新的厂商或套餐：只改数据文件，并附官方来源。代码里不出现具体型号名。
+- 新的厂商或套餐：只改数据文件，并附官方来源。代码里不出现具体型号名（`tests/test_architecture.py` 会把代码里的每个字符串和目录里的型号 ID 对比）。附件计费的算法用 `api_media.json` 的 `method` 选，某个型号的页面特例写在 `sources.json` 对应条目上。
 - 新页面：`views/` 放入口，界面代码放 `src/ui/`。文案用 `python scripts/strings.py set` 加。
 - 新渠道（钩子、菜单栏、静态页）：调用核心判断，不复制规则。
 - 插件改动：提高 `manifest.json` 的版本号，再运行 `python scripts/extension_release.py`。
@@ -54,7 +54,6 @@
 | 文件行数 | run.py | 522 | 安装器只能用标准库，命令都在一个文件里；阶段 3 把子命令拆成模块 |
 | 文件行数 | src/pages/settings.py | 571 | 老的设置页，计划按「我的 AI、数据来源、高级」拆成三个文件 |
 | 文件行数 | src/ui/recommend.py | 469 | 首页加上 API 结果卡；D3 合并两个推荐引擎时一起拆 |
-| 函数行数 | src/catalog/parsers/anthropic.py parse | 66 | 逐段解析官方价格页 |
 | 函数行数 | src/catalog/parsers/openai.py parse | 64 | 同上 |
 | 函数行数 | src/collectors/base.py database | 77 | 建表语句集中在一处 |
 | 函数行数 | src/collectors/browser_bridge.py handler_for | 187 | O13 拆成每个端点一个函数 |
@@ -70,7 +69,7 @@
 | 圈复杂度 | run.py run_server | 17 | 见 run.py |
 | 圈复杂度 | run.py sync | 15 | 见 run.py |
 | 圈复杂度 | src/benchmarks/prior.py benchmark_prior | 12 | 多个评测来源的合并 |
-| 圈复杂度 | src/catalog/parsers/anthropic.py parse | 16 | 解析官方价格页 |
+| 圈复杂度 | src/catalog/parsers/anthropic.py parse | 12 | 解析官方价格页 |
 | 圈复杂度 | src/catalog/parsers/openai.py parse | 13 | 同上 |
 | 圈复杂度 | src/catalog/parsers/xai.py parse | 15 | 同上 |
 | 圈复杂度 | src/catalog/schema.py validate | 16 | 目录字段校验 |

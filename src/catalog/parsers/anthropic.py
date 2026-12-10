@@ -56,6 +56,22 @@ def _lifecycle(text):
     return {row[0]: dict(zip(table[0], row)) for row in table[1:]}
 
 
+def _legacy_labels(records, pages, config, urls):
+    """A model whose own page labels it Legacy (still active, no longer updated): sources.json names that page."""
+    labelled = {model["id"]: model["legacy_label_page"] for model in config["models"] if "legacy_label_page" in model}
+    for record in records:
+        page_key = labelled.get(record["model_id"])
+        if page_key:
+            page = pages.get(page_key, "")
+            if "**Legacy.**" not in page:
+                raise ParseError(f"the {page_key} page no longer carries its Legacy label")
+            released = re.search(r"Released ([A-Z][a-z]+ \d+, \d{4})", page)
+            record["release_date"] = day(released[1]) if released else None
+            if record["lifecycle"] == "active":
+                record["lifecycle"] = "legacy"
+            record["sources"]["lifecycle_label"] = urls[page_key]
+
+
 def parse(pages, config, checked_on, urls):
     plain, tiered, batch = _pricing(pages["pricing"])
     limits = _limits(pages["models"])
@@ -110,15 +126,5 @@ def parse(pages, config, checked_on, urls):
                 record["notes"].append(f"retirement {when[0].lower()}{when[1:]}")
         else:
             raise ParseError(f"unknown state {current!r} for {model_id}")
-    # The Haiku 4.5 page labels the model Legacy (still active, no longer updated).
-    page = pages.get("haiku-4-5", "")
-    for record in records:
-        if record["model_id"] == "claude-haiku-4-5-20251001":
-            if "**Legacy.**" not in page:
-                raise ParseError("the Haiku 4.5 page no longer carries its Legacy label")
-            released = re.search(r"Released ([A-Z][a-z]+ \d+, \d{4})", page)
-            record["release_date"] = day(released[1]) if released else None
-            if record["lifecycle"] == "active":
-                record["lifecycle"] = "legacy"
-            record["sources"]["lifecycle_label"] = urls["haiku-4-5"]
+    _legacy_labels(records, pages, config, urls)
     return records

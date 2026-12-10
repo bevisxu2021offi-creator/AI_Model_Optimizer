@@ -1,4 +1,5 @@
-"""Strict adapters for three additional official markdown layouts."""
+"""Strict adapters for three additional official markdown layouts. Each takes the page and its feed from
+data/catalog/legacy_checks.json; a page that no longer shows the expected model ID raises instead of guessing."""
 import re
 
 RATES = ("input_usd_per_million", "output_usd_per_million", "cached_input_usd_per_million")
@@ -16,8 +17,8 @@ def count(value):
     return int(float(value[:-1]) * {"K": 1_000, "M": 1_000_000}[value[-1]]) if value[-1] in "KM" else int(value)
 
 
-def claude(document, model):
-    if one(r"^Model ID: `([^`]+)`", document) != model:
+def claude(document, feed):
+    if one(r"^Model ID: `([^`]+)`", document) != feed["expect"]:
         raise ValueError("Claude model ID changed.")
     title = document.split("## Overview", 1)[0]
     incoming = one(r"Input pricing: \$(\d+(?:\.\d+)?) / MTok", title)
@@ -28,8 +29,8 @@ def claude(document, model):
                 max_output_tokens=count(one(r"Max output: ([\d.KM]+) tokens", title)))
 
 
-def gemini(document):
-    if "`Stable: gemini-3.1-flash-lite`" not in document:
+def gemini(document, feed):
+    if f"`Stable: {feed['expect']}`" not in document:
         raise ValueError("Gemini stable model ID changed.")
     standard = document.split('{% tab title="Standard" %}', 1)[1].split("{% /tab %}", 1)[0]
     prices = [one(rf"^\s*\* {label}[^\n]*\n\s*\* [^\n]*\n\s*\* \$([\d.]+)", standard)
@@ -39,11 +40,11 @@ def gemini(document):
                 max_output_tokens=count(one(r"\*\*Output token limit\*\* ([\d,]+)", document)))
 
 
-def deepseek(document):
+def deepseek(document, feed):
     rows = [[item.strip() for item in line.strip("|").split("|")]
             for line in document.splitlines() if line.startswith("|")]
     versions = [row[3] for row in rows if len(row) > 3 and row[0] == "MODEL VERSION"]
-    if versions != ["DeepSeek-V4.1-Flash-1017"] or "Use `deepseek-flash` as the model name." not in document:
+    if versions != [feed["expect"]] or f"Use `{feed['model']}` as the model name." not in document:
         raise ValueError("DeepSeek alias changed its underlying snapshot.")
     rates = []
     for label in ("1M INPUT TOKENS / (CACHE MISS)", "1M OUTPUT TOKENS", "1M INPUT TOKENS / (CACHE HIT)"):

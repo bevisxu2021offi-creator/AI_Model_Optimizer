@@ -9,7 +9,6 @@ import re
 from src.catalog.parsers.common import ParseError, money, needs_review, section
 from src.catalog.schema import entry, new_record, tier
 
-FAMILIES = {"qwen4-max": "### Qwen Max", "qwen3.8-max": "### Qwen Max", "qwen3.7-plus": "### Qwen Plus"}
 NEXT = {"### Qwen Max": "### Qwen Plus", "### Qwen Plus": "### Qwen Flash"}
 
 
@@ -91,7 +90,7 @@ def parse(pages, config, checked_on, urls):
                             aliases=list(model.get("aliases", [])), sources={"price": urls["pricing"]})
         records.append(record)
         try:
-            family = FAMILIES[model_id]
+            family = model["pricing_section"]  # the heading of its family on the pricing page (sources.json)
             tabs = _tabs(section(text, family, NEXT[family]))
             international, notes = _tiers(_rows(tabs["Singapore"]), model_id, "International")
             mainland, _ = _tiers(_rows(tabs["China (Beijing)"]), model_id, None)

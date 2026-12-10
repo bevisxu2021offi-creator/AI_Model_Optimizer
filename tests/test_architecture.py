@@ -1,7 +1,10 @@
-"""V3.6 0B rules 3–5, checked on every run: layers, size limits (old excesses may only shrink), and no dead code.
+"""V3.6 0B rules 3–5, checked on every run: layers, size limits (old excesses may only shrink), no dead code, and
+no model names in code (D4: vendor facts and special cases belong in data files with their sources).
 
 The exceptions live in one place, the table at the end of docs/ARCHITECTURE.md.
 """
+import ast
+import json
 import re
 import shutil
 import subprocess
@@ -59,6 +62,32 @@ def test_only_the_interface_layer_uses_streamlit():
     users = [path.relative_to(ROOT).as_posix() for path in health.files(["src", "integrations", "scripts", "run.py"], (".py",))
              if re.search(r"^\s*(import streamlit|from streamlit)", path.read_text(encoding="utf-8"), re.M)]
     assert [name for name in users if not name.startswith(UI)] == []
+
+
+def _model_ids():
+    known = set()
+    for catalog in (ROOT / "data/catalog/versions").glob("*/catalog.json"):
+        for record in json.loads(catalog.read_text(encoding="utf-8"))["models"]:
+            known |= {record["model_id"], *record.get("aliases", [])}
+    for vendor in json.loads((ROOT / "data/catalog/sources.json").read_text(encoding="utf-8"))["vendors"].values():
+        for model in vendor.get("models", []):
+            known |= {model["id"], *model.get("aliases", [])}
+    return known
+
+
+def test_no_model_names_in_code():
+    """A model ID in code is a vendor special case that a catalog update cannot see. Put it in data/catalog/*.json
+    (with its source) and read it from there."""
+    known, found = _model_ids(), []
+    for path in health.files(["src", "views", "integrations", "app.py", "run.py"], (".py",)):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if isinstance(node, ast.Constant) and node.value in known:
+                found.append(f"{path.relative_to(ROOT).as_posix()}:{node.lineno} {node.value}")
+    for path in (ROOT / "extensions/chrome").glob("*.js"):
+        if path.name != "shared_data.js":  # generated from the data files
+            found += [f"extensions/chrome/{path.name} {quoted}" for quoted in
+                      re.findall(r"[\"'`]([\w.\-]+)[\"'`]", path.read_text(encoding="utf-8")) if quoted in known]
+    assert found == []
 
 
 def test_no_unused_code():
