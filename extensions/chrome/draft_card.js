@@ -12,21 +12,22 @@
     return result.demand === "high" ? "cardWhyHarder" : "cardWhyFits";
   }
 
-  function render(parent, result, current, actions) {
+  // floating: the card shown on send stands alone, so it repeats the headline and has its own close button.
+  function render(parent, result, current, actions, floating) {
     const pick = result.recommendation;
     const name = pick.family || pick.label;
     const box = document.createElement("section");
     box.className = "card";
     box.setAttribute("role", "status");
     box.setAttribute("aria-live", "polite");
-    for (const [key, values] of [["draftSwitchSuggested", [name]], [reason(pick, result, current)],
+    for (const [key, values] of [...(floating ? [["draftSwitchSuggested", [name]]] : []), [reason(pick, result, current)],
                                  ...(pick.host === location.hostname ? [["cardHowSwitch", [name]]] : [])]) {
       const p = document.createElement("p");
       p.textContent = msg(key, values);
       box.append(p);
     }
     for (const [key, action] of [["draftUseful", "useful"], ["draftNotUseful", "not_useful"], ["cardMute", "mute"],
-                                 ["draftDismiss", "close"]]) {
+                                 ...(floating ? [["draftDismiss", "close"]] : [])]) {
       const control = document.createElement("button");
       control.type = "button";
       control.textContent = msg(key);

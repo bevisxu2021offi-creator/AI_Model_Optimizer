@@ -49,7 +49,10 @@ def shadow_text(ctx, page, attribute):
             for child in [*node.get("children", []), *node.get("shadowRoots", [])]:
                 yield from walk(child)
         hosts = [n for n in walk(root) if attribute in n.get("attributes", [])[::2]]
-        return " ".join(n["nodeValue"] for host in hosts for n in walk(host) if n.get("nodeType") == 3)
+        nodes = [n for host in hosts for n in walk(host)]
+        styles = {n["nodeId"] for n in nodes if n.get("nodeName") == "STYLE"}
+        text = [n["nodeValue"].strip() for n in nodes if n.get("nodeType") == 3 and n.get("parentId") not in styles]
+        return " ".join(part for part in text if part)
     finally:
         session.detach()
 

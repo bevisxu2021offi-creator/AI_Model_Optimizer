@@ -151,9 +151,9 @@
       toggle.classList.add("attention");
       toggle.textContent = msg("draftSwitchSuggested", [pick.family || pick.label]);
       highlighted = true;
-      if (!carded) card(wrapper, result);
     }
     button(wrapper, "draftDismiss", () => { hidden = true; clear(); });
+    if (toggle.classList.contains("attention") && result.vs_current === "switch" && !carded) card(wrapper, result);
     const details = document.createElement("section");
     details.hidden = true;
     wrapper.append(details);
@@ -251,7 +251,7 @@
 
   }
 
-  function card(parent, result, onClose) {
+  function card(parent, result, onClose = null) {
     carded = true;
     const box = globalThis.optimizerDraftCard.render(parent, result, currentModel(), async (action, control) => {
       if (action === "mute") {
@@ -266,7 +266,7 @@
       }
       box.remove();
       onClose?.();
-    });
+    }, Boolean(onClose));
   }
 
   // W4: on send, a conversation that has not had its card gets it now, beside the box, for about 6 seconds.
