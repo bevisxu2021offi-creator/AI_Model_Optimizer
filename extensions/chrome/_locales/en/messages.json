@@ -477,5 +477,9 @@
   },
   "rateSaved": {
     "message": "Noted: only the score, the task type and the model."
+  },
+  "planLanguage": {
+    "message": "en",
+    "description": "Which language of plan names goes with this message file."
   }
 }

@@ -249,9 +249,10 @@ get("ask").onclick = async () => {
 };
 
 // ------------------------------------------------------------------ state C
-// U17: a plan whose exact model is not established is named as the plan; the site has the final word.
+// U17: a plan whose exact model is not established is named as the plan; the site has the final word. The plan
+// name follows the message file Chrome picked (planLanguage), which can differ from getUILanguage().
 const shown = pick => pick.model_on_page
-  ? msg("modelOnPage", optimizerSharedData.subscriptions[pick.plan]?.name[chrome.i18n.getUILanguage().startsWith("zh") ? "zh" : "en"] || pick.site)
+  ? msg("modelOnPage", optimizerSharedData.subscriptions[pick.plan]?.name[msg("planLanguage")] || pick.site)
   : pick.label;
 
 function showResult(task, response) {

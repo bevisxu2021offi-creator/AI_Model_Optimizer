@@ -477,5 +477,9 @@
   },
   "rateSaved": {
     "message": "已记下，只记了好坏、任务类型和模型。"
+  },
+  "planLanguage": {
+    "message": "zh",
+    "description": "Which language of plan names goes with this message file."
   }
 }

@@ -113,7 +113,8 @@ def test_script_b(app, tmp_path):
             page.get_by_role("button", name=say("recommend")).click()
             model = page.locator("#model")
             expect(model).to_be_visible(timeout=30000)
-            assert model.inner_text() == "ChatGPT 免费版（具体型号以页面为准）"
+            free = page.evaluate("optimizerSharedData.subscriptions['chatgpt-free'].name[chrome.i18n.getMessage('planLanguage')]")
+            assert model.inner_text() == page.evaluate("name => chrome.i18n.getMessage('modelOnPage', [name])", free)
             expect(page.locator("#confidence")).to_contain_text(say("confidence"))
             page.wait_for_timeout(300)
             page.screenshot(path=SHOTS / "b-04-state-c.png")
