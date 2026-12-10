@@ -277,3 +277,21 @@ def test_a_recommendation_never_waits_for_the_model_to_load(monkeypatch):
     monkeypatch.setattr(embedding, "encode", lambda texts, batch_size=64: pytest.fail("must not block"))
     assert embedding.encode_ready(["你好"]) is None
     assert calls == ["warm"]
+
+
+def test_opening_the_app_never_downloads_the_matching_model(monkeypatch):
+    """D8: with no model on disk, the automatic warm-up does nothing; only a click (retry=True) downloads."""
+    from src.ml import embedding
+    monkeypatch.setenv("ROUTER_EMBEDDINGS", "1")
+    monkeypatch.setattr(embedding.files, "installed", lambda: False)
+    monkeypatch.setattr(embedding.files, "adopt_cache", lambda: False)
+    monkeypatch.setattr(embedding, "ready", lambda: False)
+    monkeypatch.setattr(embedding, "_warming", {"thread": None})
+    started = []
+    monkeypatch.setattr(embedding, "_install_and_load", lambda choice=None: started.append(choice))
+    embedding.warm()
+    embedding.encode_ready(["你好"])
+    assert embedding._warming["thread"] is None and started == []
+    embedding.warm("modelscope", retry=True)
+    embedding._warming["thread"].join(5)
+    assert started == ["modelscope"]

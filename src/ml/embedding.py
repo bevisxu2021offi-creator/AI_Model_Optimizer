@@ -1,6 +1,6 @@
 """Local multilingual sentence embeddings (fastembed + ONNX). Prompt text never leaves this machine.
 
-The model files are installed by `python run.py install` (or on first use, in the background) into
+The model files are installed by `python run.py install` (or when the person clicks to install) into
 models/embeddings/ (ROUTER_EMBEDDING_CACHE moves it), from Hugging Face, a mirror or an offline bundle
 (src/ml/embedding_install.py); after that everything runs offline. Hosted mode turns embeddings off unless ROUTER_EMBEDDINGS=1;
 ROUTER_EMBEDDINGS=0 turns them off anywhere.
@@ -87,10 +87,13 @@ def ready():
 
 
 def warm(choice=None, retry=False):
-    """Load (and when missing, install from the chosen source) in a background thread. Safe to call repeatedly:
-    an automatic attempt happens once per process; retry=True (the Settings / card button) tries again."""
+    """Load the model in a background thread. Safe to call repeatedly: an automatic attempt happens once per
+    process. D8: an automatic attempt only loads a model that is already installed (run.py install downloads it);
+    only retry=True, a person's click in Settings or on the card, downloads."""
     import threading
     if not enabled() or ready() or (_warming["thread"] and _warming["thread"].is_alive()):
+        return
+    if not retry and not files.installed() and not files.adopt_cache():
         return
     if _warming.get("tried") and not retry:
         return
