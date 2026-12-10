@@ -228,17 +228,9 @@
    "zh": "这台电脑上不了网时：在别的电脑上从 GitHub 发布页 v3.4.0 下载 embedding-model.zip，拷过来放到 models/ 文件夹，或运行 python run.py embeddings install --from 文件路径。",
    "en": "No internet on this computer: download embedding-model.zip from the v3.4.0 GitHub release on another one, then put it in the models/ folder, or run python run.py embeddings install --from <file>."
   },
-  "set.plan.mine": {
-   "zh": "我能用的模型",
-   "en": "Models I can use"
-  },
   "set.plan.subs": {
-   "zh": "我有的订阅",
-   "en": "Subscriptions I have"
-  },
-  "set.plan.subs.help": {
-   "zh": "推荐只从你能用的模型里挑。每个订阅包含哪些模型，来自厂商自己的套餐页面（{date} 核对）。",
-   "en": "Recommendations come only from models you can use. What each subscription includes comes from the vendor's own plan page (checked {date})."
+   "zh": "你订阅了哪些？",
+   "en": "Which plans do you pay for?"
   },
   "set.plan.vendors": {
    "zh": "我有 API key 的厂商",
@@ -252,13 +244,9 @@
    "zh": "选择",
    "en": "Choose"
   },
-  "set.plan.unverified": {
-   "zh": "{plans}：官方页面没有写明包含哪个模型，暂不计入。",
-   "en": "{plans}: the official page does not name the models included, so it is not counted yet."
-  },
   "set.plan.mine.none": {
-   "zh": "都不选时，推荐会从全部模型里挑。",
-   "en": "With nothing chosen, recommendations use every model."
+   "zh": "都不选时，只在各家免费版里推荐。",
+   "en": "With nothing chosen, only free versions are suggested."
   },
   "access.hint": {
    "zh": "告诉我你有哪些订阅，推荐会更准",
@@ -280,25 +268,9 @@
    "zh": "你选的订阅和 API 里，没有能做这个任务的模型。可以在设置 → 我能用的模型里多选几项。",
    "en": "None of the models in the subscriptions and APIs you chose can do this task. Choose more in Settings → Models I can use."
   },
-  "set.plan.kind": {
-   "zh": "你怎么为 AI 付费？",
-   "en": "How do you pay for AI?"
-  },
-  "set.plan.api": {
-   "zh": "按量付费 API",
-   "en": "Pay-as-you-go API"
-  },
-  "set.plan.subscription": {
-   "zh": "订阅",
-   "en": "Subscription"
-  },
-  "set.plan.both": {
-   "zh": "两者都有",
-   "en": "Both"
-  },
   "set.plan.budget": {
-   "zh": "本月预算（美元，0 表示不设）",
-   "en": "Monthly budget (USD, 0 for none)"
+   "zh": "按次付费时，每月最多花多少美元",
+   "en": "Pay per use: at most this many US dollars a month"
   },
   "set.plan.budget.help": {
    "zh": "用量页会显示预算剩余，以及按目前节奏月底大约花多少。",
@@ -1177,16 +1149,12 @@
    "en": "Good ratings among rated recommendations: {pct:.0%}."
   },
   "v35.free": {
-   "zh": "我愿意使用的免费入口",
-   "en": "Free entries I can use"
+   "zh": "你常用哪些免费版？",
+   "en": "Which free versions do you use?"
   },
   "v35.region": {
-   "zh": "入口使用地区",
-   "en": "Region for entry access"
-  },
-  "v35.region.None": {
-   "zh": "请选择地区",
-   "en": "Choose a region"
+   "zh": "你在哪个地区？",
+   "en": "Where are you?"
   },
   "v35.region.US": {
    "zh": "美国",
@@ -1194,19 +1162,7 @@
   },
   "v35.region.other": {
    "zh": "其他地区",
-   "en": "Other regions"
-  },
-  "v35.local_authority": {
-   "zh": "本机保存的设置是已配对插件的设置来源。同步时用本机版本更新插件快照。",
-   "en": "The paired extension refreshes its settings from the local app."
-  },
-  "v35.api": {
-   "zh": "接受 API 按量付费",
-   "en": "Allow metered API spending"
-  },
-  "v35.subscribe": {
-   "zh": "愿意考虑新增订阅",
-   "en": "Consider new subscriptions"
+   "en": "Other"
   },
   "v35.api_monthly": {
    "zh": "API 月上限（美元）",
@@ -1311,10 +1267,6 @@
   "v35.settings": {
    "zh": "打开入口设置",
    "en": "Open entry settings"
-  },
-  "v35.setup": {
-   "zh": "请先在设置里选择可用入口。",
-   "en": "Choose the entries you can use in Settings first."
   },
   "v35.no_candidates": {
    "zh": "已保存的设置没有留下可用入口。",
@@ -2899,6 +2851,74 @@
   "demo.step.5": {
    "zh": "查看留出集上的研究结果。",
    "en": "Review the held-out research results."
+  },
+  "v36.access.title": {
+   "zh": "你能用哪些 AI？",
+   "en": "Which AI can you use?"
+  },
+  "v36.access.ask": {
+   "zh": "你能用哪些 AI？30 秒答完，可以跳过",
+   "en": "Which AI can you use? 30 seconds, or skip"
+  },
+  "v36.access.spend": {
+   "zh": "愿不愿意为更好的结果多花钱？",
+   "en": "Would you pay more for a better answer?"
+  },
+  "v36.spend.none": {
+   "zh": "不多花",
+   "en": "No"
+  },
+  "v36.spend.api": {
+   "zh": "按次付费（API）",
+   "en": "Pay per use (API)"
+  },
+  "v36.spend.upgrade": {
+   "zh": "可以考虑升级订阅",
+   "en": "Consider upgrading a plan"
+  },
+  "v35.region.CN": {
+   "zh": "中国大陆",
+   "en": "Mainland China"
+  },
+  "v35.region.HK_TW": {
+   "zh": "香港/台湾",
+   "en": "Hong Kong/Taiwan"
+  },
+  "v35.region.EU": {
+   "zh": "欧盟",
+   "en": "European Union"
+  },
+  "v35.region.UK": {
+   "zh": "英国",
+   "en": "United Kingdom"
+  },
+  "v35.region.CA": {
+   "zh": "加拿大",
+   "en": "Canada"
+  },
+  "v35.region.JP": {
+   "zh": "日本",
+   "en": "Japan"
+  },
+  "v36.access.unsupported": {
+   "zh": "暂不支持推荐：{plans}",
+   "en": "Not used for suggestions yet: {plans}"
+  },
+  "v36.access.save": {
+   "zh": "保存",
+   "en": "Save"
+  },
+  "v36.answer_more": {
+   "zh": "告诉我你有哪些订阅，推荐会更准。",
+   "en": "Tell me which plans you have and the suggestion will fit you better."
+  },
+  "v36.region_unverified": {
+   "zh": "未核实你所在地区能否使用。",
+   "en": "Not confirmed to work in your region."
+  },
+  "v36.advanced": {
+   "zh": "高级",
+   "en": "Advanced"
   }
  },
  "routing_modes": {

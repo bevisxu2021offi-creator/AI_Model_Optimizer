@@ -106,11 +106,13 @@ def _recommend(at, task):
     return at
 
 
-def test_recommend_page_asks_for_the_plan_until_it_is_given(tmp_path, monkeypatch):
+def test_without_answers_a_free_version_is_recommended_and_answering_is_offered(tmp_path, monkeypatch):
+    """U1: no dead end. Before any answer the pick comes from the free versions, and the card asks for more."""
     at = _recommend(_app(tmp_path, monkeypatch), "帮我把这段英文邮件改得更礼貌")
     from tests.v35_fixtures import access as configure_access
-    assert any("请先在设置里选择" in row.value for row in at.warning)
-    assert at.session_state["quick_result"][1]["recommendation"] is None
+    assert not any("请先在设置里选择" in row.value for row in at.warning)
+    assert at.session_state["quick_result"][1]["recommendation"]["kind"] == "free"
+    assert any("告诉我你有哪些订阅" in row.value for row in at.caption)
     configure_access(tmp_path / "history.sqlite", subs=("claude-pro",))
     at = _recommend(at, "帮我调试一个 Python 多线程死锁问题")
     assert at.session_state["quick_result"][1]["recommendation"]["plan"] == "claude-pro"
@@ -120,12 +122,15 @@ def test_recommend_page_asks_for_the_plan_until_it_is_given(tmp_path, monkeypatc
 def test_settings_records_subscriptions_and_vendors_without_keys(tmp_path, monkeypatch):
     from tests.test_pages import open_page
     at = open_page(_app(tmp_path, monkeypatch, lang="en"), "Settings")
-    subs = at.multiselect(key="plan-subs")
+    subs = at.button_group(key="settings-access-subs")
     vendors = at.multiselect(key="plan-vendors")
     assert "Claude Pro" in subs.options and "DeepSeek" in vendors.options
+    assert "kimi-pro" not in subs.options and any("Kimi" in c.value for c in at.caption), "U5: named as not supported"
     assert not [i for i in at.text_input if "plan" in (i.key or "")], "no key field in My plan"
     subs.set_value(["claude-pro"])
-    vendors.set_value(["DeepSeek"])
+    next(b for b in at.button if b.label == "Save").click()
+    at.run()
+    at.multiselect(key="plan-vendors").set_value(["DeepSeek"])
     at.run()
     next(b for b in at.button if b.label == "Save plan").click()
     at.run()

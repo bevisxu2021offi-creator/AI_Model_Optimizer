@@ -12,6 +12,7 @@ from src.config import CATEGORIES
 from src.frame import go
 from src.plan import get_plan
 from src.i18n import label, lang, t
+from src.ui import access_form
 from src.ui.copy_open import copy_and_open
 
 
@@ -100,6 +101,8 @@ def _entry(pick):
         st.caption(t("v35.web_basis"))
         if pick.get("tier") == "lighter":
             st.caption(t("v35.tier_lighter"))
+        if pick.get("region_verified") is False:
+            st.caption(t("v36.region_unverified"))
     st.caption(t("result.confidence", level=t("conf." + pick["confidence"])))
     st.link_button(t("v35.source"), pick["source"])
 
@@ -127,6 +130,10 @@ def render(path, task, result, choose, category, hosted):
                     f'<p class="aio-eyebrow">{html.escape(t("result.eyebrow"))}</p>'
                     f'<p class="aio-model">{html.escape(pick["label"])}</p></section>')
             _entry(pick)
+            if not result["configured"]:
+                st.caption(t("v36.answer_more"))
+                if not hosted and st.button(t("v36.access.title"), key="answer-more"):
+                    access_form.dialog(path)
             for quota in result["quota_blocked"]:
                 st.caption(t("v35.quota_detail", hours=quota["hours"], used=quota["used"], limit=quota["limit"]))
             pace = result.get("pacing")

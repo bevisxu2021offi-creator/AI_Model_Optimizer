@@ -13,14 +13,14 @@ from src.config import ROOT
 from src.collectors.discover import discover, enable
 from src.collectors.exports import import_any
 from src.hosting import sync_instructions
-from src.web_routes import WEB, free_name
-from src.i18n import error, label, lang, t
+from src.i18n import error, label, t
 from src.catalog import store as catalog_store, update as catalog_update
 from src.ml import embedding, embedding_install
-from src.access import plans, subscriptions as access_data, vendors
-from src.plan import PLANS, get_plan, save_plan
+from src.access import vendors
+from src.plan import get_plan, save_plan
 from src.privacy import delete_usage
 from src.product_ui import connect_browser
+from src.ui import access_form
 from src.public_evidence import evaluation_guide, import_csv, save as save_public_evidence, template_csv
 from src.task_analyzer import CATEGORIES
 
@@ -119,79 +119,39 @@ def api_keys(db_path):
 
 
 def plan_and_budget(db_path, registry):
+    """First the three questions everyone is asked (U1, U3); every other plan detail sits under Advanced."""
+    access_form.form(db_path, "settings-access")
+    with st.expander(t("v36.advanced")):
+        advanced_plan(db_path, registry)
+
+
+def advanced_plan(db_path, registry):
     current = get_plan(db_path)
-    my_models(current, registry)
-    config = access_questions({**current["access_config"], "free_entries": list(dict.fromkeys(
-        [*current["access_config"]["free_entries"], *(p for p in current["subscriptions"] if p in FREE_ENTRIES)]))})
-    st.radio(t("set.plan.kind"), PLANS, index=PLANS.index(current["plan"]), key="plan-kind", horizontal=True,
-             format_func=lambda value: t("set.plan." + value))
-    st.number_input(t("set.plan.budget"), min_value=0.0, step=5.0, format="%.2f", key="plan-budget",
-                    value=float(current["monthly_budget"] or 0), help=t("set.plan.budget.help"))
-    quotas = None
-    if st.session_state["plan-kind"] != "api":
-        st.caption(t("set.plan.quotas.caption"))
-        rows = pd.DataFrame(current["quotas"].get("rows", []), columns=["model", "messages", "hours"])
-        quotas = st.data_editor(rows, num_rows="dynamic", hide_index=True, key="plan-quotas", column_config={
-            "model": st.column_config.SelectboxColumn(t("col.model"), options=list(registry.display_name)),
-            "messages": st.column_config.NumberColumn(t("set.plan.messages"), min_value=1, step=1),
-            "hours": st.column_config.NumberColumn(t("set.plan.hours"), min_value=1, step=1)})
-    st.toggle(t("set.plan.explore"), value=current["explore"], key="plan-explore", help=t("set.plan.explore.help"))
-    if st.button(t("set.plan.save")):
-        values = {"plan": st.session_state["plan-kind"], "explore": bool(st.session_state["plan-explore"]),
-                  "monthly_budget": float(st.session_state["plan-budget"]) or None,
-                  "subscriptions": list(dict.fromkeys([*st.session_state["plan-subs"], *(p for p in config["free_entries"] if p in plans())])),
-                  "access_config": config,
-                  "api_vendors": list(st.session_state["plan-vendors"])}
-        if quotas is not None:
-            values["quotas"] = {"rows": quotas.dropna().to_dict("records")}
-        save_plan(db_path, **values)
-        st.success(t("set.plan.saved"))
-
-
-FREE_ENTRIES = tuple(site["free"] for site in WEB["sites"].values())
-
-
-def access_questions(config):
-    today = date.today().isoformat()
-    st.multiselect(t("v35.free"), FREE_ENTRIES, default=config["free_entries"],
-                   format_func=lambda key: free_name(key, lang()), key="v35-free")
-    region = st.radio(t("v35.region"), ["None", "US", "other"], key="v35-region", horizontal=True,
-                      index=["None", "US", "other"].index(str(config["region"])),
-                      format_func=lambda value: t("v35.region." + value))
-    st.caption(t("v35.local_authority"))
-    api = st.checkbox(t("v35.api"), value=config["allow_api"])
-    subscribe = st.checkbox(t("v35.subscribe"), value=config["consider_subscription"])
-    updated = dict(config, configured=True, region=None if region == "None" else region, free_entries=st.session_state["v35-free"],
-                   allow_api=api, consider_subscription=subscribe)
-    if api:
-        for key in ("api_monthly", "api_per_task", "api_billed"):
-            updated[key] = st.number_input(t("v35." + key), min_value=0., step=.01, format="%.4f",
-                                           value=config[key], key="v35-" + key)
-        st.caption(t("v35.billing_note"))
-        updated["api_billed_on"] = today if updated["api_billed"] is not None else None
-    if subscribe:
-        updated["subscription_monthly"] = st.number_input(t("v35.subscription_monthly"), min_value=0.,
-                                                          value=config["subscription_monthly"])
-    return updated
-
-
-def my_models(current, registry):
-    """Spec 2.4: the subscriptions and API vendors the user has. Yes / no only; no key is asked for here."""
-    every = plans()
-    st.markdown(f"**{t('set.plan.mine')}**")
-    st.multiselect(t("set.plan.subs"), [p for p in every if p not in FREE_ENTRIES],
-                   default=[p for p in current["subscriptions"] if p in every and p not in FREE_ENTRIES],
-                   key="plan-subs", format_func=lambda plan: every[plan]["name"][lang()],
-                   help=t("set.plan.subs.help", date=access_data()["checked_on"]),
-                   placeholder=t("set.plan.choose"))
+    config = current["access_config"]
     options = vendors(registry)
     st.multiselect(t("set.plan.vendors"), options, default=[v for v in current["api_vendors"] if v in options],
                    key="plan-vendors", help=t("set.plan.vendors.help"), placeholder=t("set.plan.choose"))
-    unclear = [every[p]["name"][lang()] for p in st.session_state["plan-subs"] if not every[p]["verified"]]
-    if unclear:
-        st.caption(t("set.plan.unverified", plans="、".join(unclear) if lang() == "zh" else ", ".join(unclear)))
-    if not st.session_state["plan-subs"] and not st.session_state["plan-vendors"]:
-        st.caption(t("set.plan.mine.none"))
+    st.caption(t("set.plan.quotas.caption"))
+    rows = pd.DataFrame(current["quotas"].get("rows", []), columns=["model", "messages", "hours"])
+    quotas = st.data_editor(rows, num_rows="dynamic", hide_index=True, key="plan-quotas", column_config={
+        "model": st.column_config.SelectboxColumn(t("col.model"), options=list(registry.display_name)),
+        "messages": st.column_config.NumberColumn(t("set.plan.messages"), min_value=1, step=1),
+        "hours": st.column_config.NumberColumn(t("set.plan.hours"), min_value=1, step=1)})
+    st.toggle(t("set.plan.explore"), value=current["explore"], key="plan-explore", help=t("set.plan.explore.help"))
+    updated = dict(config)
+    if config["allow_api"]:
+        for key in ("api_per_task", "api_billed"):
+            updated[key] = st.number_input(t("v35." + key), min_value=0., step=.01, format="%.4f",
+                                           value=config[key], key="v35-" + key)
+        st.caption(t("v35.billing_note"))
+        updated["api_billed_on"] = date.today().isoformat() if updated["api_billed"] is not None else None
+    if config["consider_subscription"]:
+        updated["subscription_monthly"] = st.number_input(t("v35.subscription_monthly"), min_value=0.,
+                                                          value=config["subscription_monthly"])
+    if st.button(t("set.plan.save")):
+        save_plan(db_path, api_vendors=list(st.session_state["plan-vendors"]), access_config=updated,
+                  explore=bool(st.session_state["plan-explore"]), quotas={"rows": quotas.dropna().to_dict("records")})
+        st.success(t("set.plan.saved"))
 
 
 def _install_matching():
