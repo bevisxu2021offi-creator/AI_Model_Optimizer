@@ -44,7 +44,7 @@ def render():
             _estimate(rows, category, personal, published, None, PRIOR_SOURCE)
             if any(row["prior_basis"][0]["source"] == "price" for row in rows):
                 continue   # no public benchmark for one of the models: no ordering for this category
-            out[plan][category] = {model: {"prior": round(row["prior"], 4),
+            out[plan][category] = {model: {"prior": round(row["prior"], 4), "half_width": round(row["half_width"], 4),
                                            "price": float(registry.at[index[model], "output_usd_per_million"])}
                                    for model, row in zip(models, rows, strict=True)}
     payload = {"version": 1, "catalog": f"bundled/{folder}", "prior_source": PRIOR_SOURCE,

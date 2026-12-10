@@ -3,6 +3,8 @@
   "about": "Decision cases shared by the Python app and the Chrome extension (D2). tests/test_route_cases.py runs every case through both; neither side may keep its own expectations.",
   "tasks": [
     {"issue": "U11", "task": "把这句话翻译成英文：今天天气很好", "tools": []},
+    {"issue": "U11", "task": "今天有什么重要新闻？", "tools": ["web"]},
+    {"issue": "U11", "task": "把这条新闻翻译成英文：今天股市大涨", "tools": []},
     {"issue": "U11", "task": "Translate into French: \"The weather today is lovely.\"", "tools": []},
     {"issue": "U11", "task": "帮我润色这段话：最新的研究表明睡眠很重要", "tools": []},
     {"issue": "U11", "task": "改写这句：今天的新闻让人震惊", "tools": []},
@@ -51,6 +53,9 @@
     {"issue": "U10", "settings": {"subs": ["chatgpt-plus"]},
      "input": {"task": "把“你好”翻译成英文", "host": "chatgpt.com", "current_model": "gpt-6-luna"},
      "expect": {"model": "gpt-6-luna", "vs_current": "same"}},
+    {"issue": "U10", "settings": {"subs": ["chatgpt-plus"]},
+     "input": {"task": "帮我调试一个 Python 多线程死锁问题", "host": "chatgpt.com", "current_model": "gpt-6.2-sol"},
+     "expect": {"model": "gpt-5.6-sol", "vs_current": "fits"}},
     {"issue": "U10", "settings": {"subs": ["claude-pro"]},
      "input": {"task": "帮我调试一个 Python 多线程死锁问题", "host": "claude.ai", "current_model": "Opus"},
      "expect": {"family": "Opus", "vs_current": "same"}},

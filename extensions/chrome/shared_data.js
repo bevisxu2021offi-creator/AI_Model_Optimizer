@@ -187,7 +187,7 @@ globalThis.optimizerSharedData = {
    "web": "browse|search the web|search online|look (it|this|that) up online|live data|联网|上网查|搜索一下|实时",
    "file editing": "(edit|modify|create|generate).*\\b(pdf|pptx|spreadsheet|docx|file)\\b|编辑文件"
   },
-  "web_implied": "current price|最新(消息|新闻)|今天的新闻|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price",
+  "web_implied": "current price|最新(消息|新闻)|今天的新闻|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price|(今天|今日|昨天|昨晚|本周|这周|最近|近期).{0,8}(新闻|头条|热搜|大事)|\\bnews (today|this week)\\b",
   "material_action": "翻译|润色|改写|改得|改成|缩写|校对|总结|概括|语气|\\b(translate|rewrite|rephrase|proofread|polish|summari[sz]e)\\b",
   "transform_action": "翻译|润色|改写|改得|改成|缩写|校对|语气|\\b(translate|rewrite|rephrase|proofread|polish)\\b",
   "quoted": "“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|\"[^\"]*\"",
@@ -458,170 +458,210 @@ globalThis.optimizerSharedData = {
    "chatgpt-plus": {
     "code": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5222
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.6131
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.5743
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.609
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3493
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3684
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.5991
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3698
      }
     },
     "general": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5342
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.6818
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.65
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.5784
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4197
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4527
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6261
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4694
      }
     },
     "knowledge": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5572
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.6394
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.6082
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.5833
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.2572
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.2811
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.5999
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3981
      }
     },
     "math": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5289
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.5914
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.5495
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.5103
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4617
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4348
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.5964
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4916
      }
     },
     "reasoning": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.3527
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.4506
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.4272
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.3811
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3183
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3269
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.393
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3269
      }
@@ -630,170 +670,210 @@ globalThis.optimizerSharedData = {
    "chatgpt-pro": {
     "code": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5222
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.6131
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.5743
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.609
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3493
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3684
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.5991
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3698
      }
     },
     "general": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5342
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.6818
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.65
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.5784
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4197
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4527
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6261
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4694
      }
     },
     "knowledge": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5572
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.6394
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.6082
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.5833
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.2572
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.2811
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.5999
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3981
      }
     },
     "math": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.5289
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.5914
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.5495
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.5103
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4617
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4348
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.5964
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4916
      }
     },
     "reasoning": {
      "gpt-5.6-luna": {
+      "half_width": 0.1867,
       "price": 1.2,
       "prior": 0.3527
      },
      "gpt-5.6-sol": {
+      "half_width": 0.1867,
       "price": 30.0,
       "prior": 0.4506
      },
      "gpt-5.6-terra": {
+      "half_width": 0.1867,
       "price": 12.0,
       "prior": 0.4272
      },
      "gpt-6-astra": {
+      "half_width": 0.1867,
       "price": 50.0,
       "prior": 0.3811
      },
      "gpt-6-luna": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3183
      },
      "gpt-6-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3269
      },
      "gpt-6.1-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.393
      },
      "gpt-6.2-sol": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.3269
      }
@@ -802,50 +882,60 @@ globalThis.optimizerSharedData = {
    "claude-free": {
     "code": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3711
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6213
      }
     },
     "general": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4446
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.7054
      }
     },
     "knowledge": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.28
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6417
      }
     },
     "math": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4868
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6208
      }
     },
     "reasoning": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3261
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4613
      }
@@ -854,90 +944,110 @@ globalThis.optimizerSharedData = {
    "claude-max": {
     "code": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.5826
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3711
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.656
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6213
      }
     },
     "general": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.7184
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4446
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.7763
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.7054
      }
     },
     "knowledge": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.6454
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.28
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.7544
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6417
      }
     },
     "math": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.616
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4868
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.6386
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6208
      }
     },
     "reasoning": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.4584
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3261
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.5114
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4613
      }
@@ -946,70 +1056,85 @@ globalThis.optimizerSharedData = {
    "claude-pro": {
     "code": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3711
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.656
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6213
      }
     },
     "general": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4446
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.7763
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.7054
      }
     },
     "knowledge": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.28
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.7544
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6417
      }
     },
     "math": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4868
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.6386
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6208
      }
     },
     "reasoning": {
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3261
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.5114
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4613
      }
@@ -1018,90 +1143,110 @@ globalThis.optimizerSharedData = {
    "claude-ultra": {
     "code": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.5826
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3711
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.656
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6213
      }
     },
     "general": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.7184
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4446
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.7763
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.7054
      }
     },
     "knowledge": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.6454
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.28
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.7544
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6417
      }
     },
     "math": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.616
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.4868
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.6386
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.6208
      }
     },
     "reasoning": {
      "claude-fable-5-2": {
+      "half_width": 0.1867,
       "price": 40.0,
       "prior": 0.4584
      },
      "claude-haiku-5-5": {
+      "half_width": 0.1867,
       "price": 0.5,
       "prior": 0.3261
      },
      "claude-opus-5-5": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.5114
      },
      "claude-sonnet-5-5": {
+      "half_width": 0.1867,
       "price": 10.0,
       "prior": 0.4613
      }
@@ -1110,50 +1255,60 @@ globalThis.optimizerSharedData = {
    "google-ai-pro": {
     "code": {
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.6419
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.6608
      }
     },
     "general": {
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.7335
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.8022
      }
     },
     "knowledge": {
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.7033
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.7829
      }
     },
     "math": {
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.6358
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.6477
      }
     },
     "reasoning": {
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.4805
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.5481
      }
@@ -1162,56 +1317,68 @@ globalThis.optimizerSharedData = {
    "google-ai-ultra": {
     "code": {
      "gemini-4-carbon": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.6656
      },
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.6419
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.6608
      }
     },
     "general": {
      "gemini-4-carbon": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.8542
      },
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.7335
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.8022
      }
     },
     "knowledge": {
      "gemini-4-carbon": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.84
      },
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.7033
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.7829
      }
     },
     "reasoning": {
      "gemini-4-carbon": {
+      "half_width": 0.1867,
       "price": 20.0,
       "prior": 0.5664
      },
      "gemini-4-hydrogen": {
+      "half_width": 0.1867,
       "price": 7.5,
       "prior": 0.4805
      },
      "gemini-4-neon": {
+      "half_width": 0.1867,
       "price": 15.0,
       "prior": 0.5481
      }

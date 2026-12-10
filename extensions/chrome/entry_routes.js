@@ -36,11 +36,20 @@
   }
 
   // Same as entry_recommend.vs_current (U10): ranking ignores the current model; it is only compared afterwards.
-  function vsCurrent(pick, rows, host, current) {
+  function close(plan, category, a, b) {
+    const data = tiers.plans[plan]?.[category] ?? {};
+    if (!(a in data) || !(b in data)) return false;
+    return Math.abs(data[a].prior - data[b].prior) <= data[a].half_width + data[b].half_width;
+  }
+
+  function vsCurrent(pick, rows, profile, host, current) {
     const match = row => [String(row.model).toLowerCase(), String(row.family).toLowerCase()].includes(current.toLowerCase());
     if (!pick || !current || pick.host !== host) return "unknown";
     if (match(pick)) return "same";
-    return rows.some(row => row.host === host && match(row)) ? "switch" : "unknown";
+    const open = rows.find(row => row.host === host && match(row));
+    if (!open) return "unknown";
+    const fits = profile.demand === "high" && open.plan === pick.plan && close(pick.plan, profile.category, pick.model, open.model);
+    return fits ? "fits" : "switch";
   }
 
   function route(input, snapshot) {
@@ -99,7 +108,7 @@
     const failed = Object.keys(excluded).sort((a, b) => excluded[b] - excluded[a])[0];
     const reason = !config.configured && !host ? "setup" :
       failed || (config.allow_api ? "api_budget_unknown" : "no_candidates");
-    return {...profile, recommendation, vs_current:vsCurrent(recommendation, rows, host, current_model),
+    return {...profile, recommendation, vs_current:vsCurrent(recommendation, rows, profile, host, current_model),
       alternatives:rows.slice(1, 4).map(row => ({...row, quality_change:"unknown", cost_ratio:null})),
       excluded, reason_code:recommendation ? null : reason, mode:"offline", configured:config.configured,
       catalog_date:catalog.checked_on, catalog_version:catalog.version,

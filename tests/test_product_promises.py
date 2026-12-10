@@ -41,6 +41,23 @@ def test_a_hard_task_keeps_the_tag_quiet_when_the_current_model_fits(tmp_path):
     assert result["vs_current"] == "same"
 
 
+def test_a_hard_task_on_chatgpt_stays_quiet_when_the_evidence_cannot_tell_the_models_apart(tmp_path):
+    """U10 (script H): with GPT-6.2 Sol open, a deadlock question does not push a model whose benchmark range overlaps."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("chatgpt-plus",))
+    result = recommend_entry(path, "帮我调试一个 Python 多线程死锁问题", host="chatgpt.com",
+                             current_model="gpt-6.2-sol", api=False)
+    assert result["vs_current"] in {"same", "fits"}
+
+
+def test_asking_for_todays_news_needs_the_web(tmp_path):
+    """U11: "今天有什么重要新闻？" is only answered by an entry that can search."""
+    path = tmp_path / "d.sqlite"
+    access(path, subs=("chatgpt-plus",))
+    result = recommend_entry(path, "今天有什么重要新闻？", host="chatgpt.com", api=False)
+    assert result["tools"] == ["web"]
+
+
 def test_translating_a_sentence_about_today_does_not_need_the_web(tmp_path):
     """U11: Claude and Gemini stay available for "translate: 今天天气很好"."""
     path = tmp_path / "d.sqlite"

@@ -181,17 +181,31 @@ def web_routes(settings, profile, host=None, blocked=()):
     return rows, excluded
 
 
-def vs_current(pick, rows, host, current_model):
+def _close(plan, category, a, b):
+    """True when two models' public-benchmark ranges overlap in this category: the evidence cannot order them."""
+    data = TIERS["plans"].get(plan, {}).get(category, {})
+    if a not in data or b not in data:
+        return False
+    return abs(data[a]["prior"] - data[b]["prior"]) <= data[a]["half_width"] + data[b]["half_width"]
+
+
+def vs_current(pick, rows, profile, host, current_model):
     """How the pick relates to the model open on this site (U10). The ranking never looks at the current model:
-    "same" keeps the tag quiet, "switch" means a different model of this site's plans fits better, "unknown" when
-    the current model is not read or not one of the plan's models."""
+    "same" and "fits" keep the tag quiet ("fits": a hard task, and the open model's benchmark range overlaps the
+    pick's), "switch" means a different model of this site's plans fits better, "unknown" when the current model
+    is not read or not one of the plan's models."""
     def match(row):
         return current_model.lower() in {str(row["model"]).lower(), str(row["family"]).lower()}
     if not pick or not current_model or pick["host"] != host:
         return "unknown"
     if match(pick):
         return "same"
-    return "switch" if any(match(row) for row in rows if row["host"] == host) else "unknown"
+    current = next((row for row in rows if row["host"] == host and match(row)), None)
+    if current is None:
+        return "unknown"
+    fits = profile["demand"] == "high" and current["plan"] == pick["plan"] and \
+        _close(pick["plan"], profile["category"], pick["model"], current["model"])
+    return "fits" if fits else "switch"
 
 
 def _api_cap(config, budget, billed=0.):
@@ -401,7 +415,7 @@ def recommend_entry(path, task, priority="Balanced", budget=None, floor=None, *,
     configured = settings["access_config"]["configured"]
     reason = ("setup" if not configured and not host else excluded.most_common(1)[0][0] if excluded
               else "no_candidates")
-    return {**profile, "recommendation": pick, "vs_current": vs_current(pick, web, host, current_model),
+    return {**profile, "recommendation": pick, "vs_current": vs_current(pick, web, profile, host, current_model),
             "budget": {"manual": budget, "monthly": settings["access_config"]["api_monthly"],
                        "remaining_cap": cap},
             "quota_blocked": list(blocked.values()), "alternatives": alts, "pacing": pace,
