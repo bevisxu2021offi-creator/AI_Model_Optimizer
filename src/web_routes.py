@@ -85,56 +85,58 @@ def _tier(plan, profile, models, order):
     return "spared" if profile["demand"] == "high" else "lighter"
 
 
-def web_routes(settings, profile, host=None, blocked=()):
+def _permitted(settings, host):
+    """The plans to look at: the answers, or every free version when there are none (U1, U2)."""
     config = settings["access_config"]
-    provisional = not config["configured"]
-    permitted = set(config["free_entries"]) | (set(settings["subscriptions"]) - {site["free"] for site in WEB["sites"].values()})
-    if provisional and host in WEB["sites"]:
-        permitted = {WEB["sites"][host]["free"]}
-    elif not permitted and not config["allow_api"]:   # U1, U2: no answers yet, or nothing at all chosen
-        permitted = {site["free"] for site in WEB["sites"].values()}
+    frees = {site["free"] for site in WEB["sites"].values()}
+    permitted = set(config["free_entries"]) | (set(settings["subscriptions"]) - frees)
+    if not config["configured"] and host in WEB["sites"]:
+        return {WEB["sites"][host]["free"]}
+    return permitted if permitted or config["allow_api"] else frees
+
+
+def _row(hostname, site, plan, mapping, profile, extra):
+    """One web route. mapping is None when the plan's exact model is not established (U17: the site decides)."""
+    model = mapping["model"] if mapping else None
+    evidence = TIERS["plans"].get(plan, {}).get(profile["category"], {}).get(model) or {}
+    family = re.search(r"\b(Opus|Sonnet|Haiku|Fable)\b", mapping["quote"]) if mapping else None
+    key = family[0] if family else model or site["site"]
+    return dict(entry_id=f"{hostname}:{plan}:{key}", model=model if not family else None,
+                family=family[0] if family else None,
+                label=family[0] if family else NAMES.get(model, model) or site["site"],   # U18: catalog name
+                plan=plan, host=hostname, provider=site["provider"], site=site["site"], destination=site["url"],
+                kind="free" if plan == site["free"] else "subscription", environment=f"{site['site']} web",
+                confidence="low", cost=0., cost_upper=0., quota="unknown", model_on_page=mapping is None,
+                prior=evidence.get("prior"), prior_width=evidence.get("half_width"), **extra)
+
+
+def web_routes(settings, profile, host=None, blocked=()):
+    permitted = _permitted(settings, host)
     # U4: a region missing from a site's verified list is labelled, never excluded. No answer yet means the US.
-    region = config["region"] or ("US" if provisional else None)
+    region = settings["access_config"]["region"] or (None if settings["access_config"]["configured"] else "US")
     excluded = Counter()
     rows = []
     exhausted = []
     for hostname, site in WEB["sites"].items():
-        for plan in site["plans"]:
-            if plan not in permitted:
-                continue
-            before = len(rows)
+        for plan in (plan for plan in site["plans"] if plan in permitted):
             issue = _web_issue(site, plan, profile)
             if issue:
                 excluded[issue] += 1
                 continue
-            # U12: a tool no official page confirms for this plan is unknown: kept, with a note on the card
-            unverified = [tool for tool in profile["tools"] if plan not in site["tools"].get(tool, {}).get("plans", ())]
-            plan_info = plans().get(plan, {"models": [], "source": site["free_source"]})
             options = plan_models(hostname, plan)
             models = [mapping["model"] for mapping in options]
             order = tier_order(plan, profile, models, settings["strongest"] == "spare")
-            if order:
-                options = [options[i] for i in order]
-            for mapping in options or [None]:
-                model = mapping["model"] if mapping else None
-                if model in blocked:
-                    excluded["quota_exhausted"] += 1
-                    continue
-                evidence = TIERS["plans"].get(plan, {}).get(profile["category"], {}).get(model) or {}
-                family = re.search(r"\b(Opus|Sonnet|Haiku|Fable)\b", mapping["quote"]) if mapping else None
-                key = family[0] if family else model or site["site"]
-                label = family[0] if family else NAMES.get(model, model) or site["site"]   # U18: catalog name
-                rows.append(dict(entry_id=f"{hostname}:{plan}:{key}", model=model if not family else None,
-                                 family=family[0] if family else None, label=label, plan=plan, host=hostname,
-                                 provider=site["provider"], site=site["site"], destination=site["url"],
-                                 kind="free" if plan == site["free"] else "subscription",
-                                 environment=f"{site['site']} web", confidence="low", cost=0., cost_upper=0.,
-                                 source=plan_info["source"], quota="unknown",
-                                 tier=_tier(plan, profile, models, order),
-                                 region_verified=region in site["regions"],
-                                 model_on_page=mapping is None, tools_unverified=unverified,
-                                 prior=evidence.get("prior"), prior_width=evidence.get("half_width")))   # U17: the site decides the exact model
-            if options and len(rows) == before and all(m["model"] in blocked for m in options):
+            options = [options[i] for i in order] if order else options
+            extra = dict(source=plans().get(plan, {"source": site["free_source"]})["source"],
+                         tier=_tier(plan, profile, models, order), region_verified=region in site["regions"],
+                         # U12: a tool no official page confirms for this plan is unknown: kept, with a note
+                         tools_unverified=[tool for tool in profile["tools"]
+                                           if plan not in site["tools"].get(tool, {}).get("plans", ())])
+            usable = [mapping for mapping in options or [None] if not mapping or mapping["model"] not in blocked]
+            if options and len(usable) < len(options):
+                excluded["quota_exhausted"] += len(options) - len(usable)
+            rows += [_row(hostname, site, plan, mapping, profile, extra) for mapping in usable]
+            if options and not usable:
                 exhausted.append(plan)
     # Evidence for API variants does not establish that the consumer site runs the same configuration.
     rows.sort(key=lambda row: (row["host"] != host, bool(row["tools_unverified"]), row["kind"] != "subscription"))
