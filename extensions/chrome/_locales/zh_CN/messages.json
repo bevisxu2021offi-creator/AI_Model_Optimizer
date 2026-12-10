@@ -465,5 +465,17 @@
   },
   "draftQuotaPage": {
     "message": "网站提示 $1 的额度已用完，这次换成下一档；额度恢复后会自动换回来。"
+  },
+  "rateAsk": {
+    "message": "这次回答："
+  },
+  "rateGood": {
+    "message": "好"
+  },
+  "rateBad": {
+    "message": "不好"
+  },
+  "rateSaved": {
+    "message": "已记下，只记了好坏、任务类型和模型。"
   }
 }

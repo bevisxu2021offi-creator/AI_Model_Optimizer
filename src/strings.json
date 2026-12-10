@@ -2967,6 +2967,22 @@
   "v36.strongest.always": {
    "zh": "难题都用最强",
    "en": "Always the strongest"
+  },
+  "v36.ratings": {
+   "zh": "你给网页版回答打的分（近 90 天）",
+   "en": "Your scores for web answers (last 90 days)"
+  },
+  "v36.ratings.site": {
+   "zh": "网站",
+   "en": "Site"
+  },
+  "v36.ratings.type": {
+   "zh": "任务类型",
+   "en": "Task type"
+  },
+  "v36.ratings.good": {
+   "zh": "好 / 总数",
+   "en": "Good / total"
   }
  },
  "routing_modes": {

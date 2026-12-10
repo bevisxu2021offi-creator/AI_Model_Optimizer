@@ -41,7 +41,7 @@ ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input
 
 PAIRING_PATHS = {"/hello", "/pair-request", "/pair-status"}
 PRODUCT_PATHS = {"/status", "/recommend", "/usage", "/feedback", "/entry-settings", "/entry-recommend",
-                 "/entry-feedback"}
+                 "/entry-feedback", "/web-ratings"}
 
 
 def handler_for(db_path, extension, token, product=False, app_port=None):
@@ -168,6 +168,13 @@ def handler_for(db_path, extension, token, product=False, app_port=None):
                         if not isinstance(payload, dict) or set(payload) != {"identifier", "entry_id", "value"}:
                             raise ValueError
                         feedback(db_path, **payload)
+                        self.respond(200, {"saved": True})
+                    elif self.path == "/web-ratings":
+                        from src import web_ratings
+
+                        if not isinstance(payload, dict) or set(payload) != {"ratings"}:
+                            raise ValueError
+                        web_ratings.save(db_path, payload["ratings"])
                         self.respond(200, {"saved": True})
                     elif self.path == "/feedback":
                         if not isinstance(payload, dict):

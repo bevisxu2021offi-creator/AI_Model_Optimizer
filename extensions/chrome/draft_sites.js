@@ -20,3 +20,27 @@ globalThis.optimizerDraftSites = {
   "grok.com": {composer:'textarea, [contenteditable="true"][role="textbox"]', attachments:'[data-testid="attachment-preview"]'},
   "chat.mistral.ai": {composer:'textarea, [contenteditable="true"][role="textbox"], div.ProseMirror[contenteditable="true"]', attachments:'[data-testid="attachment-preview"]'}
 };
+
+// The model open on the page (draft.js, rate_reply.js): a catalog model ID, a Claude family name, or null.
+globalThis.optimizerPageModel = {
+  current(host) {
+    const selector = globalThis.optimizerDraftSites[host]?.model;
+    const model = selector && document.querySelector(selector)?.textContent?.trim().slice(0, 60);
+    if (!model) return null;
+    const exact = model.toLowerCase().replace(/\s+/g, "-");
+    const found = this.entries(host).find(entry => exact === entry.model);
+    if (found?.match === "name") return found.model;
+    const family = model.match(/\b(Opus|Sonnet|Haiku|Fable)\b/)?.[0];
+    return this.entries(host).some(entry => family && entry.match === "family" && entry.quote.includes(family)) ? family : null;
+  },
+  // Always a catalog model ID: a family name becomes the model it stands for.
+  id(host) {
+    const model = this.current(host);
+    if (!/^(Opus|Sonnet|Haiku|Fable)$/.test(model || "")) return model;
+    return this.entries(host).find(entry => entry.match === "family" && entry.quote.includes(model))?.model ?? null;
+  },
+  entries(host) {
+    const catalog = globalThis.optimizerSharedData;
+    return catalog.web_entries.sites[host]?.plans.flatMap(plan => catalog.subscriptions[plan]?.models || []) || [];
+  }
+};

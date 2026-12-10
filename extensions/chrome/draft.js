@@ -111,30 +111,13 @@
     parent.append(p);
   }
 
-  function currentModel() {
-    const model = site.model && document.querySelector(site.model)?.textContent?.trim().slice(0, 60);
-    if (!model) return null;
-    const exact = model.toLowerCase().replace(/\s+/g, "-");
-    const catalog = globalThis.optimizerSharedData;
-    const entries = catalog.web_entries.sites[host]?.plans.flatMap(plan => catalog.subscriptions[plan]?.models || []) || [];
-    const found = entries.find(entry => exact === entry.model);
-    if (found?.match === "name") return found.model;
-    const family = model.match(/\b(Opus|Sonnet|Haiku|Fable)\b/)?.[0];
-    return entries.some(entry => family && entry.match === "family" && entry.quote.includes(family)) ? family : null;
-  }
+  const currentModel = () => globalThis.optimizerPageModel.current(host);
+  const modelId = () => globalThis.optimizerPageModel.id(host);
 
   // U19 ①: the site's own "limit reached" notice. Only the open model's ID and the reset time are kept.
   const limits = globalThis.optimizerSharedData.task_rules.limit_notice;
   let limitHits = {};
   const activeHits = () => Object.keys(limitHits).filter(model => limitHits[model] > Date.now());
-
-  function modelId() {
-    const model = currentModel();
-    if (!/^(Opus|Sonnet|Haiku|Fable)$/.test(model || "")) return model;
-    const catalog = globalThis.optimizerSharedData;
-    return catalog.web_entries.sites[host].plans.flatMap(plan => catalog.subscriptions[plan]?.models || [])
-      .find(entry => entry.match === "family" && entry.quote.includes(model))?.model ?? null;
-  }
 
   function resetAt(text) {
     for (const pattern of limits.reset) {

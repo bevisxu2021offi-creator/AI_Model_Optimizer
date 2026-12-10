@@ -465,5 +465,17 @@
   },
   "draftQuotaPage": {
     "message": "The site said $1's allowance is used up, so this uses the next one down; it switches back once the allowance resets."
+  },
+  "rateAsk": {
+    "message": "This answer:"
+  },
+  "rateGood": {
+    "message": "Good"
+  },
+  "rateBad": {
+    "message": "Not good"
+  },
+  "rateSaved": {
+    "message": "Noted: only the score, the task type and the model."
   }
 }

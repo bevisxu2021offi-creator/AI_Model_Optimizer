@@ -143,13 +143,27 @@ async function configureDraft(host, enabled) {
   if (!draftHosts.includes(host)) return false;
   const origin = "https://" + host + "/*";
   const id = "draft-" + host.replaceAll(".", "-");
-  const files = ["shared_data.js", "classify.js", "entry_routes.js", "draft_sites.js", "draft.js"];
+  const files = ["shared_data.js", "classify.js", "adapters.js", "entry_routes.js", "draft_sites.js", "draft.js",
+                 "rate_reply.js"];
   const {draftEnabled, enabled: usage} = await chrome.storage.local.get(["draftEnabled", "enabled"]);
   if (enabled && !await chrome.permissions.contains({origins:[origin]})) return false;
   await chrome.scripting.unregisterContentScripts({ids:[id]}).catch(() => {});
   if (enabled) await chrome.scripting.registerContentScripts([{id, matches:[origin], js:files, runAt:"document_idle"}]);
   await chrome.storage.local.set({draftEnabled:{...draftEnabled, [host]:enabled}});
   if (!enabled && !usage?.[host]) await chrome.permissions.remove({origins:[origin]}).catch(() => false);
+  return true;
+}
+
+// P7 ② / O12: one rating is the day, the site, the open model, the task type and good / not good. Kept here (at
+// most 500) until the app is connected, then sent to it.
+async function rateReply(host, payload) {
+  const {draftEnabled, webRatings = []} = await chrome.storage.local.get(["draftEnabled", "webRatings"]);
+  const {model, category, good} = payload || {};
+  if (!draftEnabled?.[host] || typeof good !== "boolean" || typeof category !== "string"
+      || !(model === null || typeof model === "string")) return false;
+  const ratings = [...webRatings, {day:new Date().toISOString().slice(0, 10), host, model, category, good}].slice(-500);
+  const sent = await authenticated("web-ratings", {ratings}).catch(() => null);
+  await chrome.storage.local.set({webRatings:sent?.saved ? [] : ratings});
   return true;
 }
 
@@ -235,6 +249,10 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     pair();  // runs on its own: waiting for "Allow" must not hold up captured events
     respond(true);
     return false;
+  }
+  if (draftHosts.includes(senderHost) && message.type === "web-rating") {
+    rateReply(senderHost, message.payload).then(respond, () => respond(false));
+    return true;
   }
   if (draftHosts.includes(senderHost) && ["draft-recommend", "draft-feedback"].includes(message.type)) {
     const draftAction = async () => {
