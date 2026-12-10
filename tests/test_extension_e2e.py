@@ -151,7 +151,8 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
     onInstalled and on "Sync now"; Playwright cannot reload a --load-extension extension, so the test clicks
     "Sync now", which runs the same function."""
     background = (EXTENSION / "background.js").read_text()
-    assert "chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations))" in background
+    installed = background[background.index("chrome.runtime.onInstalled.addListener"):]
+    assert "sequential(refreshRegistrations)" in installed[:installed.index("\n});")]
     folder = tmp_path / "chrome"
     shutil.copytree(EXTENSION, folder)
     manifest = json.loads((folder / "manifest.json").read_text())

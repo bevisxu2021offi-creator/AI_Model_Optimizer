@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Optimizer</title>
+<link rel="stylesheet" href="popup.css">
+<body class="page">
+<h1 data-i18n="welcomeTitle"></h1>
+<p data-i18n="welcomePrivacy"></p>
+<button class="primary" id="enable" data-i18n="welcomeEnable"></button>
+<p id="enable-status" class="note" role="status"></p>
+<section id="access">
+  <h2 data-i18n="accessTitle"></h2>
+  <p class="note" data-i18n="accessSkip"></p>
+  <fieldset id="subscriptions"><legend data-i18n="accessSubscriptions"></legend></fieldset>
+  <fieldset id="free"><legend data-i18n="accessFree"></legend></fieldset>
+  <fieldset id="spend"><legend data-i18n="accessSpend"></legend></fieldset>
+  <p id="access-status" class="note" role="status"></p>
+</section>
+<details>
+  <summary data-i18n="installHelp"></summary>
+  <ol><li data-i18n="install1"></li><li data-i18n="install2"></li><li data-i18n="install3"></li></ol>
+</details>
+<script src="shared_data.js"></script>
+<script src="draft_sites.js"></script>
+<script src="access_local.js"></script>
+<script src="welcome.js"></script>
+</body>
+</html>

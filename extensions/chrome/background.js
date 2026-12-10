@@ -1,4 +1,4 @@
-importScripts("draft_sites.js");
+importScripts("draft_sites.js", "shared_data.js", "access_local.js");
 const draftHosts = Object.keys(globalThis.optimizerDraftSites);
 const hosts = ["chatgpt.com", "claude.ai", "gemini.google.com"];
 // The app's bridge port is found automatically: the saved one first, then the usual range. "Advanced" can set it.
@@ -163,7 +163,10 @@ async function authenticated(endpoint, body) {
     });
     if (response.status === 403) {
       const current = await chrome.storage.local.get("token");
-      if (current.token === state.token) await chrome.storage.local.remove(["token", "entrySnapshot"]);
+      if (current.token === state.token) {
+        await chrome.storage.local.remove(["token", "appSnapshot", "appChangedAt"]);
+        await applyAccess();
+      }
     }
     return response.ok ? await response.json() : null;
   } catch {
@@ -179,13 +182,34 @@ async function refreshSettings() {
     Array.isArray(catalog.models) && catalog.models.length <= 1000 && catalog.models.every(model =>
       typeof model.model_id === "string" && typeof model.provider === "string" && Array.isArray(model.price_schedule));
   if (snapshot?.access_config?.version === 1 && validCatalog) {
-    const {entrySnapshot} = await chrome.storage.local.get("entrySnapshot");
-    // The app's saved settings are the only editable copy; the extension keeps a read-only snapshot.
-    const update = {entrySyncedAt:new Date().toISOString()};
-    if (JSON.stringify(snapshot) !== JSON.stringify(entrySnapshot)) update.entrySnapshot = snapshot;
+    const {appSnapshot, accessAnswers} = await chrome.storage.local.get(["appSnapshot", "accessAnswers"]);
+    const now = new Date().toISOString();
+    const update = {entrySyncedAt:now};
+    if (JSON.stringify(snapshot) !== JSON.stringify(appSnapshot)) {
+      update.appSnapshot = snapshot;
+      // First sight of the app: its change time is unknown, so answers already given here stay in use.
+      update.appChangedAt = appSnapshot || !accessAnswers ? now : "";
+    }
     await chrome.storage.local.set(update);
+    await applyAccess();
   }
   return snapshot;
+}
+
+// entrySnapshot is what the router reads: the most recently changed of the welcome answers and the app's settings.
+async function applyAccess() {
+  const state = await chrome.storage.local.get(["accessAnswers", "appSnapshot", "appChangedAt", "entrySnapshot"]);
+  const chosen = globalThis.optimizerAccess.choose(state);
+  if (!chosen) return chrome.storage.local.remove(["entrySnapshot", "entrySource"]);
+  if (JSON.stringify(chosen.snapshot) !== JSON.stringify(state.entrySnapshot))
+    await chrome.storage.local.set({entrySnapshot:chosen.snapshot});
+  await chrome.storage.local.set({entrySource:chosen.source});
+}
+
+async function enableAllDrafts() {
+  let count = 0;
+  for (const host of draftHosts) if (await configureDraft(host, true)) count++;
+  return count;
 }
 
 async function refreshRegistrations() {
@@ -193,7 +217,10 @@ async function refreshRegistrations() {
   for (const host of draftHosts) if (draftEnabled?.[host]) await configureDraft(host, true);
   for (const host of hosts) if (enabled?.[host]) await configure(host, true);
 }
-chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations));
+chrome.runtime.onInstalled.addListener(({reason}) => {
+  if (reason === "install") chrome.tabs.create({url:chrome.runtime.getURL("welcome.html")});
+  sequential(refreshRegistrations);
+});
 chrome.alarms.create("optimizer-sync", {periodInMinutes: 1});
 chrome.alarms.onAlarm.addListener(() => sequential(async () => {
   await flush();
@@ -202,12 +229,21 @@ chrome.alarms.onAlarm.addListener(() => sequential(async () => {
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const senderHost = sender.url && new URL(sender.url).hostname;
   const localPopup = sender.url === chrome.runtime.getURL("popup.html");
+  const localPage = localPopup || sender.url?.startsWith(chrome.runtime.getURL("welcome.html"));
   const action = async () => {
     if (localPopup && message.type === "configure-draft") return configureDraft(message.host, message.enabled);
+    if (localPage && message.type === "enable-all-drafts") return enableAllDrafts();
+    if (localPage && message.type === "save-access") {
+      const answers = {...globalThis.optimizerAccess.clean(message.answers), updated_at:new Date().toISOString()};
+      await chrome.storage.local.set({accessAnswers:answers});
+      await applyAccess();
+      return true;
+    }
     if (localPopup && message.type === "settings") return refreshSettings();
     if (localPopup && message.type === "configure") return configure(message.host, message.enabled);
     if (localPopup && message.type === "disconnect") {
-      await chrome.storage.local.remove(["token", "pairState", "requestId", "entrySnapshot", "entrySyncedAt"]);
+      await chrome.storage.local.remove(["token", "pairState", "requestId", "appSnapshot", "appChangedAt", "entrySyncedAt"]);
+      await applyAccess();
       return true;
     }
     if (localPopup && message.type === "clear") {

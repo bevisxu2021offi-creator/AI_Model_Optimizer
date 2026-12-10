@@ -220,9 +220,6 @@
   "openApp": {
     "message": "Open AI Optimizer"
   },
-  "installTitle": {
-    "message": "Install AI Optimizer"
-  },
   "install1": {
     "message": "Install Python 3.11 or newer on this computer."
   },
@@ -453,5 +450,72 @@
         "content": "$1"
       }
     }
+  },
+  "welcomeTitle": {
+    "message": "See model suggestions on AI sites"
+  },
+  "welcomePrivacy": {
+    "message": "On the AI sites you open, the extension reads the text in the message box and each attachment's type, size and page count. It decides on your computer, never reads what is inside an attachment, and sends nothing out."
+  },
+  "welcomeEnable": {
+    "message": "Show suggestions on these AI sites"
+  },
+  "welcomeEnabled": {
+    "message": "Turned on for $COUNT$ sites. Open ChatGPT, Claude or Gemini and type a question: the suggestion appears under the message box.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "welcomeDeclined": {
+    "message": "Permission was not given, so no suggestions will appear. You can click the button again."
+  },
+  "accessTitle": {
+    "message": "Which AI can you use?"
+  },
+  "accessSkip": {
+    "message": "You can skip this; answering makes suggestions fit you better. Changes save right away."
+  },
+  "accessSubscriptions": {
+    "message": "Which do you pay for?"
+  },
+  "accessFree": {
+    "message": "Which free versions do you use?"
+  },
+  "accessSpend": {
+    "message": "Would you pay more for a better answer?"
+  },
+  "spend_none": {
+    "message": "No"
+  },
+  "spend_api": {
+    "message": "Pay per use (API)"
+  },
+  "spend_upgrade": {
+    "message": "I would consider upgrading a plan"
+  },
+  "accessSaved": {
+    "message": "Saved."
+  },
+  "accessFailed": {
+    "message": "Not saved. Reload the page and try again."
+  },
+  "accessFrom": {
+    "message": "Choices come from: $SIDE$",
+    "placeholders": {
+      "side": {
+        "content": "$1"
+      }
+    }
+  },
+  "accessSide_extension": {
+    "message": "your answers in the extension"
+  },
+  "accessSide_app": {
+    "message": "AI Optimizer on this computer"
+  },
+  "accessEdit": {
+    "message": "What I can use"
   }
 }

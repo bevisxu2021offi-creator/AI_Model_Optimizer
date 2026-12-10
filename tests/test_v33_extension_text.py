@@ -17,9 +17,9 @@ def test_both_languages_have_the_same_keys():
 
 def test_every_key_used_exists():
     known = set(messages("en"))
-    html = (EXTENSION / "popup.html").read_text() + (EXTENSION / "install.html").read_text()
+    html = (EXTENSION / "popup.html").read_text() + (EXTENSION / "welcome.html").read_text()
     used = set(re.findall(r'data-i18n(?:-placeholder)?="([A-Za-z]+)"', html))
-    script = (EXTENSION / "popup.js").read_text()
+    script = (EXTENSION / "popup.js").read_text() + (EXTENSION / "welcome.js").read_text()
     used |= set(re.findall(r'msg\("([A-Za-z]+)"[,)]', script))
     used |= {"conf" + level for level in ("High", "Medium", "Low")} | set(re.findall(r'(fb[A-Z][a-z]+):', script))
     assert used and used <= known, used - known

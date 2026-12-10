@@ -220,9 +220,6 @@
   "openApp": {
     "message": "打开 AI Optimizer"
   },
-  "installTitle": {
-    "message": "安装 AI Optimizer"
-  },
   "install1": {
     "message": "在电脑上安装 Python 3.11 或更新版本。"
   },
@@ -453,5 +450,72 @@
         "content": "$1"
       }
     }
+  },
+  "welcomeTitle": {
+    "message": "在 AI 网站上看到模型建议"
+  },
+  "welcomePrivacy": {
+    "message": "插件只在你打开的 AI 网站上读输入框里的文字和附件的类型、大小、页数，在你的电脑上判断，不读附件内容，也不把任何内容发出去。"
+  },
+  "welcomeEnable": {
+    "message": "在这些 AI 网站上显示建议"
+  },
+  "welcomeEnabled": {
+    "message": "已开启 $COUNT$ 个网站。打开 ChatGPT、Claude 或 Gemini 输入问题，建议会出现在输入框下方。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "welcomeDeclined": {
+    "message": "没有获得权限，建议不会出现。可以再点一次按钮。"
+  },
+  "accessTitle": {
+    "message": "你能用哪些 AI？"
+  },
+  "accessSkip": {
+    "message": "不答也能用；答了推荐会更准。改动会马上保存。"
+  },
+  "accessSubscriptions": {
+    "message": "你订阅了哪些？"
+  },
+  "accessFree": {
+    "message": "你常用哪些免费版？"
+  },
+  "accessSpend": {
+    "message": "愿不愿意为更好的结果多花钱？"
+  },
+  "spend_none": {
+    "message": "不多花"
+  },
+  "spend_api": {
+    "message": "按次付费（API）"
+  },
+  "spend_upgrade": {
+    "message": "可以考虑升级订阅"
+  },
+  "accessSaved": {
+    "message": "已保存。"
+  },
+  "accessFailed": {
+    "message": "没保存上，请刷新页面再试。"
+  },
+  "accessFrom": {
+    "message": "推荐范围来自：$SIDE$",
+    "placeholders": {
+      "side": {
+        "content": "$1"
+      }
+    }
+  },
+  "accessSide_extension": {
+    "message": "插件里的回答"
+  },
+  "accessSide_app": {
+    "message": "电脑上的 AI Optimizer"
+  },
+  "accessEdit": {
+    "message": "我能用什么"
   }
 }

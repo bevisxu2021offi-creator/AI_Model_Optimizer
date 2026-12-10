@@ -18,7 +18,7 @@ let offlineManual = false;
 async function stored() {
   return chrome.storage.local.get(["token", "port", "appPort", "pairState", "queue", "enabled", "later",
                                    "lastRecommendation", "draftEnabled", "localEnhancement", "entrySnapshot",
-                                   "entrySyncedAt"]);
+                                   "entrySyncedAt", "entrySource"]);
 }
 
 async function call(endpoint, body = {}) {
@@ -82,6 +82,7 @@ async function render() {
   const catalog = state.entrySnapshot?.api_catalog || globalThis.optimizerSharedData.api_catalog;
   get("settings-source").textContent = state.entrySnapshot && state.entrySyncedAt
     ? msg("settingsSource", state.entrySyncedAt.slice(0, 10)) : msg("settingsNotSynced");
+  get("access-from").textContent = state.entrySource ? msg("accessFrom", msg("accessSide_" + state.entrySource)) : "";
   get("catalog-version").textContent = msg("apiCatalog", catalog.ref, catalog.checked_on || "–", catalog.models.length);
   if (document.activeElement !== get("port")) get("port").value = state.port || 8515;
   for (const box of document.querySelectorAll("[data-host]")) box.checked = Boolean(state.enabled?.[box.dataset.host]);
