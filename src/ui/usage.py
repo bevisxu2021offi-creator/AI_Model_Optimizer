@@ -38,14 +38,14 @@ def outcome_stats(db_path):
         st.caption(t("v35.redo_rate", pct=stats["redo_rate"]))
     groups = cost_comparison(db_path)
     if groups:
-        with st.expander(t("v35.cost_heading")):
-            st.caption(t("v35.cost_note"))
-            columns = t("v35.cost_cols").split("|")
-            rows = [[g["category"], g["attachments"] or "—", g["entry_id"], t("v35.cost_basis." + g["measurement"]),
-                     g["n"]] + ([g["within_estimate"], _money(g["median_actual"]),
-                                 f"{_money(g['estimate_low'])}–{_money(g['estimate_high'])}"] if g["n"] >= 20 else
-                                ["—", "—", "—"]) for g in groups]
-            st.dataframe(pd.DataFrame(rows, columns=columns), hide_index=True)
+        st.markdown(f"**{t('v35.cost_heading')}**")
+        st.caption(t("v35.cost_note"))
+        columns = t("v35.cost_cols").split("|")
+        rows = [[g["category"], g["attachments"] or "—", g["entry_id"], t("v35.cost_basis." + g["measurement"]),
+                 g["n"]] + ([g["within_estimate"], _money(g["median_actual"]),
+                             f"{_money(g['estimate_low'])}–{_money(g['estimate_high'])}"] if g["n"] >= 20 else
+                            ["—", "—", "—"]) for g in groups]
+        st.dataframe(pd.DataFrame(rows, columns=columns), hide_index=True)
 
 
 def empty_state():
@@ -147,16 +147,17 @@ def page(ctx):
                 st.caption(t("v35.upgrade_allowance", allowance=option["allowance"][lang()]))
                 st.caption(t("v35.upgrade_uncertainty", date=option["checked_on"]))
                 st.link_button(t("v35.source"), option["source"])
-        outcome_stats(ctx.db_path)
         stats = summary(ctx.db_path)
-        if stats["total"]:
-            st.caption(t("v35.observed_n", n=stats["total"], used=stats["self_reported"],
-                         rated=stats["rated"], redone=stats["redone"], matched=stats["matched"]))
-            if stats["total"] >= 20:
-                st.caption(t("v35.adoption", pct=stats["self_reported"] / stats["total"]))
-                st.caption(t("v35.matched_rate", pct=stats["matched"] / stats["total"]))
-            if stats["rated"] >= 20:
-                st.caption(t("v35.satisfaction", pct=stats["good"] / stats["rated"]))
+        if stats["total"]:   # measurements for checking the recommender: kept, but out of the first screen
+            with st.expander(t("use.outcomes")):
+                outcome_stats(ctx.db_path)
+                st.caption(t("v35.observed_n", n=stats["total"], used=stats["self_reported"],
+                             rated=stats["rated"], redone=stats["redone"], matched=stats["matched"]))
+                if stats["total"] >= 20:
+                    st.caption(t("v35.adoption", pct=stats["self_reported"] / stats["total"]))
+                    st.caption(t("v35.matched_rate", pct=stats["matched"] / stats["total"]))
+                if stats["rated"] >= 20:
+                    st.caption(t("v35.satisfaction", pct=stats["good"] / stats["rated"]))
         execution_links(ctx.db_path, usage)
     if usage.empty:
         empty_state()

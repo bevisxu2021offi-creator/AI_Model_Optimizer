@@ -65,6 +65,8 @@ def check_route(case, result):
         if key in case["expect"]:
             assert pick[key] == case["expect"][key], label(case)
     assert result["vs_current"] == case["expect"]["vs_current"], label(case)
+    if "tier" in case["expect"]:   # U19: the "lighter / spared" note belongs to the pick only when it is lighter
+        assert pick["tier"] == case["expect"]["tier"], label(case)
     if "ratings" in case["expect"]:   # P7: how many of the person's ratings went into the pick
         assert pick["ratings"] == case["expect"]["ratings"], label(case)
     if "options" in case["expect"]:   # U16: which sites are offered, and why another site is

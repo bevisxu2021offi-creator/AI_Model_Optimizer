@@ -105,10 +105,11 @@ def tier_order(plan, profile, models, spare=False, personal=None):
                                                      else (1, -data[models[i]]["prior"]), i))
 
 
-def _tier(plan, profile, models, order, personal=None):
-    """None when the plan's strongest model is the pick; "spared" (U19) or "lighter" when a lighter one is."""
+def _tier(plan, profile, models, order, model, personal=None):
+    """The note on a plan's first usable row: None when that row is the plan's strongest model (also when a used-up
+    model was skipped to reach it); "spared" (U19) or "lighter" when a lighter one leads."""
     data = scores(plan, profile["category"], personal)
-    if not order or data[models[order[0]]]["prior"] >= max(data[model]["prior"] for model in models):
+    if not order or model is None or data[model]["prior"] >= max(data[item]["prior"] for item in models):
         return None
     return "spared" if profile["demand"] == "high" else "lighter"
 
@@ -159,14 +160,17 @@ def web_routes(settings, profile, host=None, blocked=()):
             order = tier_order(plan, profile, models, settings["strongest"] == "spare", personal)
             options = [options[i] for i in order] if order else options
             extra = dict(source=plans().get(plan, {"source": site["free_source"]})["source"],
-                         tier=_tier(plan, profile, models, order, personal), region_verified=region in site["regions"],
+                         region_verified=region in site["regions"],
                          # U12: a tool no official page confirms for this plan is unknown: kept, with a note
                          tools_unverified=[tool for tool in profile["tools"]
                                            if plan not in site["tools"].get(tool, {}).get("plans", ())])
             usable = [mapping for mapping in options or [None] if not mapping or mapping["model"] not in blocked]
             if options and len(usable) < len(options):
                 excluded["quota_exhausted"] += len(options) - len(usable)
-            rows += [_row(hostname, site, plan, mapping, profile, extra, personal) for mapping in usable]
+            lead = usable[0]["model"] if usable and usable[0] else None
+            rows += [_row(hostname, site, plan, mapping, profile, {
+                **extra, "tier": _tier(plan, profile, models, order, lead, personal) if i == 0 else None}, personal)
+                for i, mapping in enumerate(usable)]
             if options and not usable:
                 exhausted.append(plan)
     # Evidence for API variants does not establish that the consumer site runs the same configuration.

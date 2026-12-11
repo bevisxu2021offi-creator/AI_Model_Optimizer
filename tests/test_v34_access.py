@@ -112,7 +112,7 @@ def test_without_answers_a_free_version_is_recommended_and_answering_is_offered(
     from tests.v35_fixtures import access as configure_access
     assert not any("请先在设置里选择" in row.value for row in at.warning)
     assert at.session_state["quick_result"][1]["recommendation"]["kind"] == "free"
-    assert any("告诉我你有哪些订阅" in row.value for row in at.caption)
+    assert any(button.label.startswith("你能用哪些 AI？") for button in at.button)
     configure_access(tmp_path / "history.sqlite", subs=("claude-pro",))
     at = _recommend(at, "帮我调试一个 Python 多线程死锁问题")
     assert at.session_state["quick_result"][1]["recommendation"]["plan"] == "claude-pro"
@@ -156,3 +156,27 @@ def test_an_estimate_does_not_depend_on_which_models_are_in_the_pool(tmp_path):
     few = [r for r in _eligible(REGISTRY, "Write a SQL query.", []) if r["model"] in CLAUDE_PRO]
     _estimate(few, "code", pd.DataFrame(columns=["weight", "total", "count"]), {}, None, "benchmark")
     assert {r["model"]: r["quality"] for r in few} == pytest.approx({m: full[m] for m in CLAUDE_PRO})
+
+
+def test_a_good_or_not_good_on_the_card_is_your_own_rating_for_the_next_suggestion(tmp_path, monkeypatch):
+    """V3.6 change 2: 不好用 on a web suggestion is kept as the person's rating (once per card, only the day, site,
+    model, task type and score), and enough of them move the next suggestion away from that model."""
+    from src import web_ratings
+    from tests.v35_fixtures import access as configure_access
+    db = tmp_path / "history.sqlite"
+    configure_access(db, subs=("claude-pro",))
+    task = "帮我写一个 Python 函数，把列表里重复的元素去掉"   # shared/route_cases.json: Sonnet without ratings
+    at = _recommend(_app(tmp_path, monkeypatch), task)
+    assert at.session_state["quick_result"][1]["recommendation"]["family"] == "Sonnet"
+    assert any("依据：公开评测" in row.value for row in at.caption)
+    for _ in range(2):
+        next(b for b in at.button if b.label == "不好用").click()
+        at.run()
+    assert web_ratings.summary(db) == [{"host": "claude.ai", "model": "claude-sonnet-5-5", "category": "code",
+                                        "good": 0, "total": 1}]
+    web_ratings.rate_pick(db, at.session_state["quick_result"][1]["recommendation"], "code", False)
+    for _ in range(4):
+        web_ratings.rate_pick(db, {"plan": "claude-pro", "host": "claude.ai", "family": "Sonnet"}, "code", False)
+    at = _recommend(at, task + "。")
+    assert at.session_state["quick_result"][1]["recommendation"]["family"] == "Opus"
+    assert any("依据：你的 6 次评价 + 公开评测" in row.value for row in at.caption)

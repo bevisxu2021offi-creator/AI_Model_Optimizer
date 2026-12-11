@@ -4,7 +4,7 @@ from pathlib import Path
 
 import streamlit as st
 
-from src import entry_feedback
+from src import entry_feedback, web_ratings
 from src.entry_recommend import recommend_entry
 from src.web_routes import NAMES, free_name
 from src.attachments import MAX_BYTES, MAX_FILES, TEXT_ACTIONS, describe_image, describe_pdf, page_hint
@@ -13,7 +13,6 @@ from src.frame import go
 from src.plan import get_plan
 from src.access import plans
 from src.i18n import label, lang, t
-from src.ui import access_form
 from src.ui.copy_open import copy_and_open
 
 
@@ -98,29 +97,54 @@ def _media_cost(estimate):
     st.link_button(t("v35.media_source"), media["source"])
 
 
+def basis(pick):
+    """What a web suggestion rests on: the person's own ratings and public benchmarks (as in the extension)."""
+    if pick.get("ratings"):
+        return t("v36.basis_mine", n=pick["ratings"])
+    return t("v36.basis_public") if pick.get("prior") is not None else t("v35.web_basis")
+
+
 def _entry(pick):
     if pick["kind"] == "api":
         _api_cost(pick)
+        st.caption(t("result.confidence", level=t("conf." + pick["confidence"])))
     else:
         st.write(t("v35.free_cost" if pick["kind"] == "free" else "v35.subscription"))
         if not pick.get("model_on_page"):   # otherwise the heading already names the plan
             st.caption(free_name(pick["plan"], lang()))
-        st.caption(t("v35.web_basis"))
+        st.caption(basis(pick))
         if pick.get("tier"):
             st.caption(t("v35.tier_lighter" if pick["tier"] == "lighter" else "v36.tier_spared"))
         if pick.get("region_verified") is False:
             st.caption(t("v36.region_unverified"))
         if pick.get("tools_unverified"):
             st.caption(t("v36.tool_unverified"))
-    st.caption(t("result.confidence", level=t("conf." + pick["confidence"])))
     st.link_button(t("v35.source"), pick["source"])
+
+
+def _feedback(path, identifier, pick, category):
+    """好用 / 不好用 up front; rarer answers in a small menu. A web pick's answer is also the person's own rating
+    that the next web suggestion uses (web_ratings)."""
+    def record(value):
+        entry_feedback.feedback(path, identifier, pick["entry_id"], value)
+        rated = st.session_state.setdefault("web_rated", set())   # one rating per card, however many clicks
+        if value in ("good", "poor") and pick["kind"] != "api" and identifier not in rated:
+            rated.add(identifier)
+            web_ratings.rate_pick(path, pick, category, value == "good")
+        st.toast(t("v35.recorded"))
+    good, poor, more = st.columns([1, 1, 2])
+    if good.button(t("v36.rate_good"), key=f"good-{identifier}"):
+        record("good")
+    if poor.button(t("v36.rate_poor"), key=f"poor-{identifier}"):
+        record("poor")
+    with more.popover(t("v36.rate_more")):
+        for value in ("used", "unavailable", "redone"):
+            if st.button(t("v35." + value), key=f"{value}-{identifier}"):
+                record(value)
 
 
 def render(path, task, result, choose, category, hosted):
     pick = result["recommendation"]
-    st.caption(t("v35.catalog", date=result["catalog_date"]))
-    if result["catalog_stale"]:
-        st.caption(t("v35.catalog_stale"))
     if result["attachments"]:
         for i, (item, kind) in enumerate(zip(result["attachments"], result["attachment_needs"], strict=True), 1):
             detail = [t("v35." + kind)]
@@ -139,10 +163,6 @@ def render(path, task, result, choose, category, hosted):
                     f'<p class="aio-eyebrow">{html.escape(t("result.eyebrow"))}</p>'
                     f'<p class="aio-model">{html.escape(shown(pick))}</p></section>')
             _entry(pick)
-            if not result["configured"]:
-                st.caption(t("v36.answer_more"))
-                if not hosted and st.button(t("v36.access.title"), key="answer-more"):
-                    access_form.dialog(path)
             for quota in result["quota_blocked"]:
                 if quota.get("source") == "page":   # U19: the site said this model's allowance is used up
                     st.caption(t("v36.quota_page", model=NAMES.get(quota["model"], quota["model"])))
@@ -156,19 +176,8 @@ def render(path, task, result, choose, category, hosted):
                 copy_and_open(task, pick["destination"], {
                     "cta": t("result.cta", site=pick["site"]), "copied": t("result.copied", site=pick["site"]),
                     "copy_only": t("result.copy_only"), "copied_only": t("result.copied_only"), "failed": t("result.copy_failed")})
-            identifier = result.get("feedback_id")
-            if identifier and not hosted:
-                for column, value in zip(st.columns(3), ("useful", "not_useful", "used"), strict=True):
-                    if column.button(t("v35." + value), key=f"v35-{identifier}-{value}"):
-                        entry_feedback.feedback(path, identifier, pick["entry_id"], value)
-                        st.toast(t("v35.recorded"))
-                first, second = st.columns(2)
-                if first.button(t("v35.unavailable"), key=f"unavailable-{identifier}"):
-                    entry_feedback.feedback(path, identifier, pick["entry_id"], "unavailable")
-                    st.toast(t("v35.recorded"))
-                if second.button(t("v35.redone"), key=f"redo-{identifier}"):
-                    entry_feedback.feedback(path, identifier, pick["entry_id"], "redone")
-                    st.toast(t("v35.recorded"))
+            if result.get("feedback_id") and not hosted:
+                _feedback(path, result["feedback_id"], pick, result["category"])
         # U8: the difficulty lives on the card; changing it re-runs the same task (recommend.page reads quick_level)
         st.segmented_control(t("v36.demand", level=t("v35.demand." + result["demand"])), ("low", "normal", "high"),
                              key="quick_level", format_func=lambda value: t("v35.demand." + value))
@@ -191,6 +200,9 @@ def render(path, task, result, choose, category, hosted):
             st.caption(t("v35.api_option_why", model=option["label"], against=", ".join(option["evidence_labels"])))
             _entry(option)
     with st.expander(t("result.why")):
+        st.caption(t("v35.catalog", date=result["catalog_date"]))
+        if result["catalog_stale"]:
+            st.caption(t("v35.catalog_stale"))
         st.selectbox(t("route.task_category", i=1), CATEGORIES, format_func=lambda value: label("cat", value),
                      key="quick_category", on_change=category)
         limits = result["budget"]

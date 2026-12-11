@@ -86,6 +86,7 @@ def test_opening_the_popup_suggests_a_model_for_the_question_on_the_page(tmp_pat
         # The site said Sonnet is used up: a hard task would have taken Sonnet (U19 default), now it is Opus.
         expect(shown.locator("#model")).to_have_text("Opus")
         expect(shown.locator("#quota-page")).to_be_visible()
+        expect(shown.locator("#why")).to_be_hidden()   # Opus is the strongest: no "the next one is enough" note
         expect(shown.locator("#basis")).to_have_text(re.compile("公开评测|public benchmarks"))
         expect(shown.locator("#reason")).to_have_text(re.compile("Opus"))   # switch in this page's model menu
         hits = worker.evaluate("chrome.storage.local.get('limitHits').then(s => s.limitHits)")

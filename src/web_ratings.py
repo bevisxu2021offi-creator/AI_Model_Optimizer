@@ -5,6 +5,7 @@ Never the question, the answer or anything else from the page.
 """
 from datetime import date
 
+from src.access import plans
 from src.collectors.base import database
 from src.config import CATEGORIES
 from src.web_routes import WEB, tiers
@@ -34,6 +35,15 @@ def save(path, ratings):
         _schema(db)
         db.executemany("INSERT INTO web_ratings VALUES (?,?,?,?,?)",
                        [(r["day"], r["host"], r["model"], r["category"], int(r["good"])) for r in ratings])
+
+
+def rate_pick(path, pick, category, good):
+    """The home page's "good / not good" on a web suggestion, kept like a rating from the extension. A Claude row
+    names a family, which stands for one model of the plan."""
+    model = pick.get("model") or next((mapping["model"] for mapping in plans().get(pick["plan"], {}).get("models", [])
+                                       if pick.get("family") and pick["family"] in mapping["quote"]), None)
+    save(path, [{"day": date.today().isoformat(), "host": pick["host"], "model": model, "category": category,
+                 "good": good}])
 
 
 def summary(path):

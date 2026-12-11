@@ -81,7 +81,7 @@ def test_script_b(app, tmp_path):
             expect(started.get_by_label("你想让 AI 帮你做什么？")).to_be_visible(timeout=30000)  # fully loaded
             started.close()
 
-            # 1. State A in Chinese, one primary button
+            # 1. Not connected, in Chinese: suggestions already work; connecting is one optional button
             page = popup(context, ids[0])
             errors = []
             page.on("pageerror", lambda problem: errors.append(str(problem)))
@@ -108,18 +108,16 @@ def test_script_b(app, tmp_path):
             expect(page.get_by_label(say("taskLabel"))).to_be_visible()
             page.screenshot(path=SHOTS / "b-03-state-b.png")
 
-            # 3. Recommend; both buttons work
+            # 3. Recommend; it says what the suggestion rests on; one button copies the question and opens the site
             page.get_by_label(say("taskLabel")).fill(TASK)
             page.get_by_role("button", name=say("recommend")).click()
             model = page.locator("#model")
             expect(model).to_be_visible(timeout=30000)
             free = page.evaluate("optimizerSharedData.subscriptions['chatgpt-free'].name[chrome.i18n.getMessage('planLanguage')]")
             assert model.inner_text() == page.evaluate("name => chrome.i18n.getMessage('modelOnPage', [name])", free)
-            expect(page.locator("#confidence")).to_contain_text(say("confidence"))
+            expect(page.locator("#basis")).to_have_text(say("basisPlan"))
             page.wait_for_timeout(300)
             page.screenshot(path=SHOTS / "b-04-state-c.png")
-            page.get_by_role("button", name=say("copy")).click()
-            expect(page.locator("#copy-status")).to_have_text(say("copied"))
             site_button = page.locator("#open-site")
             with context.expect_page() as site:
                 site_button.click()

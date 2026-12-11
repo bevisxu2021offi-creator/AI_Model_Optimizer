@@ -452,7 +452,8 @@
       },
       "expect": {
         "family": "Opus",
-        "vs_current": "unknown"
+        "vs_current": "unknown",
+        "tier": null
       }
     },
     {

@@ -64,7 +64,7 @@
 | 函数行数 | src/pages/history.py render | 117 | 实验室旧页面 |
 | 函数行数 | src/pages/routing.py render | 268 | 实验室旧页面（批量优化） |
 | 函数行数 | src/quick_recommend.py recommendation | 82 | D3 |
-| 函数行数 | src/ui/entry_result.py render | 84 | 结果卡；拆成标题、费用、备选三段 |
+| 函数行数 | src/ui/entry_result.py render | 69 | 结果卡；拆成标题、费用、备选三段 |
 | 函数行数 | src/ui/recommend.py page | 67 | 首页 |
 | 函数行数 | run.py run_server | 62 | 见 run.py |
 | 圈复杂度 | run.py run_server | 17 | 见 run.py |
@@ -85,7 +85,7 @@
 | 圈复杂度 | src/pages/routing.py render | 43 | 实验室旧页面 |
 | 圈复杂度 | src/pages/settings.py catalog_version | 12 | 设置页拆分时处理 |
 | 圈复杂度 | src/pages/settings.py local_logs | 11 | 同上 |
-| 圈复杂度 | src/ui/entry_result.py render | 26 | 结果卡 |
+| 圈复杂度 | src/ui/entry_result.py render | 20 | 结果卡 |
 | 圈复杂度 | src/ui/recommend.py page | 17 | 首页 |
 | 界面里的 SQL | src/pages/activity.py | 1 | 移到 `usage_report` |
 | 界面里的 SQL | src/pages/history.py | 5 | 移到 `decisions` |

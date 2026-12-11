@@ -14,7 +14,7 @@
     --danger: #FF8A80; color-scheme: dark; }
   button.primary { color: #0B1210; }
 }
-body { width: 360px; margin: 0; }
+body { width: 360px; margin: 0; font: inherit; }   /* Chrome gives extension pages a smaller system font */
 header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 16px 16px 8px; }
 h1 { font-size: 16px; font-weight: 600; margin: 0; }
 main { padding: 0 16px 16px; }

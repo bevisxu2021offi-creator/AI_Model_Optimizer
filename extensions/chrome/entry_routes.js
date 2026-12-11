@@ -42,10 +42,10 @@
     const key = i => data[models[i]].prior >= floor ? [0, data[models[i]].price] : [1, -data[models[i]].prior];
     return index.sort((a, b) => { const [x, y] = [key(a), key(b)]; return x[0] - y[0] || x[1] - y[1] || a - b; });
   }
-  // Same rule as web_routes._tier: null when the plan's strongest model is the pick.
-  function tierOf(plan, profile, models, order, personal) {
+  // Same rule as web_routes._tier: the note on a plan's first usable row, null when that row is its strongest model.
+  function tierOf(plan, profile, models, order, model, personal) {
     const data = scores(plan, profile.category, personal);
-    if (!order || data[models[order[0]]].prior >= Math.max(...models.map(model => data[model].prior))) return null;
+    if (!order || !model || data[model].prior >= Math.max(...models.map(item => data[item].prior))) return null;
     return profile.demand === "high" ? "spared" : "lighter";
   }
   const classifier = globalThis.optimizerClassify;
@@ -141,6 +141,7 @@
         const ids = models.map(mapping => mapping.model);
         const order = tierOrder(plan, profile, ids, (snapshot?.strongest || "spare") === "spare", personal);
         if (order) models = order.map(i => models[i]);
+        let first = true;
         for (const mapping of models.length ? models : [null]) {
           if (blocked.has(mapping?.model)) {
             reject("quota_exhausted");
@@ -155,9 +156,10 @@
             family, label, plan, host:hostname, provider:site.provider, site:site.site, destination:site.url,
             kind:plan === site.free ? "free" : "subscription", environment:`${site.site} web`,
             confidence:"low", cost:0, cost_upper:0, quota:"unknown", source:info.source,
-            tier:tierOf(plan, profile, ids, order, personal),
+            tier:first ? tierOf(plan, profile, ids, order, mapping?.model, personal) : null,
             region_verified:site.regions.includes(region), model_on_page:!mapping, tools_unverified:unverified,   // U17, U12
             prior:evidence.prior ?? null, prior_width:evidence.half_width ?? null, ratings:"prior" in evidence ? Object.values(data).reduce((sum, item) => sum + item.ratings, 0) : 0});
+          first = false;
         }
       }
     }

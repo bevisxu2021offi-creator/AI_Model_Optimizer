@@ -1344,14 +1344,6 @@
    "zh": "托管演示仅使用内置任务和手工特征。",
    "en": "The hosted demo uses built-in tasks and manual features only."
   },
-  "v35.useful": {
-   "zh": "有用",
-   "en": "Useful"
-  },
-  "v35.not_useful": {
-   "zh": "没用",
-   "en": "Not useful"
-  },
   "v35.used": {
    "zh": "我用了这个推荐",
    "en": "I used this"
@@ -2896,10 +2888,6 @@
    "zh": "保存",
    "en": "Save"
   },
-  "v36.answer_more": {
-   "zh": "告诉我你有哪些订阅，推荐会更准。",
-   "en": "Tell me which plans you have and the suggestion will fit you better."
-  },
   "v36.region_unverified": {
    "zh": "未核实你所在地区能否使用。",
    "en": "Not confirmed to work in your region."
@@ -2995,6 +2983,30 @@
   "v36.problems.download": {
    "zh": "下载问题报告",
    "en": "Download the report"
+  },
+  "v36.basis_mine": {
+   "zh": "依据：你的 {n} 次评价 + 公开评测",
+   "en": "Based on: your {n} ratings + public benchmarks"
+  },
+  "v36.basis_public": {
+   "zh": "依据：公开评测（你评价后会更贴合你）",
+   "en": "Based on: public benchmarks (your ratings will tailor it)"
+  },
+  "v36.rate_good": {
+   "zh": "好用",
+   "en": "Good"
+  },
+  "v36.rate_poor": {
+   "zh": "不好用",
+   "en": "Not good"
+  },
+  "v36.rate_more": {
+   "zh": "其他情况",
+   "en": "Something else"
+  },
+  "use.outcomes": {
+   "zh": "推荐效果统计",
+   "en": "How the suggestions worked out"
   }
  },
  "routing_modes": {
