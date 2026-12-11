@@ -1,0 +1,25 @@
+
+tmp_path = PosixPath('/private/var/folders/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-zihaoxu/pytest-573/test_a_rating_keeps_only_day_s0')
+
+    def test_a_rating_keeps_only_day_site_model_task_type_and_score(tmp_path):
+        from playwright.sync_api import expect
+        last = {"at": 0, "label": "Sonnet", "model": "claude-sonnet-5-5", "host": "claude.ai", "category": "code",
+                "entry_id": "claude.ai:claude-pro:Sonnet", "feedback_id": None}
+        with chat(tmp_path, storage={"lastRecommendation": last}) as (_, popup, worker):
+            shown = popup()
+            expect(shown.locator("#feedback-question")).to_contain_text("Sonnet", timeout=10000)
+            shown.locator("#rate-good").click()
+            expect(shown.locator("#rate-good")).to_be_hidden()
+            kept = worker.evaluate("chrome.storage.local.get(['myRatings', 'webRatings', 'lastRecommendation'])")
+>           assert kept["myRatings"] == kept["webRatings"] == [
+                {"day": date.today().isoformat(), "host": "claude.ai", "model": "claude-sonnet-5-5", "category": "code",
+                 "good": True}]
+E           AssertionError: assert [{'category':...ude.ai', ...}] == [{'day': '202... 'code', ...}]
+E             
+E             At index 0 diff: {'category': 'code', 'day': '2026-12-11', 'good': True, 'host': 'claude.ai', 'model': 'claude-sonnet-5-5'} != {'day': '2026-12-10', 'host': 'claude.ai', 'model': 'claude-sonnet-5-5', 'category': 'code', 'good': True}
+E             Use -v to get more diff
+
+tests/test_v36_popup_suggest.py:131: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v36_popup_suggest.py::test_a_rating_keeps_only_day_site_model_task_type_and_score
+1 failed, 1 passed, 5 deselected in 1.39s

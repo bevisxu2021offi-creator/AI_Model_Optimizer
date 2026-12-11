@@ -69,7 +69,7 @@ async function render() {
   get("open-app").href = appUrl(state);
   const catalog = state.entrySnapshot?.api_catalog || globalThis.optimizerSharedData.api_catalog;
   get("settings-source").textContent = state.entrySnapshot && state.entrySyncedAt
-    ? msg("settingsSource", state.entrySyncedAt.slice(0, 10)) : msg("settingsNotSynced");
+    ? msg("settingsSource", globalThis.optimizerEntryRoutes.localDay(new Date(state.entrySyncedAt))) : msg("settingsNotSynced");
   get("catalog-version").textContent = msg("apiCatalog", catalog.ref, catalog.checked_on || "–", catalog.models.length);
   if (document.activeElement !== get("port")) get("port").value = state.port || 8515;
   for (const box of document.querySelectorAll("[data-host]")) box.checked = Boolean(state.enabled?.[box.dataset.host]);
@@ -235,7 +235,7 @@ async function rate(good) {
   await chrome.storage.local.remove("lastRecommendation");
   if (!last) return;
   if (last.host && last.category)
-    await chrome.runtime.sendMessage({type:"rate", rating:{day:new Date().toISOString().slice(0, 10),
+    await chrome.runtime.sendMessage({type:"rate", rating:{day:globalThis.optimizerEntryRoutes.localDay(),
       host:last.host, model:last.model, category:last.category, good}});
   if (token && last.feedback_id)
     await call("entry-feedback", {identifier:last.feedback_id, entry_id:last.entry_id, value:good ? "good" : "poor"}).catch(() => {});

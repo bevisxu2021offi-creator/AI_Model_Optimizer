@@ -3,7 +3,10 @@
   const {web_entries: catalog, subscriptions, task_rules: rules, plan_tiers: tiers} = globalThis.optimizerSharedData;
 
   // Same rule as web_ratings.evidence: the person's own ratings from the last year, newer ones counting more.
-  function personalFrom(ratings, today = new Date().toISOString().slice(0, 10)) {
+  // The person's own calendar day (YYYY-MM-DD), as the app's date.today() sees it; toISOString would give UTC's.
+  const localDay = (when = new Date()) =>
+    [when.getFullYear(), when.getMonth() + 1, when.getDate()].map(n => String(n).padStart(2, "0")).join("-");
+  function personalFrom(ratings, today = localDay()) {
     const out = {};
     for (const {day, model, category, good} of ratings) {
       const age = Math.round((Date.parse(today) - Date.parse(day)) / 86400000);
@@ -179,5 +182,5 @@
       catalog_stale:Date.now() - Date.parse(catalog.checked_on) > catalog.review_after_days * 86400000};
   }
 
-  globalThis.optimizerEntryRoutes = {route};
+  globalThis.optimizerEntryRoutes = {route, localDay};
 })();
