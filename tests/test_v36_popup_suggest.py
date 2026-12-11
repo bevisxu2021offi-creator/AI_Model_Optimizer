@@ -296,3 +296,22 @@ def test_the_panel_is_readable_in_light_and_dark(tmp_path, scheme):
         for selector in ("#question", "#verdict", "#reason", "#how", "#basis"):
             color = shown.evaluate(f"getComputedStyle(document.querySelector('{selector}')).color")
             assert contrast(color, background) >= 4.5, (scheme, selector, color, background)
+
+
+def test_chatgpt_without_its_old_markup_still_shows_whether_the_open_model_fits(tmp_path, monkeypatch):
+    """chatgpt.com as checked live on 2026-12-10: the box is <textarea name="prompt"> and the model menu has no
+    data-testid. The model is read from the menu button's label, which only has to contain a catalog name."""
+    from playwright.sync_api import expect
+    monkeypatch.setitem(SITES, "chatgpt.com", {
+        **SITES["chatgpt.com"], "model": '<button aria-haspopup="menu">ChatGPT 6.2 Sol</button>',
+        "box": '<textarea id="mobile-composer-prompt" name="prompt"></textarea>'})
+    monkeypatch.setitem(BOX, "chatgpt.com", 'textarea[name="prompt"]')
+    site = SITES["chatgpt.com"]
+    with chat(tmp_path, "chatgpt.com") as (page, panel, _, __):
+        shown = panel()
+        type_in(page, "chatgpt.com", site["quiet"])
+        expect(shown.locator("#verdict")).to_have_class(re.compile("quiet"), timeout=10000)
+        expect(shown.locator("#verdict")).to_contain_text("GPT-6.2 Sol")
+        type_in(page, "chatgpt.com", site["loud"])
+        expect(shown.locator("#verdict")).to_have_class(re.compile("loud"), timeout=5000)
+        expect(shown.locator("#verdict")).to_contain_text("GPT-6 Luna")

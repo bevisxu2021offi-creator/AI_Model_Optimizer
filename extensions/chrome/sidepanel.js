@@ -251,8 +251,9 @@ function drawCard() {
   setText("verdict", line);
   get("verdict").className = "verdict " + tone;
   setText("reason", reasonLine(pick, response));
+  // Only when the page showed which model is open: a page without a model menu (ChatGPT signed out) has none to use.
   const switchHere = chatHost() && pick.host === chatHost() && !["same", "fits"].includes(response.vs_current)
-    && !pick.model_on_page;
+    && !pick.model_on_page && Boolean(current);
   get("how").hidden = !switchHere;
   setText("how", switchHere ? msg("switchHere", shown(pick)) : "");
   get("tool-unverified").hidden = !pick.tools_unverified?.length;   // U12
