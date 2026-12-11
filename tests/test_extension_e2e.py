@@ -37,7 +37,7 @@ def test_private_key_is_never_committed():
 
 
 def test_popup_has_no_version_specific_wording():
-    for name in ("popup.html", "popup.js"):
+    for name in ("sidepanel.html", "sidepanel.js"):
         assert not re.search(r"V\d+\.\d+", (EXTENSION / name).read_text(encoding="utf-8")), name
 
 
@@ -83,7 +83,7 @@ def _until(page, expression, timeout=10):
 def _paired_popup(context, loaded, port, token):
     """Open the popup already paired (pairing is script B's subject), with Advanced open."""
     popup = context.new_page()
-    popup.goto(f"chrome-extension://{loaded}/popup.html")
+    popup.goto(f"chrome-extension://{loaded}/sidepanel.html")
     popup.evaluate("([port, token]) => chrome.storage.local.set({port, token})", [port, token])
     popup.reload()
     popup.locator("#advanced summary").click()
@@ -234,7 +234,7 @@ def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
             if not developer.is_checked():
                 developer.click()
             popup = context.new_page()
-            popup.goto(f"chrome-extension://{loaded}/popup.html")
+            popup.goto(f"chrome-extension://{loaded}/sidepanel.html")
             popup.evaluate("chrome.storage.local.set({port: 8599, token: 'kept-token'})")
             before = popup.evaluate("chrome.runtime.getManifest().version")
             manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
@@ -247,7 +247,7 @@ def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
                 time.sleep(0.5)
                 try:
                     page = context.new_page()
-                    page.goto(f"chrome-extension://{loaded}/popup.html")
+                    page.goto(f"chrome-extension://{loaded}/sidepanel.html")
                     version = page.evaluate("chrome.runtime.getManifest().version")
                     token = page.evaluate("chrome.storage.local.get('token').then(v => v.token)")
                     page.close()

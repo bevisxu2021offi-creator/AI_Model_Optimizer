@@ -14,10 +14,10 @@
     --danger: #FF8A80; color-scheme: dark; }
   button.primary { color: #0B1210; }
 }
-body { width: 360px; margin: 0; font: inherit; }   /* Chrome gives extension pages a smaller system font */
+body { min-width: 280px; min-height: 100vh; margin: 0; font: inherit; display: flex; flex-direction: column; }   /* Chrome gives extension pages a smaller system font */
 header { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; padding: 16px 16px 8px; }
 h1 { font-size: 16px; font-weight: 600; margin: 0; }
-main { padding: 0 16px 16px; }
+main { padding: 0 16px 16px; flex: 1; }
 footer { padding: 12px 16px; border-top: 1px solid var(--line); }
 p { margin: 8px 0; }
 a { color: var(--brand); }

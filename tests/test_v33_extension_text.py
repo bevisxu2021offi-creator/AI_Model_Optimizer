@@ -17,9 +17,9 @@ def test_both_languages_have_the_same_keys():
 
 def test_every_key_used_exists():
     known = set(messages("en"))
-    html = (EXTENSION / "popup.html").read_text(encoding="utf-8") + (EXTENSION / "install.html").read_text(encoding="utf-8")
+    html = (EXTENSION / "sidepanel.html").read_text(encoding="utf-8") + (EXTENSION / "install.html").read_text(encoding="utf-8")
     used = set(re.findall(r'data-i18n(?:-placeholder)?="([A-Za-z]+)"', html))
-    script = (EXTENSION / "popup.js").read_text(encoding="utf-8")
+    script = (EXTENSION / "sidepanel.js").read_text(encoding="utf-8")
     used |= set(re.findall(r'msg\("([A-Za-z]+)"[,)]', script))
     for call in re.findall(r"msg\(([^;]*)", script):   # keys chosen inside msg(...), e.g. by a condition
         used |= set(re.findall(r'"([a-z]+[A-Z][A-Za-z]*)"', call))
@@ -27,9 +27,9 @@ def test_every_key_used_exists():
 
 
 def test_no_developer_wording_or_hard_coded_english():
-    html = (EXTENSION / "popup.html").read_text(encoding="utf-8")
+    html = (EXTENSION / "sidepanel.html").read_text(encoding="utf-8")
     for phrase in ("queued", "Retry sync", "Clear pending queue", "Bridge port", "App port", "Pairing code"):
-        assert phrase not in html + (EXTENSION / "popup.js").read_text(encoding="utf-8")
+        assert phrase not in html + (EXTENSION / "sidepanel.js").read_text(encoding="utf-8")
     visible = re.sub(r"<[^>]+>", " ", re.sub(r"<(script|style)[^>]*>.*?</\1>", "", html, flags=re.S))
     words = set(re.findall(r"[A-Za-z]{3,}", visible)) - {"AI", "Optimizer", "ChatGPT", "Claude", "Gemini"}
     assert not words, words

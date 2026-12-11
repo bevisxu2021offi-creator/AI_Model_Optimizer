@@ -10,7 +10,8 @@
     "scripting",
     "alarms",
     "clipboardWrite",
-    "activeTab"
+    "activeTab",
+    "sidePanel"
   ],
   "host_permissions": [
     "http://127.0.0.1/*"
@@ -29,7 +30,10 @@
     "service_worker": "background.js"
   },
   "action": {
-    "default_popup": "popup.html",
     "default_title": "__MSG_extName__"
+  },
+  "minimum_chrome_version": "114",
+  "side_panel": {
+    "default_path": "sidepanel.html"
   }
 }

@@ -59,7 +59,7 @@ def loaded_id(context):
 def popup(context, extension_id):
     page = context.new_page()
     page.set_viewport_size({"width": 360, "height": 640})
-    page.goto(f"chrome-extension://{extension_id}/popup.html")
+    page.goto(f"chrome-extension://{extension_id}/sidepanel.html")
     return page
 
 

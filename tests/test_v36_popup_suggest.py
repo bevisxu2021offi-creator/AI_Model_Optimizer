@@ -69,7 +69,7 @@ def chat(tmp_path, question="", notice="", storage=None):
             def popup():
                 opened = context.new_page()
                 opened.add_init_script(CLICKED_TAB)
-                opened.goto(f"chrome-extension://{extension}/popup.html")
+                opened.goto(f"chrome-extension://{extension}/sidepanel.html")
                 return opened
             yield page, popup, worker
         finally:
