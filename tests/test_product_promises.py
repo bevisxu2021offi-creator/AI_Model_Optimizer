@@ -195,3 +195,20 @@ def test_another_site_is_offered_only_with_a_reason(tmp_path):
     assert result["recommendation"]["host"] == "gemini.google.com"
     away = [row for row in result["alternatives"] if row["host"] != "gemini.google.com"]
     assert away and all(row["elsewhere"] == "web" for row in away) and "chatgpt.com" in {row["host"] for row in away}
+
+
+def test_the_extension_adds_nothing_to_chat_pages():
+    """Suggestions live in the side panel: every script the extension runs on a chat page only reads it."""
+    import json
+    import re
+    from pathlib import Path
+    folder = Path(__file__).resolve().parents[1] / "extensions/chrome"
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    sources = (folder / "background.js").read_text(encoding="utf-8") + (folder / "page_watch.js").read_text(encoding="utf-8")
+    lists = re.findall(r"(?:js|files)\s*:\s*\[([^\]]*)\]", sources)
+    on_page = {name for found in lists for name in re.findall(r'"([\w.]+\.js)"', found)}
+    assert {"page_read.js", "content.js"} <= on_page and "content_scripts" not in manifest
+    adds = re.compile(r"createElement|attachShadow|appendChild|append\(|prepend\(|insertAdjacent|innerHTML|outerHTML"
+                      r"|insertBefore|replaceWith|document\.write|insertCSS")
+    assert not [name for name in sorted(on_page) if adds.search((folder / name).read_text(encoding="utf-8"))]
+    assert "insertCSS" not in sources
