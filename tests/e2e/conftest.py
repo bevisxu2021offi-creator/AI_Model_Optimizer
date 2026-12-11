@@ -134,5 +134,5 @@ def app_with_cli_logs(tmp_path):
 
     home = tmp_path / "home"
     shutil.copytree(ROOT / "tests/fixtures/gemini_cli", home / ".gemini/tmp/project")
-    with running_app(tmp_path, HOME=str(home)) as started:
+    with running_app(tmp_path, HOME=str(home), USERPROFILE=str(home)) as started:   # Windows reads USERPROFILE
         yield started

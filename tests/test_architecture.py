@@ -34,13 +34,13 @@ def measured():
     found = {}
     for item in numbers["oversize_files"]:
         name, count = re.fullmatch(r"(.+) \((\d+)\)", item).groups()
-        found["文件行数", name] = int(count)
+        found["文件行数", name.replace(chr(92), "/")] = int(count)
     for item in numbers["long_functions"]:
         path, name, count = re.fullmatch(r"(.+):\d+ (\S+) \((\d+)\)", item).groups()
-        found["函数行数", f"{path} {name}"] = int(count)
+        found["函数行数", f"{path.replace(chr(92), '/')} {name}"] = int(count)   # Windows tools print backslashes
     for item in numbers["complex_functions"]:
         path, name, count = re.fullmatch(r"(.+?):\d+:\d+: C901 `(\S+)` is too complex \((\d+) > \d+\)", item).groups()
-        found["圈复杂度", f"{path} {name}"] = int(count)
+        found["圈复杂度", f"{path.replace(chr(92), '/')} {name}"] = int(count)
     for path in health.files([*UI], (".py",)):
         count = sum(bool(SQL.search(line)) for line in path.read_text(encoding="utf-8").splitlines())
         if count:

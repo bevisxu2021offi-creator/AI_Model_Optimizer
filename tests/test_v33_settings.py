@@ -19,6 +19,7 @@ def settings(path, monkeypatch, home=None):
     monkeypatch.setenv("ROUTER_LANG", "zh")
     if home:
         monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("USERPROFILE", str(home))   # Path.home() on Windows
     monkeypatch.setattr(browser_pairing.BrowserBridge, "start", lambda self, app_port=None, port=None: None)
     at = AppTest.from_file(APP, default_timeout=60)
     at.run()
