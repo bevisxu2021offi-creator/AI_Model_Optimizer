@@ -111,10 +111,11 @@ def test_script_b(app, tmp_path):
             # 3. Recommend; it says what the suggestion rests on; one button copies the question and opens the site
             page.get_by_label(say("taskLabel")).fill(TASK)
             page.get_by_role("button", name=say("recommend")).click()
-            model = page.locator("#model")
+            model = page.locator("#verdict")
             expect(model).to_be_visible(timeout=30000)
             free = page.evaluate("optimizerSharedData.subscriptions['chatgpt-free'].name[chrome.i18n.getMessage('planLanguage')]")
-            assert model.inner_text() == page.evaluate("name => chrome.i18n.getMessage('modelOnPage', [name])", free)
+            named = page.evaluate("name => chrome.i18n.getMessage('modelOnPage', [name])", free)
+            assert model.inner_text() == page.evaluate("name => chrome.i18n.getMessage('useModel', [name])", named)
             expect(page.locator("#basis")).to_have_text(say("basisPlan"))
             page.wait_for_timeout(300)
             page.screenshot(path=SHOTS / "b-04-state-c.png")

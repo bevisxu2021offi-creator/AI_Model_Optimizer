@@ -206,7 +206,7 @@ def test_popup_names_your_ratings_in_the_app_as_the_basis(tmp_path):
                 # shared/route_cases.json: Sonnet on public benchmarks alone
                 popup.locator("#task").fill("帮我写一个 Python 函数，把列表里重复的元素去掉")
                 popup.locator("#ask").click()
-                expect(popup.locator("#model")).to_have_text("Opus", timeout=20000)
+                expect(popup.locator("#verdict")).to_contain_text("Opus", timeout=20000)
                 expect(popup.locator("#basis")).to_contain_text("6")
                 popup.set_viewport_size({"width": 360, "height": 620})
                 popup.wait_for_timeout(600)  # let the card's fade-in finish
