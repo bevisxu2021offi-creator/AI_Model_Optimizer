@@ -9,11 +9,11 @@ The extension ID is fixed: **`hnhomgmlgdcnbehhmifcoedahhcdgbfa`**. `manifest.jso
 1. In Chrome, open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and select this `chrome` folder. Check that Chrome shows the ID above.
 2. Start AI Optimizer (`python run.py start`; keep its page open).
 3. Click the extension and **Connect AI Optimizer**. The extension finds the app on this computer, opens it, and the app asks **Allow this browser to connect?** Click **Allow**. The extension now says **Connected**. Nothing is copied or pasted.
-4. On a chat site, type your question in the chat box, then click the extension icon. The popup reads the question at that moment and says which model to use, why in one line, and what the suggestion rests on (your ratings and public benchmarks). Nothing appears on the page itself. Off a chat site, or with an empty box, type the question in the popup. Connecting (step 3) is optional: without the app the same rules run in the extension.
-5. The next time you open the popup it asks whether the last suggestion worked. Each answer keeps only the day, site, model, task type and good / not good, and later suggestions use it.
+4. Click the extension icon: it opens in Chrome's side panel (Chrome 114 or newer) and stays open as you switch tabs. On chatgpt.com, claude.ai or gemini.google.com the panel asks once per site for permission to read the chat box (**Allow reading this site's chat box**). After that, as you type (once you pause), attach a file or send, the panel's first line says whether the model selected on the page fits: *X, the model you have open, fits* (quiet), or *Switch to Y* (prominent) with how to switch. Below it are one line of reasons and what the suggestion rests on (your ratings and public benchmarks). After you send, the suggestion stays, marked *The question you just sent*, until you start the next one. Nothing appears on the page itself. Off a chat site, type the question in the panel. Connecting (step 3) is optional: without the app the same rules run in the extension, and when the app answers its result replaces the extension's.
+5. Once you have sent a question, the panel asks, while you write the next one or the next time you open it, whether the last suggestion worked. Each answer keeps only the day, site, model, task type and good / not good, and later suggestions use it.
 6. To record usage on chatgpt.com, claude.ai or gemini.google.com, switch the site on under **Advanced**.
 
-The extension's language follows Chrome's (Chinese or English, from `_locales`). The app runs the local bridge on a port between 8515 and 8524 (8515 unless `ROUTER_BRIDGE_PORT` says otherwise); the extension searches that range itself, and **Advanced** can set the port by hand. When the app is closed the extension says *The app isn't running. Open it* and keeps a queue: *N records will sync when the app opens*. The pairing is kept when the app restarts. To unpair, use **Disconnect** in the extension's Advanced section or in the app's Settings. Plan, free entries and budget are edited only in the app; **Advanced** says so and shows when they last synced, and the next sync replaces the extension's copy. The popup reads the chat box only when you click the icon (Chrome's `activeTab`); it never changes the page, intercepts Enter or sends for you.
+The extension's language follows Chrome's (Chinese or English, from `_locales`). The app runs the local bridge on a port between 8515 and 8524 (8515 unless `ROUTER_BRIDGE_PORT` says otherwise); the extension searches that range itself, and **Advanced** can set the port by hand. When the app is closed the extension says *The app isn't running. Open it* and keeps a queue: *N records will sync when the app opens*. The pairing is kept when the app restarts. To unpair, use **Disconnect** in the extension's Advanced section or in the app's Settings. Plan, free entries and budget are edited only in the app; **Advanced** says so and shows when they last synced, and the next sync replaces the extension's copy. The side panel reads the chat box only while it is open and only on sites you allowed; closing it stops reading. It never changes the page, intercepts Enter or sends for you.
 
 ## Signing key
 
@@ -43,13 +43,13 @@ The command prints a pairing code that lasts for that process; in this mode one-
 
 **先把插件文件夹放到固定位置**（例如 `~/Applications/AI Optimizer/chrome`），不要放在「下载」或临时位置。插件 ID 固定为 **`hnhomgmlgdcnbehhmifcoedahhcdgbfa`**（`manifest.json` 带公钥），换位置重新加载后 ID 不变，仍然保持连接。插件界面跟随 Chrome 的语言显示中文或英文。
 
-**更新**：运行项目里的 `Update.command` / `Update.bat`（或 `python3 run.py update`）。插件文件在原位置更新，下次打开弹窗时插件会发现版本变了并自动重新载入，连接保持。不要移除插件再重新加载：移除会清掉插件保存的连接。
+**更新**：运行项目里的 `Update.command` / `Update.bat`（或 `python3 run.py update`）。插件文件在原位置更新，下次打开侧边栏时插件会发现版本变了并自动重新载入，连接保持。不要移除插件再重新加载：移除会清掉插件保存的连接。
 
 1. 在 Chrome 打开 `chrome://extensions`，开启开发者模式，点「加载已解压的扩展程序」，选择这个 `chrome` 文件夹。
 2. 启动 AI Optimizer（`python run.py start`，保持网页打开）。
 3. 点插件里的「连接 AI Optimizer」。插件会自己找到本机的应用并打开它，网页弹出「允许这个浏览器连接吗？」，点「允许」，插件显示「已连接」。全程不需要复制粘贴。
-4. 在聊天网站的输入框里写好问题，点一下插件图标：插件这时读取输入框里的问题，告诉你「建议用 X」、一句原因和依据（你的评价 + 公开评测）。页面上不会出现任何弹窗或标签。不在聊天网站、或输入框是空的，就在插件里直接写问题。不连接主程序也能用（插件里有同样的规则）；连接后会用主程序里保存的套餐和全部评价。问题只在内存和 127.0.0.1 之间传递，附件只读类型、大小和页数等元数据。
-5. 下次打开插件时会问一句「上次建议用 X，好用吗？」。只记日期、网站、模型、任务类型和好 / 不好，之后的建议会参考它。
+4. 点插件图标，插件在 Chrome 右侧的侧边栏打开（需要 Chrome 114 或更新版本），换标签页也一直开着。第一次在 chatgpt.com、claude.ai、gemini.google.com 使用时，侧边栏会请你授权读取这个网站的输入框（「允许读取这个网站的聊天框」），每个网站只需一次。之后你打字停下、上传附件或发送时，侧边栏第一行直接回答当前页面选的模型合不合适：合适就安静地写「当前的 X 就合适」；不合适就醒目地写「建议换成 Y」，并写怎么换。下面是一句原因和依据（你的评价 + 公开评测）。发送后建议保留，标着「刚才发送的问题」，直到你开始写下一个问题。页面上不会出现任何弹窗或标签。不在聊天网站时，就在侧边栏里直接写问题。不连接主程序也能用（插件里有同样的规则）；连接后主程序的结果会替换插件的判断，用主程序里保存的套餐和全部评价。侧边栏关掉就不再读取，未授权的网站不读取。问题只在内存和 127.0.0.1 之间传递，附件只读类型、大小和页数等元数据。
+5. 发送过问题后，在你写下一个问题时或下次打开侧边栏时，会问一句「上次建议用 X，好用吗？」。只记日期、网站、模型、任务类型和好 / 不好，之后的建议会参考它。
 6. 想记录 chatgpt.com、claude.ai、gemini.google.com 的用量：在「高级」里打开对应网站。
 
 连接状态只有三种说法：「已连接」「应用没有打开，点击打开」「有 N 条记录等待同步，应用打开后会自动补上」。本地桥接端口在 8515–8524 之间，插件自动查找，「高级」里可以手动改。要断开，在插件「高级」或应用「设置」里点「断开连接」。私钥 `keys/chrome-extension.pem` 只在打包 `.crx` 时需要，已写进 `.gitignore`，不能提交。隐私和局限见上面的 [Privacy](#privacy) 和 [Limitations](#limitations)。

@@ -15,7 +15,7 @@
 
 ## Chrome 和 VS Code
 
-在 Chrome 打开 chrome://extensions，开启开发者模式并加载 extensions/chrome。启动主程序，在插件点「连接 AI Optimizer」，回到网页点「允许」。打开聊天站点后，在弹窗分别选择本站建议和用量记录。使用公开样例验证。见[插件说明](../extensions/chrome/README.md)。
+在 Chrome 打开 chrome://extensions，开启开发者模式并加载 extensions/chrome。启动主程序，在插件点「连接 AI Optimizer」，回到网页点「允许」。点插件图标会打开 Chrome 侧边栏（需要 Chrome 114+）。在 chatgpt.com、claude.ai、gemini.google.com 上，每个网站第一次使用时点一次「允许读取这个网站的聊天框」；之后打字、上传或发送时，侧边栏会说当前模型合不合适、不合适该换成哪个、怎么换。页面上不会多出任何东西，侧边栏关掉就不再读取。用量记录在插件「高级」里按网站打开。使用公开样例验证。见[插件说明](../extensions/chrome/README.md)。
 
 VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 在开发宿主中打开 `extensions/vscode`。在命令面板用 **AI Optimizer: Export Usage Entry** 导出，再从 **History** 导入。这个版本需要手工输入型号或类别。
 

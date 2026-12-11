@@ -2,6 +2,14 @@
 
 Release notes. The current instructions are in the [README](../README.md).
 
+## V3.6 — suggestions in Chrome's side panel (development)
+
+- Clicking the extension icon opens Chrome's side panel (Chrome 114 or newer) instead of a popup. It stays open across tabs and follows the tab you are on.
+- On chatgpt.com, claude.ai and gemini.google.com you allow reading each site's chat box once. While the panel is open it updates when you pause typing (200 ms), attach a file or send. The first line says whether the model selected on the page fits (quiet), or which one to switch to and how (prominent). Below it are one line of reasons and the basis: your ratings plus public benchmarks.
+- After you send, the suggestion stays, marked "The question you just sent", until the next question. The extension's own rules answer first; the app's result replaces them when it is connected.
+- Nothing is added to chat pages. Reading stops when the panel closes, and sites you have not allowed are never read. Attachments are read as metadata only.
+- Rating days use local dates, not UTC. Extension 0.9.0.
+
 ## V3.5 — local entry and attachment routing (development)
 
 - Versioned entry settings, separate site consent for in-page drafts, cached offline web rules and paired local results.
