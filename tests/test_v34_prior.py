@@ -95,7 +95,7 @@ def test_registry_ids_from_v33_resolve_to_catalog_models():
 # ---------------------------------------------------------------- the recommender
 
 def test_default_prior_is_the_one_the_experiment_chose():
-    decision = json.loads((EXP / "prior_compare_summary.json").read_text())["decision"]
+    decision = json.loads((EXP / "prior_compare_summary.json").read_text(encoding="utf-8"))["decision"]
     assert PRIOR_SOURCE == decision == "benchmark"
 
 
@@ -203,13 +203,13 @@ def test_no_key_is_committed_anywhere():
     for name in tracked:
         path = ROOT / name
         if path.suffix in {".py", ".json", ".md", ".csv", ".toml", ".txt", ".js", ".yml", ".yaml"} and path.is_file():
-            assert not shaped.search(path.read_text(errors="ignore")), name
+            assert not shaped.search(path.read_text(errors="ignore", encoding="utf-8")), name
 
 
 # ---------------------------------------------------------------- the validation (spec 3.6)
 
 def test_validation_reports_coverage_and_all_runs():
-    summary = json.loads((EXP / "prior_compare_summary.json").read_text())
+    summary = json.loads((EXP / "prior_compare_summary.json").read_text(encoding="utf-8"))
     assert summary["routerbench"]["models"] == 8 and summary["routerbench"]["errors"] == 40
     assert len(summary["tasks"]) == 4  # 2 priors × 2 priorities, all reported
     assert {"mcnemar_exact_p", "only_benchmark", "only_price"} <= set(summary["paired"]["Balanced"])

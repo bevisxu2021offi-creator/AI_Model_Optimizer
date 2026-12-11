@@ -1,0 +1,19 @@
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+.........................................................F.............. [ 45%]
+........................................................................ [ 61%]
+........................................................................ [ 76%]
+........................................................................ [ 91%]
+.......................................                                  [100%]
+=================================== FAILURES ===================================
+________________ test_footer_links_lab_demo_privacy_and_version ________________
+tests/test_v33_frame.py:122: in test_footer_links_lab_demo_privacy_and_version
+    assert "v3.4" in footer
+E   AssertionError: assert 'v3.4' in '**AI Optimizer**Describe the task. We recommend a model you can use today and say why. Need reasoning modes, quotas or many tasks at once? Use the Lab. Version v3.5 Quality data: LMArena (lmarena.ai, CC-BY-4.0).'
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:42:06.678 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_v33_frame.py::test_footer_links_lab_demo_privacy_and_version
+1 failed, 470 passed in 84.88s (0:01:24)

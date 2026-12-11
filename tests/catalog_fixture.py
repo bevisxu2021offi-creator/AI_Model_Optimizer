@@ -68,16 +68,16 @@ def build(folder):
     snapshot = folder / "snapshot"
     shutil.copytree(SNAPSHOT, snapshot)
     deepseek = snapshot / "deepseek" / "pricing.md"
-    deepseek.write_text(_raise_v4_pro(_add_column(deepseek.read_text())))
+    deepseek.write_text(_raise_v4_pro(_add_column(deepseek.read_text(encoding="utf-8"))), encoding="utf-8")
     openai = snapshot / "openai" / "deprecations.md"
-    openai.write_text(_deprecate_gpt5(openai.read_text()))
-    manifest = json.loads((snapshot / "manifest.json").read_text())
+    openai.write_text(_deprecate_gpt5(openai.read_text(encoding="utf-8")), encoding="utf-8")
+    manifest = json.loads((snapshot / "manifest.json").read_text(encoding="utf-8"))
     manifest["fetched_at"] = f"{DAY}T04:00:00+00:00"
     manifest["fixture"] = "tests/catalog_fixture.py: edited copy of snapshots/2026-12-09"
-    (snapshot / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (snapshot / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     sources = fetch.sources()
     sources["vendors"]["deepseek"]["models"].append({"id": "deepseek-v5-pro", "name": "DeepSeek V5 Pro"})
-    (folder / "sources.json").write_text(json.dumps(sources, indent=2))
+    (folder / "sources.json").write_text(json.dumps(sources, indent=2), encoding="utf-8")
     created = int(datetime(2027, 1, 12, tzinfo=timezone.utc).timestamp())
     lists = {"openrouter": {"data": [
         {"id": "x-ai/grok-4.7", "created": created - 9_000_000, "pricing": {"prompt": "0.0000025", "completion": "0.000006"},
@@ -88,5 +88,5 @@ def build(folder):
          "pricing": {"prompt": "0.000002", "completion": "0.00001"}, "architecture": {"output_modalities": ["text"]}}]},
         "litellm": {"claude-sonnet-5-5": {"litellm_provider": "anthropic", "mode": "chat",
                                           "input_cost_per_token": 2e-06, "output_cost_per_token": 1e-05}}}
-    (folder / "aggregators.json").write_text(json.dumps(lists))
+    (folder / "aggregators.json").write_text(json.dumps(lists), encoding="utf-8")
     return snapshot, folder / "sources.json", folder / "aggregators.json"

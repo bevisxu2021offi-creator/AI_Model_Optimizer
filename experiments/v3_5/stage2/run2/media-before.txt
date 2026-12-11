@@ -1,0 +1,36 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__________ test_openai_screenshot_prices_each_image_and_obeys_the_cap __________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-323/test_openai_screenshot_prices_0')
+
+    def test_openai_screenshot_prices_each_image_and_obeys_the_cap(tmp_path):
+        path = tmp_path / "api.sqlite"
+        _paid(path, "OpenAI")
+        image = {"kind": "image", "size": 100_000, "width": 1024, "height": 1024}
+        args = {"attachments": [image, image], "level": "low", "registry": _registry()}
+        result = recommend_entry(path, "What is this Python error?", **args)
+        pick = result["recommendation"]
+>       assert pick and pick["provider"] == "OpenAI"
+E       assert (None)
+
+tests/test_v35_api_media.py:24: AssertionError
+________ test_gemini_scan_quantifies_only_documented_page_image_inputs _________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-323/test_gemini_scan_quantifies_on0')
+
+    def test_gemini_scan_quantifies_only_documented_page_image_inputs(tmp_path):
+        path = tmp_path / "api.sqlite"
+        _paid(path, "Google")
+        scan = {"kind": "pdf", "size": 1_000_000, "pages": 40, "text_layer": False}
+        args = {"attachments": [scan], "registry": _registry()}
+        result = recommend_entry(path, "Find the notice period in this scanned PDF.", **args)
+        pick = result["recommendation"]
+>       assert pick and pick["provider"] == "Google"
+E       assert (None)
+
+tests/test_v35_api_media.py:39: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v35_api_media.py::test_openai_screenshot_prices_each_image_and_obeys_the_cap
+FAILED tests/test_v35_api_media.py::test_gemini_scan_quantifies_only_documented_page_image_inputs
+2 failed in 0.35s

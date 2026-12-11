@@ -1,0 +1,27 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_execution_requires_an_explicit_event_id_and_the_right_entry _______
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-326/test_execution_requires_an_exp0')
+
+    def test_execution_requires_an_explicit_event_id_and_the_right_entry(tmp_path):
+        path = tmp_path / "usage.sqlite"
+        result = {"recommendation": {"entry_id": "api:gpt-5.4", "kind": "api", "cost": .01, "cost_upper": .03},
+                  "category": "code", "attachment_needs": []}
+        key = entry_feedback.record(path, result)
+        with database(path) as db:
+            events = [{"source_event_id": model, "model_id": model,
+                       "timestamp": datetime.now(timezone.utc).isoformat(),
+                       "actual_cost": .025, "cost_measurement": "billed", "environment": "OpenAI API"}
+                      for model in ("gpt-5.4", "gpt-5.5")]
+            store(db, "OpenAI API", events)
+            ids = {row["model_id"]: row["event_id"] for row in db.execute("SELECT event_id,model_id FROM usage_events")}
+        with pytest.raises(ValueError):
+>           entry_feedback.link_usage(path, key, ids["gpt-5.5"])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AttributeError: module 'src.entry_feedback' has no attribute 'link_usage'
+
+tests/test_v35_execution.py:22: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_v35_execution.py::test_execution_requires_an_explicit_event_id_and_the_right_entry
+1 failed in 0.03s

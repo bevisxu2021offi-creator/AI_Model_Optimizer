@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "checked_on": "2026-12-09",
+  "about": "Per-vendor attachment billing. 'method' names the counting rule in src/catalog/api_media.py; 'request_byte_limit' is the largest inline request. A vendor missing here has unknown attachment billing.",
+  "OpenAI": {
+    "method": "image_patches",
+    "request_byte_limit": 512000000,
+    "source": "https://developers.openai.com/api/docs/guides/images-vision?api-mode=responses",
+    "regions": ["US"],
+    "region_source": "https://developers.openai.com/api/docs/supported-countries",
+    "max_images": 1500,
+    "max_request_bytes": 512000000,
+    "patch_px": 32,
+    "patch_rejection_limit": 30000,
+    "groups": [
+      {"models": ["gpt-6-astra"], "high_px": 65535, "high_patches": 2500, "original_px": 65535, "original_patches": null, "multiplier_percent": 120},
+      {"models": ["gpt-5.6-sol", "gpt-5.6-terra", "gpt-5.6-luna"], "high_px": 2048, "high_patches": 2500, "original_px": 65535, "original_patches": null, "multiplier_percent": 120},
+      {"models": ["gpt-5.5", "gpt-5.4", "gpt-5.4-mini", "gpt-5.4-nano"], "high_px": 2048, "high_patches": 2500, "original_px": 6000, "original_patches": 10000, "multiplier_percent": 120}
+    ]
+  },
+  "Google": {
+    "method": "page_tokens",
+    "request_byte_limit": 20000000,
+    "source": "https://aistudio.google.com/docs/media-resolution",
+    "pdf_source": "https://aistudio.google.com/docs/document-processing#technical-details",
+    "region_source": "https://aistudio.google.com/docs/available-regions",
+    "regions": ["US"],
+    "models": ["gemini-4-carbon", "gemini-4-neon", "gemini-4-hydrogen"],
+    "pdf_max_file_bytes": 50000000,
+    "pdf_max_pages": 1000,
+    "local_inline_encoded_limit": 20000000,
+    "high_max_image_tokens": 1120,
+    "high_max_pdf_page_image_tokens": 1120
+  }
+}

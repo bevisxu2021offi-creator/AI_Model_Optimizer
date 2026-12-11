@@ -52,7 +52,7 @@ def migrate_legacy_history(target, legacy=LEGACY_HISTORY):
             return False
     finally:
         partial.unlink(missing_ok=True)
-    (target.parent / NOTICE).write_text(str(legacy))
+    (target.parent / NOTICE).write_text(str(legacy), encoding="utf-8")
     return True
 
 
@@ -70,7 +70,7 @@ def pop_migration_notice(path):
     """Return the legacy path once after a migration, then forget it."""
     marker = Path(path).parent / NOTICE
     try:
-        legacy = marker.read_text()
+        legacy = marker.read_text(encoding="utf-8")
     except OSError:
         return None
     marker.unlink(missing_ok=True)

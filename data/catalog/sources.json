@@ -45,7 +45,7 @@
         {"id": "claude-opus-5", "name": "Claude Opus 5"},
         {"id": "claude-sonnet-5", "name": "Claude Sonnet 5"},
         {"id": "claude-opus-4-5-20251101", "name": "Claude Opus 4.5", "aliases": ["claude-opus-4-5"]},
-        {"id": "claude-haiku-4-5-20251001", "name": "Claude Haiku 4.5", "aliases": ["claude-haiku-4-5"]}
+        {"id": "claude-haiku-4-5-20251001", "name": "Claude Haiku 4.5", "aliases": ["claude-haiku-4-5"], "legacy_label_page": "haiku-4-5"}
       ]
     },
     "google": {
@@ -83,9 +83,9 @@
         "models": {"url": "https://www.alibabacloud.com/help/en/model-studio/models.md"}
       },
       "models": [
-        {"id": "qwen4-max", "name": "Qwen4 Max"},
-        {"id": "qwen3.8-max", "name": "Qwen 3.8 Max"},
-        {"id": "qwen3.7-plus", "name": "Qwen 3.7 Plus", "aliases": ["qwen3.7-plus-2026-05-26"]}
+        {"id": "qwen4-max", "name": "Qwen4 Max", "pricing_section": "### Qwen Max"},
+        {"id": "qwen3.8-max", "name": "Qwen 3.8 Max", "pricing_section": "### Qwen Max"},
+        {"id": "qwen3.7-plus", "name": "Qwen 3.7 Plus", "aliases": ["qwen3.7-plus-2026-05-26"], "pricing_section": "### Qwen Plus"}
       ]
     },
     "moonshot": {

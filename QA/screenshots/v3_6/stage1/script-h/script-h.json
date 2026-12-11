@@ -1,0 +1,53 @@
+{
+  "browser": "159.0.8154.6",
+  "extension": "0.7.1",
+  "translate": {
+    "buttons": [
+      {
+        "text": "这题换成 gpt-6-luna 更合适",
+        "attention": true
+      },
+      {
+        "text": "本轮关闭",
+        "attention": false
+      }
+    ],
+    "expected": "switch",
+    "prominent": true
+  },
+  "deadlock": {
+    "buttons": [
+      {
+        "text": "AI Optimizer · 留在当前网站",
+        "attention": false
+      },
+      {
+        "text": "本轮关闭",
+        "attention": false
+      }
+    ],
+    "expected": "quiet",
+    "prominent": false
+  },
+  "news": {
+    "buttons": [
+      {
+        "text": "这题换成 gpt-6.1-sol 更合适",
+        "attention": true
+      },
+      {
+        "text": "本轮关闭",
+        "attention": false
+      }
+    ],
+    "expected": "web",
+    "prominent": true
+  },
+  "outside_requests": [],
+  "task_text_in_requests": false,
+  "passed": {
+    "translate_prominent": true,
+    "deadlock_quiet": true,
+    "news_needs_web": true
+  }
+}

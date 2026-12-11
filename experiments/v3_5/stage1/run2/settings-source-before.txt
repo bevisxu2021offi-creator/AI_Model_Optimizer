@@ -1,0 +1,4 @@
+E                   AssertionError: Locator expected to contain text 're.compile('\\d{4}-\\d{2}-\\d{2}')'
+E                   Error: element(s) not found 
+tests/test_extension_e2e.py:276: AssertionError
+1 failed, 8 deselected in 11.99s

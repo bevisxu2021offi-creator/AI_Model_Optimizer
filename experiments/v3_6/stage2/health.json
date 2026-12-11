@@ -1,0 +1,49 @@
+{
+  "product_lines": 12644,
+  "test_lines": 7242,
+  "oversize_files": [
+    "run.py (522)",
+    "src/pages/settings.py (571)",
+    "src/ui/recommend.py (469)"
+  ],
+  "long_functions": [
+    "src/catalog/parsers/anthropic.py:59 parse (66)",
+    "src/catalog/parsers/openai.py:73 parse (64)",
+    "src/collectors/base.py:19 database (77)",
+    "src/collectors/browser_bridge.py:47 handler_for (187)",
+    "src/collectors/browser_bridge.py:102 do_POST (126)",
+    "src/entry_recommend.py:129 _api_routes (102)",
+    "src/optimizer.py:39 solve_assignment (62)",
+    "src/pages/history.py:18 render (117)",
+    "src/pages/routing.py:28 render (268)",
+    "src/quick_recommend.py:257 recommendation (93)",
+    "src/ui/entry_result.py:125 render (84)",
+    "src/ui/recommend.py:147 page (67)",
+    "run.py:203 run_server (62)"
+  ],
+  "complex_functions": [
+    "run.py:203:5: C901 `run_server` is too complex (17 > 10)",
+    "run.py:404:5: C901 `sync` is too complex (15 > 10)",
+    "src/benchmarks/prior.py:126:5: C901 `benchmark_prior` is too complex (12 > 10)",
+    "src/catalog/parsers/anthropic.py:59:5: C901 `parse` is too complex (16 > 10)",
+    "src/catalog/parsers/openai.py:73:5: C901 `parse` is too complex (13 > 10)",
+    "src/catalog/parsers/xai.py:47:5: C901 `parse` is too complex (15 > 10)",
+    "src/catalog/schema.py:52:5: C901 `validate` is too complex (16 > 10)",
+    "src/catalog/store.py:175:5: C901 `diff` is too complex (12 > 10)",
+    "src/collectors/browser_bridge.py:47:5: C901 `handler_for` is too complex (46 > 10)",
+    "src/collectors/browser_bridge.py:102:13: C901 `do_POST` is too complex (30 > 10)",
+    "src/collectors/history_import.py:14:5: C901 `records` is too complex (17 > 10)",
+    "src/entry_recommend.py:129:5: C901 `_api_routes` is too complex (18 > 10)",
+    "src/instances.py:59:5: C901 `proc_listener` is too complex (11 > 10)",
+    "src/optimizer.py:39:5: C901 `solve_assignment` is too complex (15 > 10)",
+    "src/pages/history.py:18:5: C901 `render` is too complex (25 > 10)",
+    "src/pages/routing.py:28:5: C901 `render` is too complex (43 > 10)",
+    "src/pages/settings.py:278:5: C901 `catalog_version` is too complex (12 > 10)",
+    "src/pages/settings.py:434:5: C901 `local_logs` is too complex (11 > 10)",
+    "src/ui/entry_result.py:125:5: C901 `render` is too complex (26 > 10)",
+    "src/ui/recommend.py:147:5: C901 `page` is too complex (17 > 10)",
+    "src/web_routes.py:88:5: C901 `web_routes` is too complex (11 > 10)"
+  ],
+  "duplication_percent": 0.23,
+  "tests": 634
+}

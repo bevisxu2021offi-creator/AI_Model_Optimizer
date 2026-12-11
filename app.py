@@ -21,6 +21,7 @@ from src.paths import history_path, pop_migration_notice  # noqa: E402
 from src.product_ui import bridge_busy, cached_bridge  # noqa: E402
 from src.state import load_state, load_training_stats, personalize  # noqa: E402
 from src.ui import pairing as pairing_ui  # noqa: E402
+from src import problems  # noqa: E402
 
 DEMO = demo_enabled()
 HOSTED = hosted() and not DEMO
@@ -65,6 +66,7 @@ if not DEMO:
         except OSError:
             st.warning(bridge_busy())
         pairing_ui.ask(DB_PATH)
+        pairing_ui.version_gap(DB_PATH)
 else:
     # (instruction key, page). The instruction text lives in src/i18n.py as demo.step.0 … demo.step.5.
     guided_steps = [
@@ -100,7 +102,11 @@ half_life = st.session_state.get("pref_half_life", FEEDBACK_HALF_LIFE_DAYS)
 prior = st.session_state.get("pref_prior", BENCHMARK_PRIOR_WEIGHT)
 frame.keep(db_path=DB_PATH, demo=DEMO, hosted=HOSTED, state=state, prefs=personalize(state, half_life, prior),
            half_life=half_life, prior=prior)
-frame.navigation(DEMO).run()
+try:
+    frame.navigation(DEMO).run()
+except Exception as problem:  # O9: kept locally (type and code location only), then shown as before
+    problems.record(f"page:{st.session_state.get('current_page', '?')}", problem)
+    raise
 frame.footer(HOSTED, DEMO)
 if not DEMO and not HOSTED:
     pairing_ui.watch(DB_PATH)

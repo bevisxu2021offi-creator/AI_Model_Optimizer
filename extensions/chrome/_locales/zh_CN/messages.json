@@ -6,7 +6,7 @@
     "message": "推荐合适的 AI 模型，并在你允许的网站上记录用量元数据，发送给本机的 AI Optimizer。"
   },
   "connectIntro": {
-    "message": "连接到本机的 AI Optimizer，就能在这里直接拿到推荐。"
+    "message": "连接本机的 AI Optimizer，可以用你在程序里设置的套餐和所有评价，建议更准。"
   },
   "connect": {
     "message": "连接 AI Optimizer"
@@ -14,20 +14,11 @@
   "installHelp": {
     "message": "还没有安装应用？查看安装方法"
   },
-  "waiting": {
-    "message": "请在刚打开的 AI Optimizer 网页里点「允许」…"
-  },
   "cancel": {
     "message": "取消"
   },
-  "denied": {
-    "message": "连接被拒绝了。需要时可以再连一次。"
-  },
   "expired": {
     "message": "连接已失效，请重新连接。"
-  },
-  "searching": {
-    "message": "正在寻找本机的 AI Optimizer…"
   },
   "appClosed": {
     "message": "应用没有打开，点击打开"
@@ -43,41 +34,11 @@
       }
     }
   },
-  "siteAsk": {
-    "message": "要在这个网站记录用量吗？"
-  },
-  "allow": {
-    "message": "允许"
-  },
-  "later": {
-    "message": "以后再说"
-  },
-  "reload": {
-    "message": "刷新一下"
-  },
-  "reloadHint": {
-    "message": "刷新这个页面后开始记录。"
-  },
-  "recording": {
-    "message": "这个网站的用量正在记录（只有元数据）。"
-  },
   "taskLabel": {
     "message": "你想让 AI 帮你做什么？"
   },
   "taskPlaceholder": {
     "message": "例如：把这封英文邮件改得更礼貌…"
-  },
-  "priority": {
-    "message": "更看重"
-  },
-  "prioBalanced": {
-    "message": "均衡"
-  },
-  "prioQuality": {
-    "message": "效果"
-  },
-  "prioCost": {
-    "message": "省钱"
   },
   "recommend": {
     "message": "推荐模型"
@@ -88,116 +49,23 @@
   "emptyTask": {
     "message": "先写一句你要做的事"
   },
-  "eyebrow": {
-    "message": "推荐使用"
-  },
-  "reasonCheapest": {
-    "message": "在能做这件事的 $COUNT$ 个模型里，它花费最少。",
-    "placeholders": {
-      "count": {
-        "content": "$1"
-      }
-    }
-  },
-  "reasonBestRated": {
-    "message": "根据你的评价和公开测试结果，它在这类任务上效果最好。"
-  },
-  "reasonBestPrior": {
-    "message": "它属于目录里效果较好的一档，适合要求高的任务。"
-  },
-  "reasonBalanced": {
-    "message": "效果和花费比较平衡：花费约为 $OTHER$ 的 $SHARE$。",
-    "placeholders": {
-      "other": {
-        "content": "$1"
-      },
-      "share": {
-        "content": "$2"
-      }
-    }
-  },
-  "confidence": {
-    "message": "把握：$LEVEL$",
-    "placeholders": {
-      "level": {
-        "content": "$1"
-      }
-    }
-  },
-  "confHigh": {
-    "message": "高"
-  },
-  "confMedium": {
-    "message": "中"
-  },
-  "confLow": {
-    "message": "低"
-  },
   "evidenceLow": {
-    "message": "证据不足：这条提问和公开测试题都不太像，把握低。"
-  },
-  "relaxed": {
-    "message": "你设的预算或效果下限没法同时满足，这是最接近的选择。"
-  },
-  "copy": {
-    "message": "复制提问"
-  },
-  "copied": {
-    "message": "已复制提问"
+    "message": "证据不足：这个问题和公开评测题不太像，仅供参考。"
   },
   "copyFailed": {
     "message": "浏览器没有允许复制，请在上面的输入框里手动复制。"
   },
-  "open": {
-    "message": "打开 $SITE$",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "onSite": {
-    "message": "你已经在 $SITE$ 上：在本页把模型切换为 $MODEL$。",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      },
-      "model": {
-        "content": "$2"
-      }
-    }
-  },
   "again": {
-    "message": "再推荐一个"
-  },
-  "noModel": {
-    "message": "这个任务需要的工具，目前目录里没有模型支持。"
+    "message": "换个问题"
   },
   "failed": {
     "message": "这次没能推荐，请稍后再试。"
   },
   "feedbackAsk": {
-    "message": "上次用 $MODEL$，效果怎么样？",
-    "placeholders": {
-      "model": {
-        "content": "$1"
-      }
-    }
-  },
-  "fbGood": {
-    "message": "好"
-  },
-  "fbOkay": {
-    "message": "一般"
-  },
-  "fbPoor": {
-    "message": "不好"
-  },
-  "fbUnused": {
-    "message": "没用"
+    "message": "上次建议用 $1，好用吗？"
   },
   "thanks": {
-    "message": "谢谢，之后的推荐会参考这次评价。"
+    "message": "谢谢！之后的建议会参考这次评价。"
   },
   "advanced": {
     "message": "高级"
@@ -231,5 +99,215 @@
   },
   "install3": {
     "message": "应用打开后，回到这个插件点「连接 AI Optimizer」。"
+  },
+  "draftApiRange": {
+    "message": "API 估计 $$$item1$–$$$item2$",
+    "placeholders": {
+      "item1": {
+        "content": "$1"
+      },
+      "item2": {
+        "content": "$2"
+      }
+    }
+  },
+  "entry_setup": {
+    "message": "告诉我你有哪些订阅，推荐会更准。"
+  },
+  "entry_no_candidates": {
+    "message": "按你保存的设置，没有能用的网站或 App。"
+  },
+  "entry_region_unknown": {
+    "message": "没有核实这个网站在你的地区能否使用。"
+  },
+  "entry_needs_tools": {
+    "message": "你能用的网站都没有核实过这项功能（例如联网搜索）。"
+  },
+  "entry_attachment_limit": {
+    "message": "超过已知的附件限制。"
+  },
+  "entry_attachment_unknown": {
+    "message": "附件类型、大小或页数有缺失。可手工确认。"
+  },
+  "entry_attachment_unsupported": {
+    "message": "你能用的网站都没有核实过能读这种附件。"
+  },
+  "entry_quota_exhausted": {
+    "message": "配置的额度已用完。"
+  },
+  "entry_api_account": {
+    "message": "请确认有权使用的 API 厂商。"
+  },
+  "entry_api_budget_unknown": {
+    "message": "无法确认 API 剩余预算。请核对本月已发生的费用。"
+  },
+  "entry_api_budget": {
+    "message": "按次付费的模型都超过了你设的上限。"
+  },
+  "entry_api_capability_unknown": {
+    "message": "无法确认 API 的能力或费用上界。"
+  },
+  "entry_context_limit": {
+    "message": "内容太长，超过了这个网站能处理的长度。"
+  },
+  "entry_quality_floor": {
+    "message": "API 候选未通过效果门槛。"
+  },
+  "apiCatalog": {
+    "message": "API 目录 $ref$ · $day$ · $count$ 个有报价的模型",
+    "placeholders": {
+      "ref": {
+        "content": "$1"
+      },
+      "day": {
+        "content": "$2"
+      },
+      "count": {
+        "content": "$3"
+      }
+    }
+  },
+  "settingsSource": {
+    "message": "推荐范围用的是 AI Optimizer 主程序里的设置（上次同步 $day$）。",
+    "placeholders": {
+      "day": {
+        "content": "$1"
+      }
+    }
+  },
+  "settingsNotSynced": {
+    "message": "还没有从 AI Optimizer 主程序同步设置。同步前只按本站的免费版给建议。"
+  },
+  "modelOnPage": {
+    "message": "$1（具体型号以页面为准）"
+  },
+  "toolUnverified": {
+    "message": "这个套餐能否联网未在官方页面核实，可能需要你在页面上手动打开联网。"
+  },
+  "draftQuotaPage": {
+    "message": "网站提示 $1 的额度已用完，这次换成下一档；额度恢复后会自动换回来。"
+  },
+  "rateGood": {
+    "message": "好用"
+  },
+  "rateBad": {
+    "message": "不好用"
+  },
+  "planLanguage": {
+    "message": "zh",
+    "description": "Which language of plan names goes with this message file."
+  },
+  "versionGap": {
+    "message": "插件（$EXTENSION$）和本机程序（$APP$）的版本不一致，有些推荐可能不准。请在程序所在文件夹运行下面的命令，然后在扩展程序页面重新加载本插件。",
+    "placeholders": {
+      "extension": {
+        "content": "$1"
+      },
+      "app": {
+        "content": "$2"
+      }
+    }
+  },
+  "copyCommand": {
+    "message": "复制命令"
+  },
+  "copiedCommand": {
+    "message": "已复制"
+  },
+  "yourQuestion": {
+    "message": "你的问题"
+  },
+  "switchHere": {
+    "message": "在本页的模型菜单里换成 $1。"
+  },
+  "openWith": {
+    "message": "复制问题并打开 $1"
+  },
+  "tierLighter": {
+    "message": "这题不难，用较轻的模型就够了，能省下套餐额度。"
+  },
+  "tierSpared": {
+    "message": "最强模型的额度用得最快，这题下一档也够用。"
+  },
+  "basisMine": {
+    "message": "依据：你的 $1 次评价 + 公开评测"
+  },
+  "basisPublic": {
+    "message": "依据：公开评测（你评价后会更贴合你）"
+  },
+  "basisPlan": {
+    "message": "依据：官方套餐说明"
+  },
+  "basisApi": {
+    "message": "依据：公开评测和你的评价"
+  },
+  "entryFree": {
+    "message": "免费，剩余额度未知"
+  },
+  "entrySubscription": {
+    "message": "套餐内，无额外费用"
+  },
+  "searching": {
+    "message": "正在寻找本机的 AI Optimizer…"
+  },
+  "waiting": {
+    "message": "请在刚打开的 AI Optimizer 网页里点「允许」…"
+  },
+  "denied": {
+    "message": "连接被拒绝了。需要时可以再连一次。"
+  },
+  "questionSent": {
+    "message": "刚才发送的问题"
+  },
+  "attachmentsOnly": {
+    "message": "（只有附件，还没写问题）"
+  },
+  "fitsNow": {
+    "message": "当前的 $1 就合适"
+  },
+  "switchTo": {
+    "message": "建议换成 $1"
+  },
+  "goTo": {
+    "message": "建议换到 $2 用 $1"
+  },
+  "useModel": {
+    "message": "建议用 $1"
+  },
+  "whyFits": {
+    "message": "这个问题它能处理好，不用换。"
+  },
+  "whyStronger": {
+    "message": "这个问题比较难，换过去在这类问题上更强。"
+  },
+  "whyBetter": {
+    "message": "在公开评测里，它在这类问题上明显更强。"
+  },
+  "whyWeb": {
+    "message": "这个问题需要上网查，$1 确认可以上网查。"
+  },
+  "pageOffsite": {
+    "message": "打开 ChatGPT、Claude 或 Gemini，在聊天框里写问题，这里会告诉你用哪个模型合适。也可以直接在下面写。"
+  },
+  "pageAsk": {
+    "message": "要在这里看到建议，需要允许插件读取 $1 的聊天框。只读你正在写的问题，不保存。"
+  },
+  "allowSite": {
+    "message": "允许读取这个网站的聊天框"
+  },
+  "pageWaiting": {
+    "message": "在 $1 的聊天框里写问题，这里会告诉你当前的模型合不合适。"
+  },
+  "pageUnreadable": {
+    "message": "读不到这个页面的聊天框，可以在下面直接写问题。"
+  },
+  "whatICanUse": {
+    "message": "我能用哪些 AI"
+  },
+  "pageAskAll": {
+    "message": "如果这是 ChatGPT、Claude 或 Gemini，允许插件读取它们的聊天框后，这里会直接给建议。只读你正在写的问题，不保存。"
+  },
+  "allowSites": {
+    "message": "允许读取 ChatGPT、Claude、Gemini 的聊天框"
   }
 }

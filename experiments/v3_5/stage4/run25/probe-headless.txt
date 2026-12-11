@@ -1,0 +1,56 @@
+{
+  "browser": "158.0.8127.108",
+  "headless": true,
+  "sites": {
+    "chatgpt.com": {
+      "status": 403,
+      "final_url": "https://chatgpt.com/",
+      "title": "Just a moment...",
+      "visible_composers": 0,
+      "file_inputs": 0
+    },
+    "claude.ai": {
+      "status": 403,
+      "final_url": "https://claude.ai/",
+      "title": "Just a moment...",
+      "visible_composers": 0,
+      "file_inputs": 0
+    },
+    "gemini.google.com": {
+      "error": "Error",
+      "detail": "Page.goto: net::ERR_NETWORK_CHANGED at https://gemini.google.com/\nCall log:\n  - navigating to \"https://gemini.google.com/\", waiting until \"domcontentloaded\"\n"
+    },
+    "chat.deepseek.com": {
+      "status": 403,
+      "final_url": "https://chat.deepseek.com/",
+      "title": "ERROR: The request could not be satisfied",
+      "visible_composers": 0,
+      "file_inputs": 0
+    },
+    "chat.qwen.ai": {
+      "status": 200,
+      "final_url": "https://chat.qwen.ai/",
+      "title": "Qwen",
+      "visible_composers": 1,
+      "file_inputs": 1
+    },
+    "www.kimi.com": {
+      "error": "Error",
+      "detail": "Page.goto: net::ERR_NETWORK_CHANGED at https://www.kimi.com/\nCall log:\n  - navigating to \"https://www.kimi.com/\", waiting until \"domcontentloaded\"\n"
+    },
+    "grok.com": {
+      "status": 200,
+      "final_url": "https://grok.com/",
+      "title": "Grok",
+      "visible_composers": 1,
+      "file_inputs": 1
+    },
+    "chat.mistral.ai": {
+      "status": 403,
+      "final_url": "https://chat.mistral.ai/",
+      "title": "Just a moment...",
+      "visible_composers": 0,
+      "file_inputs": 0
+    }
+  }
+}

@@ -1,0 +1,23 @@
+All checks passed!
+E           AssertionError: assert {'port': 5464...placed': None} == {'port': 5464...ptimizer-old'}
+E             
+E             Differing items:
+E             {'port': 54644} != {'port': 54643}
+E             {'replaced': None} != {'replaced': '/tmp/pytest-of-runner/pytest-0/test_an_older_install_in_anoth0/AI_Model_Optimizer-old'}
+E             
+E             Full diff: (-: missing in left side, +: extra in left side)
+E               {
+E             -     'port': 54643,
+E             ?                 ^
+E             +     'port': 54644,
+E             ?                 ^
+E             -     'replaced': '/tmp/pytest-of-runner/pytest-0/test_an_older_install_in_anoth0/AI_Model_Optimizer-old',
+E             +     'replaced': None,
+E               }
+E           AssertionError: assert None == '/tmp/pytest-of-runner/pytest-0/test_start_replaces_an_older_i0/AI_Model_Optimizer-old'
+E            +  where None = <function replace_older at 0x7d339d5fd900>(54225)
+E            +    where <function replace_older at 0x7d339d5fd900> = <module 'run' from '<repo>/run.py'>.replace_older
+E            +  and   '/tmp/pytest-of-runner/pytest-0/test_start_replaces_an_older_i0/AI_Model_Optimizer-old' = str(PosixPath('/tmp/pytest-of-runner/pytest-0/test_start_replaces_an_older_i0/AI_Model_Optimizer-old'))
+FAILED tests/test_v33_instances.py::test_an_older_install_in_another_folder_is_stopped - AssertionError: assert {'port': 5464...placed': None} == {'port': 5464...ptimizer-old'}
+FAILED tests/test_v33_instances.py::test_start_replaces_an_older_install_holding_the_app_port - AssertionError: assert None == '/tmp/pytest-of-runner/pytest-0/test_start_replaces_an_older_i0/AI_Model_Optimizer-old'
+2 failed, 526 passed in 112.77s (0:01:52)

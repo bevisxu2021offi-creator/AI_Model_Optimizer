@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Optimizer</title>
+<link rel="stylesheet" href="sidepanel.css">
+<header>
+  <h1>AI Optimizer</h1>
+  <p id="connection" role="status"></p>
+</header>
+<main>
+  <div id="version-gap" class="banner" role="status" hidden>
+    <p id="version-gap-text"></p>
+    <p><code id="update-command"></code> <button id="copy-update" data-i18n="copyCommand"></button></p>
+  </div>
+  <div id="feedback" class="banner" hidden>
+    <p id="feedback-question"></p>
+    <div class="row"><button id="rate-good" data-i18n="rateGood"></button><button id="rate-bad" data-i18n="rateBad"></button></div>
+  </div>
+
+  <!-- What the panel can see: not a chat site, a site to allow, or waiting for a question -->
+  <div id="page-status" class="note" hidden>
+    <p id="page-status-text"></p>
+    <button id="allow-site" hidden></button>
+  </div>
+
+  <!-- The suggestion for the question in the chat box (or typed below) -->
+  <section id="view-c" hidden>
+    <div class="result">
+      <p class="eyebrow" id="question-label"></p>
+      <p id="question" class="question"></p>
+      <p id="verdict" class="verdict" role="status" aria-live="polite"></p>
+      <p id="reason"></p>
+      <p id="how" class="note" hidden></p>
+      <p id="tool-unverified" class="note caution" data-i18n="toolUnverified" hidden></p>
+      <p id="quota-page" class="note caution" hidden></p>
+      <p id="basis" class="note"></p>
+    </div>
+    <button class="primary" id="open-site" hidden></button>
+    <textarea id="manual" rows="3" readonly hidden></textarea>
+    <p id="copy-status" class="note" role="status"></p>
+    <button class="text" id="again" data-i18n="again"></button>
+  </section>
+
+  <!-- Typing the question here instead -->
+  <section id="view-b" hidden>
+    <label for="task" data-i18n="taskLabel"></label>
+    <textarea id="task" maxlength="6000" rows="4" data-i18n-placeholder="taskPlaceholder"></textarea>
+    <p id="task-error" class="error" data-i18n="emptyTask" hidden></p>
+    <button class="primary" id="ask" data-i18n="recommend"></button>
+    <p id="ask-error" class="error" role="alert" hidden></p>
+  </section>
+
+  <!-- Not connected: suggestions still work; connecting adds the app's settings and your ratings -->
+  <div id="view-a" class="connect" hidden>
+    <p data-i18n="connectIntro"></p>
+    <p id="a-note" class="note" role="status"></p>
+    <div class="row"><button id="connect" data-i18n="connect"></button><button class="text" id="cancel" data-i18n="cancel" hidden></button></div>
+    <p><a id="install" href="install.html" target="_blank" data-i18n="installHelp"></a></p>
+  </div>
+
+  <details id="advanced" hidden>
+    <summary data-i18n="advanced"></summary>
+    <p id="settings-source" class="note"></p>
+    <p id="catalog-version" class="note"></p>
+    <label for="port" data-i18n="port"></label>
+    <div class="row"><input id="port" type="number" min="1024" max="65535"><button id="save-port" data-i18n="savePort"></button></div>
+    <fieldset>
+      <legend data-i18n="capture"></legend>
+      <label class="check"><input type="checkbox" data-host="chatgpt.com"> ChatGPT</label>
+      <label class="check"><input type="checkbox" data-host="claude.ai"> Claude</label>
+      <label class="check"><input type="checkbox" data-host="gemini.google.com"> Gemini</label>
+    </fieldset>
+    <div class="row"><button id="sync" data-i18n="syncNow"></button><button class="text" id="disconnect" data-i18n="disconnect"></button></div>
+  </details>
+</main>
+<footer class="row">
+  <a id="what-i-use" href="http://127.0.0.1:8512/settings" target="_blank" rel="noopener noreferrer" data-i18n="whatICanUse"></a>
+  <a id="open-app" href="http://127.0.0.1:8512/" target="_blank" rel="noopener noreferrer" data-i18n="openApp"></a>
+</footer>
+<script src="shared_data.js"></script>
+<script src="classify.js"></script>
+<script src="entry_routes.js"></script>
+<script src="draft_sites.js"></script>
+<script src="page_watch.js"></script>
+<script src="sidepanel.js"></script>
+</html>

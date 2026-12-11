@@ -1,0 +1,2 @@
+FAILED tests/test_v33_instances.py::test_the_bridge_starts_without_a_host_name_lookup
+1 failed, 9 deselected in 0.06s

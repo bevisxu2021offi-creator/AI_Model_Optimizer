@@ -21,7 +21,7 @@ from src.catalog_estimates import PRIOR_WEIGHT, combine, confidence, price_fit, 
 from src import bandit, pacing
 from src.classifier import classify
 from src.collectors.base import database
-from src.config import CATEGORIES, CONFORMAL_ALPHA, DEFAULT_QUALITY_FLOOR
+from src.config import CATEGORIES, CONFORMAL_ALPHA
 from src.ml import embedding
 from src.ml.conformal import margin
 from src.ml.knn import SNAPSHOT as KNN_SNAPSHOT, KnnPredictor
@@ -29,15 +29,14 @@ from src.model_updates.catalog import apply_verified
 from src.personalization import rating_evidence
 from src.plan import get_plan
 from src.public_evidence import current_rows
+from src.ranking import DEMAND_FLOOR, DEMAND_WEIGHT, PRIORITIES, compare, rank
 from src.state import browser_feedback, load_registry
 from src.access import usable
-from src.task_analyzer import analyze, demand, difficulty
+from src.task_analyzer import required_tools, demand, difficulty
 from src.tokens import estimate_tokens
 
-PRIORITIES = ("Balanced", "Best Quality", "Lowest Cost")
 PRIOR_SOURCE = "benchmark"  # experiments/v3_4/prior_compare_summary.json: decision under the pre-set rule
 OUTPUT_TOKENS = 500
-SIMILAR = 0.03  # quality differences smaller than this are shown as "similar"
 # Where each provider's own chat site is: the button opens it, the user picks the model there.
 SITES = {"OpenAI": ("ChatGPT", "https://chatgpt.com/"), "Anthropic": ("Claude", "https://claude.ai/"),
          "Google": ("Gemini", "https://gemini.google.com/"), "DeepSeek": ("DeepSeek", "https://chat.deepseek.com/"),
@@ -190,31 +189,6 @@ def _estimate(rows, category, evidence, published, unsure, prior_source="price",
                    ratings=ratings, public_samples=public)
 
 
-# V3.4: how much Balanced weighs quality, and the default floor, by how much model the task needs
-# (task_analyzer.demand). Hard tasks: the highest estimated quality, cost only breaks ties (a wrong proof costs
-# more than the cents saved). Easy tasks: every model above the floor is good enough, so the cheapest wins.
-# The low-demand floor of 0.3 lets cheap models in when the user has not set a floor; a floor the user sets is
-# always kept. Run 3 in experiments/v3_4 used .95 / .75 / .4 and is kept; these are the run 4 values.
-DEMAND_WEIGHT = {"high": 1.0, "normal": .75, "low": 0.0}
-DEMAND_FLOOR = {"high": DEFAULT_QUALITY_FLOOR, "normal": DEFAULT_QUALITY_FLOOR, "low": .3}
-
-
-def _rank(pool, priority, pace=None, weight=.75):
-    """pace: this month's λ and per-task budget (src/pacing.py). Balanced subtracts λ · cost / per-task budget.
-    weight: the share of quality in the Balanced score (DEMAND_WEIGHT)."""
-    if not pool:
-        return []
-    if priority == "Lowest Cost":
-        return sorted(pool, key=lambda r: (r["cost"], -r["quality"]))
-    if priority == "Best Quality":
-        return sorted(pool, key=lambda r: (-r["quality"], r["cost"]))
-    top = max(r["cost"] for r in pool) or 1
-    penalty = (pace["lambda"] / pace["per_task"]) if pace and pace["lambda"] > 0 else 0.0
-    return sorted(pool, key=lambda r: (-(weight * r["quality"] + (1 - weight) * (1 - r["cost"] / top)
-                                         - penalty * r["cost"]),
-                                       r["cost"], -r["quality"]))
-
-
 def _reason(choice, pool, priority, budget=None, rows=()):
     """A code and values for the one-line reason under the model name."""
     best = max(pool, key=lambda r: (r["quality"], -r["cost"]))
@@ -226,21 +200,6 @@ def _reason(choice, pool, priority, budget=None, rows=()):
     if choice is best:
         return ("best_rated" if choice["ratings"] or choice["public_samples"] else "best_prior"), {}
     return "balanced", {"other": best["label"], "share": choice["cost"] / best["cost"]}
-
-
-def _measured(row):
-    """Whether a quality estimate rests on something measured: ratings, reviewed public results or benchmarks."""
-    return bool(row["ratings"] or row["public_samples"]
-                or any(b["source"] != "price" for b in row.get("prior_basis") or []))
-
-
-def compare(alternative, choice):
-    if not (_measured(alternative) and _measured(choice)):
-        change = "unknown"  # one side is only a price-based guess: no real comparison (P7)
-    else:
-        diff = alternative["quality"] - choice["quality"]
-        change = "similar" if abs(diff) < SIMILAR else "better" if diff > 0 else "worse"
-    return dict(alternative, quality_change=change, cost_ratio=alternative["cost"] / choice["cost"])
 
 
 def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
@@ -261,7 +220,7 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
     need = demand(task, category)
     weight = DEMAND_WEIGHT[need]
     floor = DEMAND_FLOOR[need] if floor is None else floor
-    tools = analyze(task)[1]
+    tools = required_tools(task)
     prior_source = prior_source or PRIOR_SOURCE
     registry = load_registry() if registry is None else registry
     with database(db_path) as db:
@@ -296,19 +255,8 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
         return {**base, "recommendation": None, "alternatives": [], "relaxed": None, "exploring": False,
                 "reason_code": "needs_tools" if tools else "no_usable_model" if access is not None else "no_model"}
     _estimate(rows, category, evidence, published, unsure, prior_source, chinese=not mostly_ascii(task))
-    # The budget is checked against the cost upper bound (the reserve), so a long answer rarely overspends.
-    cheap = rows if budget is None else [r for r in rows if r["cost_upper"] <= budget]
-    good = [r for r in rows if r["quality"] >= floor]
-    pool = [r for r in cheap if r in good]
-    relaxed = None
-    if not pool:
-        # Never a dead end: say which limit could not be met and recommend from what is left.
-        relaxed = "quality" if cheap else "budget" if good else "budget_and_quality"
-        pool = cheap or good or rows
-    ranked = _rank(pool, priority, pace, weight)
-    # Alternatives come first from the pool, then from in-budget models under the floor (marked), so the card
-    # always has something to compare with.
-    outside = _rank([r for r in (cheap or rows) if r not in pool], priority, pace, weight)
+    ranking = rank(rows, priority, floor, budget=budget, pace=pace, weight=weight)
+    ranked, outside, pool, relaxed = ranking["ranked"], ranking["outside"], ranking["pool"], ranking["relaxed"]
     for row in rows:
         row["below_floor"] = row not in pool and row["quality"] < floor
     choice = next((r for r in ranked + outside if r["model"] == choose), ranked[0])
@@ -328,7 +276,7 @@ def recommendation(db_path, task, priority="Balanced", budget=None, floor=None,
             _since_explore(db, advance=exploring)
         choice = ranked[index]
     reason, values = _reason(choice, pool, priority, budget, rows)
-    mean, slope, sd, correlation, models = price_fit()[category]
+    mean, slope, _, correlation, models = price_fit()[category]
     return {**base, "recommendation": choice, "relaxed": relaxed, "reason_code": None, "exploring": exploring,
             "reason": reason, "reason_values": values,
             "alternatives": [compare(r, choice) for r in ranked + outside if r is not choice][:3],

@@ -1,0 +1,8 @@
+configured True
+error Loading a manifest from 'https://gemini.google.com/_/BardChatUi/manifest.json' violates the following Content Security Policy directive: "manifest-src 'none'". The action has been blocked.
+error Loading a manifest from 'https://gemini.google.com/_/BardChatUi/manifest.json' violates the following Content Security Policy directive: "manifest-src 'none'". The action has been blocked.
+initial {'bridge': True, 'candidates': [True, True], 'enabled': True, 'enhanced': False, 'hasComposer': False, 'hasSignature': False, 'hidden': False, 'mounted': False, 'related': False, 'revision': 1, 'timer': False}
+error Failed to load resource: net::ERR_FAILED
+error Failed to load resource: net::ERR_FAILED
+error Failed to load resource: net::ERR_FAILED
+after {'bridge': True, 'candidates': [True, True], 'enabled': True, 'enhanced': False, 'hasComposer': False, 'hasSignature': False, 'hidden': False, 'mounted': False, 'related': False, 'revision': 1, 'timer': False}

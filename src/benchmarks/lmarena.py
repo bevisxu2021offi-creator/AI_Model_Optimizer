@@ -16,7 +16,6 @@ from src.catalog import fetch
 
 DATASET = "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"
 LATEST = f"{DATASET}/resolve/main/text/latest-00000-of-00001.parquet"
-FULL = f"{DATASET}/resolve/main/text/full-00000-of-00001.parquet"
 LICENSE = "CC-BY-4.0"
 ATTRIBUTION = "LMArena (lmarena.ai), leaderboard-dataset, CC-BY-4.0"
 FOLDER = fetch.ROOT / "data/benchmarks/lmarena"
@@ -53,13 +52,13 @@ def snapshot(frame, folder=FOLDER):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / f"{publish}.json"
-    path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
 
 def latest_snapshot(folder=FOLDER):
     files = sorted(Path(folder).glob("*.json"))
-    return json.loads(files[-1].read_text()) if files else None
+    return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
 
 
 if __name__ == "__main__":

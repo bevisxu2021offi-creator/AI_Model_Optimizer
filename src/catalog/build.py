@@ -76,10 +76,10 @@ def write_version(folder, version=None):
     payload = {"version": version, "snapshot": str(folder.relative_to(fetch.ROOT)) if folder.is_relative_to(fetch.ROOT)
                else str(folder), "fetched_at": load(folder)[1]["fetched_at"], "schema": list(schema.FIELDS),
                "models": records}
-    (target / "catalog.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
+    (target / "catalog.json").write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     (target / "review.json").write_text(json.dumps({"version": version, "parser_failures": failures,
                                                     "needs_review": review_list(records)},
-                                                   indent=1, ensure_ascii=False) + "\n")
+                                                   indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return target
 
 

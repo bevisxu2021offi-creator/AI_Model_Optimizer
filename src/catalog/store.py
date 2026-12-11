@@ -24,10 +24,6 @@ import pandas as pd
 from src.catalog import fetch, schema
 
 LEGACY = "legacy"
-REGISTRY_COLUMNS = ["provider", "version", "environment", "reasoning", "input_usd_per_million", "output_usd_per_million",
-                    "context_tokens", "max_output_tokens", "source", "checked_on", "display_name",
-                    "cached_input_usd_per_million", "tools", "availability", "subscription_requirements",
-                    "price_max_input_tokens"]
 SHUTDOWN_NOTICE = 30  # days before a model's shutdown date from which it is no longer recommended
 WEB = {"web_search", "google_search"}
 FILES = {"apply_patch", "file_editing"}
@@ -77,7 +73,7 @@ def legacy_payload():
 def load(ref):
     if ref == LEGACY:
         return legacy_payload()
-    return json.loads((_folder(ref) / "catalog.json").read_text())
+    return json.loads((_folder(ref) / "catalog.json").read_text(encoding="utf-8"))
 
 
 def _active_file():
@@ -87,7 +83,7 @@ def _active_file():
 def active_state():
     path = _active_file()
     if path.exists():
-        return json.loads(path.read_text())
+        return json.loads(path.read_text(encoding="utf-8"))
     shipped = sorted(p.name for p in bundled_dir().glob("*") if (p / "catalog.json").exists())
     if not shipped:
         return {"active": LEGACY, "history": [], "dismissed": []}
@@ -98,7 +94,7 @@ def _save_state(state):
     path = _active_file()
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_suffix(".tmp")
-    temporary.write_text(json.dumps(state, indent=1) + "\n")
+    temporary.write_text(json.dumps(state, indent=1) + "\n", encoding="utf-8")
     temporary.replace(path)
     _cached_frame.cache_clear()
 
@@ -145,7 +141,14 @@ def apply(ref):
     state["active"] = ref
     state["applied_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     _save_state(state)
+    _refresh_shared(ref)
     return ref
+
+
+def _refresh_shared(ref):
+    from src.catalog import shared_files
+
+    shared_files.refresh(ref)
 
 
 def rollback():
@@ -156,6 +159,7 @@ def rollback():
     state.setdefault("dismissed", []).append(state["active"])  # do not offer the rolled-back version again
     state["active"] = state["history"].pop()
     _save_state(state)
+    _refresh_shared(state["active"])
     return state["active"]
 
 

@@ -19,6 +19,7 @@ def settings(path, monkeypatch, home=None):
     monkeypatch.setenv("ROUTER_LANG", "zh")
     if home:
         monkeypatch.setenv("HOME", str(home))
+        monkeypatch.setenv("USERPROFILE", str(home))   # Path.home() on Windows
     monkeypatch.setattr(browser_pairing.BrowserBridge, "start", lambda self, app_port=None, port=None: None)
     at = AppTest.from_file(APP, default_timeout=60)
     at.run()
@@ -44,11 +45,13 @@ def test_plan_and_budget_are_saved(tmp_path, monkeypatch):
     from src.plan import get_plan
     path = tmp_path / "h.sqlite"
     at = settings(path, monkeypatch, home=tmp_path)
-    at.radio(key="plan-kind").set_value("both")
-    at.number_input(key="plan-budget").set_value(50.0)
-    next(b for b in at.button if b.label == "保存方案").click()
+    at.button_group(key="settings-access-spend").set_value("api")   # U3: one question about paying more
+    at.number_input(key="settings-access-monthly").set_value(50.0)
+    next(b for b in at.button if b.label == "保存").click()
     at.run()
-    assert get_plan(path)["plan"] == "both" and get_plan(path)["monthly_budget"] == 50.0
+    saved = get_plan(path)
+    assert saved["access_config"]["allow_api"] and saved["access_config"]["api_monthly"] == 50.0
+    assert saved["monthly_budget"] == 50.0 and saved["access_config"]["configured"]
 
 
 def test_discovered_tool_is_enabled_and_synced_in_one_click(tmp_path, monkeypatch):

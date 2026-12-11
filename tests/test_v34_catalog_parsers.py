@@ -233,7 +233,7 @@ def test_review_list_names_exactly_the_unverifiable_models():
 def test_committed_catalog_version_matches_its_snapshot():
     import json
     folder = SNAPSHOT.parents[1] / "versions" / SNAPSHOT.name
-    saved = json.loads((folder / "catalog.json").read_text())
+    saved = json.loads((folder / "catalog.json").read_text(encoding="utf-8"))
     records, _ = build.parse_snapshot(SNAPSHOT)
     assert saved["models"] == json.loads(json.dumps(records)), "re-run: python -m src.catalog.build build " + str(SNAPSHOT)
     assert all(schema.validate(r) == [] for r in saved["models"])

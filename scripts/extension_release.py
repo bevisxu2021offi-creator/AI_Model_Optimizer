@@ -6,6 +6,7 @@ tests/test_v33_update.py fails until you raise "version" in manifest.json and ru
 """
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parents[1] / "extensions/chrome"
@@ -18,7 +19,7 @@ def files_hash():
     for path in sorted(p for p in FOLDER.rglob("*") if p.is_file() and p.name not in SKIP):
         digest.update(path.relative_to(FOLDER).as_posix().encode())
         if path.name == "manifest.json":  # the version itself is compared separately
-            manifest = json.loads(path.read_text())
+            manifest = json.loads(path.read_text(encoding="utf-8"))
             manifest.pop("version", None)
             digest.update(json.dumps(manifest, sort_keys=True).encode())
         else:
@@ -26,12 +27,24 @@ def files_hash():
     return digest.hexdigest()
 
 
+def uncommitted():
+    """Files in the extension folder that differ from git: a hash over them would not match what is committed."""
+    found = subprocess.run(["git", "status", "--porcelain", "--", str(FOLDER)], capture_output=True, text=True,
+                           cwd=FOLDER)
+    return [] if found.returncode else [line[3:] for line in found.stdout.splitlines()
+                                        if Path(line[3:]).name not in SKIP]
+
+
 def main():
-    version = json.loads((FOLDER / "manifest.json").read_text())["version"]
-    recorded = json.loads(RELEASE.read_text()) if RELEASE.exists() else {}
+    changed = uncommitted()
+    if changed:
+        raise SystemExit("Commit or set aside these extension files first, so the recorded hash matches what is "
+                         "committed: " + ", ".join(changed))
+    version = json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))["version"]
+    recorded = json.loads(RELEASE.read_text(encoding="utf-8")) if RELEASE.exists() else {}
     if recorded.get("version") == version and recorded.get("files_sha256") != files_hash():
         raise SystemExit(f"The extension files changed but the version is still {version}. Raise it in manifest.json.")
-    RELEASE.write_text(json.dumps({"version": version, "files_sha256": files_hash()}, indent=2) + "\n")
+    RELEASE.write_text(json.dumps({"version": version, "files_sha256": files_hash()}, indent=2) + "\n", encoding="utf-8")
     print(f"Recorded extension {version}")
 
 

@@ -1,0 +1,1114 @@
+{
+ "claude_pro_site": {
+  "tasks": 30,
+  "with_pick": 30,
+  "acceptable": 28,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t04",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": "Haiku",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": "Haiku",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": "Haiku",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": "Haiku",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": "Haiku",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": "Haiku",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": "Sonnet",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": "Haiku",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ },
+ "chatgpt_plus_strongest_open": {
+  "tasks": 30,
+  "with_pick": 30,
+  "acceptable": 28,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t04",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ },
+ "api_anthropic_deepseek": {
+  "tasks": 30,
+  "with_pick": 30,
+  "acceptable": 28,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": "claude-opus-5-5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": "claude-opus-5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t04",
+    "pick": "claude-opus-5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": "claude-opus-5-5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": "claude-haiku-5-5",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": "claude-haiku-5-5",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": "claude-haiku-5-5",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": "claude-haiku-5-5",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": "deepseek-v4-pro",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": "claude-haiku-5-5",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": "deepseek-v4-pro",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": "deepseek-flash",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": "deepseek-flash",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": "deepseek-flash",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": "deepseek-v4-pro",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": "claude-opus-5-5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": "claude-sonnet-5-5",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": "claude-haiku-5-5",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": "claude-opus-5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": "deepseek-v4-pro",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": "claude-haiku-5-5",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ },
+ "api_openai": {
+  "tasks": 30,
+  "with_pick": 30,
+  "acceptable": 30,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": "gpt-5.5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t04",
+    "pick": "gpt-5.5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": "gpt-5.5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ }
+}

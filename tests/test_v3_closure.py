@@ -14,12 +14,12 @@ from src.token_learning import learn_output
 
 def test_gemini_incremental_tokens_and_derived_features(tmp_path):
     log = tmp_path / "session-fixture.jsonl"
-    log.write_text('{"sessionId":"sample"}\n{"type":"user","content":[{"text":"debug Python example"}]}\n')
+    log.write_text('{"sessionId":"sample"}\n{"type":"user","content":[{"text":"debug Python example"}]}\n', encoding="utf-8")
     with database(tmp_path / "test.sqlite") as db:
         db.execute("INSERT INTO data_sources(source,path,enabled) VALUES(?,?,1)", ("Gemini CLI", str(log)))
         db.execute("INSERT INTO source_options VALUES(?,1)", ("Gemini CLI",))
         assert sync_source(db, "Gemini CLI", records) == 0
-        with log.open("a") as stream:
+        with log.open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(dict(type="gemini", id="message", model="sample",
                                         tokens=dict(input=100, output=20, cached=60, thoughts=15, total=135))) + "\n")
         assert sync_source(db, "Gemini CLI", records) == 1

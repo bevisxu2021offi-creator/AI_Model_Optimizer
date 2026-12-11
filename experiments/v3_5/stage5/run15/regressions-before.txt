@@ -1,0 +1,25 @@
+.F.                                                                      [100%]
+=================================== FAILURES ===================================
+________________ test_monthly_pace_is_reported_for_paid_entries ________________
+
+tmp_path = PosixPath('<tmp>/pytest-of-<user>/pytest-338/test_monthly_pace_is_reported_0')
+
+    def test_monthly_pace_is_reported_for_paid_entries(tmp_path):
+        path = tmp_path / "data.sqlite"
+        api_access(path, monthly=50.)
+        save_plan(path, monthly_budget=1.0)
+        now = datetime.now(timezone.utc)
+        with database(path) as db:
+            store_events(db, "OpenAI API", [dict(source_event_id=f"p{i}", timestamp=(now - timedelta(minutes=i + 1)).isoformat(),
+                                                 model_id="gpt-5.6", actual_cost=1.0, token_measurement="measured")
+                                            for i in range(3)])
+        result = recommend_entry(path, TASK, registry=_registry())
+        assert result["recommendation"]["kind"] == "api"
+>       assert result["pacing"] and result["pacing"]["spent"] >= 3 and result["pacing"]["lambda"] > 0
+               ^^^^^^^^^^^^^^^^
+E       KeyError: 'pacing'
+
+tests/test_v35_regressions.py:41: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_v35_regressions.py::test_monthly_pace_is_reported_for_paid_entries
+1 failed, 2 passed in 0.69s

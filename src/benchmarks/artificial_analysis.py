@@ -99,13 +99,13 @@ def snapshot(payload, target=None):
     folder_ = Path(target) if target else folder()
     folder_.mkdir(parents=True, exist_ok=True)
     path = folder_ / f"{payload['fetched_at'][:10]}.json"
-    path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n")
+    path.write_text(json.dumps(payload, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
 
 
 def latest_snapshot(target=None):
     files = sorted(Path(target or folder()).glob("*.json"))
-    return json.loads(files[-1].read_text()) if files else None
+    return json.loads(files[-1].read_text(encoding="utf-8")) if files else None
 
 
 if __name__ == "__main__":

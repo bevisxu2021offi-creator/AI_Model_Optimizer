@@ -1,0 +1,3 @@
+0.6.7
+gemini.google.com 200 public page, quiet offline recommendation and clear passed
+grok.com 200 public page, quiet offline recommendation and clear passed

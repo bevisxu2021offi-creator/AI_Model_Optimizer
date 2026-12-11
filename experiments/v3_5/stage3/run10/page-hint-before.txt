@@ -1,0 +1,3 @@
+E       ImportError: cannot import name 'page_hint' from 'src.attachments' (<repo>/src/attachments.py)
+E       ImportError: cannot import name 'page_hint' from 'src.attachments' (<repo>/src/attachments.py)
+2 failed, 4 deselected in 0.02s

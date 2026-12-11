@@ -2,6 +2,22 @@
 
 Release notes. The current instructions are in the [README](../README.md).
 
+## V3.6 — suggestions in Chrome's side panel (development)
+
+- Clicking the extension icon opens Chrome's side panel (Chrome 114 or newer) instead of a popup. It stays open across tabs and follows the tab you are on.
+- On chatgpt.com, claude.ai and gemini.google.com you allow reading each site's chat box once. While the panel is open it updates when you pause typing (200 ms), attach a file or send. The first line says whether the model selected on the page fits (quiet), or which one to switch to and how (prominent). Below it are one line of reasons and the basis: your ratings plus public benchmarks.
+- After you send, the suggestion stays, marked "The question you just sent", until the next question. The extension's own rules answer first; the app's result replaces them when it is connected.
+- Nothing is added to chat pages. Reading stops when the panel closes, and sites you have not allowed are never read. Attachments are read as metadata only.
+- Rating days use local dates, not UTC. Extension 0.9.0.
+
+## V3.5 — local entry and attachment routing (development)
+
+- Versioned entry settings, separate site consent for in-page drafts, cached offline web rules and paired local results.
+- Bounded local attachment metadata handling, explicit web incremental costs, and capped OpenAI text API scenarios.
+- Local entry feedback, source checks, and four self-contained offline attachment examples.
+- The [V3.5 report](V3_5_REPORT.md) records verification scope and open acceptance criteria.
+- Follow-up round: the V3.4 monthly pace note works again for paid picks; a separate API option appears beside an included entry only when intervals separate on a hard task; within a plan, simpler tasks use the lightest model that clears the floor (shared Python/extension data in `shared/plan_tiers.json`); verified-only upgrade suggestions (Claude Free → Pro, Pro → Max); usage outcomes (requests, executable entries, local time, actions, availability, redo rate, linked cost by basis); macOS PDF page pre-fill without parsing, used only after confirmation; the extension says settings come from the app and when they last synced; ChatGPT and Mistral composer selectors updated after a live public-page check. Extension 0.6.12.
+
 ## V3.4 — current models, benchmark estimates, models you can use
 
 Details, evidence and limits: [V3_4_REPORT.md](V3_4_REPORT.md); sources: [DATA_SOURCES.md](DATA_SOURCES.md).

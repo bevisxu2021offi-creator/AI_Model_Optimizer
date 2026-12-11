@@ -1,0 +1,5 @@
+macOS-15.0-arm64-arm-64bit-Mach-O 3.14.7
+RLIMIT_AS refused: current limit exceeds maximum limit
+RLIMIT_DATA refused: current limit exceeds maximum limit
+killed at 387 MiB
+peak 387 MiB

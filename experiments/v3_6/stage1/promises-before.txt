@@ -1,0 +1,4 @@
+FAILED tests/test_product_promises.py::test_an_api_only_user_with_anthropic_or_deepseek_gets_a_text_recommendation
+FAILED tests/test_product_promises.py::test_an_attachment_without_verified_api_billing_is_excluded_with_a_reason
+FAILED tests/test_product_promises.py::test_a_web_task_keeps_api_models_that_can_search_and_prices_the_search
+3 failed, 4 passed, 4 xfailed in 0.28s

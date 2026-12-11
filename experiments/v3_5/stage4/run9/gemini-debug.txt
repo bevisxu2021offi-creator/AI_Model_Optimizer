@@ -1,0 +1,5 @@
+configured True
+injected {'loaded': True, 'shared': True}
+composer 1
+current {'chars': 47, 'hidden': False, 'ancestors': ['RICH-TEXTAREA', 'DIV', None]}
+panel 0 None

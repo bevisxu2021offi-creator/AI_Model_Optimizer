@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from src.state import load_registry
+from tests.v35_fixtures import access
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
 W1_TASK = "帮我把这段英文邮件改得更礼貌，并翻译成中文"
@@ -27,6 +27,7 @@ def new_session(path, monkeypatch, lang="zh"):
 
 @pytest.fixture
 def home(tmp_path, monkeypatch):
+    access(tmp_path / "history.sqlite", subs=("claude-pro",), free=("chatgpt-free",))
     at = new_session(tmp_path / "history.sqlite", monkeypatch)
     at.db_path = tmp_path / "history.sqlite"
     return at
@@ -79,10 +80,10 @@ def test_empty_task_says_what_to_do(home):
 def test_result_names_a_current_model_without_jargon(home):
     recommend(home)
     pick = home.session_state["quick_result"][1]["recommendation"]
-    assert pick["model"] in load_registry().index
+    assert pick["plan"] == "claude-pro" and pick["family"] in {"Opus", "Sonnet", "Haiku"}
     card = html_of(home)
-    assert pick["label"] in card and "把握：" in card and "推荐使用" in card
-    assert "依据" in card or "公开评测" in card or "价格档次" in card, "the card says what the estimate rests on"
+    assert pick["label"] in card and "推荐使用" in card
+    assert "依据：公开评测" in text_of(home), "the card says what the recommendation rests on"
     everything = text_of(home) + card
     for word in BANNED:
         assert word not in everything, word
@@ -93,9 +94,9 @@ def test_choose_an_alternative_replaces_the_pick(home):
     recommend(home)
     first = home.session_state["quick_result"][1]
     other = first["alternatives"][0]
-    next(b for b in home.button if b.key == f"choose-{other['model']}").click()
+    next(b for b in home.button if b.key == f"choose-{other['entry_id']}").click()
     run(home)
-    assert home.session_state["quick_result"][1]["recommendation"]["model"] == other["model"]
+    assert home.session_state["quick_result"][1]["recommendation"]["entry_id"] == other["entry_id"]
     assert other["label"] in html_of(home)
 
 
@@ -124,7 +125,8 @@ def test_recommendation_is_saved_and_asked_about_next_visit(home, tmp_path, monk
     next(b for b in later.button if b.label == "好").click()
     run(later)
     with closing(sqlite3.connect(home.db_path)) as db:
-        assert db.execute("SELECT model_used, quality_score FROM history").fetchall() == [(pick["model"], 1.0)]
+        assert db.execute("SELECT value FROM entry_feedback WHERE dimension='outcome'").fetchall() == [("good",)]
+        assert db.execute("SELECT model_used FROM history").fetchall() == [], "web family feedback does not train API models"
     again = new_session(home.db_path, monkeypatch)
     assert not any("效果怎么样" in m.value for m in again.markdown), "asked once"
 
@@ -140,26 +142,27 @@ def test_a_failed_recommendation_says_why(home, monkeypatch):
 
     def broken(*args, **kwargs):
         raise ValueError("Enter one task, up to 6,000 characters.")
-    monkeypatch.setattr(page, "recommendation", broken)
+    monkeypatch.setattr(page, "recommend_entry", broken)
     recommend(home)
     assert len(home.error) == 1, "the error is shown, not swallowed"
     assert "quick_result" not in home.session_state
 
 
-def test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick(home):
-    from datetime import datetime, timedelta, timezone
+def test_card_says_when_a_configured_quota_changed_the_pick(home):
+    from datetime import datetime, timezone
     from src.collectors.base import database, store
     from src.plan import save_plan
-    recommend(home, "Write a Python function that sums sales by month.")
-    first = home.session_state["quick_result"][1]["recommendation"]["model"]
-    name = load_registry().loc[first, "display_name"]
+    from src.state import load_registry
+
+    access(home.db_path, subs=("claude-pro",))
+    model = "claude-sonnet-5-5"
+    name = load_registry().loc[model, "display_name"]
     save_plan(home.db_path, plan="both", monthly_budget=1.0,
               quotas={"rows": [{"model": name, "messages": 1, "hours": 5}]})
-    now = datetime.now(timezone.utc)
     with database(home.db_path) as db:
-        store(db, "API", [dict(source_event_id=f"p{i}", timestamp=(now - timedelta(minutes=i + 1)).isoformat(),
-                               model_id=first, actual_cost=1.0, token_measurement="measured") for i in range(3)])
+        store(db, "Browser Claude", [dict(source_event_id="observed-1", timestamp=datetime.now(timezone.utc).isoformat(),
+                                          model_id=model, token_measurement="estimated")])
     recommend(home, "Write a Python function that sums sales by month, grouped by region.")
-    shown = text_of(home) + html_of(home)
-    assert "额度" in shown and "5 小时" in shown
-    assert "这个月花得比预算快" in shown
+    assert "5 小时" in text_of(home)
+    result = home.session_state["quick_result"][1]
+    assert all(row["family"] != "Sonnet" for row in [result["recommendation"], *result["alternatives"]])

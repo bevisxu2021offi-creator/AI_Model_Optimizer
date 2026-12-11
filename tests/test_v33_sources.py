@@ -88,7 +88,7 @@ def test_discovery_finds_each_tool_under_a_home_folder(tmp_path):
     from src.collectors.discover import discover
 
     (tmp_path / ".claude/projects/p").mkdir(parents=True)
-    (tmp_path / ".claude/projects/p/a.jsonl").write_text("{}\n")
+    (tmp_path / ".claude/projects/p/a.jsonl").write_text("{}\n", encoding="utf-8")
     (tmp_path / ".codex/sessions/2026").mkdir(parents=True)
     found = {item["source"]: item for item in discover(home=tmp_path, environ={})}
     assert found["Claude Code"]["exists"] and found["Claude Code"]["files"] == 1

@@ -27,7 +27,7 @@ class Disallowed(Exception):
 
 
 def sources():
-    return json.loads(SOURCES.read_text())
+    return json.loads(SOURCES.read_text(encoding="utf-8"))
 
 
 def allowed(url, rules, agent):
@@ -131,20 +131,20 @@ def snapshot(folder, only=None, agent=None):
         for name, url, text, method, kind in results:
             suffix = ".md" if "markdown" in kind or url.endswith(".md") else ".txt"
             path = folder / key / f"{name}{suffix}"
-            path.write_text(text)
+            path.write_text(text, encoding="utf-8")
             manifest["pages"][f"{key}/{name}"] = {
                 "url": url, "file": str(path.relative_to(folder)), "method": method,
                 "sha256": hashlib.sha256(text.encode()).hexdigest(), "bytes": len(text.encode())}
-    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return manifest
 
 
 def load_snapshot(folder):
     """{vendor: {page name: text}} and the manifest, from a snapshot folder."""
     folder = Path(folder)
-    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     pages = {}
     for key, info in manifest["pages"].items():
         vendor, name = key.split("/", 1)
-        pages.setdefault(vendor, {})[name] = (folder / info["file"]).read_text()
+        pages.setdefault(vendor, {})[name] = (folder / info["file"]).read_text(encoding="utf-8")
     return pages, manifest

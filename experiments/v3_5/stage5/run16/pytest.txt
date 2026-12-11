@@ -1,0 +1,15 @@
+>       assert recorded == {"version": manifest["version"], "files_sha256": extension_release.files_hash()}, (
+            "Extension files changed: raise \"version\" in extensions/chrome/manifest.json, then run "
+            "python scripts/extension_release.py")
+E       AssertionError: Extension files changed: raise "version" in extensions/chrome/manifest.json, then run python scripts/extension_release.py
+E       assert {'version': '...2e8e71c44c2e'} == {'version': '...62845a6fdcfc'}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'files_sha256': '3e171338a2fb3cc7b6f4bad275b57137ea9dc8e3d72e30e9dfd62e8e71c44c2e'} != {'files_sha256': '3153ac78e3728ed45808a53eb8505ebe4ae18a1fabd96858a44162845a6fdcfc'}
+E         Use -v to get more diff
+
+tests/test_v33_update.py:96: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_v33_update.py::test_extension_version_moves_with_its_files
+1 failed, 500 passed in 85.78s (0:01:25)

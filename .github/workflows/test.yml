@@ -27,9 +27,55 @@ jobs:
         run: python -m playwright install --with-deps chromium
       - name: Unused imports (ruff F401)
         run: python -m ruff check --select F401 --exclude archive .
+      - name: Generated files match their sources (plan tiers, extension data)
+        run: python scripts/plan_tiers.py --check && python scripts/sync_shared.py --check
       - name: Launcher works without the app's dependencies
         run: python -I run.py --help
-      - run: python -m pytest -q
+      - name: Tests (skipped tests and their reasons go to the job summary)
+        shell: bash
+        env:
+          AIO_CRAWL: ${{ matrix.os == 'ubuntu-latest' && matrix.python-version == '3.12' && '1' || '' }}
+        run: |
+          python -m pytest -q -rs | tee pytest.txt
+          status=${PIPESTATUS[0]}
+          { echo "### Skipped tests"; grep '^SKIPPED' pytest.txt || echo "None."; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+
+  windows:
+    name: Windows (pytest, install, start, health check)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Chromium for the extension end-to-end test
+        run: python -m playwright install chromium
+      - name: Tests (skipped tests and their reasons go to the job summary)
+        shell: bash
+        run: |
+          python -m pytest -q -rs | tee pytest.txt
+          status=${PIPESTATUS[0]}
+          { echo "### Skipped tests (Windows)"; grep '^SKIPPED' pytest.txt || echo "None."; } >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+      - name: Install the way a user would
+        run: python run.py install --no-start --no-open
+      - name: Start, answer the health check, stop
+        shell: bash
+        run: |
+          python run.py start --no-open
+          for attempt in $(seq 1 60); do
+            curl --silent --fail http://127.0.0.1:8512/_stcore/health && break
+            sleep 2
+          done
+          curl --silent --fail http://127.0.0.1:8512/_stcore/health
+          python run.py catalog status
+          python run.py stop
 
   docker:
     name: Docker image starts and answers the health check

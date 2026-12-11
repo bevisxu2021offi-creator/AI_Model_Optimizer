@@ -1,0 +1,63 @@
+{
+  "v34_commit": "144b847663d659ee00fea0f2d0128f848a37a4ae",
+  "v34_seed": {
+    "seeded": "<tmp>/aopt-upgrade-5ypqzpps/data/personal_history.sqlite",
+    "v34_pick": "claude-sonnet-5-5"
+  },
+  "v35_first_open": {
+    "plan_kept": true,
+    "pairing_kept": true,
+    "usage_events": 2,
+    "history_rows": 2,
+    "settings_prefill_free_entries": [
+      "chatgpt-free"
+    ],
+    "reason_without_entry_answers": "setup"
+  },
+  "v35_second_open": {
+    "plan_kept": true,
+    "pairing_kept": true,
+    "usage_events": 2,
+    "history_rows": 2,
+    "settings_prefill_free_entries": [
+      "chatgpt-free"
+    ],
+    "reason_without_entry_answers": "setup"
+  },
+  "v34_after_v35": {
+    "v34_reads_after_v35": true,
+    "plan": "both",
+    "subscriptions": [
+      "claude-pro",
+      "chatgpt-free"
+    ],
+    "v34_pick": "claude-sonnet-5-5"
+  },
+  "v34_tables": [
+    "browser_feedback",
+    "browser_pairing",
+    "data_sources",
+    "history",
+    "log_cursors",
+    "pair_requests",
+    "plan_settings",
+    "public_evidence",
+    "recommendations",
+    "source_options",
+    "sync_state",
+    "tasks",
+    "usage_events",
+    "usage_features",
+    "usage_tombstones"
+  ],
+  "added_by_v35": [
+    "catalog_update_schedule",
+    "entry_attempts",
+    "entry_executions",
+    "entry_feedback",
+    "entry_gaps",
+    "entry_recommendations"
+  ],
+  "v34_tables_changed": [],
+  "changed_between_v35_opens": []
+}

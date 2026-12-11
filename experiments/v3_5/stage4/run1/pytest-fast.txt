@@ -1,0 +1,274 @@
+........................................................................ [ 15%]
+..........................................FFFF.......................... [ 31%]
+........................................................................ [ 47%]
+.....................................FF.FF.FF........................... [ 63%]
+..............F......................................................... [ 79%]
+..................................F..................................... [ 95%]
+FF.F..................                                                   [100%]
+=================================== FAILURES ===================================
+_____________ test_first_visit_gets_a_current_model_in_two_clicks ______________
+tests/test_recommend_ui.py:49: in test_first_visit_gets_a_current_model_in_two_clicks
+    assert pick(home)["model"] in load_registry().index
+           ^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:36.306 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:36.443 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:36.443 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:36.443 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:36.461 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:36.461 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_tight_budget_still_recommends_and_names_the_limit ____________
+tests/test_recommend_ui.py:58: in test_tight_budget_still_recommends_and_names_the_limit
+    assert pick(home) is not None
+E   AssertionError: assert None is not None
+E    +  where None = pick(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-309/test_tight_budget_still_recomm0/history.sqlite')\n))
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:36.554 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:36.688 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:36.747 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+________________________ test_priority_changes_the_pick ________________________
+tests/test_recommend_ui.py:71: in test_priority_changes_the_pick
+    assert pick(home)["cost"] > cheapest["cost"]
+           ^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:36.930 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:37.073 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.074 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.092 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.179 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.179 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.180 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.180 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.198 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.198 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.198 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+__________________ test_chinese_examples_get_recommendations ___________________
+tests/test_recommend_ui.py:82: in test_chinese_examples_get_recommendations
+    assert pick(at)["model"] in load_registry().index
+           ^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:37.284 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.412 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.412 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.412 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.476 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:37.476 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_______________ test_result_names_a_current_model_without_jargon _______________
+tests/test_v33_recommend_ui.py:82: in test_result_names_a_current_model_without_jargon
+    assert pick["model"] in load_registry().index
+           ^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:53.197 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:53.350 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:53.411 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________________ test_choose_an_alternative_replaces_the_pick _________________
+tests/test_v33_recommend_ui.py:95: in test_choose_an_alternative_replaces_the_pick
+    other = first["alternatives"][0]
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+E   IndexError: list index out of range
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:53.585 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:53.709 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:53.767 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+______ test_connect_tip_appears_after_the_first_result_and_can_be_closed _______
+tests/test_v33_recommend_ui.py:112: in test_connect_tip_appears_after_the_first_result_and_can_be_closed
+    assert "连接浏览器" in [b.label for b in home.button]
+E   AssertionError: assert '连接浏览器' in ['推荐模型', '查看各模型支持的工具（设置 → 模型与价格）', '启动离线 Demo']
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:54.467 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:54.590 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:54.647 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_recommendation_is_saved_and_asked_about_next_visit ____________
+tests/test_v33_recommend_ui.py:123: in test_recommendation_is_saved_and_asked_about_next_visit
+    assert any("效果怎么样" in m.value and pick["label"] in m.value for m in later.markdown)
+E   assert False
+E    +  where False = any(<generator object test_recommendation_is_saved_and_asked_about_next_visit.<locals>.<genexpr> at 0x14e82dd20>)
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:54.821 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:54.945 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:55.001 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:55.174 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________________ test_a_failed_recommendation_says_why _____________________
+tests/test_v33_recommend_ui.py:145: in test_a_failed_recommendation_says_why
+    assert len(home.error) == 1, "the error is shown, not swallowed"
+E   AssertionError: the error is shown, not swallowed
+E   assert 0 == 1
+E    +  where 0 = len(ElementList())
+E    +    where ElementList() = AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-309/test_a_failed_recommendation_s0/history.sqlite')\n).error
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:55.420 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:55.548 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:55.607 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_______ test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick _______
+tests/test_v33_recommend_ui.py:154: in test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick
+    first = home.session_state["quick_result"][1]["recommendation"]["model"]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: 'NoneType' object is not subscriptable
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:33:55.786 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:55.909 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:55.965 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+___________ test_recommend_page_asks_for_the_plan_until_it_is_given ____________
+tests/test_v34_access.py:111: in test_recommend_page_asks_for_the_plan_until_it_is_given
+    assert "告诉我你有哪些订阅，推荐会更准" in [c.value for c in at.caption]
+E   AssertionError: assert '告诉我你有哪些订阅，推荐会更准' in ['描述要做的事，我们推荐今天能用的模型，并说明理由。', '需要设置推理模式、额度或一次比较多个任务？去「实验室」。', '入口目录 2026-12-09', '任务难度 · 简单', '版本 v3.4', '效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。']
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:33:57.761 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:57.891 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:33:57.948 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_alternative_card_has_two_lines_and_no_middle_dot _____________
+tests/test_v34_demand.py:136: in test_alternative_card_has_two_lines_and_no_middle_dot
+    assert len(quality) == len(cost) >= 1
+E   assert 0 >= 1
+E    +  where 0 = len([])
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:34:00.705 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:34:00.830 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:34:00.887 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________ test_budget_field_starts_empty_and_why_says_there_is_no_cap __________
+tests/test_v34_quickfix.py:82: in test_budget_field_starts_empty_and_why_says_there_is_no_cap
+    assert "没有设每次花费上限" in why_text(home)
+E   AssertionError: assert '没有设每次花费上限' in '**AI Optimizer**'
+E    +  where '**AI Optimizer**' = why_text(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-309/test_budget_field_starts_empty0/history.sqlite')\n))
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:34:01.807 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:34:01.931 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:34:01.989 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+____________ test_monthly_budget_is_shown_as_the_source_of_the_cap _____________
+tests/test_v34_quickfix.py:89: in test_monthly_budget_is_shown_as_the_source_of_the_cap
+    assert "按月预算 $3" in why_text(home)
+E   AssertionError: assert '按月预算 $3' in '**AI Optimizer**'
+E    +  where '**AI Optimizer**' = why_text(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-309/test_monthly_budget_is_shown_a0/history.sqlite')\n))
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:34:02.172 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:34:02.300 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:34:02.361 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+_________________ test_a_floor_the_user_moved_is_called_theirs _________________
+tests/test_v34_quickfix.py:108: in test_a_floor_the_user_moved_is_called_theirs
+    assert "低于你设的效果下限" in captions(home)
+E   AssertionError: assert '低于你设的效果下限' in '描述要做的事，我们推荐今天能用的模型，并说明理由。\n需要设置推理模式、额度或一次比较多个任务？去「实验室」。\n入口目录 2026-12-09\n任务难度 · 简单\n版本 v3.4\n效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。'
+E    +  where '描述要做的事，我们推荐今天能用的模型，并说明理由。\n需要设置推理模式、额度或一次比较多个任务？去「实验室」。\n入口目录 2026-12-09\n任务难度 · 简单\n版本 v3.4\n效果评估数据来源：LMArena（lmarena.ai，CC-BY-4.0）。' = captions(AppTest(\n    _script_path='<repo>/app.py',\n    default_timeout=12...ers/r0/_w9v_mvn5sbf6904brm147gr0000gn/T/pytest-of-<user>/pytest-309/test_a_floor_the_user_moved_is0/history.sqlite')\n))
+---------------------------- Captured stderr setup -----------------------------
+2026-12-09 12:34:02.900 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log setup ------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+----------------------------- Captured stderr call -----------------------------
+2026-12-09 12:34:03.030 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+2026-12-09 12:34:03.088 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+------------------------------ Captured log call -------------------------------
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+WARNING  streamlit.runtime.scriptrunner_utils.script_run_context:script_run_context.py:542 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+=========================== short test summary info ============================
+FAILED tests/test_recommend_ui.py::test_first_visit_gets_a_current_model_in_two_clicks
+FAILED tests/test_recommend_ui.py::test_tight_budget_still_recommends_and_names_the_limit
+FAILED tests/test_recommend_ui.py::test_priority_changes_the_pick - TypeError...
+FAILED tests/test_recommend_ui.py::test_chinese_examples_get_recommendations
+FAILED tests/test_v33_recommend_ui.py::test_result_names_a_current_model_without_jargon
+FAILED tests/test_v33_recommend_ui.py::test_choose_an_alternative_replaces_the_pick
+FAILED tests/test_v33_recommend_ui.py::test_connect_tip_appears_after_the_first_result_and_can_be_closed
+FAILED tests/test_v33_recommend_ui.py::test_recommendation_is_saved_and_asked_about_next_visit
+FAILED tests/test_v33_recommend_ui.py::test_a_failed_recommendation_says_why
+FAILED tests/test_v33_recommend_ui.py::test_card_says_when_a_quota_or_the_monthly_pace_changed_the_pick
+FAILED tests/test_v34_access.py::test_recommend_page_asks_for_the_plan_until_it_is_given
+FAILED tests/test_v34_demand.py::test_alternative_card_has_two_lines_and_no_middle_dot
+FAILED tests/test_v34_quickfix.py::test_budget_field_starts_empty_and_why_says_there_is_no_cap
+FAILED tests/test_v34_quickfix.py::test_monthly_budget_is_shown_as_the_source_of_the_cap
+FAILED tests/test_v34_quickfix.py::test_a_floor_the_user_moved_is_called_theirs
+15 failed, 439 passed in 31.81s

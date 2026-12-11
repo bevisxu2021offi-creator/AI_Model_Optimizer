@@ -26,7 +26,7 @@ def app(tmp_path, monkeypatch):
 def test_theme_keys_exist_in_the_installed_streamlit_and_use_the_tokens():
     from streamlit import config as streamlit_config
     from src.ui.tokens import TOKENS
-    settings = tomllib.loads((ROOT / ".streamlit/config.toml").read_text())
+    settings = tomllib.loads((ROOT / ".streamlit/config.toml").read_text(encoding="utf-8"))
     known = streamlit_config._config_options_template
     for section, values in settings.items():
         for key in values:
@@ -48,7 +48,7 @@ def test_theme_keys_exist_in_the_installed_streamlit_and_use_the_tokens():
 
 def test_theme_css_refers_to_tokens_only():
     from src.ui.tokens import TOKENS, css_variables
-    css = (ROOT / "src/ui/theme.css").read_text()
+    css = (ROOT / "src/ui/theme.css").read_text(encoding="utf-8")
     assert not re.findall(r"#[0-9A-Fa-f]{3,8}\b", css), "colours belong in src/ui/tokens.py"
     used = set(re.findall(r"var\(--([a-z-]+)\)", css))
     assert used and used <= {*TOKENS, *[f"space-{n}" for n in (4, 8, 12, 16, 24, 32, 48)],
@@ -58,9 +58,8 @@ def test_theme_css_refers_to_tokens_only():
 
 def test_navigation_has_three_main_pages_and_a_lab():
     from src import frame
-    assert frame.MAIN == ["Recommend", "My Usage", "Settings"]
     assert frame.LAB == ["Lab", "New Task", "Batch Optimization", "History", "Insights", "Research"]
-    for key in (*frame.MAIN, *frame.LAB, "Privacy", "AI Usage"):
+    for key in ("Recommend", "My Usage", "Settings", *frame.LAB, "Privacy", "AI Usage"):
         assert (ROOT / frame.FILES[key]).exists(), key
 
 
@@ -72,7 +71,7 @@ def test_every_old_feature_is_within_two_clicks():
     for old, (new, clicks) in frame.FEATURE_MAP.items():
         assert clicks <= 2, old
         assert new in frame.FILES or new == "footer", (old, new)
-    doc = (ROOT / "docs/UX_V3_3.md").read_text()
+    doc = (ROOT / "docs/UX_V3_3.md").read_text(encoding="utf-8")
     assert "新旧功能位置对照" in doc
 
 
@@ -116,12 +115,13 @@ def test_models_and_prices_live_in_settings(app):
     assert any(len(d.value) >= 8 for d in at.dataframe), "the catalog table is shown"
 
 
-def test_footer_links_lab_demo_privacy_and_version(app):
+def test_footer_links_privacy_and_version(app):
+    from src.config import APP_VERSION
     at = run(app)
     footer = " ".join(m.value for m in at.markdown) + " ".join(c.value for c in at.caption)
-    assert "v3.4" in footer
+    assert APP_VERSION in footer
     links = [element.proto.label for element in at.get("page_link")]
-    assert {"Lab", "Privacy"} <= set(links)
+    assert "Privacy" in links and "Lab" not in links, "the lab is in the top navigation only"
 
 
 @pytest.mark.parametrize("locale,expected", [("zh-CN", "zh"), ("zh-TW", "zh"), ("en-US", "en"), ("fr-FR", "en"),

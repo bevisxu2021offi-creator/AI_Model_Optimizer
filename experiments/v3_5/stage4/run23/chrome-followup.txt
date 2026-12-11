@@ -1,0 +1,7 @@
+{
+  "browser": "158.0.8127.108",
+  "page_hint": 40,
+  "api_option_visible": true,
+  "usage_attempts_line": "Last 30 days: 2 recommendation requests, 2 with an executable entry. Median local compute time 29 ms; median actions before the final pick 1.5 (including corrections and switches).",
+  "optimizer_remote_requests": []
+}

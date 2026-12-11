@@ -4,10 +4,13 @@ import re
 from datetime import datetime, timezone
 import requests
 
+from pathlib import Path
+
 from src.model_updates import providers
 
-MODEL_ID = "gpt-5.4-mini-2026-03-17"
-SOURCE = "https://developers.openai.com/api/docs/models/gpt-5.4-mini.md"
+FEEDS = json.loads((Path(__file__).resolve().parents[2] / "data/catalog/legacy_checks.json")
+                   .read_text(encoding="utf-8"))["feeds"]
+MODEL_ID, SOURCE = FEEDS[0]["model"], FEEDS[0]["url"]
 RATES = {"Input": "input_usd_per_million", "Cached input": "cached_input_usd_per_million",
          "Output": "output_usd_per_million"}
 LIMITS = {"context_tokens": r"^- ([\d,]+) context window$",
@@ -22,9 +25,9 @@ def schema(db):
     )""")
 
 
-def parse_official(markdown):
+def parse_official(markdown, feed=FEEDS[0]):
     details, delimiter, remainder = markdown.partition("## Pricing")
-    if not delimiter or f"Default snapshot: `{MODEL_ID}`" not in details:
+    if not delimiter or f"Default snapshot: `{feed['expect']}`" not in details:
         raise ValueError("Exact default snapshot has changed. Manual review required.")
     pricing = remainder.split("\n## ", 1)[0]
     rates = {}
@@ -69,15 +72,10 @@ def check(db, fetch=None, *, model=MODEL_ID, url=SOURCE, parse=parse_official):
 
 
 def check_all(db):
-    feeds = {
-        MODEL_ID: (SOURCE, parse_official),
-        "gemini-3.1-flash-lite": ("https://aistudio.google.com/docs/models/gemini-3.1-flash-lite.md", providers.gemini),
-        "claude-haiku-4-5-20251001": ("https://platform.claude.com/docs/en/models/haiku-4-5/overview.md",
-                                    lambda doc: providers.claude(doc, "claude-haiku-4-5-20251001")),
-        "claude-sonnet-5-5": ("https://platform.claude.com/docs/en/models/sonnet-5-5/overview.md",
-                             lambda doc: providers.claude(doc, "claude-sonnet-5-5")),
-        "deepseek-flash": ("https://api-docs.deepseek.com/quick_start/pricing.md", providers.deepseek),
-    }
+    parsers = {"openai": parse_official, "gemini": providers.gemini, "claude": providers.claude,
+               "deepseek": providers.deepseek}
+    feeds = {feed["model"]: (feed["url"], lambda doc, feed=feed: parsers[feed["parser"]](doc, feed))
+             for feed in FEEDS}
     return {model: check(db, model=model, url=url, parse=parse) for model, (url, parse) in feeds.items()}
 
 

@@ -1,4 +1,6 @@
 const hosts = ["chatgpt.com", "claude.ai", "gemini.google.com"];
+// Clicking the icon opens the side panel (Chrome 114+), which stays open across tabs and sites.
+chrome.sidePanel.setPanelBehavior({openPanelOnActionClick:true}).catch(() => {});
 // The app's bridge port is found automatically: the saved one first, then the usual range. "Advanced" can set it.
 const PORTS = [8515, 8516, 8517, 8518, 8519, 8520, 8521, 8522, 8523, 8524];
 const PAIR_SECONDS = 300;
@@ -89,7 +91,7 @@ async function bridge(port, endpoint, body) {
 }
 
 // One-click pairing: ask the app, open it so the person can click "Allow", then wait for the token here (the
-// popup closes when the app's tab opens, so it cannot wait itself). Nothing is copied or pasted.
+// side panel may be closed while the app's tab is open, so it does not wait itself). Nothing is copied or pasted.
 async function pair() {
   await chrome.storage.local.set({pairState:"searching"});
   const found = await discover();
@@ -120,6 +122,7 @@ async function pair() {
     if (answer.status === "approved") {
       await chrome.storage.local.set({token:answer.token, pairState:null, requestId:null});
       await sequential(flush);
+      await refreshSettings();
       return;
     }
     if (answer.status !== "pending") {
@@ -130,23 +133,101 @@ async function pair() {
   await chrome.storage.local.set({pairState:"expired", requestId:null});
 }
 
+// P7 ② / O12: one rating is the day, the site, the model, the task type and good / not good, given in the side panel
+// for its last suggestion. myRatings (at most 500) stays in this browser for suggestions made without the app;
+// webRatings waits until the app is connected, then goes to it.
+async function rate(rating) {
+  const {model, category, good, host, day} = rating || {};
+  if (typeof good !== "boolean" || typeof category !== "string" || typeof host !== "string"
+      || !/^\d{4}-\d{2}-\d{2}$/.test(day) || !(model === null || typeof model === "string")) return false;
+  const kept = {day, host, model, category, good};
+  const {myRatings = [], webRatings = []} = await chrome.storage.local.get(["myRatings", "webRatings"]);
+  await chrome.storage.local.set({myRatings:[...myRatings, kept].slice(-500), webRatings:[...webRatings, kept].slice(-500)});
+  await sendRatings();
+  return true;
+}
+
+async function sendRatings() {
+  const {webRatings = []} = await chrome.storage.local.get("webRatings");
+  if (!webRatings.length) return;
+  const sent = await authenticated("web-ratings", {ratings:webRatings}).catch(() => null);
+  if (!sent?.saved) return;
+  const now = (await chrome.storage.local.get("webRatings")).webRatings || [];
+  await chrome.storage.local.set({webRatings:now.slice(webRatings.length)});   // keep any rated meanwhile
+}
+
+// Up to 0.8.7 a tag could appear on chat pages. Suggestions now live in the extension's own window only: remove the old page
+// scripts, the site access they needed (unless usage recording still uses it) and their settings.
+async function dropPageTags() {
+  const old = (await chrome.scripting.getRegisteredContentScripts()).map(item => item.id).filter(id => id.startsWith("draft-"));
+  if (old.length) await chrome.scripting.unregisterContentScripts({ids:old});
+  const {draftEnabled = {}, enabled = {}} = await chrome.storage.local.get(["draftEnabled", "enabled"]);
+  for (const host of Object.keys(draftEnabled))
+    if (!enabled[host]) await chrome.permissions.remove({origins:["https://" + host + "/*"]}).catch(() => false);
+  await chrome.storage.local.remove(["draftEnabled", "localEnhancement", "tagFatigue"]);
+}
+
+async function authenticated(endpoint, body) {
+  const state = await chrome.storage.local.get(["token", "port"]);
+  if (!state.token) return null;
+  try {
+    const response = await fetch("http://127.0.0.1:" + (state.port || 8515) + "/" + endpoint, {
+      method:"POST", headers:{"Content-Type":"application/json", Authorization:"Bearer " + state.token},
+      body:JSON.stringify(body), signal:AbortSignal.timeout(4000)
+    });
+    if (response.status === 403) {
+      const current = await chrome.storage.local.get("token");
+      if (current.token === state.token) await chrome.storage.local.remove(["token", "entrySnapshot"]);
+    }
+    return response.ok ? await response.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshSettings() {
+  // O8: the app answers with the extension version it ships; the side panel compares it with this one.
+  const snapshot = await authenticated("entry-settings", {version:chrome.runtime.getManifest().version});
+  const catalog = snapshot?.api_catalog;
+  const validCatalog = catalog?.schema === 1 && typeof catalog.ref === "string" &&
+    (!catalog.checked_on || /^\d{4}-\d{2}-\d{2}$/.test(catalog.checked_on)) &&
+    Array.isArray(catalog.models) && catalog.models.length <= 1000 && catalog.models.every(model =>
+      typeof model.model_id === "string" && typeof model.provider === "string" && Array.isArray(model.price_schedule));
+  if (snapshot?.access_config?.version === 1 && validCatalog) {
+    const {entrySnapshot} = await chrome.storage.local.get("entrySnapshot");
+    // The app's saved settings are the only editable copy; the extension keeps a read-only snapshot.
+    const update = {entrySyncedAt:new Date().toISOString()};
+    if (JSON.stringify(snapshot) !== JSON.stringify(entrySnapshot)) update.entrySnapshot = snapshot;
+    await chrome.storage.local.set(update);
+  }
+  return snapshot;
+}
+
 // Registered content scripts survive extension updates with their old file list. Re-register every enabled site
-// so an update that adds files (e.g. shared_data.js, classify.js) takes effect without re-granting permission.
-// Runs on install/update and on "Retry sync".
+// so an update that adds files takes effect without re-granting permission. Runs on install/update and on "Sync".
 async function refreshRegistrations() {
   const {enabled} = await chrome.storage.local.get("enabled");
   for (const host of hosts) if (enabled?.[host]) await configure(host, true);
 }
-chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations));
+chrome.runtime.onInstalled.addListener(() => sequential(async () => {
+  await dropPageTags();
+  await refreshRegistrations();
+}));
 chrome.alarms.create("optimizer-sync", {periodInMinutes: 1});
-chrome.alarms.onAlarm.addListener(() => sequential(flush));
+chrome.alarms.onAlarm.addListener(() => sequential(async () => {
+  await flush();
+  await sendRatings();
+  await refreshSettings();
+}));
 chrome.runtime.onMessage.addListener((message, sender, respond) => {
   const senderHost = sender.url && new URL(sender.url).hostname;
-  const localPopup = sender.url === chrome.runtime.getURL("popup.html");
+  const localPopup = sender.url === chrome.runtime.getURL("sidepanel.html");
   const action = async () => {
+    if (localPopup && message.type === "rate") return rate(message.rating);
+    if (localPopup && message.type === "settings") return refreshSettings();
     if (localPopup && message.type === "configure") return configure(message.host, message.enabled);
     if (localPopup && message.type === "disconnect") {
-      await chrome.storage.local.remove(["token", "pairState", "requestId"]);
+      await chrome.storage.local.remove(["token", "pairState", "requestId", "entrySnapshot", "entrySyncedAt"]);
       return true;
     }
     if (localPopup && message.type === "clear") {
@@ -170,7 +251,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
     await flush();
     return true;
   };
-  if (sender.url === chrome.runtime.getURL("popup.html") && message.type === "pair") {
+  if (sender.url === chrome.runtime.getURL("sidepanel.html") && message.type === "pair") {
     pair();  // runs on its own: waiting for "Allow" must not hold up captured events
     respond(true);
     return false;
@@ -179,7 +260,7 @@ chrome.runtime.onMessage.addListener((message, sender, respond) => {
   return true;
 });
 
-// Also check when the browser starts, so an update applies even before the popup is opened.
+// Also check when the browser starts, so an update applies even before the side panel is opened.
 chrome.runtime.onStartup.addListener(async () => {
   try {
     const onDisk = await (await fetch(chrome.runtime.getURL("manifest.json"), {cache:"no-store"})).json();

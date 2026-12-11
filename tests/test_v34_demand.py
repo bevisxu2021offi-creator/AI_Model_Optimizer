@@ -8,7 +8,8 @@ import pytest
 
 from src.catalog import store
 from src.classifier import classify
-from src.quick_recommend import DEMAND_FLOOR, DEMAND_WEIGHT, _rank, recommendation
+from src.quick_recommend import recommendation
+from src.ranking import DEMAND_FLOOR, DEMAND_WEIGHT, order as _rank
 from src.task_analyzer import demand
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -91,7 +92,7 @@ def test_a_floor_the_user_sets_is_kept_on_easy_tasks(tmp_path):
 def test_all_runs_and_the_holdout_are_kept():
     for run in ("run1", "run2", "run3", "run4", "run5", "holdout", "holdout_run5"):
         assert (EXP / run / "prior_compare_tasks.csv").exists(), run
-    held = json.loads((EXP / "holdout/prior_compare_summary.json").read_text())
+    held = json.loads((EXP / "holdout/prior_compare_summary.json").read_text(encoding="utf-8"))
     assert held["task_file"] == "tier_tasks_holdout.csv"
     assert {row["prior"] for row in held["tasks"]} == {"price", "benchmark"}
     for row in held["tasks"]:
@@ -109,9 +110,9 @@ def test_alternatives_compare_benchmark_estimates(tmp_path):
 
 
 def test_a_price_only_estimate_is_not_compared(tmp_path):
-    from src.quick_recommend import compare
-    base = {"ratings": 0, "public_samples": 0, "quality": .6, "cost": .01}
-    bench = dict(base, prior_basis=[{"source": "lmarena"}])
+    from src.ranking import compare
+    base = {"ratings": 0, "public_samples": 0, "quality": .6, "cost": .01, "half_width": .02}
+    bench = dict(base, prior_basis=[{"source": "lmarena", "metrics": ["math"]}])
     price = dict(base, prior_basis=[{"source": "price"}], quality=.7)
     assert compare(price, bench)["quality_change"] == "unknown"
     assert compare(dict(bench, quality=.7), bench)["quality_change"] == "better"
@@ -119,6 +120,8 @@ def test_a_price_only_estimate_is_not_compared(tmp_path):
 
 def test_alternative_card_has_two_lines_and_no_middle_dot(tmp_path, monkeypatch):
     from streamlit.testing.v1 import AppTest
+    from tests.v35_fixtures import access
+    access(tmp_path / "history.sqlite", subs=("claude-pro",))
     monkeypatch.setenv("ROUTER_CATALOG_DIR", str(tmp_path / "catalog"))  # a new install: the bundled catalog
     store._cached_frame.cache_clear()
     monkeypatch.setenv("ROUTER_HISTORY_PATH", str(tmp_path / "history.sqlite"))
@@ -132,9 +135,9 @@ def test_alternative_card_has_two_lines_and_no_middle_dot(tmp_path, monkeypatch)
     assert not at.exception
     captions = [c.value for c in at.caption]
     quality = [c for c in captions if c.startswith("效果：")]
-    cost = [c for c in captions if c.startswith("花费：")]
+    cost = [m.value for m in at.markdown if m.value == "套餐内，无额外费用"][1:]
     assert len(quality) == len(cost) >= 1
-    assert not any("暂无对比" in c for c in quality)
+    assert all("暂无可靠对比" in c for c in quality)
     assert not any("·" in c for c in quality + cost)
 
 

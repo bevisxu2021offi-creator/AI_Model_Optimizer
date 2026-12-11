@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "tools": {
+    "web": "browse|search the web|search online|look (it|this|that) up online|live data|联网|上网查|搜索一下|实时",
+    "file editing": "(edit|modify|create|generate).*\\b(pdf|pptx|spreadsheet|docx|file)\\b|编辑文件"
+  },
+  "web_implied": "current price|最新(消息|新闻)|今天的新闻|(今天|明天|现在|今晚|这周|本周).{0,6}(天气|气温)|天气(怎么样|如何|预报)|\\bweather (like )?(today|tomorrow|now|this week)|weather forecast|what's the weather|\\b(latest|today's) news\\b|stock price|(今天|今日|昨天|昨晚|本周|这周|最近|近期).{0,8}(新闻|头条|热搜|大事)|\\bnews (today|this week)\\b",
+  "material_action": "翻译|润色|改写|改得|改成|缩写|校对|总结|概括|语气|\\b(translate|rewrite|rephrase|proofread|polish|summari[sz]e)\\b",
+  "transform_action": "翻译|润色|改写|改得|改成|缩写|校对|语气|\\b(translate|rewrite|rephrase|proofread|polish)\\b",
+  "quoted": "“[^”]*”|「[^」]*」|『[^』]*』|‘[^’]*’|\"[^\"]*\"",
+  "high_demand": "死锁|多线程|并发|无锁|竞态|lock-free|memory ordering|\\b(deadlock|concurren\\w+|multithread\\w*|race conditions?)\\b|分布式|一致性协议|高可用|高并发|\\b(distributed|consensus|high[- ]availability)\\b|架构|系统设计|system design|\\barchitecture\\b|推导|逐步演算|\\b(deriv(?:e|ation)|derive step by step)\\b",
+  "proof": "证明|求证|\\b(prove|proof)\\b",
+  "classic_proof": "根号\\s*2|√\\s*2|sqrt\\s*\\(?\\s*2|square root of 2|无理数|\\birrational\\b|(素数|质数)有无穷|infinitely many primes|勾股定理|pythagor|三角形内角和|angles of a triangle",
+  "custom_conditions": "设|假设|已知|若|给定|如果|\\b(let|suppose|given|assume|if)\\b",
+  "classic_proof_max_size": 20,
+  "short_rewrite": "翻译|translate|润色|改写|改得|礼貌|\\b(rewrite|rephrase|proofread|polite\\w*|friendl\\w+)\\b",
+  "rich_rewrite": "营销|语气|文学|\\b(marketing|literary|tone of voice)\\b",
+  "short_verse": "俳句|短诗|\\b(haiku|limerick)\\b",
+  "formula": "[=∫∑√→∞^²³]|\\\\(?:frac|lim|sqrt)\\b",
+  "step": "^\\s*(?:[0-9]+[.)、]|[-*])\\s*\\S",
+  "attachment_visual": "扫描|手写|图表|排版|按页|chart|graph|layout|scan|handwrit|page.by.page|\\bOCR\\b",
+  "long_visual_pages": 25,
+  "limit_notice": {
+    "_about": "U19 ①: a site's own 'limit reached' notice, read only from alert, status and dialog elements (never the conversation). Only the open model's ID and the reset time are kept. Wording is a best guess across sites, not confirmed per site; a missed notice changes nothing.",
+    "selector": "[role=alert],[role=status],[role=dialog],[data-testid*=limit],[class*=limit],[class*=Limit],[class*=banner]",
+    "hit": "(usage|message|rate) limit|reached (your|the) (usage |message )?limit|out of (free )?messages|limit reached|额度已用完|已达到.{0,8}(上限|限额)|用量上限",
+    "reset": [
+      "(?:resets?|until|after|available again)\\s*(?:at\\s*)?(\\d{1,2})(?::(\\d{2}))?\\s*([ap]\\.?m\\.?)?",
+      "(\\d{1,2}):(\\d{2})\\s*(?:之后|后)?\\s*(?:重置|恢复)"
+    ],
+    "default_hours": 5
+  }
+}

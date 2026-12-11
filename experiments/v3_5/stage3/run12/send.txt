@@ -1,0 +1,32 @@
+{
+  "extension": "0.6.11",
+  "sites": {
+    "chatgpt.com": {
+      "sends_without_extension": 3,
+      "sends_with_tag": 3,
+      "same": true,
+      "draft_text_kept": true
+    },
+    "claude.ai": {
+      "sends_without_extension": 3,
+      "sends_with_tag": 3,
+      "same": true,
+      "draft_text_kept": true
+    },
+    "gemini.google.com": {
+      "sends_without_extension": 3,
+      "sends_with_tag": 3,
+      "same": true,
+      "draft_text_kept": true
+    }
+  },
+  "videos": [
+    "fixture-chatgpt.com-no-extension.webm",
+    "fixture-chatgpt.com-tag.webm",
+    "fixture-claude.ai-no-extension.webm",
+    "fixture-claude.ai-tag.webm",
+    "fixture-gemini.google.com-no-extension.webm",
+    "fixture-gemini.google.com-tag.webm"
+  ],
+  "send_confirmation": "not enabled: tag is non-blocking; no reliable once-only send hook was verified"
+}

@@ -28,7 +28,7 @@ def test_extension_copy_of_the_shared_data_is_up_to_date():
 def javascript():
     node = shutil.which("node")
     if not node:
-        pytest.skip("Node.js is not installed")
+        pytest.skip("Node.js is needed to run the extension rules: install Node.js 20+ (https://nodejs.org) and rerun")
     output = subprocess.run([node, str(ROOT / "tests/js/run_shared.js")], input=json.dumps(EVERY_TEXT),
                             capture_output=True, text=True, check=True).stdout
     data = json.loads(output)

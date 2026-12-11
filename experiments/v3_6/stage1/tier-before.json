@@ -1,0 +1,1114 @@
+{
+ "claude_pro_site": {
+  "tasks": 30,
+  "with_pick": 30,
+  "acceptable": 13,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t04",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": "Opus",
+    "tier": "strong",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ },
+ "chatgpt_plus_strongest_open": {
+  "tasks": 30,
+  "with_pick": 30,
+  "acceptable": 20,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t04",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": false,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": "gpt-6.2-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ },
+ "api_anthropic_deepseek": {
+  "tasks": 30,
+  "with_pick": 0,
+  "acceptable": 0,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t04",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": null,
+    "tier": null,
+    "acceptable": null,
+    "reason": "api_capability_unknown",
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ },
+ "api_openai": {
+  "tasks": 30,
+  "with_pick": 30,
+  "acceptable": 30,
+  "unknown_tier": 0,
+  "rows": [
+   {
+    "id": "t01",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t02",
+    "pick": "gpt-5.5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t03",
+    "pick": "gpt-5.5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t04",
+    "pick": "gpt-5.5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t05",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t06",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t07",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t08",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t09",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t10",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t11",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t12",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t13",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t14",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t15",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t16",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t17",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t18",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t19",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t20",
+    "pick": "gpt-5.6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t21",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t22",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t23",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t24",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t25",
+    "pick": "gpt-5.6-sol",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t26",
+    "pick": "gpt-6.1-sol",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t27",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   },
+   {
+    "id": "t28",
+    "pick": "gpt-5.5",
+    "tier": "strong",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "high"
+   },
+   {
+    "id": "t29",
+    "pick": "gpt-5.6-terra",
+    "tier": "balanced",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "normal"
+   },
+   {
+    "id": "t30",
+    "pick": "gpt-6-luna",
+    "tier": "light",
+    "acceptable": true,
+    "reason": null,
+    "tools": [],
+    "demand": "low"
+   }
+  ]
+ }
+}

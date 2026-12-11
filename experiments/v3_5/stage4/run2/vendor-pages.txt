@@ -1,0 +1,8 @@
+chat.deepseek.com 403 https://chat.deepseek.com/ 'ERROR: The request could not be satisfied' visible composers 0
+chatgpt.com 403 https://chatgpt.com/ 'Just a moment...' visible composers 0
+claude.ai 403 https://claude.ai/ 'Just a moment...' visible composers 0
+gemini.google.com 200 https://gemini.google.com/app 'Google Gemini' visible composers 1
+chat.mistral.ai 403 https://chat.mistral.ai/ 'Just a moment...' visible composers 0
+chat.qwen.ai 200 https://chat.qwen.ai/ 'Qwen' visible composers 1
+grok.com 200 https://grok.com/ 'Grok' visible composers 1
+www.kimi.com 200 https://www.kimi.com/ 'Kimi AI Official Site | K3.1 Pro Launches with Upgraded Coding & Agentic Capabilities' visible composers 1

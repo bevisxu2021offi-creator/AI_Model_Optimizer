@@ -15,7 +15,7 @@
 
 ## Chrome 和 VS Code
 
-在 Chrome 打开 `chrome://extensions`，打开开发者模式并加载 `extensions/chrome`。从插件弹窗复制 ID，在项目目录运行 `.venv/bin/python -m src.collectors.browser_bridge 插件ID`。将终端显示的配对码粘贴到插件，再分别授权 ChatGPT、Claude 或 Gemini 并重载页面。结束时关闭已授权站点或在桥接终端按 Ctrl-C。网站布局可能变化，先用一条可公开的任务确认数据。更多说明在插件 README。
+在 Chrome 打开 chrome://extensions，开启开发者模式并加载 extensions/chrome。启动主程序，在插件点「连接 AI Optimizer」，回到网页点「允许」。点插件图标会打开 Chrome 侧边栏（需要 Chrome 114+）。在 chatgpt.com、claude.ai、gemini.google.com 上，每个网站第一次使用时点一次「允许读取这个网站的聊天框」；之后打字、上传或发送时，侧边栏会说当前模型合不合适、不合适该换成哪个、怎么换。页面上不会多出任何东西，侧边栏关掉就不再读取。用量记录在插件「高级」里按网站打开。使用公开样例验证。见[插件说明](../extensions/chrome/README.md)。
 
 VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 在开发宿主中打开 `extensions/vscode`。在命令面板用 **AI Optimizer: Export Usage Entry** 导出，再从 **History** 导入。这个版本需要手工输入型号或类别。
 
@@ -29,7 +29,7 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 
 ## 导出、删除和卸载
 
-正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，Windows 为 `%APPDATA%\AI Optimizer\personal_history.sqlite`，Linux 为 `~/.local/share/ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `python3 run.py uninstall --keep-data` 可卸载并保留数据；`--delete-data` 删除当前主库。
+正式数据库默认在项目外：macOS 为 `~/Library/Application Support/AI Optimizer/personal_history.sqlite`，Windows 为 `%APPDATA%\AI Optimizer\personal_history.sqlite`，Linux 为 `~/.local/share/ai-optimizer/personal_history.sqlite`。可用 `ROUTER_DATA_DIR` 换目录，或用 `ROUTER_HISTORY_PATH` 指定文件。旧的 `data/personal_history.sqlite` 会在首次启动时自动复制过去，原文件保留。首次迁移保留本地 `*.pre-v3.sqlite` 快照，以便回退。Settings 支持导出用量、删除单条或某一来源。已删除的事件 ID 不会在重建游标时重新导入。若要彻底删除，包括既有迁移备份，需要单独清理备份。运行 `python3 run.py uninstall` 会停止程序、关闭后台同步、移除命令行工具里的钩子和 `.venv`，再问你要不要删除数据文件夹（连同保存的 API 密钥），最后列出还需要你手动删除的东西，例如 Chrome 里的插件。脚本里用 `--keep-data` 或 `--delete-data` 代替回答。出了问题时，设置 →「数据与隐私」→「报告问题」可以复制一份不含提问原文的问题报告，贴到 GitHub。
 
 ## V3 补全版
 
@@ -49,7 +49,7 @@ VS Code 可以用 `code --extensionDevelopmentPath=插件目录的绝对路径` 
 ## V3.2 界面变化
 
 - 左侧只有四个主入口：推荐、我的用量、模型、设置；其余工具（高级路由、批量优化、历史记录、洞察、研究结果）收在“更多工具”里。
-- 推荐页提供三个示例任务，点示例再点“推荐”即可得到结果。结果卡片显示在输入框上方，第一屏就能看到推荐的模型；拿到结果后引导提示条和示例会收起（示例在「示例任务」里）。识别出的类别可以在结果下方的下拉框中改正，改后自动重新推荐。没有可行结果时会说明原因，并提供“预算提高到 $0.05 重试”“质量要求降到 0.40 重试”“用历史基准看看”按钮。
+- 先在设置中选择已订阅与可用的免费入口，确认地区及额外费用选择。推荐页支持纯文本、文字加附件和仅附件。结果里可以改任务类型，输入区可调整难度或更正 PDF 特征。没有可行结果时会显示预算、额度、能力或设置原因。
 - 历史基准推荐会标明“历史”，并列出当前目录中可替代的模型；“去设置里补充评测证据”会打开设置 → 模型目录。那里列出每个当前模型的官方模型页和提供商发布评测的官方页面，可以单条录入，也可以下载模板、按 `model, version, environment, category, url, successes, samples` 填好后用 CSV 批量导入；任何一行不合格时整份文件都不会导入。应用不会自动生成分数。
 - 设置分为：连接工具、数据管理、模型目录、个性化，以及最下方的危险操作区。
 - 界面默认中文，左上角可切换 English。

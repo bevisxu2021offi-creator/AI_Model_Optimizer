@@ -6,7 +6,11 @@ import re
 import secrets
 from datetime import datetime, timezone
 from uuid import uuid4
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+import os
+import socket
+import socketserver
+import sys
 
 from src.collectors.base import database, store
 from src.collectors.history_import import records
@@ -14,6 +18,34 @@ from src.config import BRIDGE_PORT, CATEGORIES, RATING_SCORES
 from src.paths import history_path
 
 LIMIT = 8192
+
+
+class _NoNameLookup:
+    """http.server looks up the bound address's host name (socket.getfqdn), which can hang for many seconds when
+    DNS is slow or broken (seen on GitHub's macOS runners) and froze the first page. A loopback server needs no name."""
+
+    # On Windows SO_REUSEADDR lets a second process bind a port that is already taken, so an older install
+    # holding the bridge port went unnoticed and both answered. Windows binds exclusively instead.
+    allow_reuse_address = os.name != "nt"
+
+    def handle_error(self, _request, _client_address):
+        from src import problems  # O9: type and code location only; the request is never logged
+
+        problems.record("bridge", sys.exc_info()[1])
+
+    def server_bind(self):
+        if os.name == "nt":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
+
+
+class LoopbackServer(_NoNameLookup, HTTPServer):
+    pass
+
+
+class ThreadingLoopbackServer(_NoNameLookup, ThreadingHTTPServer):
+    pass
 PROVIDERS = {"ChatGPT", "Claude", "Gemini"}
 
 ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input_tokens",
@@ -22,7 +54,28 @@ ALLOWED = {"source_event_id", "timestamp", "session_id", "task_category", "input
 
 
 PAIRING_PATHS = {"/hello", "/pair-request", "/pair-status"}
-PRODUCT_PATHS = {"/status", "/recommend", "/usage", "/feedback"}
+PRODUCT_PATHS = {"/status", "/recommend", "/usage", "/feedback", "/entry-settings", "/entry-recommend",
+                 "/entry-feedback", "/web-ratings"}
+
+
+def entry_settings(db_path, payload):
+    """The read-only settings snapshot the extension keeps (no keys, no history), plus the extension version this
+    app ships (O8). Records the version the extension reports."""
+    from src import browser_pairing, pacing
+    from src.catalog.extension_snapshot import active_snapshot
+    from src.plan import get_plan
+    from src.state import load_registry
+
+    browser_pairing.note_extension(db_path, payload.get("version") if isinstance(payload, dict) else None)
+    saved = get_plan(db_path)
+    config = saved["access_config"]
+    offline = {key: config[key] for key in ("version", "configured", "region", "free_entries", "allow_api")}
+    registry = load_registry()
+    quota = pacing.blocked(db_path, registry) if saved["quotas"].get("rows") else {}
+    blocked = [registry.at[model, "catalog_model_id"] if "catalog_model_id" in registry else model for model in quota]
+    return {"access_config": offline, "subscriptions": saved["subscriptions"], "blocked": blocked,
+            "strongest": saved["strongest"], "api_catalog": active_snapshot(),
+            "extension_version": browser_pairing.shipped_extension()}
 
 
 def handler_for(db_path, extension, token, product=False, app_port=None):
@@ -104,11 +157,45 @@ def handler_for(db_path, extension, token, product=False, app_port=None):
                     if self.path == "/status":
                         self.respond(200, {"connected": True})
                     elif self.path == "/recommend":
-                        from src.quick_recommend import recommendation
+                        from src.entry_recommend import recommend_entry
 
                         if not isinstance(payload, dict):
                             raise ValueError
-                        self.respond(200, recommendation(db_path, payload.get("task"), payload.get("priority", "Balanced")))
+                        result = recommend_entry(db_path, payload.get("task"), payload.get("priority", "Balanced"))
+                        result.update(reason="best_prior", reason_values={}, relaxed=None, exploring=False,
+                                      evidence_status="unconfirmed" if not result["recommendation"] else "local")
+                        self.respond(200, result)
+                    elif self.path == "/entry-settings":
+                        self.respond(200, entry_settings(db_path, payload))
+                    elif self.path == "/entry-recommend":
+                        from src import entry_feedback
+                        from src.entry_recommend import recommend_entry
+
+                        fields = {"task", "priority", "attachments", "host", "level", "intent", "output", "current_model",
+                                  "limit_hits"}
+                        if not isinstance(payload, dict) or payload.keys() - fields:
+                            raise ValueError
+                        if "task" not in payload:
+                            raise ValueError
+                        result = recommend_entry(db_path, **payload)
+                        entry_feedback.note_gap(db_path, result)
+                        if result["recommendation"]:
+                            result["feedback_id"] = entry_feedback.record(db_path, result)
+                        self.respond(200, result)
+                    elif self.path == "/entry-feedback":
+                        from src.entry_feedback import feedback
+
+                        if not isinstance(payload, dict) or set(payload) != {"identifier", "entry_id", "value"}:
+                            raise ValueError
+                        feedback(db_path, **payload)
+                        self.respond(200, {"saved": True})
+                    elif self.path == "/web-ratings":
+                        from src import web_ratings
+
+                        if not isinstance(payload, dict) or set(payload) != {"ratings"}:
+                            raise ValueError
+                        web_ratings.save(db_path, payload["ratings"])
+                        self.respond(200, {"saved": True})
                     elif self.path == "/feedback":
                         if not isinstance(payload, dict):
                             raise ValueError
@@ -175,7 +262,7 @@ def main():
         parser.error("Enter the 32-letter ID displayed by Chrome after loading the extension.")
     path = history_path()
     token = secrets.token_urlsafe(32)
-    with HTTPServer(("127.0.0.1", args.port), handler_for(path, args.extension_id, token)) as server:
+    with LoopbackServer(("127.0.0.1", args.port), handler_for(path, args.extension_id, token)) as server:
         print(f"Listening at http://127.0.0.1:{args.port}. Paste this pairing code in the extension: {token}", flush=True)
         server.serve_forever()
 

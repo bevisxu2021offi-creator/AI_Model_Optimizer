@@ -1,0 +1,145 @@
+{
+  "browser": "159.0.8154.6",
+  "extension": "0.9.0",
+  "sites": {
+    "chatgpt.com": {
+      "fits": {
+        "label": "你的问题",
+        "question": "帮我调试一个 Python 多线程死锁问题",
+        "verdict": "当前的 GPT-6.2 Sol 就合适",
+        "tone": "verdict quiet",
+        "reason": "最强模型的额度用得最快，这题下一档也够用。",
+        "how": "",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "typing": {
+        "label": "你的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换成 GPT-6 Luna",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "在本页的模型菜单里换成 GPT-6 Luna。",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "upload": {
+        "label": "你的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换成 GPT-6 Luna",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "在本页的模型菜单里换成 GPT-6 Luna。",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "sent": {
+        "label": "刚才发送的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换成 GPT-6 Luna",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "在本页的模型菜单里换成 GPT-6 Luna。",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "added_to_page": 0
+    },
+    "claude.ai": {
+      "fits": {
+        "label": "你的问题",
+        "question": "帮我写一个 Python 函数，把列表里重复的元素去掉",
+        "verdict": "当前的 Sonnet 就合适",
+        "tone": "verdict quiet",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "typing": {
+        "label": "你的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换成 Haiku",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "在本页的模型菜单里换成 Haiku。",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "upload": {
+        "label": "你的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换到 ChatGPT 用 GPT-6 Luna",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "sent": {
+        "label": "刚才发送的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换到 ChatGPT 用 GPT-6 Luna",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "added_to_page": 0
+    },
+    "gemini.google.com": {
+      "fits": {
+        "label": "你的问题",
+        "question": "帮我调试一个 Python 多线程死锁问题",
+        "verdict": "当前的 Gemini 4 Neon 就合适",
+        "tone": "verdict quiet",
+        "reason": "最强模型的额度用得最快，这题下一档也够用。",
+        "how": "",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "typing": {
+        "label": "你的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换成 Gemini 4 Hydrogen",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "在本页的模型菜单里换成 Gemini 4 Hydrogen。",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "upload": {
+        "label": "你的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换成 Gemini 4 Hydrogen",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "在本页的模型菜单里换成 Gemini 4 Hydrogen。",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "sent": {
+        "label": "刚才发送的问题",
+        "question": "把“你好”翻译成英文",
+        "verdict": "建议换成 Gemini 4 Hydrogen",
+        "tone": "verdict loud",
+        "reason": "这题不难，用较轻的模型就够了，能省下套餐额度。",
+        "how": "在本页的模型菜单里换成 Gemini 4 Hydrogen。",
+        "basis": "依据：公开评测（你评价后会更贴合你）"
+      },
+      "added_to_page": 0
+    }
+  },
+  "outside_requests": [],
+  "passed": {
+    "chatgpt.com": {
+      "fits_is_quiet": true,
+      "switch_is_loud": true,
+      "sent_is_kept": true,
+      "nothing_added": true
+    },
+    "claude.ai": {
+      "fits_is_quiet": true,
+      "switch_is_loud": true,
+      "sent_is_kept": true,
+      "nothing_added": true
+    },
+    "gemini.google.com": {
+      "fits_is_quiet": true,
+      "switch_is_loud": true,
+      "sent_is_kept": true,
+      "nothing_added": true
+    },
+    "no_outside_requests": true
+  }
+}

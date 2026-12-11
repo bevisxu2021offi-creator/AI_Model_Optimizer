@@ -1,0 +1,4 @@
+E       KeyError: 'api_option'
+E           sqlite3.IntegrityError: UNIQUE constraint failed: history.task_id
+E       KeyError: 'api_option'
+3 failed, 4 passed in 1.14s

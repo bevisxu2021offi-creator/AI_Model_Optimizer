@@ -44,5 +44,39 @@
     return Math.max(1, Math.ceil(total));
   }
 
-  globalThis.optimizerClassify = {classifyRules, estimateTokens, tokenMethod: tokens.method};
+  const rules = globalThis.optimizerSharedData.task_rules;
+  const toolPatterns = Object.entries(rules.tools).map(([name, pattern]) => [name, new RegExp(pattern, "i")]);
+  const taskPatterns = Object.fromEntries(Object.entries(rules).filter(([, value]) => typeof value === "string")
+    .map(([name, pattern]) => [name, new RegExp(pattern, "im")]));
+
+  function demand(text, category) {
+    const matches = (name) => text.match(new RegExp(taskPatterns[name].source, "gim"))?.length ?? 0;
+    const size = (text.trim().match(/\S+/g)?.length ?? 0) + (text.match(/[一-鿿]/g)?.length ?? 0) / 2;
+    if (matches("high_demand") || matches("formula") >= 5 || matches("step") >= 5 ||
+        category === "code" && text.trimEnd().split(/\r?\n/).length >= 25) return "high";
+    if (matches("proof")) return matches("classic_proof") && size <= rules.classic_proof_max_size &&
+      !matches("custom_conditions") ? "normal" : "high";
+    if (matches("short_verse") && size <= 20) return "low";
+    if (matches("short_rewrite") && !matches("rich_rewrite") && size <= 30) return "low";
+    if (category === "knowledge" && size <= 16) return "low";
+    if (category === "math" && size <= 20 && /[0-9]/.test(text)) return "low";
+    return "normal";
+  }
+
+  // Same as src/task_analyzer.instruction and required_tools (U11).
+  function instruction(text) {
+    const kept = text.replace(new RegExp(rules.quoted, "g"), " ");
+    const split = kept.search(/[:：\n]/);
+    const head = split < 0 ? null : kept.slice(0, split);
+    return head !== null && taskPatterns.material_action.test(head) ? head : kept;
+  }
+
+  function requiredTools(text) {
+    const request = instruction(text);
+    const found = new Set(toolPatterns.filter(([, pattern]) => pattern.test(request)).map(([name]) => name));
+    if (taskPatterns.web_implied.test(request) && !taskPatterns.transform_action.test(request)) found.add("web");
+    return [...found].sort();
+  }
+
+  globalThis.optimizerClassify = {classifyRules, estimateTokens, demand, requiredTools, tokenMethod: tokens.method};
 })();

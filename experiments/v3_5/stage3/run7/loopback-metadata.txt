@@ -1,0 +1,19 @@
+{
+  "version": "0.6.5",
+  "provider_navigation": [
+    "https://chatgpt.com/qa-paired"
+  ],
+  "loopback_requests": [
+    {
+      "attachment_keys": [
+        [
+          "kind",
+          "size"
+        ]
+      ],
+      "has_sample_draft": true,
+      "has_file_name_or_bytes": false
+    }
+  ],
+  "metadata_only": true
+}

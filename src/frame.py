@@ -21,7 +21,6 @@ FILES = {
     "Privacy": "views/privacy.py",
 }
 URLS = {key: path.removeprefix("views/").removesuffix(".py").replace("_", "-") for key, path in FILES.items()}
-MAIN = ["Recommend", "My Usage", "Settings"]
 LAB = ["Lab", "New Task", "Batch Optimization", "History", "Insights", "Research"]
 DEMO_MAIN = ["AI Usage", "Recommend"]
 DEMO_LAB = ["New Task", "Batch Optimization", "History", "Research"]
@@ -122,26 +121,27 @@ def learning_preferences():
 
 
 def footer(hosted, demo):
-    """Lab, demo, privacy and version: plain links, no separators."""
-    from src.hosting import demo_launch_supported
-    from src.config import DEMO_PORT
+    """Privacy and version only (V3.6 0B: the lab is in the top navigation, the demo launcher on the lab page)."""
+    from src.config import APP_VERSION
     st.divider()
-    # One row, vertically centred: a tertiary button is taller than a page link, so top alignment left the
-    # demo link a few pixels low (V3.4 P9).
-    columns = st.columns([1, 1, 1, 1.2], vertical_alignment="center")
+    columns = st.columns([1, 1], vertical_alignment="center")
     if not demo:
-        columns[0].page_link(FILES["Lab"], label=page_title("Lab"))
-        columns[1].page_link(FILES["Privacy"], label=page_title("Privacy"))
-        can_launch, why_not = demo_launch_supported(hosted)
-        if can_launch:
-            if columns[2].button(t("demo.launch"), type="tertiary", key="footer-demo"):
-                from src.product_ui import launch_demo
-                launch_demo()
-                st.link_button(t("demo.open"), f"http://127.0.0.1:{DEMO_PORT}/")
-        else:
-            columns[2].caption(t("demo.unsupported_hosted") if hosted else t("demo.unsupported_missing"))
-    columns[3].caption(t("footer.version", version="v3.4"))
+        columns[0].page_link(FILES["Privacy"], label=page_title("Privacy"))
+    columns[1].caption(t("footer.version", version=APP_VERSION))
     # Required by both sources' terms wherever their data is shown (LMArena CC-BY-4.0; Artificial Analysis free API,
     # credited only when this computer has downloaded its data).
     from src.benchmarks.prior import sources
     st.caption(t("footer.benchmarks.aa" if sources()["artificial_analysis"] else "footer.benchmarks"))
+
+
+def demo_launcher(hosted):
+    """Start the offline demo next to the app (the lab page)."""
+    from src.config import DEMO_PORT
+    from src.hosting import demo_launch_supported
+    can_launch, _ = demo_launch_supported(hosted)
+    if not can_launch:
+        st.caption(t("demo.unsupported_hosted") if hosted else t("demo.unsupported_missing"))
+    elif st.button(t("demo.launch"), key="lab-demo"):
+        from src.product_ui import launch_demo
+        launch_demo()
+        st.link_button(t("demo.open"), f"http://127.0.0.1:{DEMO_PORT}/")

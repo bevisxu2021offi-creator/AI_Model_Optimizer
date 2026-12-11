@@ -24,21 +24,21 @@ sync_api = pytest.importorskip("playwright.sync_api")
 
 
 def test_manifest_key_fixes_the_extension_id():
-    manifest = json.loads((EXTENSION / "manifest.json").read_text())
+    manifest = json.loads((EXTENSION / "manifest.json").read_text(encoding="utf-8"))
     assert manifest.get("key"), "manifest.json needs a public key so the ID does not depend on the folder path"
     assert re.fullmatch(r"[a-p]{32}", EXTENSION_ID)
     assert extension_id(manifest["key"]) == EXTENSION_ID
 
 
 def test_private_key_is_never_committed():
-    ignored = (ROOT / ".gitignore").read_text()
+    ignored = (ROOT / ".gitignore").read_text(encoding="utf-8")
     assert "keys/" in ignored and "*.pem" in ignored
     assert not list(EXTENSION.rglob("*.pem")), "the extension folder (which users zip and share) holds no key"
 
 
 def test_popup_has_no_version_specific_wording():
-    for name in ("popup.html", "popup.js"):
-        assert not re.search(r"V\d+\.\d+", (EXTENSION / name).read_text()), name
+    for name in ("sidepanel.html", "sidepanel.js"):
+        assert not re.search(r"V\d+\.\d+", (EXTENSION / name).read_text(encoding="utf-8")), name
 
 
 def _chromium(playwright, folder, profile):
@@ -72,10 +72,18 @@ def test_same_id_from_two_folders(tmp_path):
     assert ids == [EXTENSION_ID, EXTENSION_ID]
 
 
+def _until(page, expression, timeout=10):
+    """Poll an expression that returns a promise. Playwright's wait_for_function treats a pending promise as truthy."""
+    deadline = time.time() + timeout
+    while not page.evaluate(expression):
+        assert time.time() < deadline, f"timed out waiting for {expression}"
+        page.wait_for_timeout(100)
+
+
 def _paired_popup(context, loaded, port, token):
     """Open the popup already paired (pairing is script B's subject), with Advanced open."""
     popup = context.new_page()
-    popup.goto(f"chrome-extension://{loaded}/popup.html")
+    popup.goto(f"chrome-extension://{loaded}/sidepanel.html")
     popup.evaluate("([port, token]) => chrome.storage.local.set({port, token})", [port, token])
     popup.reload()
     popup.locator("#advanced summary").click()
@@ -94,9 +102,9 @@ def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
     fixture = f"<html><body><p data-message-author-role=user>{question}</p></body></html>"
     folder = tmp_path / "chrome"
     shutil.copytree(EXTENSION, folder)
-    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     manifest["host_permissions"].append("https://chatgpt.com/*")  # pre-grant the fixture host in this copy only
-    (folder / "manifest.json").write_text(json.dumps(manifest))
+    (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     db, token = tmp_path / "capture.sqlite", "capture-test-code"
     with sync_api.sync_playwright() as playwright:
         context = _chromium(playwright, folder, tmp_path / "profile")
@@ -109,8 +117,7 @@ def test_captured_chat_uses_the_shared_rules_and_token_estimate(tmp_path):
                     popup = _paired_popup(context, loaded, bridge.server_port, token)
                     popup.get_by_role("checkbox", name="ChatGPT").check()
                     sync_api.expect(popup.get_by_role("checkbox", name="ChatGPT")).to_be_checked()
-                    popup.wait_for_function(
-                        "chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'] === true)")
+                    _until(popup, "chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'] === true)")
                     chat = context.new_page()
                     errors = []
                     chat.on("pageerror", lambda error: errors.append(str(error)))
@@ -143,13 +150,13 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
     """Registered content scripts keep their file list across updates. background.js re-registers them on
     onInstalled and on "Sync now"; Playwright cannot reload a --load-extension extension, so the test clicks
     "Sync now", which runs the same function."""
-    background = (EXTENSION / "background.js").read_text()
-    assert "chrome.runtime.onInstalled.addListener(() => sequential(refreshRegistrations))" in background
+    background = (EXTENSION / "background.js").read_text(encoding="utf-8")
+    assert re.search(r"onInstalled\.addListener\(\(\) => sequential\(async \(\) => \{[^}]*refreshRegistrations\(\)", background)
     folder = tmp_path / "chrome"
     shutil.copytree(EXTENSION, folder)
-    manifest = json.loads((folder / "manifest.json").read_text())
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
     manifest["host_permissions"].append("https://chatgpt.com/*")
-    (folder / "manifest.json").write_text(json.dumps(manifest))
+    (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
     registered = "chrome.scripting.getRegisteredContentScripts({ids: ['chatgpt']}).then(list => list[0]?.js)"
     with sync_api.sync_playwright() as playwright:
         context = _chromium(playwright, folder, tmp_path / "profile")
@@ -157,7 +164,7 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
             loaded = _loaded_id(context)
             popup = _paired_popup(context, loaded, 8599, "stale-test")
             popup.get_by_role("checkbox", name="ChatGPT").check()
-            popup.wait_for_function("chrome.storage.local.get('enabled').then(s => s.enabled?.['chatgpt.com'])")
+            _until(popup, "chrome.storage.local.get('enabled').then(s => Boolean(s.enabled?.['chatgpt.com']))")
             popup.evaluate("""async () => {   // what an older version left behind
                 await chrome.scripting.unregisterContentScripts({ids: ["chatgpt"]});
                 await chrome.scripting.registerContentScripts([{id: "chatgpt", matches: ["https://chatgpt.com/*"],
@@ -165,46 +172,45 @@ def test_stale_capture_scripts_are_refreshed(tmp_path):
             }""")
             assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == ["adapters.js", "content.js"]
             popup.locator("#sync").click()
-            popup.wait_for_function(registered + ".then(files => files?.length === 4)")
+            _until(popup, registered + ".then(files => files?.length === 4)")
             assert [name.rsplit("/", 1)[-1] for name in popup.evaluate(registered)] == [
                 "shared_data.js", "classify.js", "adapters.js", "content.js"]
         finally:
             context.close()
 
 
-def test_popup_says_when_evidence_is_insufficient(tmp_path, monkeypatch):
-    """A task unlike any benchmark prompt: the popup still recommends, and says the evidence is insufficient."""
-    import numpy as np
-    from src import quick_recommend
+def test_popup_names_your_ratings_in_the_app_as_the_basis(tmp_path):
+    """V3.6 change 2, paired: ratings saved in the app (the person's own data) move the pick away from the public
+    benchmark order, and the popup says the suggestion rests on them and on public benchmarks."""
+    from src import web_ratings
     from src.collectors.browser_bridge import handler_for
-    from src.ml import embedding, knn
+    from tests.v35_fixtures import access
 
-    snapshot = tmp_path / "knn.npz"
-    knn.save_snapshot(snapshot, np.eye(2, 4, dtype=np.float32), np.full((2, 2), .5), np.full((2, 2), 1e-4),
-                      ["a", "b"], k=1, ood_threshold=.5)
-    monkeypatch.setattr(quick_recommend, "knn_predictor", lambda: knn.KnnPredictor(snapshot))
-    monkeypatch.setattr(embedding, "encode_ready", lambda texts: np.array([[0, 0, 0, 1]] * len(texts),
-                                                                                    dtype=np.float32))
     expect = sync_api.expect
     errors = []
-    token = "e2e-evidence-code"
+    token = "e2e-basis"
+    db = tmp_path / "bridge.sqlite"
+    access(db, subs=("claude-pro",))
+    today = time.strftime("%Y-%m-%d")
+    web_ratings.save(db, [{"day": today, "host": "claude.ai", "model": "claude-sonnet-5-5", "category": "code",
+                           "good": False}] * 6)
     with sync_api.sync_playwright() as playwright:
         context = _chromium(playwright, EXTENSION, tmp_path / "profile")
         loaded = _loaded_id(context)
-        with HTTPServer(("127.0.0.1", 0), handler_for(tmp_path / "bridge.sqlite", loaded, token, product=True)) \
-                as bridge, ThreadPoolExecutor(1) as thread:
+        with HTTPServer(("127.0.0.1", 0), handler_for(db, loaded, token, product=True)) as bridge, \
+                ThreadPoolExecutor(1) as thread:
             thread.submit(bridge.serve_forever)
             try:
                 popup = _paired_popup(context, loaded, bridge.server_port, token)
                 popup.on("pageerror", lambda error: errors.append(str(error)))
-                popup.locator("#task").fill("帮我给奶奶写一首关于院子里柿子树的生日小诗。")
+                # shared/route_cases.json: Sonnet on public benchmarks alone
+                popup.locator("#task").fill("帮我写一个 Python 函数，把列表里重复的元素去掉")
                 popup.locator("#ask").click()
-                expect(popup.locator("#evidence-low")).to_be_visible(timeout=20000)
-                expect(popup.locator("#evidence-low")).to_contain_text(re.compile("Insufficient evidence|证据不足"))
-                expect(popup.locator("#model")).not_to_be_empty()
+                expect(popup.locator("#verdict")).to_contain_text("Opus", timeout=20000)
+                expect(popup.locator("#basis")).to_contain_text("6")
                 popup.set_viewport_size({"width": 360, "height": 620})
                 popup.wait_for_timeout(600)  # let the card's fade-in finish
-                popup.screenshot(path=ROOT / "QA/screenshots/v3_3/popup-insufficient-evidence.png")
+                popup.screenshot(path=tmp_path / "popup-basis.png")
             finally:
                 bridge.shutdown()
                 context.close()
@@ -228,12 +234,12 @@ def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
             if not developer.is_checked():
                 developer.click()
             popup = context.new_page()
-            popup.goto(f"chrome-extension://{loaded}/popup.html")
+            popup.goto(f"chrome-extension://{loaded}/sidepanel.html")
             popup.evaluate("chrome.storage.local.set({port: 8599, token: 'kept-token'})")
             before = popup.evaluate("chrome.runtime.getManifest().version")
-            manifest = json.loads((folder / "manifest.json").read_text())
+            manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
             manifest["version"] = "9.9.9"
-            (folder / "manifest.json").write_text(json.dumps(manifest))
+            (folder / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
             popup.reload()  # opening the popup checks the version on disk
             deadline = time.time() + 15
             version = before
@@ -241,7 +247,7 @@ def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
                 time.sleep(0.5)
                 try:
                     page = context.new_page()
-                    page.goto(f"chrome-extension://{loaded}/popup.html")
+                    page.goto(f"chrome-extension://{loaded}/sidepanel.html")
                     version = page.evaluate("chrome.runtime.getManifest().version")
                     token = page.evaluate("chrome.storage.local.get('token').then(v => v.token)")
                     page.close()
@@ -251,3 +257,34 @@ def test_updated_files_reload_the_extension_and_keep_the_connection(tmp_path):
             assert token == "kept-token"
         finally:
             context.close()
+
+
+def test_popup_names_the_app_as_the_settings_source_and_follows_app_changes(tmp_path):
+    """Spec 2.1: one versioned configuration. The extension never edits it; the app's saved copy wins on sync."""
+    from src.collectors.browser_bridge import handler_for
+    from tests.v35_fixtures import access
+
+    expect = sync_api.expect
+    token = "e2e-settings-source"
+    db = tmp_path / "bridge.sqlite"
+    access(db, free=("chatgpt-free",))
+    with sync_api.sync_playwright() as playwright:
+        context = _chromium(playwright, EXTENSION, tmp_path / "profile")
+        loaded = _loaded_id(context)
+        with HTTPServer(("127.0.0.1", 0), handler_for(db, loaded, token, product=True)) as bridge, \
+                ThreadPoolExecutor(1) as thread:
+            thread.submit(bridge.serve_forever)
+            try:
+                popup = _paired_popup(context, loaded, bridge.server_port, token)
+                source = popup.locator("#settings-source")
+                expect(source).to_contain_text(re.compile(r"\d{4}-\d{2}-\d{2}"), timeout=10000)
+                expect(source).to_contain_text(re.compile("AI Optimizer"))
+                # The user changes the plan in the app; the next sync replaces the extension's snapshot.
+                access(db, free=("chatgpt-free", "google-ai-free"))
+                popup.evaluate("chrome.runtime.sendMessage({type:'settings'})")
+                stored = popup.evaluate("chrome.storage.local.get(['entrySnapshot','entrySyncedAt'])")
+                assert stored["entrySnapshot"]["access_config"]["free_entries"] == ["chatgpt-free", "google-ai-free"]
+                assert re.fullmatch(r"\d{4}-\d{2}-\d{2}T.+", stored["entrySyncedAt"])
+            finally:
+                bridge.shutdown()
+                context.close()
