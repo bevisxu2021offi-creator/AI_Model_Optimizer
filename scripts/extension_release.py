@@ -6,6 +6,7 @@ tests/test_v33_update.py fails until you raise "version" in manifest.json and ru
 """
 import hashlib
 import json
+import subprocess
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parents[1] / "extensions/chrome"
@@ -26,7 +27,19 @@ def files_hash():
     return digest.hexdigest()
 
 
+def uncommitted():
+    """Files in the extension folder that differ from git: a hash over them would not match what is committed."""
+    found = subprocess.run(["git", "status", "--porcelain", "--", str(FOLDER)], capture_output=True, text=True,
+                           cwd=FOLDER)
+    return [] if found.returncode else [line[3:] for line in found.stdout.splitlines()
+                                        if Path(line[3:]).name not in SKIP]
+
+
 def main():
+    changed = uncommitted()
+    if changed:
+        raise SystemExit("Commit or set aside these extension files first, so the recorded hash matches what is "
+                         "committed: " + ", ".join(changed))
     version = json.loads((FOLDER / "manifest.json").read_text(encoding="utf-8"))["version"]
     recorded = json.loads(RELEASE.read_text(encoding="utf-8")) if RELEASE.exists() else {}
     if recorded.get("version") == version and recorded.get("files_sha256") != files_hash():
