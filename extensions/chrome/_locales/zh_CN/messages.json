@@ -49,9 +49,6 @@
   "emptyTask": {
     "message": "先写一句你要做的事"
   },
-  "eyebrow": {
-    "message": "建议用"
-  },
   "evidenceLow": {
     "message": "证据不足：这个问题和公开评测题不太像，仅供参考。"
   },
@@ -220,17 +217,8 @@
   "yourQuestion": {
     "message": "你的问题"
   },
-  "askHint": {
-    "message": "在聊天框里写好问题后再点开插件，就能直接看到建议；也可以写在下面。"
-  },
-  "keepCurrent": {
-    "message": "你现在用的模型就合适，直接发送即可。"
-  },
   "switchHere": {
     "message": "在本页的模型菜单里换成 $1。"
-  },
-  "goElsewhere": {
-    "message": "这个问题去 $1 更合适。"
   },
   "openWith": {
     "message": "复制问题并打开 $1"
@@ -267,5 +255,59 @@
   },
   "denied": {
     "message": "连接被拒绝了。需要时可以再连一次。"
+  },
+  "questionSent": {
+    "message": "刚才发送的问题"
+  },
+  "attachmentsOnly": {
+    "message": "（只有附件，还没写问题）"
+  },
+  "fitsNow": {
+    "message": "当前的 $1 就合适"
+  },
+  "switchTo": {
+    "message": "建议换成 $1"
+  },
+  "goTo": {
+    "message": "建议换到 $2 用 $1"
+  },
+  "useModel": {
+    "message": "建议用 $1"
+  },
+  "whyFits": {
+    "message": "这个问题它能处理好，不用换。"
+  },
+  "whyStronger": {
+    "message": "这个问题比较难，换过去在这类问题上更强。"
+  },
+  "whyBetter": {
+    "message": "在公开评测里，它在这类问题上明显更强。"
+  },
+  "whyWeb": {
+    "message": "这个问题需要上网查，$1 确认可以上网查。"
+  },
+  "pageOffsite": {
+    "message": "打开 ChatGPT、Claude 或 Gemini，在聊天框里写问题，这里会告诉你用哪个模型合适。也可以直接在下面写。"
+  },
+  "pageAsk": {
+    "message": "要在这里看到建议，需要允许插件读取 $1 的聊天框。只读你正在写的问题，不保存。"
+  },
+  "allowSite": {
+    "message": "允许读取这个网站的聊天框"
+  },
+  "pageWaiting": {
+    "message": "在 $1 的聊天框里写问题，这里会告诉你当前的模型合不合适。"
+  },
+  "pageUnreadable": {
+    "message": "读不到这个页面的聊天框，可以在下面直接写问题。"
+  },
+  "whatICanUse": {
+    "message": "我能用哪些 AI"
+  },
+  "pageAskAll": {
+    "message": "如果这是 ChatGPT、Claude 或 Gemini，允许插件读取它们的聊天框后，这里会直接给建议。只读你正在写的问题，不保存。"
+  },
+  "allowSites": {
+    "message": "允许读取 ChatGPT、Claude、Gemini 的聊天框"
   }
 }

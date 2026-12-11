@@ -49,9 +49,6 @@
   "emptyTask": {
     "message": "Describe the task first"
   },
-  "eyebrow": {
-    "message": "Use"
-  },
   "evidenceLow": {
     "message": "Insufficient evidence: this question is unlike the public benchmark tasks, so treat this as a hint."
   },
@@ -220,17 +217,8 @@
   "yourQuestion": {
     "message": "Your question"
   },
-  "askHint": {
-    "message": "Type your question in the chat box, then open this extension to see a suggestion. Or type it below."
-  },
-  "keepCurrent": {
-    "message": "The model you have open fits. Just send it."
-  },
   "switchHere": {
     "message": "Switch to $1 in this page's model menu."
-  },
-  "goElsewhere": {
-    "message": "$1 is a better fit for this question."
   },
   "openWith": {
     "message": "Copy the question and open $1"
@@ -267,5 +255,59 @@
   },
   "denied": {
     "message": "The connection was denied. You can try again any time."
+  },
+  "questionSent": {
+    "message": "The question you just sent"
+  },
+  "attachmentsOnly": {
+    "message": "(Attachments only, no question yet)"
+  },
+  "fitsNow": {
+    "message": "$1, the model you have open, fits"
+  },
+  "switchTo": {
+    "message": "Switch to $1"
+  },
+  "goTo": {
+    "message": "Use $1 on $2 instead"
+  },
+  "useModel": {
+    "message": "Use $1"
+  },
+  "whyFits": {
+    "message": "It handles this kind of question well. No need to switch."
+  },
+  "whyStronger": {
+    "message": "This one is hard, and that model is stronger at this kind of question."
+  },
+  "whyBetter": {
+    "message": "Public benchmarks show it is clearly stronger at this kind of question."
+  },
+  "whyWeb": {
+    "message": "This needs a web search, and $1 is confirmed to do one."
+  },
+  "pageOffsite": {
+    "message": "Open ChatGPT, Claude or Gemini and type in the chat box: this panel tells you which model fits. Or type your question below."
+  },
+  "pageAsk": {
+    "message": "To see suggestions here, let the extension read the chat box on $1. It reads only the question you are writing and keeps nothing."
+  },
+  "allowSite": {
+    "message": "Allow reading this site's chat box"
+  },
+  "pageWaiting": {
+    "message": "Type your question in the $1 chat box: this panel tells you whether the model you have open fits."
+  },
+  "pageUnreadable": {
+    "message": "This page's chat box can't be read. Type your question below instead."
+  },
+  "whatICanUse": {
+    "message": "Which AI I can use"
+  },
+  "pageAskAll": {
+    "message": "If this is ChatGPT, Claude or Gemini, let the extension read their chat boxes and suggestions appear here. It reads only the question you are writing and keeps nothing."
+  },
+  "allowSites": {
+    "message": "Allow reading ChatGPT, Claude and Gemini chat boxes"
   }
 }

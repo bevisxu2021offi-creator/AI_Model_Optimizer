@@ -1,21 +1,25 @@
-// The popup. Clicking the icon on a chat site reads the question typed in its input box (activeTab, only at that
-// moment) and says which model suits it; nothing ever pops up on the page itself. Elsewhere, or with an empty box,
-// the person types the question here. Works without the app (the same rules run here); connected, the app's
-// saved plans and every rating are used. All text comes from _locales, so the language follows the browser.
+// The side panel. While it is open on a chat site the person allowed, it follows the question in the chat box
+// (page_watch.js, page_read.js) and says whether the model open on the page suits it, and if not which one to
+// switch to, why and how. Nothing ever appears on the page itself. Elsewhere the person types the question here.
+// Works without the app (the same rules run here); connected, the app's saved plans and every rating are used,
+// and its answer replaces the one worked out here. All text comes from _locales: the language follows the browser.
 const get = id => document.getElementById(id);
 const msg = (key, ...values) => chrome.i18n.getMessage(key, values.map(String)) || key;
-const openedAt = Date.now();
+const routes = globalThis.optimizerEntryRoutes;
+const names = Object.fromEntries(optimizerSharedData.api_catalog.models.map(m => [m.model_id, m.display_name]));
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
 for (const node of document.querySelectorAll("[data-i18n]")) node.textContent = msg(node.dataset.i18n);
 for (const node of document.querySelectorAll("[data-i18n-placeholder]")) node.placeholder = msg(node.dataset.i18nPlaceholder);
 
 let reachable = null;      // null: not checked yet; true/false after /status
-let activeTab = null;
-let page = null;           // what page_read.js returned for the open chat page
-let result = null;         // the suggestion on screen
-let ready = false;         // the page has been read: show a view
 let checking = false;
+let site = "offsite";      // what page_watch.js says about the active tab
+let tab = null;            // {id, host} of the active tab
+let manual = false;        // the person chose to type a question here
+let result = null;         // the suggestion on screen: {tab, task, response, sent, card}
+let seq = 0;               // only the newest evaluation may draw
+const shownByTab = new Map();   // the last suggestion per tab, in memory only
 
 async function stored() {
   return chrome.storage.local.get(["token", "port", "appPort", "pairState", "queue", "enabled", "lastRecommendation",
@@ -44,8 +48,8 @@ async function call(endpoint, body = {}) {
 }
 
 const appUrl = state => "http://127.0.0.1:" + (state.appPort || 8512) + "/";
-const tabHost = () => { try { return new URL(activeTab?.url || "").hostname; } catch { return null; } };
-const chatHost = () => Object.hasOwn(globalThis.optimizerDraftSites, tabHost()) ? tabHost() : null;
+const chatHost = () => site === "offsite" ? null : tab?.host ?? null;
+const setText = (id, text) => { if (get(id).textContent !== text) get(id).textContent = text; };   // no flicker
 
 function connectionLine(state) {
   const line = get("connection");
@@ -64,12 +68,24 @@ function connectionLine(state) {
   if (state.queue?.length) line.append(document.createElement("br"), msg("pending", state.queue.length));
 }
 
+function pageStatus() {
+  const following = site === "reading" && !manual;
+  const key = {offsite:"pageOffsite", ask:tab?.host ? "pageAsk" : "pageAskAll", reading:"pageWaiting",
+               unreadable:"pageUnreadable"}[site];
+  get("page-status").hidden = Boolean(result) || manual;
+  setText("page-status-text", msg(key, optimizerSharedData.web_entries.sites[tab?.host]?.site || tab?.host || ""));
+  get("allow-site").hidden = site !== "ask";
+  setText("allow-site", msg(tab?.host ? "allowSite" : "allowSites"));
+  get("view-b").hidden = Boolean(result) || following;
+}
+
 async function render() {
   const state = await stored();
   get("open-app").href = appUrl(state);
-  const catalog = state.entrySnapshot?.api_catalog || globalThis.optimizerSharedData.api_catalog;
+  get("what-i-use").href = appUrl(state) + "settings";
+  const catalog = state.entrySnapshot?.api_catalog || optimizerSharedData.api_catalog;
   get("settings-source").textContent = state.entrySnapshot && state.entrySyncedAt
-    ? msg("settingsSource", globalThis.optimizerEntryRoutes.localDay(new Date(state.entrySyncedAt))) : msg("settingsNotSynced");
+    ? msg("settingsSource", routes.localDay(new Date(state.entrySyncedAt))) : msg("settingsNotSynced");
   get("catalog-version").textContent = msg("apiCatalog", catalog.ref, catalog.checked_on || "–", catalog.models.length);
   if (document.activeElement !== get("port")) get("port").value = state.port || 8515;
   for (const box of document.querySelectorAll("[data-host]")) box.checked = Boolean(state.enabled?.[box.dataset.host]);
@@ -93,9 +109,8 @@ async function render() {
   get("cancel").hidden = state.pairState !== "waiting";
   get("advanced").hidden = !state.token;
   feedbackBanner(state);
-  get("view-b").hidden = !ready || Boolean(result);
-  get("view-c").hidden = !ready || !result;
-  get("ask-hint").hidden = !page || Boolean(page.text);
+  get("view-c").hidden = !result;
+  pageStatus();
 }
 
 // ------------------------------------------------------------------ connecting (optional)
@@ -105,32 +120,63 @@ get("connect").onclick = async () => {
 };
 get("cancel").onclick = () => chrome.storage.local.set({pairState:null, requestId:null});
 
-// ------------------------------------------------------------------ the question
-async function readPage() {
-  if (!chatHost() || !activeTab?.id) return null;
-  try {
-    const frames = await chrome.scripting.executeScript({target:{tabId:activeTab.id},
-      files:["shared_data.js", "draft_sites.js", "page_read.js"]});
-    return frames.at(-1)?.result ?? null;
-  } catch {
-    return null;   // a page Chrome does not let extensions read: the person types the question instead
-  }
-}
-
-async function recommend(task) {
+// ------------------------------------------------------------------ working out the suggestion
+// The rules here answer at once (with the ratings kept in this browser); the app's fuller answer replaces it (O6).
+async function evaluate(task, page = null, sent = false) {
+  const id = ++seq;
   const state = await stored();
   const hits = Object.keys(state.limitHits || {}).filter(model => state.limitHits[model] > Date.now());   // U19
   const payload = {task, limit_hits:hits, ...(chatHost() ? {host:chatHost()} : {}),
     ...(page?.current_model ? {current_model:page.current_model} : {}),
-    ...(page?.text === task && page.attachments.length ? {attachments:page.attachments} : {})};
-  // The rules here answer at once (with the ratings kept in this browser); the app's answer replaces it.
-  const offline = globalThis.optimizerEntryRoutes.route(payload, {...state.entrySnapshot, ratings:state.myRatings || []});
-  if (offline.recommendation) showResult(task, offline);
-  if (state.token) {
+    ...(page?.attachments?.length ? {attachments:page.attachments} : {})};
+  const offline = routes.route(payload, {...state.entrySnapshot, ratings:state.myRatings || []});
+  if (id !== seq) return;
+  const draw = response => show({tab:tab?.id, task, response, sent, current:page?.current_model ?? null});
+  if (offline.recommendation) draw(offline);
+  if (state.token && task) {
     const local = await call("entry-recommend", payload).catch(() => null);
-    if (local?.recommendation) return showResult(task, local);
+    if (id === seq && local?.recommendation) return draw(local);
   }
   if (!offline.recommendation) throw new Error(msg("entry_" + offline.reason_code));
+}
+
+// A message from the chat page. Typing and attachments ask again; a send keeps the suggestion, marked as being for
+// the question just sent, until the next question starts. An emptied box (not a send) clears it.
+async function onPage(message) {
+  if (message.limit) {   // U19: keep only the model ID and when its allowance comes back
+    const {limitHits = {}} = await stored();
+    const kept = Object.fromEntries(Object.entries(limitHits).filter(([, until]) => until > Date.now()));
+    await chrome.storage.local.set({limitHits:{...kept, [message.limit.model]:message.limit.until}});
+  }
+  if (manual && !message.text) return;
+  manual = false;   // typing on the page again: the panel follows the page
+  if (message.kind === "sent") {
+    if (result?.task === message.text) return markSent();
+    return evaluate(message.text, message, true).then(markSent).catch(() => {});
+  }
+  if (!message.text && !message.attachments.length) {
+    if (result?.sent || message.kind === "open" && result) return;
+    seq++;
+    result = null;
+    shownByTab.delete(tab?.id);
+    return render();
+  }
+  await evaluate(message.text, message).catch(() => {});
+}
+
+function markSent() {
+  if (!result) return;
+  result.sent = true;
+  remember();
+  drawCard();
+}
+
+// Asked about later (the banner), once the next question starts. Only the model, site and task type are kept.
+function remember() {
+  const pick = result.response.recommendation;
+  chrome.storage.local.set({lastRecommendation:{at:Date.now(), card:result.card, label:shown(pick), model:modelId(pick),
+    host:pick.kind === "api" ? null : pick.host, category:result.response.category, entry_id:pick.entry_id,
+    feedback_id:result.response.feedback_id ?? null}});
 }
 
 get("ask").onclick = async () => {
@@ -141,18 +187,18 @@ get("ask").onclick = async () => {
   get("ask").disabled = true;
   get("ask").textContent = msg("recommending");
   try {
-    await recommend(task);
+    await evaluate(task);
+    if (result) remember();
   } catch (error) {
     get("ask-error").textContent = error.message;
     get("ask-error").hidden = false;
   } finally {
     get("ask").disabled = false;
     get("ask").textContent = msg("recommend");
-    await render();
   }
 };
 
-// ------------------------------------------------------------------ the suggestion
+// ------------------------------------------------------------------ the card
 // U17: a plan whose exact model is not established is named as the plan; the site has the final word. The plan
 // name follows the message file Chrome picked (planLanguage), which can differ from getUILanguage().
 const shown = pick => pick.model_on_page
@@ -162,11 +208,23 @@ const shown = pick => pick.model_on_page
 const modelId = pick => pick.model || (pick.family && optimizerSharedData.subscriptions[pick.plan]?.models
   .find(mapping => mapping.quote.includes(pick.family))?.model) || null;
 
+// First line: does the model open on the page suit this question? Quiet when it does, prominent when not.
+function verdict(pick, response, current) {
+  const here = chatHost() && pick.host === chatHost();
+  if (here && ["same", "fits"].includes(response.vs_current))
+    return [msg("fitsNow", names[current] || current || shown(pick)), "quiet"];
+  if (chatHost() && pick.host !== chatHost()) return [msg("goTo", shown(pick), pick.site), "loud"];
+  if (here && response.vs_current === "switch") return [msg("switchTo", shown(pick)), "loud"];
+  return [msg("useModel", shown(pick)), ""];
+}
+
 function reasonLine(pick, response) {
   if (pick.kind === "api") return msg("draftApiRange", pick.cost.toFixed(4), pick.cost_upper.toFixed(4));
-  if (pick.model_on_page || !chatHost()) return msg(pick.kind === "free" ? "entryFree" : "entrySubscription");
-  if (pick.host !== chatHost()) return msg("goElsewhere", pick.site);
-  return ["same", "fits"].includes(response.vs_current) ? msg("keepCurrent") : msg("switchHere", shown(pick));
+  if (pick.tier) return msg(pick.tier === "lighter" ? "tierLighter" : "tierSpared");
+  if (pick.elsewhere) return msg(pick.elsewhere === "web" ? "whyWeb" : "whyBetter", pick.site);
+  if (["same", "fits"].includes(response.vs_current)) return msg("whyFits");
+  if (response.vs_current === "switch") return msg("whyStronger");
+  return msg(pick.kind === "free" ? "entryFree" : "entrySubscription");
 }
 
 // What the suggestion rests on: the person's own ratings and public benchmarks (research data).
@@ -177,29 +235,35 @@ function basisLine(pick, response) {
   return msg(pick.prior !== null && pick.prior !== undefined ? "basisPublic" : "basisPlan");
 }
 
-function showResult(task, response) {
+function show(next) {
+  const same = result && result.tab === next.tab && result.task === next.task;
+  result = {...next, host:tab?.host, sent:next.sent || same && result.sent, card:same ? result.card : `${Date.now()}-${seq}`};
+  shownByTab.set(next.tab, result);
+  drawCard();
+}
+
+function drawCard() {
+  const {task, response, sent, current} = result;
   const pick = response.recommendation;
-  result = {task, pick};
-  get("question").textContent = task.length > 90 ? task.slice(0, 90) + "…" : task;
-  get("model").textContent = shown(pick);
-  get("reason").textContent = reasonLine(pick, response);
-  get("why").hidden = !pick.tier;
-  get("why").textContent = pick.tier ? msg(pick.tier === "lighter" ? "tierLighter" : "tierSpared") : "";
+  setText("question-label", msg(sent ? "questionSent" : "yourQuestion"));
+  setText("question", task.length > 120 ? task.slice(0, 120) + "…" : task || msg("attachmentsOnly"));
+  const [line, tone] = verdict(pick, response, current);
+  setText("verdict", line);
+  get("verdict").className = "verdict " + tone;
+  setText("reason", reasonLine(pick, response));
+  const switchHere = chatHost() && pick.host === chatHost() && !["same", "fits"].includes(response.vs_current)
+    && !pick.model_on_page;
+  get("how").hidden = !switchHere;
+  setText("how", switchHere ? msg("switchHere", shown(pick)) : "");
   get("tool-unverified").hidden = !pick.tools_unverified?.length;   // U12
   const gone = (response.quota_blocked || []).filter(item => item.source === "page").map(item => item.model);   // U19
-  const names = Object.fromEntries(optimizerSharedData.api_catalog.models.map(m => [m.model_id, m.display_name]));
   get("quota-page").hidden = !gone.length;
-  get("quota-page").textContent = gone.length ? msg("draftQuotaPage", gone.map(model => names[model] || model).join("、")) : "";
-  get("basis").textContent = basisLine(pick, response);
-  const away = pick.destination && new URL(pick.destination).hostname !== tabHost();
-  get("open-site").hidden = !away;
-  get("open-site").textContent = msg("openWith", pick.site);
-  get("manual").hidden = true;
-  get("copy-status").textContent = "";
-  // Asked the next time the popup opens, not now. Only the model, site and task type are kept.
-  chrome.storage.local.set({lastRecommendation:{at:Date.now(), label:shown(pick), model:modelId(pick),
-    host:pick.kind === "api" ? null : pick.host, category:response.category, entry_id:pick.entry_id,
-    feedback_id:response.feedback_id ?? null}});
+  setText("quota-page", gone.length ? msg("draftQuotaPage", gone.map(model => names[model] || model).join("、")) : "");
+  setText("basis", basisLine(pick, response));
+  const away = pick.destination && new URL(pick.destination).hostname !== tab?.host;
+  get("open-site").hidden = !away || !task;
+  setText("open-site", msg("openWith", pick.site));
+  document.body.dataset.drawnAt = String(Date.now());   // when the card last changed (the speed check reads it)
   render();
 }
 
@@ -215,19 +279,25 @@ get("open-site").onclick = async () => {
       return;   // the next click opens the site
     }
   }
-  chrome.tabs.create({url:result.pick.destination});
+  chrome.tabs.create({url:result.response.recommendation.destination});
 };
 get("again").onclick = async () => {
   result = null;
+  manual = true;
   await render();
   get("task").focus();
 };
+get("allow-site").onclick = () => optimizerPageWatch.allow();
 
 // ------------------------------------------------------------------ "was it good?" (the person's own data)
 function feedbackBanner(state) {
   const last = state.lastRecommendation;
-  get("feedback").hidden = !last || last.at >= openedAt;
-  if (last && last.at < openedAt) get("feedback-question").textContent = msg("feedbackAsk", last.label);
+  const asking = last && last.card !== result?.card;
+  get("feedback").hidden = !asking && get("feedback-question").textContent !== msg("thanks");
+  if (asking) {
+    get("feedback-question").textContent = msg("feedbackAsk", last.label);
+    for (const id of ["rate-good", "rate-bad"]) get(id).hidden = false;
+  }
 }
 
 async function rate(good) {
@@ -235,7 +305,7 @@ async function rate(good) {
   await chrome.storage.local.remove("lastRecommendation");
   if (!last) return;
   if (last.host && last.category)
-    await chrome.runtime.sendMessage({type:"rate", rating:{day:globalThis.optimizerEntryRoutes.localDay(),
+    await chrome.runtime.sendMessage({type:"rate", rating:{day:routes.localDay(),
       host:last.host, model:last.model, category:last.category, good}});
   if (token && last.feedback_id)
     await call("entry-feedback", {identifier:last.feedback_id, entry_id:last.entry_id, value:good ? "good" : "poor"}).catch(() => {});
@@ -294,21 +364,21 @@ async function reloadIfUpdated() {
 chrome.storage.onChanged.addListener(() => render());
 (async () => {
   if (await reloadIfUpdated()) return;
-  [activeTab] = await chrome.tabs.query({active:true, currentWindow:true}).catch(() => [null]);
-  page = await readPage();
-  if (page?.limit) {   // U19: keep only the model ID and when its allowance comes back
-    const {limitHits = {}} = await stored();
-    const kept = Object.fromEntries(Object.entries(limitHits).filter(([, until]) => until > Date.now()));
-    await chrome.storage.local.set({limitHits:{...kept, [page.limit.model]:page.limit.until}});
-  }
-  ready = true;
-  if (page?.text) await recommend(page.text).catch(error => {
-    get("task").value = page.text;
-    get("ask-error").textContent = error.message;
-    get("ask-error").hidden = false;
+  await optimizerPageWatch.start({
+    onPage,
+    onSite(state, active) {   // another tab or site: its own last suggestion, or what to do there
+      const moved = active?.id !== tab?.id || active?.host !== tab?.host;
+      [site, tab] = [state, active];
+      if (moved) {
+        seq++;
+        manual = false;
+        const kept = shownByTab.get(active?.id);
+        result = kept?.host === active?.host ? kept : null;
+      }
+      if (result) drawCard();
+      else render();
+    },
   });
-  await render();
-  if (!result) get("task").focus();
 })();
 
 chrome.runtime.sendMessage({type:"settings"}).catch(() => {});
