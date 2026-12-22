@@ -1,0 +1,211 @@
+[
+  {
+    "name": "Apollo",
+    "url": "https://www.apollo.io/",
+    "docs": "https://docs.apollo.io/reference/people-api-search",
+    "topics": [
+      "sales"
+    ],
+    "purpose": "Find business contacts and enrich company records; confirm consent and plan limits.",
+    "kind": "API",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "cost": "People Search: 0 credits; enrichment consumes credits; plan and subscription price pending verification",
+    "connection": "POST https://api.apollo.io/api/v1/mixed_people/api_search; x-api-key: <API_KEY>; JSON or documented query filters such as person_titles[] and per_page. MCP: https://mcp.apollo.io/mcp, Streamable HTTP, OAuth; verify tools at https://www.apollo.io/developers. Commercial embedding needs separate agreement.",
+    "purpose_zh": "查找潜在海外客户、联系人和公司背景，使用前核对数据授权和套餐限制。"
+  },
+  {
+    "name": "OpenCorporates",
+    "url": "https://opencorporates.com/",
+    "docs": "https://api.opencorporates.com/documentation/API-Reference",
+    "topics": [
+      "sales"
+    ],
+    "purpose": "Look up company registration data for due diligence.",
+    "kind": "API",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "查询企业注册资料，辅助验证公司真实性。"
+  },
+  {
+    "name": "Docling",
+    "url": "https://github.com/docling-project/docling",
+    "docs": "https://docling-project.github.io/docling/",
+    "topics": [
+      "pdf"
+    ],
+    "purpose": "Extract document text and tables for review.",
+    "kind": "GitHub",
+    "license": "MIT",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "connection": "Python package docling; verify Python compatibility and use official CLI examples; https://docling-project.github.io/docling/",
+    "cost": "MIT package; local compute and model downloads may incur infrastructure cost",
+    "purpose_zh": "把客户 PDF 询盘里的文字和表格提取出来，供销售核对产品尺寸、数量和材料要求。"
+  },
+  {
+    "name": "openpyxl",
+    "url": "https://openpyxl.readthedocs.io/",
+    "docs": "https://openpyxl.readthedocs.io/en/stable/",
+    "topics": [
+      "excel"
+    ],
+    "purpose": "Fill and read Excel workbooks with reviewed quotation formulas.",
+    "kind": "Independent library",
+    "license": "MIT",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "生成或填写 Excel 报价模板，公式和结果需要人工核对。",
+    "connection": "Verified isolated Python 3.12 installation: pip install openpyxl; module version 3.1.5. Documentation https://openpyxl.readthedocs.io/en/stable/",
+    "cost": "MIT library; no library fee, local compute only"
+  },
+  {
+    "name": "Microsoft Excel",
+    "url": "https://www.microsoft.com/en-us/microsoft-365/excel",
+    "docs": "https://support.microsoft.com/excel",
+    "topics": [
+      "excel"
+    ],
+    "purpose": "Maintain quotation templates and validate totals.",
+    "kind": "SaaS",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "利用已有报价模板整理清单，并核对报价合计。"
+  },
+  {
+    "name": "DingTalk",
+    "url": "https://open.dingtalk.com/",
+    "docs": "https://open.dingtalk.com/document/",
+    "topics": [
+      "migration"
+    ],
+    "purpose": "Read permitted source files with administrator-authorized access.",
+    "kind": "API",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "在管理员授权后读取来源文件及目录，核对导出权限。"
+  },
+  {
+    "name": "Feishu",
+    "url": "https://open.feishu.cn/",
+    "docs": "https://open.feishu.cn/document/",
+    "topics": [
+      "migration"
+    ],
+    "purpose": "Upload or organize permitted files in the destination workspace.",
+    "kind": "API",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "把获准迁移的文件上传到目标空间，并检查访问权限。"
+  },
+  {
+    "name": "pyRevit",
+    "url": "https://github.com/pyrevitlabs/pyRevit",
+    "docs": "https://docs.pyrevitlabs.io/",
+    "topics": [
+      "revit"
+    ],
+    "purpose": "Automate supported Revit tasks using scripts; review model changes.",
+    "kind": "GitHub",
+    "platforms": "Windows",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "在兼容的 Revit 版本中用脚本完成重复操作，修改模型后人工确认。"
+  },
+  {
+    "name": "Dynamo",
+    "url": "https://github.com/DynamoDS/Dynamo",
+    "docs": "https://primer.dynamobim.org/",
+    "topics": [
+      "revit"
+    ],
+    "purpose": "Build visual workflows for compatible Revit installations.",
+    "kind": "GitHub",
+    "platforms": "Windows",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "利用可视化节点建立建筑模型自动化操作流程。"
+  },
+  {
+    "name": "Shotcut",
+    "url": "https://shotcut.org/",
+    "docs": "https://shotcut.org/download/",
+    "topics": [
+      "video"
+    ],
+    "purpose": "Edit videos and export a finished cut locally.",
+    "kind": "Independent application",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "connection": "Official download: https://shotcut.org/download/",
+    "purpose_zh": "本地剪辑视频、合成音视频并导出成片。"
+  },
+  {
+    "name": "ComfyUI",
+    "url": "https://github.com/comfyanonymous/ComfyUI",
+    "docs": "https://docs.comfy.org/",
+    "topics": [
+      "video",
+      "image"
+    ],
+    "purpose": "Build generative media workflows with compatible models and hardware.",
+    "kind": "GitHub",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "使用兼容的生成模型创建图片或视频，需核对电脑配置和模型许可。"
+  },
+  {
+    "name": "Piper",
+    "url": "https://github.com/OHF-Voice/piper1-gpl",
+    "docs": "https://github.com/OHF-Voice/piper1-gpl#readme",
+    "topics": [
+      "audio"
+    ],
+    "purpose": "Generate speech locally with compatible voice models.",
+    "kind": "GitHub",
+    "license": "GPL-3.0",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "使用兼容的语音模型在本地生成配音。"
+  },
+  {
+    "name": "Mem0",
+    "url": "https://github.com/mem0ai/mem0",
+    "docs": "https://docs.mem0.ai/",
+    "topics": [
+      "memory"
+    ],
+    "purpose": "Build a separate memory layer from permitted exported information.",
+    "kind": "GitHub",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "把允许导出的用户信息整理成独立记忆层，供支持的应用接入。"
+  },
+  {
+    "name": "Open WebUI",
+    "url": "https://github.com/open-webui/open-webui",
+    "docs": "https://docs.openwebui.com/",
+    "topics": [
+      "memory",
+      "writing"
+    ],
+    "purpose": "Manage conversations and connected models; check import compatibility.",
+    "kind": "GitHub",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "集中管理对话与可连接的模型，迁移前核对格式和权限。"
+  },
+  {
+    "name": "LanguageTool",
+    "url": "https://languagetool.org/",
+    "docs": "https://languagetool.org/insights/",
+    "topics": [
+      "writing"
+    ],
+    "purpose": "Review grammar and writing style.",
+    "kind": "SaaS",
+    "evidence": "Official documentation HTTP 200 on 2026-12-22; functionality and availability untested",
+    "updated": "2026-12-22",
+    "purpose_zh": "检查文本中的语法和表达问题。"
+  }
+]

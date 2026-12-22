@@ -9,6 +9,7 @@ from src.i18n import t
 
 FILES = {
     "Recommend": "views/recommend.py",
+    "Application Finder": "views/finder.py",
     "My Usage": "views/usage.py",
     "Settings": "views/settings.py",
     "Lab": "views/lab.py",
@@ -52,7 +53,7 @@ def pages(demo):
     if demo:
         return {"": [page("AI Usage", default=True), page("Recommend")],
                 t("nav.lab"): [page(key) for key in DEMO_LAB]}
-    return {"": [page("Recommend", default=True), page("My Usage"), page("Settings")],
+    return {"": [page("Recommend", default=True), page("Application Finder"), page("My Usage"), page("Settings")],
             t("nav.lab"): [page(key) for key in LAB],
             "_hidden": [page("Privacy", hidden=True)]}
 

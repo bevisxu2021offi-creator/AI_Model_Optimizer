@@ -1,5 +1,6 @@
 {
  "strings": {
+    "page.Application Finder": {"zh": "AI 应用搜索", "en": "AI Application Finder"},
   "lang.label": {
    "zh": "语言 / Language",
    "en": "Language / 语言"

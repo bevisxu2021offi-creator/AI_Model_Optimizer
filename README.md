@@ -160,3 +160,9 @@ This README is the entry point. Everything else:
 ## License
 
 [MIT](LICENSE)
+
+## AI Application Finder (development MVP)
+
+在导航中打开 **AI 应用搜索 / AI Application Finder**。输入业务场景后搜索，比较候选、查看工作流，并复制安装、验证、使用、更新和卸载指导。实时搜索仅发送公开任务类别或用户自填的公开关键词，可关闭；搜索历史保存在当前应用数据库。
+
+详见 [Finder architecture](AI_FINDER_ARCHITECTURE.md)、[test report](AI_FINDER_TEST_REPORT.md)、[open-source comparison](OPEN_SOURCE_COMPARISON.md) 和 [roadmap](IMPLEMENTATION_ROADMAP.md)。

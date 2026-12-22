@@ -1,0 +1,77 @@
+[
+  {
+    "name": "Apollo",
+    "url": "https://docs.apollo.io/",
+    "status": 200
+  },
+  {
+    "name": "OpenCorporates",
+    "url": "https://api.opencorporates.com/documentation/API-Reference",
+    "status": 200
+  },
+  {
+    "name": "Docling",
+    "url": "https://docling-project.github.io/docling/",
+    "status": 200
+  },
+  {
+    "name": "openpyxl",
+    "url": "https://openpyxl.readthedocs.io/en/stable/",
+    "status": 200
+  },
+  {
+    "name": "Microsoft Excel",
+    "url": "https://support.microsoft.com/excel",
+    "status": 200
+  },
+  {
+    "name": "DingTalk",
+    "url": "https://open.dingtalk.com/document/",
+    "status": 200
+  },
+  {
+    "name": "Feishu",
+    "url": "https://open.feishu.cn/document/",
+    "status": 200
+  },
+  {
+    "name": "pyRevit",
+    "url": "https://docs.pyrevitlabs.io/",
+    "status": 200
+  },
+  {
+    "name": "Dynamo",
+    "url": "https://primer.dynamobim.org/",
+    "status": 200
+  },
+  {
+    "name": "Shotcut",
+    "url": "https://shotcut.org/download/",
+    "status": 200
+  },
+  {
+    "name": "ComfyUI",
+    "url": "https://docs.comfy.org/",
+    "status": 200
+  },
+  {
+    "name": "Piper",
+    "url": "https://github.com/OHF-Voice/piper1-gpl#readme",
+    "status": 200
+  },
+  {
+    "name": "Mem0",
+    "url": "https://docs.mem0.ai/",
+    "status": 200
+  },
+  {
+    "name": "Open WebUI",
+    "url": "https://docs.openwebui.com/",
+    "status": 200
+  },
+  {
+    "name": "LanguageTool",
+    "url": "https://languagetool.org/insights/",
+    "status": 200
+  }
+]

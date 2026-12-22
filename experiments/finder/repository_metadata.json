@@ -1,0 +1,92 @@
+[
+  {
+    "repo": "BerriAI/litellm",
+    "version": "v1.114.2",
+    "stars": 65503,
+    "pushed": "2026-12-22T08:50:10Z",
+    "license": "NOASSERTION",
+    "archived": false,
+    "language": "Python"
+  },
+  {
+    "repo": "lm-sys/RouteLLM",
+    "version": "not available",
+    "stars": 5796,
+    "pushed": "2024-08-10T19:10:15Z",
+    "license": "Apache-2.0",
+    "archived": false,
+    "language": "Python"
+  },
+  {
+    "repo": "aurelio-labs/semantic-router",
+    "version": "v1.4.0",
+    "stars": 4095,
+    "pushed": "2026-12-08T01:27:37Z",
+    "license": "MIT",
+    "archived": false,
+    "language": "Python"
+  },
+  {
+    "repo": "promptfoo/promptfoo",
+    "version": "0.128.0",
+    "stars": 28717,
+    "pushed": "2026-12-22T05:40:14Z",
+    "license": "MIT",
+    "archived": false,
+    "language": "TypeScript"
+  },
+  {
+    "repo": "stanfordnlp/dspy",
+    "version": "3.5.1",
+    "stars": 39614,
+    "pushed": "2026-12-21T22:20:37Z",
+    "license": "MIT",
+    "archived": false,
+    "language": "Python"
+  },
+  {
+    "repo": "docling-project/docling",
+    "version": "v2.159.1",
+    "stars": 72277,
+    "pushed": "2026-12-22T08:26:27Z",
+    "license": "MIT",
+    "archived": false,
+    "language": "Python"
+  },
+  {
+    "repo": "mem0ai/mem0",
+    "version": "ts-v3.3.1",
+    "stars": 70820,
+    "pushed": "2026-12-16T11:30:24Z",
+    "license": "Apache-2.0",
+    "archived": false,
+    "language": "Python"
+  },
+  {
+    "repo": "open-webui/open-webui",
+    "version": "v0.14.3",
+    "stars": 161700,
+    "pushed": "2026-12-21T19:00:52Z",
+    "license": "NOASSERTION",
+    "archived": false,
+    "language": "Svelte"
+  },
+  {
+    "repo": "huggingface/text-generation-inference",
+    "version": "v3.3.7",
+    "stars": 10866,
+    "pushed": "2026-03-21T11:34:22Z",
+    "license": "Apache-2.0",
+    "archived": true,
+    "language": "Python"
+  },
+  {
+    "repo": "openai/tiktoken",
+    "version": "0.14.0",
+    "stars": 19899,
+    "pushed": "2026-11-08T08:48:20Z",
+    "license": "MIT",
+    "archived": false,
+    "language": "Python"
+  }
+]

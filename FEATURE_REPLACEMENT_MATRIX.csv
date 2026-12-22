@@ -1,0 +1,24 @@
+现有功能,当前实现,候选项目,实测效果,集成难度,替代必要性,最终建议
+AI模型目录,src/catalog及model_updates官方价格,LiteLLM,待验证,中,保持官方价格口径,KEEP
+模型智能推荐,entry_recommend与ranking含订阅入口,RouteLLM/LiteLLM,待验证,高,差异化需保留,KEEP
+任务分类及难度识别,classifier/task_analyzer,Semantic Router,规则35/50候选20/50组合36/50,中,收益不足,KEEP
+模型效果评估,benchmarks与personalization,promptfoo,待验证,中,增加可复现实验,ENHANCE
+低成本模型路由,optimizer及decision_constraints,RouteLLM/LiteLLM,待验证,中,仅API路由可增强,ENHANCE
+API多模型统一接口,原站入口推荐与采集无统一调用网关,LiteLLM,待验证,中,按需独立SDK,ENHANCE
+Token和费用统计,tokens/usage_cost及采集,tiktoken/LiteLLM,待验证,中,精确token与API账单补充,ENHANCE
+已有订阅管理,plan与settings,无,现有功能,低,产品差异化,KEEP
+免费额度推荐,access/entry_recommend,无,现有功能,低,产品差异化,KEEP
+模型调用预算控制,decision_constraints/plan,LiteLLM,待验证,中,API执行层可补充,ENHANCE
+多轮对话成本,usage_cost/attachments,LiteLLM/tiktoken,待验证,中,区分估算与账单,ENHANCE
+推理Token和附件费用,usage_cost/attachments,LiteLLM,待验证,中,保留供应商费率和估算口径,ENHANCE
+文档图片及文件解析,attachments/pdf_worker,Docling,待验证,中,结构化解析增加覆盖,ENHANCE
+Chrome Extension,extensions/chrome,无,现有功能,低,原站独特能力,KEEP
+VS Code Extension,extensions/vscode,无,现有功能,低,原站及编辑器场景,KEEP
+原站模型推荐,entry_recommend/quick_recommend,无,现有功能,低,订阅成本区别,KEEP
+Prompt优化,有限任务推荐/DSPy未集成,DSPy,待验证,高,训练调用成本,DEFER
+Prompt评测,历史评分与公开评测,promptfoo,待验证,中,新增回归评测,ENHANCE
+上下文压缩,未确认完整实现,DSPy/轻量摘要,待验证,中,先验证质量损失,DEFER
+跨模型记忆迁移,未确认完整实现,Mem0/导出适配器,待验证,中,导出和结构化记忆组合,COMBINE
+跨模型文件迁移,未确认完整实现,Docling/导出适配器,待验证,中,文件格式与权限需要小量自研,COMBINE
+使用效果追踪,history及individual ratings,promptfoo,待验证,中,保持真实反馈,KEEP
+真实节省金额统计,usage_cost/insights估计及观测数据,LiteLLM,待验证,中,需要反事实基线与真实费用,BUILD

@@ -1,0 +1,93 @@
+[
+  {
+    "task": "海外客户搜索和客户背调",
+    "seconds": 2.24,
+    "count": 12,
+    "top": [
+      "Apollo",
+      "OpenCorporates",
+      "kenny589/gtm-flywheel",
+      "KlementMultiverse/ai-crm-agents"
+    ],
+    "mcp": 5,
+    "errors": []
+  },
+  {
+    "task": "PDF 询盘处理及 Excel 报价",
+    "seconds": 4.31,
+    "count": 19,
+    "top": [
+      "Docling",
+      "openpyxl",
+      "Microsoft Excel",
+      "Yuliang-Liu/MonkeyOCR"
+    ],
+    "mcp": 10,
+    "errors": []
+  },
+  {
+    "task": "钉钉文件整理与飞书迁移",
+    "seconds": 2.14,
+    "count": 6,
+    "top": [
+      "DingTalk",
+      "Feishu",
+      "io.github.EthanQC/feishu-user-plugin",
+      "io.github.cyuanxv/feishu-mcp-standalone"
+    ],
+    "mcp": 4,
+    "errors": []
+  },
+  {
+    "task": "AI 建筑设计与 Revit 工具",
+    "seconds": 2.13,
+    "count": 10,
+    "top": [
+      "pyRevit",
+      "Dynamo",
+      "LuDattilo/revit-mcp-server",
+      "datadrivenconstruction/CAD-BIM-to-Code-Automation-Pipeline-DDC-Workflow-with-LLM-ChatGPT"
+    ],
+    "mcp": 5,
+    "errors": []
+  },
+  {
+    "task": "AI 视频生成及配音剪辑",
+    "seconds": 4.96,
+    "count": 23,
+    "top": [
+      "Shotcut",
+      "ComfyUI",
+      "Piper",
+      "Zulko/moviepy"
+    ],
+    "mcp": 10,
+    "errors": []
+  },
+  {
+    "task": "跨 AI 平台记忆迁移",
+    "seconds": 2.19,
+    "count": 12,
+    "top": [
+      "Mem0",
+      "Open WebUI",
+      "vllm-project/vllm",
+      "TencentCloud/TencentDB-Agent-Memory"
+    ],
+    "mcp": 5,
+    "errors": []
+  },
+  {
+    "task": "个人用户需要写作和翻译",
+    "seconds": 2.18,
+    "count": 12,
+    "top": [
+      "Open WebUI",
+      "LanguageTool",
+      "ExplosiveCoderflome/AI-Novel-Writing-Assistant",
+      "Norman-bury/research-writing-skill"
+    ],
+    "mcp": 5,
+    "errors": []
+  }
+]
